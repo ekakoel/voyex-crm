@@ -1358,10 +1358,9 @@ return array (
   'Service item booking data was not found.' => '未找到服務項項預訂數據。'
   ,'Booking History' => '預訂歷史',
   'No booking log available.' => '暂無預訂日志。',
-  ':service was booked by :user on :datetime.' => ':service 由 :user 於 :datetime 預訂。'
-,
+  ':service was booked by :user on :datetime.' => ':service 由 :user 於 :datetime 預訂。',
   'Preview Voucher PDF' => '預覽憑證 PDF'
-  ,'Manage booking service from Edit Booking page.' => '請從 Edit Booking 頁面管理預訂服務。'
+  ,'Manage booking service from Edit Booking page.' => '請前往「編輯預訂」頁面管理預訂服務。'
   ,'Quotation is locked because booking service and voucher history already exists.' => '因已有預訂服務與憑證歷史，Quotation 已鎖定。'
   ,'Quotation cannot be changed because booking service and voucher history already exists.' => '因已有預訂服務與憑證歷史，無法更換 Quotation。'
   ,'Customer Name' => '客戶名稱'

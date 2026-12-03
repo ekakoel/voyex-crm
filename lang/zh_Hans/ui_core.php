@@ -1355,10 +1355,9 @@ return array (
   'Service item booking data was not found.' => '未找到服务项目预订数据。'
   ,'Booking History' => '预订历史',
   'No booking log available.' => '暂无预订日志。',
-  ':service was booked by :user on :datetime.' => ':service 由 :user 于 :datetime 预订。'
-,
+  ':service was booked by :user on :datetime.' => ':service 由 :user 于 :datetime 预订。',
   'Preview Voucher PDF' => '预览凭证 PDF'
-  ,'Manage booking service from Edit Booking page.' => '请从 Edit Booking 页面管理预订服务。'
+  ,'Manage booking service from Edit Booking page.' => '请前往“编辑预订”页面管理预订服务。'
   ,'Quotation is locked because booking service and voucher history already exists.' => '因已有预订服务与凭证历史，Quotation 已锁定。'
   ,'Quotation cannot be changed because booking service and voucher history already exists.' => '因已有预订服务与凭证历史，无法更换 Quotation。'
   ,'Customer Name' => '客户名称'
