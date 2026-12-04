@@ -30,10 +30,10 @@ class BookingItemVoucherController extends Controller
 
     public function generate(BookingItem $bookingItem)
     {
-        $alreadyGenerated = $bookingItem->voucher()->exists();
         $voucher = $this->voucherService->generateOrRefresh($bookingItem);
+        $wasCreated = $voucher->wasRecentlyCreated;
 
-        if (! $alreadyGenerated) {
+        if ($wasCreated) {
             $bookingItem->booking?->logActivity('voucher.generated', $bookingItem->booking, [
                 'booking_item_id' => (int) $bookingItem->id,
                 'voucher_number' => (string) ($voucher->voucher_number ?? ''),
@@ -45,7 +45,7 @@ class BookingItemVoucherController extends Controller
         return redirect()
             ->route('bookings.show', $bookingItem->booking_id)
             ->with('success', ui_phrase(
-                $alreadyGenerated ? 'Voucher already exists: :number' : 'Voucher generated successfully: :number',
+                $wasCreated ? 'Voucher generated successfully: :number' : 'Voucher already exists: :number',
                 ['number' => $voucher->voucher_number]
             ));
     }
