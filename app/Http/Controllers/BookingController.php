@@ -538,6 +538,12 @@ class BookingController extends Controller
             abort(404);
         }
 
+        $bookingItem->loadMissing('quotationItem');
+        if ($bookingItem->quotationItem && $bookingItem->quotationItem->isHotelService() && ! $bookingItem->quotationItem->hotelConfirmationNumber()) {
+            return redirect()->route('bookings.show', $booking)
+                ->with('error', ui_phrase('Hotel Confirmation Number is required before confirming this hotel service.'));
+        }
+
         $bookingItem->update([
             'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CONFIRMED,
             'vendor_confirmed_at' => now(),
@@ -548,6 +554,22 @@ class BookingController extends Controller
             'booking_item_id' => $bookingItem->id,
             'description' => $bookingItem->description,
         ]);
+
+        try {
+            $this->voucherService->generateOrRefresh($bookingItem->fresh());
+            $invoice = $this->invoiceService->generateProformaForBooking($booking->fresh(['items.voucher', 'invoices']));
+            if ($invoice) {
+                $booking->logActivity('invoice.proforma_generated', $booking, [
+                    'invoice_id' => $invoice->id,
+                    'invoice_number' => $invoice->invoice_number,
+                    'trigger' => 'all_services_vendor_confirmed',
+                ]);
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+            return redirect()->route('bookings.show', $booking)
+                ->with('error', ui_phrase('Vendor confirmation was saved, but voucher or proforma invoice generation needs attention.'));
+        }
 
         return redirect()->route('bookings.show', $booking)
             ->with('success', ui_phrase('Vendor confirmation has been recorded.'));
