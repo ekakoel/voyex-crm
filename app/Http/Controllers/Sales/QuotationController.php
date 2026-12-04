@@ -476,6 +476,53 @@ class QuotationController extends Controller
         return view('modules.quotations.edit', compact('quotation', 'itineraries', 'inquiries', 'customers', 'destinations', 'approvalProgress', 'validationProgress', 'canValidateQuotation', 'activities', 'itineraryInquiryMap', 'serviceCatalogs', 'customerRequestedChanges', 'isRevisionMode'));
     }
 
+    public function recordAvailabilityCheck(Request $request, Quotation $quotation, QuotationItem $quotationItem)
+    {
+        abort_unless((int) $quotationItem->quotation_id === (int) $quotation->id, 404);
+        if (! $request->user()?->can('bookings.operation.vendor_confirm')) {
+            abort(403);
+        }
+
+        $quotation->refresh();
+        if (QuotationStatusNormalizer::isApproved((string) ($quotation->status ?? '')) || $quotation->booking()->exists()) {
+            return redirect()->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('Availability checks can only be updated before quotation approval.'));
+        }
+
+        $validated = $request->validate([
+            'availability_status' => ['required', Rule::in(['available', 'unavailable', 'alternative_offered'])],
+            'vendor_contact_name' => ['nullable', 'string', 'max:255'],
+            'vendor_contact_channel' => ['nullable', Rule::in(['phone', 'email', 'whatsapp', 'other'])],
+            'vendor_contact_value' => ['nullable', 'string', 'max:255'],
+            'availability_notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $notes = trim((string) ($validated['availability_notes'] ?? ''));
+        if ($validated['availability_status'] !== 'available' && $notes === '') {
+            throw ValidationException::withMessages([
+                'availability_notes' => ui_phrase('Please add notes for unavailable services or alternatives.'),
+            ]);
+        }
+
+        $meta = is_array($quotationItem->serviceable_meta ?? null) ? $quotationItem->serviceable_meta : [];
+        $history = is_array($meta['availability_checks'] ?? null) ? $meta['availability_checks'] : [];
+        $history[] = [
+            'status' => $validated['availability_status'],
+            'vendor_contact_name' => trim((string) ($validated['vendor_contact_name'] ?? '')) ?: null,
+            'vendor_contact_channel' => $validated['vendor_contact_channel'] ?? null,
+            'vendor_contact_value' => trim((string) ($validated['vendor_contact_value'] ?? '')) ?: null,
+            'notes' => $notes !== '' ? $notes : null,
+            'checked_at' => now()->toIso8601String(),
+            'checked_by' => (int) $request->user()->id,
+            'checked_by_name' => (string) $request->user()->name,
+        ];
+        $meta['availability_checks'] = array_slice($history, -10);
+        $quotationItem->update(['serviceable_meta' => $meta]);
+
+        return redirect()->route('quotations.show', $quotation)
+            ->with('success', ui_phrase('Service availability has been recorded.'));
+    }
+
     public function startItineraryRevision(Request $request, Quotation $quotation)
     {
         $this->autoFinalizeApprovedQuotationIfExpired($quotation);
