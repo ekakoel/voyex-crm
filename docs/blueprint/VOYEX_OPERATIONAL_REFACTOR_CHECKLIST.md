@@ -123,12 +123,12 @@ Last Updated: 2026-05-21
 - [ ] Done
 
 Phase 1 coverage:
-- [x] Customers index tabs and empty state
-- [x] Inquiries index tabs and empty state
-- [x] Quotations index tab component standardization and empty state
+- Customers index tabs and empty state
+- Inquiries index tabs and empty state
+- Quotations index tab component standardization and empty state
 - [x] Bookings index status tabs and empty state
 - [x] Invoices index status tabs and empty state
-- [x] Reusable UI components for status tabs, quick actions, and empty state
+- Reusable UI components for status tabs, quick actions, and empty state
 
 Latest implementation:
 - Booking and Invoice index pages now use the shared status-tab component.
