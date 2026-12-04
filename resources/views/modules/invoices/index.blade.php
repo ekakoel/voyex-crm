@@ -132,7 +132,7 @@
                             @empty
                                 <tr>
                                     <td colspan="{{ $bookingsModuleEnabled ? '12' : '11' }}" class="px-4 py-6">
-                                        <x-ui.empty-state :title="ui_phrase('No invoices found.')" :description="$bookingsModuleEnabled ? ui_phrase('Try adjusting filters or generate invoice from quotation flow.') : ui_phrase('Try adjusting filters or review invoice availability from quotation flow.')" />
+                                        <x-module-empty-state :title="ui_phrase('No invoices found.')" :message="$bookingsModuleEnabled ? ui_phrase('Try adjusting filters or generate invoice from quotation flow.') : ui_phrase('Try adjusting filters or review invoice availability from quotation flow.')" />
                                     </td>
                                 </tr>
                             @endforelse
