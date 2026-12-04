@@ -48,7 +48,11 @@ class InvoiceService
                 BookingItem::STATUS_NOT_USED,
             ], true));
 
-        if ($activeItems->isEmpty() || $activeItems->contains(fn ($item) => ! $item->isVendorConfirmed())) {
+        if (
+            $activeItems->isEmpty()
+            || $activeItems->contains(fn ($item) => $item->status !== BookingItem::STATUS_BOOKED)
+            || $activeItems->contains(fn ($item) => ! $item->isVendorConfirmed())
+        ) {
             return null;
         }
 
