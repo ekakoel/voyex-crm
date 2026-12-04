@@ -96,7 +96,17 @@ class BookingController extends Controller
         foreach ($bookingStageGroups as $stage => $statuses) {
             $bookingTabs[] = [
                 'key' => $stage,
-                'label' => ui_phrase(str_replace('_', ' ', $stage)),
+                'label' => ui_phrase(match ($stage) {
+                    'needs_confirmation' => 'Needs Confirmation',
+                    'voucher_preparation' => 'Voucher Preparation',
+                    'ready_to_operate' => 'Ready to Operate',
+                    'in_operation' => 'In Operation',
+                    'reconciliation' => 'Reconciliation',
+                    'invoiced' => 'Invoiced',
+                    'completed' => 'Completed',
+                    'cancelled' => 'Cancelled',
+                    default => 'All',
+                }),
                 'url' => route('bookings.index', array_merge(request()->except(['status', 'stage', 'page']), ['stage' => $stage])),
                 'count' => array_sum(array_map(fn ($status) => (int) ($bookingStatusCounts[$status] ?? 0), $statuses)),
             ];
