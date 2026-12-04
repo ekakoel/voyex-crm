@@ -604,23 +604,20 @@ class BookingController extends Controller
         ]);
 
         try {
-            $this->voucherService->generateOrRefresh($bookingItem->fresh());
-            $invoice = $this->invoiceService->generateProformaForBooking($booking->fresh(['items.voucher', 'invoices']));
-            if ($invoice) {
-                $booking->logActivity('invoice.proforma_generated', $booking, [
-                    'invoice_id' => $invoice->id,
-                    'invoice_number' => $invoice->invoice_number,
-                    'trigger' => 'all_services_vendor_confirmed',
-                ]);
-            }
+            $this->syncBookingItemVoucherAndProforma($bookingItem->fresh(), 'vendor_confirmation');
         } catch (\Throwable $exception) {
             report($exception);
+
             return redirect()->route('bookings.show', $booking)
-                ->with('error', ui_phrase('Vendor confirmation was saved, but voucher or proforma invoice generation needs attention.'));
+                ->with('warning', ui_phrase('Vendor confirmation was saved. Voucher or proforma invoice will need to be retried.'));
         }
 
+        $message = $bookingItem->fresh()->status === BookingItem::STATUS_BOOKED
+            ? 'Vendor confirmation has been recorded and voucher eligibility has been checked.'
+            : 'Vendor confirmation has been recorded. Voucher will be generated after this service is booked.';
+
         return redirect()->route('bookings.show', $booking)
-            ->with('success', ui_phrase('Vendor confirmation has been recorded.'));
+            ->with('success', ui_phrase($message));
     }
 
     public function markItemVendorNotAvailable(Request $request, Booking $booking, BookingItem $bookingItem)
@@ -892,14 +889,25 @@ class BookingController extends Controller
             'cancelled_at' => null,
         ]);
         $bookingItem->loadMissing(['serviceable', 'booking.items', 'booking.quotation.inquiry.customer', 'booking.quotation.itinerary']);
-        if ($bookingItem->isVendorConfirmed()) {
-            $this->voucherService->generateOrRefresh($bookingItem);
+        try {
+            $this->syncBookingItemVoucherAndProforma($bookingItem->fresh(), 'service_booking');
+        } catch (\Throwable $exception) {
+            report($exception);
+            $this->syncProviderContactFromBookingInput($quotationItem, $validated);
+
+            return redirect()
+                ->route('bookings.edit', $booking)
+                ->with('warning', ui_phrase('Service was booked successfully, but voucher or proforma invoice generation needs to be retried.'));
         }
         $this->syncProviderContactFromBookingInput($quotationItem, $validated);
 
+        $successMessage = $bookingItem->fresh()->isVendorConfirmed()
+            ? 'Service booked and vendor confirmation already exists. Voucher eligibility has been checked.'
+            : 'Service item booked successfully. Voucher will be generated after vendor confirmation.';
+
         return redirect()
             ->route('bookings.edit', $booking)
-            ->with('success', ui_phrase('Service item booked successfully. Voucher will be available after vendor confirmation.'));
+            ->with('success', ui_phrase($successMessage));
     }
 
     public function updateServiceItem(Request $request, Booking $booking, QuotationItem $quotationItem)
@@ -1555,6 +1563,42 @@ class BookingController extends Controller
                     $this->voucherService->generateOrRefresh($bookingItem);
                 }
             }
+        }
+    }
+
+    /**
+     * Synchronize the service-level booking/vendor-confirmation gates.
+     * A voucher is generated only when BOTH states are satisfied, regardless
+     * of which action happened first. Proforma eligibility is evaluated after
+     * every successful transition.
+     */
+    private function syncBookingItemVoucherAndProforma(BookingItem $bookingItem, string $trigger): void
+    {
+        $bookingItem->loadMissing(['booking.items.voucher', 'booking.invoices', 'voucher']);
+
+        if (
+            (string) ($bookingItem->booking?->status ?? '') === 'cancelled'
+            || $bookingItem->isCancelled()
+            || $bookingItem->status !== BookingItem::STATUS_BOOKED
+            || ! $bookingItem->isVendorConfirmed()
+        ) {
+            return;
+        }
+
+        $this->voucherService->generateOrRefresh($bookingItem);
+
+        $booking = $bookingItem->booking?->fresh(['items.voucher', 'invoices']);
+        if (! $booking) {
+            return;
+        }
+
+        $invoice = $this->invoiceService->generateProformaForBooking($booking);
+        if ($invoice) {
+            $booking->logActivity('invoice.proforma_generated', $booking, [
+                'invoice_id' => $invoice->id,
+                'invoice_number' => $invoice->invoice_number,
+                'trigger' => $trigger,
+            ]);
         }
     }
 
