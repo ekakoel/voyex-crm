@@ -413,7 +413,31 @@ class BookingController extends Controller
                 ->with('success', ui_phrase('Booking is already cancelled.'));
         }
 
-        $booking->update(['status' => 'cancelled']);
+        DB::transaction(function () use ($booking): void {
+            $booking->update(['status' => 'cancelled']);
+
+            $items = $booking->items()->with('voucher')->lockForUpdate()->get();
+            foreach ($items as $item) {
+                if ($item->status !== BookingItem::STATUS_USED && $item->status !== BookingItem::STATUS_NOT_USED) {
+                    $item->update([
+                        'status' => BookingItem::STATUS_CANCELLED,
+                        'cancelled_at' => $item->cancelled_at ?? now(),
+                    ]);
+                }
+
+                if ($item->voucher && $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_USED) {
+                    $item->voucher->update([
+                        'status' => \App\Models\BookingItemVoucher::STATUS_CANCELLED,
+                        'updated_by' => auth()->id(),
+                    ]);
+                }
+            }
+
+            $booking->logActivity('booking.cancelled', $booking, [
+                'reason' => 'Booking cancelled by user.',
+                'cancelled_item_count' => $items->count(),
+            ]);
+        });
 
         return redirect()
             ->route('bookings.show', $booking)
@@ -1043,14 +1067,24 @@ class BookingController extends Controller
                 ? round($itemTotal * ($feeInput / 100), 2)
                 : round($this->displayCurrencyToIdr($feeInput), 2));
 
-        $bookingItem->update([
-            'status' => BookingItem::STATUS_CANCELLED,
-            'cancellation_fee' => $finalFee,
-            'cancellation_fee_calculated' => $finalFee,
-            'cancellation_fee_overridden' => $isManualFallback,
-            'cancelled_at' => $cancelledAt,
-            'cancellation_policy_snapshot' => $this->buildCancellationSnapshotPayload($bookingItem, $policyResult, $isManualFallback, $feeType, $feeInput),
-        ]);
+        DB::transaction(function () use ($bookingItem, $finalFee, $isManualFallback, $cancelledAt, $policyResult, $feeType, $feeInput): void {
+            $bookingItem->update([
+                'status' => BookingItem::STATUS_CANCELLED,
+                'cancellation_fee' => $finalFee,
+                'cancellation_fee_calculated' => $finalFee,
+                'cancellation_fee_overridden' => $isManualFallback,
+                'cancelled_at' => $cancelledAt,
+                'cancellation_policy_snapshot' => $this->buildCancellationSnapshotPayload($bookingItem, $policyResult, $isManualFallback, $feeType, $feeInput),
+            ]);
+
+            $voucher = $bookingItem->voucher()->lockForUpdate()->first();
+            if ($voucher && $voucher->status !== \App\Models\BookingItemVoucher::STATUS_USED) {
+                $voucher->update([
+                    'status' => \App\Models\BookingItemVoucher::STATUS_CANCELLED,
+                    'updated_by' => auth()->id(),
+                ]);
+            }
+        });
         $this->persistServiceCancellationPolicyTextIfMissing(
             $quotationItem,
             trim((string) ($validated['cancellation_policy_text'] ?? ''))
