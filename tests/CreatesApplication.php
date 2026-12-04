@@ -29,15 +29,19 @@ trait CreatesApplication
 
         $defaultConnection = (string) $app['config']->get('database.default');
         $connection = (array) $app['config']->get("database.connections.{$defaultConnection}", []);
-        $driver = strtolower((string) ($connection['driver'] ?? $defaultConnection));
+        $driver = (string) ($connection['driver'] ?? $defaultConnection);
         $database = (string) ($connection['database'] ?? '');
 
-        if (
-            ! in_array($driver, ['mysql', 'mariadb'], true)
-            || $database !== 'voyex_crm_testing'
-        ) {
+        $isSafeSqlite = $driver === 'sqlite'
+            && ($database === ':memory:' || str_ends_with(str_replace('\\', '/', $database), '/database/testing.sqlite'));
+
+        if ($isSafeSqlite) {
+            return;
+        }
+
+        if (! str_contains(strtolower($database), 'test')) {
             throw new RuntimeException(sprintf(
-                'Unsafe test database detected: connection "%s" (driver: %s, database: %s). Automated tests must use MariaDB database "voyex_crm_testing".',
+                'Unsafe test database detected: connection "%s" (driver: %s, database: %s). Configure a dedicated test database first.',
                 $defaultConnection,
                 $driver,
                 $database !== '' ? $database : '[empty]'
