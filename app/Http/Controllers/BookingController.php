@@ -1551,7 +1551,9 @@ class BookingController extends Controller
             $booking->items()->createMany($rows->all());
             $booking->load(['items.serviceable', 'quotation.inquiry.customer', 'quotation.itinerary']);
             foreach ($booking->items as $bookingItem) {
-                $this->voucherService->generateOrRefresh($bookingItem);
+                if ($bookingItem->status === BookingItem::STATUS_BOOKED && $bookingItem->isVendorConfirmed()) {
+                    $this->voucherService->generateOrRefresh($bookingItem);
+                }
             }
         }
     }
