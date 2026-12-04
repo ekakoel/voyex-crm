@@ -47,10 +47,32 @@ class InvoiceController extends Controller
             });
         });
 
-        $query->when($validated['status'] ?? null, fn ($q) => $q->where('status', $validated['status']));
         $query->when($validated['invoice_type'] ?? null, fn ($q) => $q->where('invoice_type', $validated['invoice_type']));
         $query->when($request->input('invoice_from'), fn ($q) => $q->whereDate('invoice_date', '>=', $request->input('invoice_from')));
         $query->when($request->input('invoice_to'), fn ($q) => $q->whereDate('invoice_date', '<=', $request->input('invoice_to')));
+
+        $invoiceStatusCounts = (clone $query)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status')
+            ->map(fn ($count) => (int) $count)
+            ->all();
+        $invoiceTabs = [[
+            'key' => 'all',
+            'label' => ui_phrase('All'),
+            'url' => route('invoices.index', request()->except(['status', 'page'])),
+            'count' => array_sum($invoiceStatusCounts),
+        ]];
+        foreach (Invoice::STATUS_OPTIONS as $status) {
+            $invoiceTabs[] = [
+                'key' => $status,
+                'label' => ui_phrase(str_replace('_', ' ', $status)),
+                'url' => route('invoices.index', array_merge(request()->except(['status', 'page']), ['status' => $status])),
+                'count' => (int) ($invoiceStatusCounts[$status] ?? 0),
+            ];
+        }
+        $activeInvoiceStatus = (string) ($validated['status'] ?? 'all');
+        $query->when($validated['status'] ?? null, fn ($q) => $q->where('status', $validated['status']));
 
         $perPage = (int) $request->input('per_page', 10);
         $perPage = $perPage > 0 && $perPage <= 100 ? $perPage : 10;
@@ -69,7 +91,7 @@ class InvoiceController extends Controller
 
         $invoices = $query->latest()->paginate($perPage)->withQueryString();
 
-        return view('modules.invoices.index', compact('invoices', 'summaries'));
+        return view('modules.invoices.index', compact('invoices', 'summaries', 'invoiceTabs', 'activeInvoiceStatus'));
     }
 
     public function show(Invoice $invoice)
