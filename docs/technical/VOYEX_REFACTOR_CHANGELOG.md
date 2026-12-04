@@ -577,3 +577,13 @@
   - `docs/technical/VOYEX_REFACTOR_CHANGELOG.md`
 - No database changes.
 - No controller/model/service logic changes.
+
+
+## 2026-12-04 (Booking & Invoice Index Workflow Navigation)
+- Added shared status tabs to Booking and Invoice index pages using the existing `module-status-tabs` component.
+- Booking tabs group operational states into clear stages: needs confirmation, voucher preparation, ready to operate, in operation, reconciliation, invoiced, completed, and cancelled.
+- Invoice tabs expose the full invoice lifecycle: draft, issued, partially paid, paid, overpaid, revised, void, and cancelled.
+- Tab counts are calculated from the full filtered result set, independent of pagination.
+- Booking summary metrics now use the full filtered dataset rather than only the current page.
+- Existing exact-status dropdowns were removed where tabs provide the same navigation; Booking's detailed status filter remains available through its existing query parameter.
+- No database schema changes and no new modules.
