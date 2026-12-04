@@ -437,12 +437,6 @@
                     </div>
                 </div>
 
-                @include('modules.quotations.partials.services-vouchers', [
-                    'quotation' => $quotation,
-                    'quotationVoucherGroups' => $quotationVoucherGroups ?? [],
-                    'canManageQuotationVouchers' => $canManageQuotationVouchers ?? false,
-                    'quotationVouchersApproved' => $quotationVouchersApproved ?? false,
-                ])
 
                 
             </div>

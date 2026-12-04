@@ -44,7 +44,6 @@ use App\Http\Controllers\Sales\QuotationFollowUpController as SalesQuotationFoll
 use App\Http\Controllers\Sales\QuotationGuestController as SalesQuotationGuestController;
 use App\Http\Controllers\Sales\QuotationFollowUpNotificationController as SalesQuotationFollowUpNotificationController;
 use App\Http\Controllers\Sales\QuotationValidationController as SalesQuotationValidationController;
-use App\Http\Controllers\Sales\QuotationVoucherController as SalesQuotationVoucherController;
 use App\Http\Controllers\Sales\QuotationController as SalesQuotationController;
 use Illuminate\Support\Facades\Route;
 
@@ -336,27 +335,6 @@ Route::middleware('auth')->group(function () {
         ]);
     Route::post('quotations/{quotation}/items/{item}/cancel-with-charge', [SalesQuotationController::class, 'cancelItemWithCharge'])
         ->name('quotations.items.cancel-with-charge')
-        ->middleware([
-            'module:quotations',
-            'permission:module.quotations.access',
-            'module.permission:quotations',
-        ]);
-    Route::post('quotations/{quotation}/items/{item}/voucher', [SalesQuotationVoucherController::class, 'generate'])
-        ->name('quotations.items.voucher.generate')
-        ->middleware([
-            'module:quotations',
-            'permission:module.quotations.access',
-            'module.permission:quotations',
-        ]);
-    Route::get('quotations/{quotation}/vouchers/{voucher}/pdf', [SalesQuotationVoucherController::class, 'pdf'])
-        ->name('quotations.vouchers.pdf')
-        ->middleware([
-            'module:quotations',
-            'permission:module.quotations.access',
-            'module.permission:quotations',
-        ]);
-    Route::get('quotations/{quotation}/vouchers/{voucher}/download', [SalesQuotationVoucherController::class, 'download'])
-        ->name('quotations.vouchers.download')
         ->middleware([
             'module:quotations',
             'permission:module.quotations.access',
@@ -1342,6 +1320,5 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-route::get('/voucher-test',[SalesQuotationVoucherController::class, 'voucher']);
 
 require __DIR__.'/auth.php';
