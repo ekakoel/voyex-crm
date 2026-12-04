@@ -827,6 +827,12 @@
                                                     @endif
                                                     @if (($sourceUpdatedMap[$item->id] ?? false) === true)
                                                         <span class="text-xs text-amber-600 dark:text-amber-300">{{ ui_phrase('Source updated, voucher needs reissue.') }}</span>
+                                                        @if (!in_array((string) $item->voucher->status, [\App\Models\BookingItemVoucher::STATUS_USED, \App\Models\BookingItemVoucher::STATUS_CANCELLED], true))
+                                                            <form method="POST" action="{{ route('booking-items.voucher.reissue', $item) }}">
+                                                                @csrf
+                                                                <button type="submit" class="btn-secondary-sm">{{ ui_phrase('Reissue') }}</button>
+                                                            </form>
+                                                        @endif
                                                     @endif
                                                     <button
                                                         type="button"
@@ -863,7 +869,10 @@
                                                     </a>
                                                 @elseif ($isBooked && $item)
                                                     @if ($item->isVendorConfirmed())
-                                                        <span class="text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Voucher is being prepared.') }}</span>
+                                                        <form method="POST" action="{{ route('booking-items.voucher.generate', $item) }}">
+                                                            @csrf
+                                                            <button type="submit" class="btn-secondary-sm">{{ ui_phrase('Generate Voucher') }}</button>
+                                                        </form>
                                                     @else
                                                         <span class="text-xs text-amber-600 dark:text-amber-300">{{ ui_phrase('Voucher is blocked until vendor is confirmed.') }}</span>
                                                     @endif
