@@ -67,6 +67,42 @@ class BookingController extends Controller
 
         $this->applyBookingIndexFilters($query);
 
+        // Status counts are calculated from the full filtered result set, not the current page.
+        $tabCountQuery = Booking::query();
+        $this->applyBookingIndexFilters($tabCountQuery, false, false);
+        $bookingStatusCounts = $tabCountQuery
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status')
+            ->map(fn ($count) => (int) $count)
+            ->all();
+
+        $bookingStageGroups = [
+            'needs_confirmation' => ['created', 'vendor_confirmation', 'pending_confirmation'],
+            'voucher_preparation' => ['voucher_preparation'],
+            'ready_to_operate' => ['confirmed', 'awaiting_dp', 'dp_received', 'awaiting_balance', 'ready_to_operate'],
+            'in_operation' => ['in_operation'],
+            'reconciliation' => ['service_completed', 'reconciliation'],
+            'invoiced' => ['invoiced'],
+            'completed' => ['completed_unsettled', 'completed_settled', 'closed'],
+            'cancelled' => ['cancelled'],
+        ];
+        $bookingTabs = [[
+            'key' => 'all',
+            'label' => ui_phrase('All'),
+            'url' => route('bookings.index', request()->except(['status', 'stage', 'page'])),
+            'count' => array_sum($bookingStatusCounts),
+        ]];
+        foreach ($bookingStageGroups as $stage => $statuses) {
+            $bookingTabs[] = [
+                'key' => $stage,
+                'label' => ui_phrase(str_replace('_', ' ', $stage)),
+                'url' => route('bookings.index', array_merge(request()->except(['status', 'stage', 'page']), ['stage' => $stage])),
+                'count' => array_sum(array_map(fn ($status) => (int) ($bookingStatusCounts[$status] ?? 0), $statuses)),
+            ];
+        }
+        $activeBookingStage = (string) request('stage', 'all');
+
         $perPage = (int) request('per_page', 10);
         $perPage = $perPage > 0 && $perPage <= 100 ? $perPage : 10;
 
@@ -74,7 +110,7 @@ class BookingController extends Controller
         $this->applyBookingIndexFilters($sidebarQuery);
         $sidebarInfo = $this->buildBookingSidebarInfo($sidebarQuery);
         $bookings = $query->latest()->paginate($perPage)->withQueryString();
-        $bookingMetrics = $this->buildBookingIndexMetrics($bookings);
+        $bookingMetrics = $this->buildBookingIndexMetrics($bookingStatusCounts);
         $bookingRows = $this->buildBookingIndexRows($bookings);
         $quotations = Quotation::query()
             ->with('inquiry.customer', 'inquiry.handledBy:id,name')
@@ -90,7 +126,9 @@ class BookingController extends Controller
             'bookingMetrics',
             'bookingRows',
             'quotationSuggestions',
-            'perPageOptions'
+            'perPageOptions',
+            'bookingTabs',
+            'activeBookingStage'
         ));
     }
 
@@ -1835,7 +1873,7 @@ class BookingController extends Controller
         ];
     }
 
-    private function applyBookingIndexFilters(\Illuminate\Database\Eloquent\Builder $query): void
+    private function applyBookingIndexFilters(\Illuminate\Database\Eloquent\Builder $query, bool $includeStatus = true, bool $includeStage = true): void
     {
         $query->when(request('q'), function ($q) {
             $term = trim((string) request('q'));
@@ -1854,7 +1892,25 @@ class BookingController extends Controller
             });
         });
 
-        $query->when(request('status'), fn ($q) => $q->where('status', request('status')));
+        if ($includeStage) {
+            $stageGroups = [
+                'needs_confirmation' => ['created', 'vendor_confirmation', 'pending_confirmation'],
+                'voucher_preparation' => ['voucher_preparation'],
+                'ready_to_operate' => ['confirmed', 'awaiting_dp', 'dp_received', 'awaiting_balance', 'ready_to_operate'],
+                'in_operation' => ['in_operation'],
+                'reconciliation' => ['service_completed', 'reconciliation'],
+                'invoiced' => ['invoiced'],
+                'completed' => ['completed_unsettled', 'completed_settled', 'closed'],
+                'cancelled' => ['cancelled'],
+            ];
+            $stage = (string) request('stage', '');
+            if (isset($stageGroups[$stage])) {
+                $query->whereIn('status', $stageGroups[$stage]);
+            }
+        }
+        if ($includeStatus) {
+            $query->when(request('status'), fn ($q) => $q->where('status', request('status')));
+        }
         $query->when(request('quotation_id'), fn ($q) => $q->where('quotation_id', request('quotation_id')));
         $query->when(request('quotation'), function ($q) {
             $term = trim((string) request('quotation'));
@@ -1881,19 +1937,10 @@ class BookingController extends Controller
         $query->when(request('travel_to'), fn ($q) => $q->whereDate('travel_date', '<=', request('travel_to')));
     }
 
-    private function buildBookingIndexMetrics($bookings): array
+    private function buildBookingIndexMetrics(array $statusCount): array
     {
-        $bookingsCollection = $bookings instanceof \Illuminate\Pagination\LengthAwarePaginator
-            ? $bookings->getCollection()
-            : collect($bookings ?? []);
-
-        $statusCount = $bookingsCollection
-            ->groupBy(fn ($booking) => (string) ($booking->status ?? ''))
-            ->map
-            ->count();
-
         return [
-            'total' => (int) $bookingsCollection->count(),
+            'total' => (int) array_sum($statusCount),
             'vendor_confirmation' => (int) ($statusCount['vendor_confirmation'] ?? 0),
             'voucher_preparation' => (int) ($statusCount['voucher_preparation'] ?? 0),
             'in_operation' => (int) ($statusCount['in_operation'] ?? 0),
