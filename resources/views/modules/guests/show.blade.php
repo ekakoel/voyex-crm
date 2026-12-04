@@ -82,7 +82,7 @@
                     </div>
                     <div class="flex items-start justify-between gap-3">
                         <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Service Date') }}</dt>
-                        <dd class="text-right font-medium text-gray-800 dark:text-gray-100">{{ $quotation?->service_date?->format('d M Y') ?: '-' }}</dd>
+                        <dd class="text-right font-medium text-gray-800 dark:text-gray-100">{{ $quotation?->service_date?->format('Y-m-d') ?: '-' }}</dd>
                     </div>
                     <div class="flex items-start justify-between gap-3">
                         <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Quotation Status') }}</dt>
