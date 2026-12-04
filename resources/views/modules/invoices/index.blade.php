@@ -20,6 +20,7 @@
                     <x-slot:value><x-ui.money :amount="(float) ($summaries['unpaid_balance'] ?? 0)" /></x-slot:value>
                 </x-ui.metric-card>
             </div>
+            <x-module-status-tabs :tabs="$invoiceTabs" :active="$activeInvoiceStatus" />
             <div class="app-card p-4 mt-3">
                 <form method="GET" action="{{ route('invoices.index') }}"
                     class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-service-filter-form
@@ -31,13 +32,6 @@
                         <option value="">{{ ui_phrase('Invoice Type') }}</option>
                         @foreach (\App\Models\Invoice::TYPE_OPTIONS as $type)
                             <option value="{{ $type }}" @selected(request('invoice_type') === $type)>{{ ui_phrase($type) }}</option>
-                        @endforeach
-                    </select>
-                    <select name="status" class="app-input" data-service-filter-input>
-                        <option value="">{{ ui_phrase('Status') }}</option>
-                        @foreach (\App\Models\Invoice::STATUS_OPTIONS as $status)
-                            <option value="{{ $status }}" @selected(request('status') === $status)>{{ ui_phrase($status) }}
-                            </option>
                         @endforeach
                     </select>
                     <select name="per_page" class="app-input" data-service-filter-input>
