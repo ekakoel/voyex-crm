@@ -10,7 +10,9 @@ use App\Models\HotelRoom;
 use App\Models\IslandTransfer;
 use App\Models\TransportUnit;
 use App\Services\BookingVoucherService;
+use Illuminate\Database\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use PDF;
 
 class BookingItemVoucherController extends Controller
@@ -28,24 +30,28 @@ class BookingItemVoucherController extends Controller
 
     public function generate(BookingItem $bookingItem)
     {
-        $this->voucherService->assertVendorConfirmed($bookingItem);
+        $alreadyGenerated = $bookingItem->voucher()->exists();
         $voucher = $this->voucherService->generateOrRefresh($bookingItem);
-        $bookingItem->booking?->logActivity('voucher.generated', $bookingItem->booking, [
-            'booking_item_id' => (int) $bookingItem->id,
-            'voucher_number' => (string) ($voucher->voucher_number ?? ''),
-            'status' => (string) ($voucher->status ?? ''),
-            'revision_number' => (int) ($voucher->revision_number ?? 1),
-        ]);
+
+        if (! $alreadyGenerated) {
+            $bookingItem->booking?->logActivity('voucher.generated', $bookingItem->booking, [
+                'booking_item_id' => (int) $bookingItem->id,
+                'voucher_number' => (string) ($voucher->voucher_number ?? ''),
+                'status' => (string) ($voucher->status ?? ''),
+                'revision_number' => (int) ($voucher->revision_number ?? 1),
+            ]);
+        }
 
         return redirect()
-            ->route('bookings.edit', $bookingItem->booking_id)
-            ->with('success', ui_phrase('Voucher generated successfully: :number', ['number' => $voucher->voucher_number]));
+            ->route('bookings.show', $bookingItem->booking_id)
+            ->with('success', ui_phrase(
+                $alreadyGenerated ? 'Voucher already exists: :number' : 'Voucher generated successfully: :number',
+                ['number' => $voucher->voucher_number]
+            ));
     }
 
     public function upsert(Request $request, BookingItem $bookingItem)
     {
-        $this->voucherService->assertVendorConfirmed($bookingItem);
-
         $validated = $request->validate([
             'tour_name' => ['nullable', 'string', 'max:255'],
             'service_date' => ['nullable', 'date'],
@@ -56,28 +62,32 @@ class BookingItemVoucherController extends Controller
             'confirmation_code' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $voucher = $bookingItem->voucher;
-        if (! $voucher) {
-            $voucher = new BookingItemVoucher();
-            $voucher->booking_item_id = $bookingItem->id;
-            $voucher->voucher_number = $this->generateVoucherNumber();
-            $voucher->created_by = auth()->id();
-        }
+        $voucher = DB::transaction(function () use ($bookingItem, $validated): BookingItemVoucher {
+            $lockedBookingItem = BookingItem::query()
+                ->whereKey($bookingItem->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+            $this->voucherService->assertVendorConfirmed($lockedBookingItem);
 
-        $voucher->fill($this->voucherService->draftPayloadFromItem($bookingItem));
-        $voucher->fill($validated);
-        if (! in_array((string) $voucher->status, [\App\Models\BookingItemVoucher::STATUS_USED, \App\Models\BookingItemVoucher::STATUS_CANCELLED], true)) {
-            $voucher->status = $this->voucherService->resolveStatusFromBooking($bookingItem);
-        }
-        $voucher->updated_by = auth()->id();
-        if (in_array((string) $voucher->status, [\App\Models\BookingItemVoucher::STATUS_GENERATED, \App\Models\BookingItemVoucher::STATUS_REISSUED], true) && ! $voucher->issued_at) {
-            $voucher->issued_at = now();
-        }
-        if ($voucher->status === \App\Models\BookingItemVoucher::STATUS_USED && ! $voucher->used_at) {
-            $voucher->used_at = now();
-        }
-        $voucher->source_hash = $this->voucherService->computeSourceHash($bookingItem);
-        $voucher->save();
+            $voucher = $lockedBookingItem->voucher()->lockForUpdate()->first();
+            if (! $voucher) {
+                throw ValidationException::withMessages([
+                    'booking_item_id' => ui_phrase('Generate the voucher first before editing its details.'),
+                ]);
+            }
+            if (in_array((string) $voucher->status, [BookingItemVoucher::STATUS_USED, BookingItemVoucher::STATUS_CANCELLED], true)) {
+                throw ValidationException::withMessages([
+                    'booking_item_id' => ui_phrase('Used or cancelled vouchers cannot be edited.'),
+                ]);
+            }
+
+            $voucher->fill($validated);
+            $voucher->updated_by = auth()->id();
+            $voucher->save();
+
+            return $voucher;
+        });
+
         $bookingItem->booking?->logActivity('voucher.updated', $bookingItem->booking, [
             'booking_item_id' => (int) $bookingItem->id,
             'voucher_number' => (string) ($voucher->voucher_number ?? ''),
@@ -86,8 +96,8 @@ class BookingItemVoucherController extends Controller
         ]);
 
         return redirect()
-            ->route('bookings.edit', $bookingItem->booking_id)
-            ->with('success', ui_phrase('Voucher saved successfully.'));
+            ->route('bookings.show', $bookingItem->booking_id)
+            ->with('success', ui_phrase('Voucher details updated successfully.'));
     }
 
     public function reissue(BookingItem $bookingItem)
@@ -101,7 +111,7 @@ class BookingItemVoucherController extends Controller
         ]);
 
         return redirect()
-            ->route('bookings.edit', $bookingItem->booking_id)
+            ->route('bookings.show', $bookingItem->booking_id)
             ->with('success', ui_phrase('Voucher reissued successfully: :number', ['number' => $voucher->voucher_number]));
     }
 
@@ -138,15 +148,6 @@ class BookingItemVoucherController extends Controller
         ])->setPaper('a4', 'portrait');
 
         return $pdf->stream($voucher->voucher_number . '.pdf');
-    }
-
-    private function generateVoucherNumber(): string
-    {
-        do {
-            $number = 'VCH-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
-        } while (BookingItemVoucher::query()->where('voucher_number', $number)->exists());
-
-        return $number;
     }
 
     private function buildVoucherPreviewData(BookingItem $bookingItem, BookingItemVoucher $voucher): array
