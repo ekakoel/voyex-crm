@@ -116,6 +116,13 @@ class BookingVoucherService
                 'booking_item_id' => ui_phrase('Voucher can only be generated after vendor confirmation.'),
             ]);
         }
+
+        $bookingItem->loadMissing('quotationItem');
+        if ($bookingItem->quotationItem && $bookingItem->quotationItem->isHotelService() && ! $bookingItem->quotationItem->hotelConfirmationNumber()) {
+            throw ValidationException::withMessages([
+                'booking_item_id' => ui_phrase('Hotel Confirmation Number is required before generating a voucher.'),
+            ]);
+        }
     }
 
     public function resolveStatusFromBooking(BookingItem $bookingItem): string
