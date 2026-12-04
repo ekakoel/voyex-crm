@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\BookingItem;
 use App\Models\BookingItemVoucher;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -11,15 +13,27 @@ class BookingVoucherService
 {
     public function generateOrRefresh(BookingItem $bookingItem, bool $force = false): BookingItemVoucher
     {
-        $this->assertVendorConfirmed($bookingItem);
+        return DB::transaction(function () use ($bookingItem, $force): BookingItemVoucher {
+            $lockedBookingItem = BookingItem::query()
+                ->whereKey($bookingItem->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $bookingItem->loadMissing([
+            return $this->generateOrRefreshLocked($lockedBookingItem, $force);
+        });
+    }
+
+    private function generateOrRefreshLocked(BookingItem $bookingItem, bool $force = false): BookingItemVoucher
+    {
+        $bookingItem->load([
             'booking.quotation.inquiry.customer',
             'booking.quotation.itinerary',
             'serviceable',
             'latestBookingLog',
+            'quotationItem',
             'voucher',
         ]);
+        $this->assertVendorConfirmed($bookingItem);
 
         $voucher = $bookingItem->voucher;
         if (! $voucher) {
@@ -40,12 +54,9 @@ class BookingVoucherService
             ]);
         }
 
-        $snapshot = $this->draftPayloadFromItem($bookingItem);
-        $voucher->fill($snapshot);
-        $autoStatus = $this->resolveStatusFromBooking($bookingItem);
-        $voucher->status = $voucher->status ?: $autoStatus;
-        if ($voucher->status !== $autoStatus) {
-            $voucher->status = $autoStatus;
+        $voucher->fill($this->draftPayloadFromItem($bookingItem));
+        if (! $voucher->exists || in_array((string) $voucher->status, ['', BookingItemVoucher::STATUS_DRAFT], true)) {
+            $voucher->status = $this->resolveStatusFromBooking($bookingItem);
         }
         if (in_array((string) $voucher->status, [BookingItemVoucher::STATUS_GENERATED, BookingItemVoucher::STATUS_REISSUED], true) && ! $voucher->issued_at) {
             $voucher->issued_at = now();
@@ -111,13 +122,25 @@ class BookingVoucherService
 
     public function assertVendorConfirmed(BookingItem $bookingItem): void
     {
+        if ($bookingItem->isCancelled() || (string) ($bookingItem->status ?? '') !== BookingItem::STATUS_BOOKED) {
+            throw ValidationException::withMessages([
+                'booking_item_id' => ui_phrase('Voucher can only be generated for a booked service item.'),
+            ]);
+        }
+
+        $bookingItem->loadMissing(['booking', 'quotationItem']);
+        if ((string) ($bookingItem->booking?->status ?? '') === 'cancelled') {
+            throw ValidationException::withMessages([
+                'booking_item_id' => ui_phrase('Voucher cannot be generated for a cancelled booking.'),
+            ]);
+        }
+
         if (! $bookingItem->isVendorConfirmed()) {
             throw ValidationException::withMessages([
                 'booking_item_id' => ui_phrase('Voucher can only be generated after vendor confirmation.'),
             ]);
         }
 
-        $bookingItem->loadMissing('quotationItem');
         if ($bookingItem->quotationItem && $bookingItem->quotationItem->isHotelService() && ! $bookingItem->quotationItem->hotelConfirmationNumber()) {
             throw ValidationException::withMessages([
                 'booking_item_id' => ui_phrase('Hotel Confirmation Number is required before generating a voucher.'),
@@ -127,13 +150,8 @@ class BookingVoucherService
 
     public function resolveStatusFromBooking(BookingItem $bookingItem): string
     {
-        $bookingStatus = (string) ($bookingItem->booking?->status ?? '');
-
-        if (in_array($bookingStatus, ['cancelled'], true)) {
+        if ($bookingItem->isCancelled() || (string) ($bookingItem->booking?->status ?? '') === 'cancelled') {
             return BookingItemVoucher::STATUS_CANCELLED;
-        }
-        if (in_array($bookingStatus, ['pending_confirmation', 'awaiting_dp', 'awaiting_balance'], true)) {
-            return BookingItemVoucher::STATUS_DRAFT;
         }
 
         return BookingItemVoucher::STATUS_GENERATED;
@@ -141,18 +159,49 @@ class BookingVoucherService
 
     public function reissue(BookingItem $bookingItem): BookingItemVoucher
     {
-        $this->assertVendorConfirmed($bookingItem);
-        $bookingItem->loadMissing(['voucher']);
+        return DB::transaction(function () use ($bookingItem): BookingItemVoucher {
+            $lockedBookingItem = BookingItem::query()
+                ->whereKey($bookingItem->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+            $lockedBookingItem->load([
+                'booking.quotation.inquiry.customer',
+                'booking.quotation.itinerary',
+                'serviceable',
+                'latestBookingLog',
+                'quotationItem',
+                'voucher',
+            ]);
+            $this->assertVendorConfirmed($lockedBookingItem);
 
-        $voucher = $this->generateOrRefresh($bookingItem, true);
-        $voucher->revision_number = max(1, (int) ($voucher->revision_number ?? 1)) + 1;
-        $voucher->voucher_number = $this->buildReissuedVoucherNumber((string) ($voucher->voucher_number ?? ''), (int) $voucher->revision_number);
-        $voucher->status = BookingItemVoucher::STATUS_REISSUED;
-        $voucher->issued_at = now();
-        $voucher->updated_by = auth()->id();
-        $voucher->save();
+            $voucher = $lockedBookingItem->voucher;
+            if (! $voucher) {
+                throw ValidationException::withMessages([
+                    'booking_item_id' => ui_phrase('Generate the voucher before reissuing it.'),
+                ]);
+            }
+            if (in_array((string) $voucher->status, [BookingItemVoucher::STATUS_USED, BookingItemVoucher::STATUS_CANCELLED], true)) {
+                throw ValidationException::withMessages([
+                    'booking_item_id' => ui_phrase('Used or cancelled vouchers cannot be reissued.'),
+                ]);
+            }
 
-        return $voucher;
+            $voucher = $this->generateOrRefreshLocked($lockedBookingItem, true);
+            $nextRevision = max(1, (int) ($voucher->revision_number ?? 1)) + 1;
+            [$voucherNumber, $revisionNumber] = $this->buildReissuedVoucherNumber(
+                (string) ($voucher->voucher_number ?? ''),
+                $nextRevision
+            );
+
+            $voucher->revision_number = $revisionNumber;
+            $voucher->voucher_number = $voucherNumber;
+            $voucher->status = BookingItemVoucher::STATUS_REISSUED;
+            $voucher->issued_at = now();
+            $voucher->updated_by = auth()->id();
+            $voucher->save();
+
+            return $voucher;
+        });
     }
 
     private function buildPayloadFromSources(BookingItem $bookingItem): array
@@ -212,20 +261,23 @@ class BookingVoucherService
         return $number;
     }
 
-    private function buildReissuedVoucherNumber(string $currentNumber, int $revisionNumber): string
+    private function buildReissuedVoucherNumber(string $currentNumber, int $revisionNumber): array
     {
         $base = trim($currentNumber);
         if ($base === '') {
-            return $this->generateVoucherNumber();
+            return [$this->generateVoucherNumber(), max(1, $revisionNumber)];
         }
 
         $base = preg_replace('/-R\d+$/', '', $base) ?: $base;
-        $candidate = $base . '-R' . $revisionNumber;
-        while (BookingItemVoucher::query()->where('voucher_number', $candidate)->exists()) {
-            $revisionNumber++;
+        $revisionNumber = max(2, $revisionNumber);
+        do {
             $candidate = $base . '-R' . $revisionNumber;
-        }
+            if (! BookingItemVoucher::query()->where('voucher_number', $candidate)->exists()) {
+                break;
+            }
+            $revisionNumber++;
+        } while (true);
 
-        return Str::upper($candidate);
+        return [Str::upper($candidate), $revisionNumber];
     }
 }
