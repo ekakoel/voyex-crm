@@ -254,7 +254,7 @@ class DashboardController extends Controller
                 $count = (int) ($counts[$date->toDateString()] ?? 0);
 
                 return [
-                    'label' => $date->format('d M'),
+                    'label' => $date->format('Y-m-d'),
                     'count' => $count,
                     'height' => $max > 0 ? max(10, (int) round(($count / $max) * 78)) : 10,
                 ];
