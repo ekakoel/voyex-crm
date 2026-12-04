@@ -75,7 +75,7 @@ class BookingVoucherService
         $bookingItem->loadMissing([
             'booking.quotation.inquiry.customer',
             'booking.quotation.itinerary',
-            'serviceable.vendor',
+            'serviceable',
             'latestBookingLog',
         ]);
 
