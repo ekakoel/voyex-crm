@@ -585,5 +585,5 @@
 - Invoice tabs expose the full invoice lifecycle: draft, issued, partially paid, paid, overpaid, revised, void, and cancelled.
 - Tab counts are calculated from the full filtered result set, independent of pagination.
 - Booking summary metrics now use the full filtered dataset rather than only the current page.
-- Existing exact-status dropdowns were removed where tabs provide the same navigation; Booking's detailed status filter remains available through its existing query parameter.
+- Duplicate status dropdowns were removed from the index filters; Booking stage tabs group related operational statuses into a simpler navigation.
 - No database schema changes and no new modules.
