@@ -664,7 +664,7 @@
                                             $contactedPersonValue = $hotelContactPerson;
                                         }
                                         $serviceDateValue = $serviceDate !== '-' ? $serviceDate : '';
-                                        $serviceDateReadable = $serviceDateValue !== '' ? \Illuminate\Support\Carbon::parse($serviceDateValue)->format('d M Y') : '';
+                                        $serviceDateReadable = $serviceDateValue !== '' ? \Illuminate\Support\Carbon::parse($serviceDateValue)->format('Y-m-d') : '';
                                         $vendorProviderReadonly = $vendorProviderValue !== '';
                                         $contactDetailReadonly = $vendorContactDetailValue !== '';
                                         $contactedPersonReadonly = $contactedPersonValue !== '';
