@@ -42,20 +42,28 @@ class InvoiceService
     public function generateProformaForBooking(Booking $booking): ?Invoice
     {
         $booking->loadMissing(['items.voucher', 'invoices']);
-        $eligibleSubtotal = (float) $booking->items
-            ->filter(function ($item) {
-                $voucherStatus = (string) ($item->voucher->status ?? '');
-                return in_array($voucherStatus, [
-                    BookingItemVoucher::STATUS_GENERATED,
-                    BookingItemVoucher::STATUS_SENT_TO_VENDOR,
-                    BookingItemVoucher::STATUS_CONFIRMED_BY_VENDOR,
-                    BookingItemVoucher::STATUS_REISSUED,
-                    BookingItemVoucher::STATUS_USED,
-                ], true);
-            })
+        $activeItems = $booking->items
+            ->reject(fn ($item) => in_array((string) ($item->status ?? ''), [
+                BookingItem::STATUS_CANCELLED,
+                BookingItem::STATUS_NOT_USED,
+            ], true));
+
+        if ($activeItems->isEmpty() || $activeItems->contains(fn ($item) => ! $item->isVendorConfirmed())) {
+            return null;
+        }
+
+        $eligibleVoucherStatuses = [
+            BookingItemVoucher::STATUS_GENERATED,
+            BookingItemVoucher::STATUS_SENT_TO_VENDOR,
+            BookingItemVoucher::STATUS_CONFIRMED_BY_VENDOR,
+            BookingItemVoucher::STATUS_REISSUED,
+            BookingItemVoucher::STATUS_USED,
+        ];
+        $eligibleSubtotal = (float) $activeItems
+            ->filter(fn ($item) => in_array((string) ($item->voucher->status ?? ''), $eligibleVoucherStatuses, true))
             ->sum(fn ($item) => (float) ($item->total ?? 0));
 
-        if ($eligibleSubtotal <= 0) {
+        if ($eligibleSubtotal <= 0 || $activeItems->contains(fn ($item) => ! in_array((string) ($item->voucher->status ?? ''), $eligibleVoucherStatuses, true))) {
             return null;
         }
 
