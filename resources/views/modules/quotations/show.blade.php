@@ -20,12 +20,6 @@
         if (! ($bookingsModuleEnabled ?? false) && in_array($displayQuotationStatus, ['converted_to_booking', 'booking_created', 'booking_in_progress', 'booking_issue'], true)) {
             $displayQuotationStatus = 'approved';
         }
-        $workflowVisibilityCaption = match (true) {
-            ($bookingsModuleEnabled ?? false) && ($invoicesModuleEnabled ?? false) => ui_phrase('Track quotation, validation, approval, booking, invoice, payment, and operation status in one view.'),
-            ($bookingsModuleEnabled ?? false) => ui_phrase('Track quotation, validation, approval, booking, and operation status in one view.'),
-            ($invoicesModuleEnabled ?? false) => ui_phrase('Track quotation, validation, approval, invoice, and payment status in one view.'),
-            default => ui_phrase('Track quotation, validation, and approval status in one view.'),
-        };
     @endphp
 
     <div class="space-y-6 module-page module-page--quotations">
@@ -39,84 +33,8 @@
                     />
                 @endif
                 <div class="app-card p-6 space-y-4">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Workflow Visibility') }}</h3>
-                            <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">
-                                {{ $workflowVisibilityCaption }}
-                            </p>
-                        </div>
-                        <div class="text-right text-xs text-gray-500 dark:text-gray-400">
-                            <div>{{ ui_phrase('Current Stage') }}</div>
-                            <div class="mt-1 font-semibold text-gray-800 dark:text-gray-100">{{ $workflowOverview['current_stage'] ?? '-' }}</div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                        @foreach (($workflowOverview['status_cards'] ?? []) as $statusCard)
-                            @php
-                                $tone = (string) ($statusCard['tone'] ?? 'muted');
-                                $toneClass = match ($tone) {
-                                    'success' => 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300',
-                                    'warning' => 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-300',
-                                    'danger' => 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-700 dark:bg-rose-900/20 dark:text-rose-300',
-                                    'info' => 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-700 dark:bg-sky-900/20 dark:text-sky-300',
-                                    default => 'border-gray-200 bg-gray-50 text-gray-700 dark:border-gray-700 dark:bg-gray-900/30 dark:text-gray-300',
-                                };
-                            @endphp
-                            <div class="rounded-lg border px-3 py-2 {{ $toneClass }}">
-                                <p class="text-[11px] font-semibold uppercase tracking-wide opacity-80">{{ $statusCard['label'] ?? '-' }}</p>
-                                <p class="mt-1 text-sm font-semibold">{{ \Illuminate\Support\Str::headline((string) ($statusCard['value'] ?? '-')) }}</p>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    <dl class="grid grid-cols-1 gap-3 text-xs text-gray-700 dark:text-gray-200 sm:grid-cols-2 xl:grid-cols-5">
-                        @foreach (($workflowOverview['meta'] ?? []) as $metaRow)
-                            <div class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700">
-                                <dt class="text-gray-500 dark:text-gray-400">{{ $metaRow['label'] ?? '-' }}</dt>
-                                <dd class="mt-1 font-semibold text-gray-900 dark:text-gray-100">{{ $metaRow['value'] ?? '-' }}</dd>
-                            </div>
-                        @endforeach
-                    </dl>
-
-                    @php
-                        $currentRevisionRow = collect($revisionHistory ?? [])
-                            ->sortByDesc(fn ($row) => (int) ($row->revision_number ?? 1))
-                            ->firstWhere('id', $quotation->id);
-                    @endphp
-                    <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-                        <div class="mb-2 flex items-start justify-between gap-3">
-                            <div>
-                                <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Current Version') }}</p>
-                                <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100">
-                                    {{ $currentRevisionRow?->getAttribute('revision_label') ?? ui_phrase('Original') }}
-                                </p>
-                            </div>
-                            <x-ui.status-badge :status="$displayQuotationStatus" size="xs" />
-                        </div>
-                        <dl class="grid grid-cols-1 gap-2 text-xs text-gray-700 dark:text-gray-200 sm:grid-cols-2 xl:grid-cols-4">
-                            <div>
-                                <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Revision Status') }}</dt>
-                                <dd class="font-medium">{{ $currentRevisionRow?->getAttribute('revision_status_label') ?? ui_phrase('Original Quotation') }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Last Revision Date') }}</dt>
-                                <dd class="font-medium"><x-local-time :value="$currentRevisionRow?->getAttribute('revision_finished_at') ?? $quotation->updated_at" /></dd>
-                            </div>
-                            <div>
-                                <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Last Revised By') }}</dt>
-                                <dd class="font-medium">{{ $currentRevisionRow?->getAttribute('revision_finished_by_name') ?? ui_phrase('Not revised yet') }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Total Revisions') }}</dt>
-                                <dd class="font-medium">{{ max(0, collect($revisionHistory ?? [])->count() - 1) }}</dd>
-                            </div>
-                            <div class="sm:col-span-2 xl:col-span-4">
-                                <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Current Validation Progress') }}</dt>
-                                <dd class="font-medium">{{ $currentRevisionRow?->getAttribute('revision_progress_text') ?? ((int) ($validationProgress['validation_percent'] ?? 0) . '%') }}</dd>
-                            </div>
-                        </dl>
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Workflow Visibility') }}</h3>
                     </div>
 
                     <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
@@ -146,50 +64,6 @@
                         </div>
                     </div>
 
-                    @php
-                        $workflowValidators = collect($validationProgress['validators'] ?? []);
-                    @endphp
-                    @if ($workflowValidators->isNotEmpty())
-                        <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-                            <div class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                {{ ui_phrase('Validated By') }} ({{ (int) ($validationProgress['validators_count'] ?? $workflowValidators->count()) }})
-                            </div>
-                            <ul class="space-y-1.5 text-xs text-gray-700 dark:text-gray-200">
-                                @foreach ($workflowValidators as $validator)
-                                    <li class="flex items-center justify-between gap-2">
-                                        <span class="font-medium">{{ $validator['name'] ?? '-' }}</span>
-                                        <span class="whitespace-nowrap text-right text-gray-500 dark:text-gray-400">
-                                            {{ (int) ($validator['validated_items'] ?? 0) }} item
-                                            @if (!empty($validator['last_validated_at']))
-                                                - <x-local-time :value="$validator['last_validated_at']" />
-                                            @endif
-                                        </span>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    @if (! empty($workflowOverview['risks'] ?? []))
-                        <div class="space-y-2">
-                            <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Risk / Warning Indicators') }}</p>
-                            <div class="flex flex-wrap gap-2">
-                                @foreach (($workflowOverview['risks'] ?? []) as $risk)
-                                    @php
-                                        $riskTone = (string) ($risk['tone'] ?? 'warning');
-                                        $riskClass = $riskTone === 'danger'
-                                            ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-700 dark:bg-rose-900/20 dark:text-rose-300'
-                                            : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-300';
-                                    @endphp
-                                    <span class="inline-flex rounded-full border px-3 py-1 text-xs font-semibold {{ $riskClass }}">{{ $risk['label'] ?? '-' }}</span>
-                                @endforeach
-                            </div>
-                        </div>
-                    @else
-                        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 dark:border-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300">
-                            {{ ui_phrase('No active workflow risk detected.') }}
-                        </div>
-                    @endif
                 </div>
                 <div class="app-card p-6">
                     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -278,22 +152,11 @@
                     </dl>
                 </div>
 
-                <div class="app-card p-6">
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/30">
-                            <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Sub Total') }}</p>
-                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.money :amount="$subTotal" :currency="$currentCurrency ?? 'IDR'" /></p>
-                        </div>
-                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/30">
-                            <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Discount') }}</p>
-                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.money :amount="$globalDiscountAmount" :currency="$currentCurrency ?? 'IDR'" /></p>
-                        </div>
-                        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/20">
-                            <p class="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-300">{{ ui_phrase('Final Amount') }}</p>
-                            <p class="mt-1 text-lg font-semibold text-emerald-800 dark:text-emerald-200"><x-ui.money :amount="$finalAmount" :currency="$currentCurrency ?? 'IDR'" /></p>
-                        </div>
-                    </div>
-                </div>
+                @include('modules.quotations.partials.guests', [
+                    'quotation' => $quotation,
+                    'guests' => $quotation->guests ?? collect(),
+                    'canManageGuests' => $canManageQuotationGuests ?? false,
+                ])
 
                 <div class="app-card p-6">
                     <div class="flex items-center justify-between gap-3">
@@ -345,6 +208,9 @@
                                                 $detailPart = trim((string) $detailPart);
                                             }
                                             $typeColorClass = 'text-primary dark:text-teal-300';
+                                            $hotelConfirmationNumber = (bool) ($item->is_validated ?? false) && $item->isHotelService()
+                                                ? $item->hotelConfirmationNumber()
+                                                : null;
                                         @endphp
                                         <tr>
                                         <td class="px-3 py-2 text-gray-800 dark:text-gray-100">
@@ -364,6 +230,11 @@
                                                         </span>
                                                     @endif
                                                 </div>
+                                                @if ($hotelConfirmationNumber !== null)
+                                                    <div class="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                                                        {{ ui_phrase('Hotel Confirmation No') }}: {{ $hotelConfirmationNumber }}
+                                                    </div>
+                                                @endif
                                             </td>
                                             <td class="px-3 py-2 text-left text-gray-700 dark:text-gray-200">
                                                 <x-ui.status-badge :status="(string) ($item->status ?? 'active')" size="xs" />
@@ -445,6 +316,9 @@
                                         $detailPart = trim((string) $detailPart);
                                     }
                                     $typeColorClass = 'text-primary dark:text-teal-300';
+                                    $hotelConfirmationNumber = (bool) ($item->is_validated ?? false) && $item->isHotelService()
+                                        ? $item->hotelConfirmationNumber()
+                                        : null;
                                 @endphp
                                 <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                                     <div class="flex flex-wrap items-start justify-between gap-2">
@@ -463,6 +337,11 @@
                                             <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide {{ $paxType === 'child' ? 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' }}">{{ $paxBadgeLabel }}</span>
                                         @endif
                                     </div>
+                                    @if ($hotelConfirmationNumber !== null)
+                                        <p class="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                                            {{ ui_phrase('Hotel Confirmation No') }}: {{ $hotelConfirmationNumber }}
+                                        </p>
+                                    @endif
                                     <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
                                         <div>{{ ui_phrase('Contract Rate') }}</div><div class="text-right"><x-ui.money :amount="$item->contract_rate ?? 0" :currency="$currentCurrency ?? 'IDR'" /></div>
                                         <div>{{ ui_phrase('Markup') }}</div>
@@ -495,6 +374,32 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="app-card p-6">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/30">
+                            <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Sub Total') }}</p>
+                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.money :amount="$subTotal" :currency="$currentCurrency ?? 'IDR'" /></p>
+                        </div>
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/30">
+                            <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Discount') }}</p>
+                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.money :amount="$globalDiscountAmount" :currency="$currentCurrency ?? 'IDR'" /></p>
+                        </div>
+                        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/20">
+                            <p class="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-300">{{ ui_phrase('Final Amount') }}</p>
+                            <p class="mt-1 text-lg font-semibold text-emerald-800 dark:text-emerald-200"><x-ui.money :amount="$finalAmount" :currency="$currentCurrency ?? 'IDR'" /></p>
+                        </div>
+                    </div>
+                </div>
+
+                @include('modules.quotations.partials.services-vouchers', [
+                    'quotation' => $quotation,
+                    'quotationVoucherGroups' => $quotationVoucherGroups ?? [],
+                    'canManageQuotationVouchers' => $canManageQuotationVouchers ?? false,
+                    'quotationVouchersApproved' => $quotationVouchersApproved ?? false,
+                ])
+
+                
             </div>
 
             <aside class="module-grid-side">

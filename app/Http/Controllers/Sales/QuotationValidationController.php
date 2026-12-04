@@ -98,6 +98,7 @@ class QuotationValidationController extends Controller
                     'qty' => (int) ($affectedItem->qty ?? 1),
                     'is_validated' => (bool) ($affectedItem->is_validated ?? false),
                     'validation_notes' => (string) ($affectedItem->validation_notes ?? ''),
+                    'hotel_confirmation_number' => $affectedItem->hotelConfirmationNumber(),
                     'contract_rate' => (float) ($affectedItem->contract_rate ?? 0),
                     'markup_type' => (string) ($affectedItem->markup_type ?? 'fixed'),
                     'markup' => (float) ($affectedItem->markup ?? 0),

@@ -560,6 +560,9 @@
             const confirmQtyInput = validateConfirmModal?.querySelector('[data-confirm-qty-input]') || null;
             const confirmTotalPriceInput = validateConfirmModal?.querySelector('[data-confirm-total-price-input]') || null;
             const confirmValidationNoteInput = validateConfirmModal?.querySelector('[data-confirm-validation-note]') || null;
+            const confirmHotelConfirmationField = validateConfirmModal?.querySelector('[data-confirm-hotel-confirmation-field]') || null;
+            const confirmHotelConfirmationInput = validateConfirmModal?.querySelector('[data-confirm-hotel-confirmation-input]') || null;
+            const confirmHotelConfirmationError = validateConfirmModal?.querySelector('[data-confirm-hotel-confirmation-error]') || null;
             const confirmMarkupBadge = validateConfirmModal?.querySelector('[data-confirm-markup-badge]') || null;
             const confirmValidateButton = validateConfirmModal?.querySelector('[data-confirm-validate-btn]') || null;
             const confirmModalTitle = validateConfirmModal?.querySelector('[data-confirm-modal-title]') || null;
@@ -654,6 +657,7 @@
 
                 const itemType = String(button.getAttribute('data-item-type') || '-').trim() || '-';
                 const itemCategory = String(button.getAttribute('data-item-category') || '').trim().toLowerCase();
+                const isHotelItem = ['hotelroom', 'hotel'].includes(itemCategory);
                 const itemBrand = String(button.getAttribute('data-item-brand') || '-').trim() || '-';
                 const itemName = String(button.getAttribute('data-item-name') || '-').trim() || '-';
                 const vendorName = String(button.getAttribute('data-vendor-name') || '-').trim() || '-';
@@ -671,6 +675,8 @@
                 const markupTypeInput = itemId ? getCanonicalInput(itemId, 'markup_type') : null;
                 const markupInput = itemId ? getCanonicalInput(itemId, 'markup') : null;
                 const validationNoteInput = itemId ? getValidationNoteInput(itemId) : null;
+                const hotelConfirmationInput = itemId ? getCanonicalInput(itemId, 'hotel_confirmation_number') : null;
+                const savedHotelConfirmation = String(button.getAttribute('data-hotel-confirmation-number') || hotelConfirmationInput?.value || '').trim();
                 const contractRateDisplay = Math.max(0, parseIntegerFromDisplay(contractRateInput?.value || 0));
                 const markupDisplay = Math.max(0, parseIntegerFromDisplay(markupInput?.value || 0));
                 const markupType = String(markupTypeInput?.value || 'fixed').toLowerCase() === 'percent' ? 'percent' : 'fixed';
@@ -706,6 +712,15 @@
                     confirmQtyInput.value = String(normalizedQty);
                 }
                 if (confirmValidationNoteInput) confirmValidationNoteInput.value = String(validationNoteInput?.value || '');
+                if (confirmHotelConfirmationField) confirmHotelConfirmationField.classList.toggle('hidden', !isHotelItem);
+                if (confirmHotelConfirmationInput) {
+                    confirmHotelConfirmationInput.value = isHotelItem ? savedHotelConfirmation : '';
+                    confirmHotelConfirmationInput.classList.remove('border-rose-500');
+                }
+                if (confirmHotelConfirmationError) {
+                    confirmHotelConfirmationError.textContent = '';
+                    confirmHotelConfirmationError.classList.add('hidden');
+                }
                 syncConfirmMarkupBadge();
                 syncConfirmTotalPrice();
                 if (confirmValidateButton) {
@@ -739,6 +754,7 @@
                 const markupInput = getCanonicalInput(itemId, 'markup');
                 const qtyInput = getCanonicalInput(itemId, 'qty');
                 const validationNoteInput = getValidationNoteInput(itemId);
+                const hotelConfirmationInput = getCanonicalInput(itemId, 'hotel_confirmation_number');
                 const normalizedContractRateDisplay = Math.max(0, parseIntegerFromDisplay(contractRateInput?.value || 0));
                 const normalizedMarkupDisplay = Math.max(0, parseIntegerFromDisplay(markupInput?.value || 0));
                 const normalizedQty = Math.max(1, Number.parseInt(String(qtyInput?.value || '1'), 10) || 1);
@@ -765,6 +781,9 @@
                     // Save Item now implies item is validated once data is valid and saved.
                     is_validated: 1,
                 };
+                if (hotelConfirmationInput) {
+                    payload.hotel_confirmation_number = String(hotelConfirmationInput.value || '').trim();
+                }
 
                 setItemButtonLoading(itemId, true);
                 setItemFeedback(itemId, '');
@@ -809,6 +828,20 @@
                 if (!pendingSaveButton) return;
                 const targetButton = pendingSaveButton;
                 const itemId = String(targetButton.getAttribute('data-save-item') || '').trim();
+                const itemCategory = String(targetButton.getAttribute('data-item-category') || '').trim().toLowerCase();
+                const isHotelItem = ['hotelroom', 'hotel'].includes(itemCategory);
+                const hotelConfirmationValue = String(confirmHotelConfirmationInput?.value || '').trim();
+                if (isHotelItem && hotelConfirmationValue === '') {
+                    if (confirmHotelConfirmationError) {
+                        confirmHotelConfirmationError.textContent = '{{ ui_phrase('Hotel confirmation number is required to validate this hotel service.') }}';
+                        confirmHotelConfirmationError.classList.remove('hidden');
+                    }
+                    if (confirmHotelConfirmationInput) {
+                        confirmHotelConfirmationInput.classList.add('border-rose-500');
+                        confirmHotelConfirmationInput.focus();
+                    }
+                    return;
+                }
                 if (itemId !== '') {
                     const canonicalRateInput = getCanonicalInput(itemId, 'contract_rate');
                     const canonicalMarkupTypeInput = getCanonicalInput(itemId, 'markup_type');
@@ -829,6 +862,12 @@
                     }
                     if (canonicalValidationNoteInput && confirmValidationNoteInput) {
                         canonicalValidationNoteInput.value = String(confirmValidationNoteInput.value || '').trim();
+                    }
+                    if (isHotelItem) {
+                        const canonicalHotelConfirmationInput = getCanonicalInput(itemId, 'hotel_confirmation_number');
+                        if (canonicalHotelConfirmationInput) {
+                            canonicalHotelConfirmationInput.value = hotelConfirmationValue;
+                        }
                     }
                 }
                 pendingSaveButton = null;
@@ -893,6 +932,13 @@
             confirmMarkupTypeInput?.addEventListener('change', () => {
                 syncConfirmMarkupBadge();
                 syncConfirmTotalPrice();
+            });
+            confirmHotelConfirmationInput?.addEventListener('input', () => {
+                confirmHotelConfirmationInput.classList.remove('border-rose-500');
+                if (confirmHotelConfirmationError) {
+                    confirmHotelConfirmationError.textContent = '';
+                    confirmHotelConfirmationError.classList.add('hidden');
+                }
             });
 
             document.querySelectorAll('[data-canonical-input^="markup-"]').forEach((input) => {
@@ -1030,6 +1076,8 @@
                 const canonicalRateInput = getCanonicalInput(itemId, 'contract_rate');
                 const canonicalMarkupInput = getCanonicalInput(itemId, 'markup');
                 const canonicalQtyInput = getCanonicalInput(itemId, 'qty');
+                const canonicalHotelConfirmationInput = getCanonicalInput(itemId, 'hotel_confirmation_number');
+                const hotelConfirmationValue = String(item.hotel_confirmation_number || '').trim();
 
                 statusCells.forEach((statusCell) => {
                     if (item.is_validated) {
@@ -1064,6 +1112,15 @@
                 if (canonicalQtyInput && item.qty !== undefined) {
                     canonicalQtyInput.value = String(Math.max(1, Number.parseInt(String(item.qty || 1), 10) || 1));
                 }
+                if (canonicalHotelConfirmationInput && item.hotel_confirmation_number !== undefined) {
+                    canonicalHotelConfirmationInput.value = hotelConfirmationValue;
+                }
+                document.querySelectorAll(`[data-hotel-confirmation-display="${itemId}"]`).forEach((el) => {
+                    el.classList.toggle('hidden', hotelConfirmationValue === '');
+                });
+                document.querySelectorAll(`[data-hotel-confirmation-value="${itemId}"]`).forEach((el) => {
+                    el.textContent = hotelConfirmationValue;
+                });
                 qtyDisplays.forEach((el) => {
                     const qtyValue = Math.max(1, Number.parseInt(String(item.qty || canonicalQtyInput?.value || 1), 10) || 1);
                     el.textContent = String(qtyValue);
@@ -1099,6 +1156,7 @@
                     btnEl.setAttribute('data-last-validation-by', hasValidatedHistory ? String(item.validator_name || '') : '');
                     btnEl.setAttribute('data-last-validation-at', hasValidatedHistory ? String(item.updated_at || '') : '');
                     btnEl.setAttribute('data-last-validation-note', hasValidatedHistory ? String(item.validation_notes || '') : '');
+                    btnEl.setAttribute('data-hotel-confirmation-number', hotelConfirmationValue);
                 });
 
                 applyValidateButtonState(itemId, Boolean(item.is_validated));
@@ -1371,6 +1429,7 @@
                                         }
                                         $descriptionLabel = $itemName !== '' ? $itemName : '-';
                                         $vendorProviderItemLabel = $item->serviceable?->name ?? '-';
+                                        $hotelConfirmationNumber = $serviceableType === 'HotelRoom' ? $item->hotelConfirmationNumber() : null;
 
                                         if (in_array($serviceableType, ['Activity', 'FoodBeverage', 'IslandTransfer', 'Transport', 'TransportUnit'], true)) {
                                             $vendorName = trim((string) ($item->serviceable?->vendor?->name ?? ''));
@@ -1441,8 +1500,9 @@
                                                     data-contact-website="{{ $contactData['contact_website'] }}"
                                                     data-item-qty="{{ (int) ($item->qty ?? 1) }}"
                                                     data-item-pax="{{ $paxLabel }}"
-                                                    data-item-service-date="{{ $itemServiceDateLabel }}"
-                                                    data-last-validation-by="{{ (bool) ($item->is_validated ?? false) ? ($item->validator?->name ?? '') : '' }}"
+                                                     data-item-service-date="{{ $itemServiceDateLabel }}"
+                                                     data-hotel-confirmation-number="{{ $hotelConfirmationNumber ?? '' }}"
+                                                     data-last-validation-by="{{ (bool) ($item->is_validated ?? false) ? ($item->validator?->name ?? '') : '' }}"
                                                     data-last-validation-at="{{ (bool) ($item->is_validated ?? false) ? optional($item->updated_at)->toIso8601String() : '' }}"
                                                     data-last-validation-note="{{ (bool) ($item->is_validated ?? false) ? (string) ($item->validation_notes ?? '') : '' }}"
                                                     data-action-label="{{ (bool) ($item->is_validated ?? false) ? ui_phrase('Revalidate') : ui_phrase('Validate') }}"
@@ -1458,6 +1518,12 @@
                                             <div class="text-right text-gray-800 dark:text-gray-100">
                                                 <div class="font-semibold">{{ $typeLabel }}</div>
                                                 <div class="text-xs text-gray-500 dark:text-gray-400">{{ $descriptionLabel }}</div>
+                                                @if ($serviceableType === 'HotelRoom')
+                                                    <div data-hotel-confirmation-display="{{ $item->id }}" class="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 {{ $hotelConfirmationNumber ? '' : 'hidden' }}">
+                                                        <span class="font-semibold">{{ ui_phrase('Hotel Confirmation No') }}:</span>
+                                                        <span data-hotel-confirmation-value="{{ $item->id }}">{{ $hotelConfirmationNumber ?? '' }}</span>
+                                                    </div>
+                                                @endif
                                             </div>
                                             <div>{{ ui_phrase('Qty') }}</div><div class="text-right text-gray-800 dark:text-gray-100" data-mobile-item-qty-display="{{ $item->id }}">{{ (int) ($item->qty ?? 0) }}</div>
                                             <div>{{ ui_phrase('Contract Rate') }}</div>
@@ -1553,6 +1619,7 @@
                                 }
                                 $descriptionLabel = $itemName !== '' ? $itemName : '-';
                                 $vendorProviderItemLabel = $item->serviceable?->name ?? '-';
+                                $hotelConfirmationNumber = $serviceableType === 'HotelRoom' ? $item->hotelConfirmationNumber() : null;
                                 $dayNumber = (int) ($item->day_number ?? 0);
                                 $dayKey = $dayNumber > 0 ? 'day-' . $dayNumber : 'day-without';
                                 $dayText = $dayNumber > 0 ? (ui_phrase('Day') . ' ' . $dayNumber) : ui_phrase('Without Day');
@@ -1607,6 +1674,14 @@
                                             value="{{ old('items.' . $item->id . '.validation_notes', (string) ($item->validation_notes ?? '')) }}"
                                             data-canonical-input="validation_notes-{{ $item->id }}"
                                         >
+                                        @if ($serviceableType === 'HotelRoom')
+                                            <input
+                                                type="hidden"
+                                                name="items[{{ $item->id }}][hotel_confirmation_number]"
+                                                value="{{ old('items.' . $item->id . '.hotel_confirmation_number', $hotelConfirmationNumber ?? '') }}"
+                                                data-canonical-input="hotel_confirmation_number-{{ $item->id }}"
+                                            >
+                                        @endif
                                         <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-200">
                                             <input type="checkbox" name="items[{{ $item->id }}][is_validated]" value="1" data-item-validated-checkbox="{{ $item->id }}" @checked((bool) ($item->is_validated ?? false)) class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
                                         </label>
@@ -1622,6 +1697,12 @@
                                     <div class="text-gray-700 dark:text-gray-200">
                                         <div class="font-semibold">{{ $typeLabel }}</div>
                                         <div class="text-xs text-gray-500 dark:text-gray-400">{{ $descriptionLabel }}</div>
+                                        @if ($serviceableType === 'HotelRoom')
+                                            <div data-hotel-confirmation-display="{{ $item->id }}" class="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 {{ $hotelConfirmationNumber ? '' : 'hidden' }}">
+                                                <span class="font-semibold">{{ ui_phrase('Hotel Confirmation No') }}:</span>
+                                                <span data-hotel-confirmation-value="{{ $item->id }}">{{ $hotelConfirmationNumber ?? '' }}</span>
+                                            </div>
+                                        @endif
                                     </div>
                                 </td>
                                 
@@ -1671,6 +1752,7 @@
                                         data-item-qty="{{ (int) ($item->qty ?? 1) }}"
                                         data-item-pax="{{ $paxLabel }}"
                                         data-item-service-date="{{ $itemServiceDateLabel }}"
+                                        data-hotel-confirmation-number="{{ $hotelConfirmationNumber ?? '' }}"
                                         data-last-validation-by="{{ (bool) ($item->is_validated ?? false) ? ($item->validator?->name ?? '') : '' }}"
                                         data-last-validation-at="{{ (bool) ($item->is_validated ?? false) ? optional($item->updated_at)->toIso8601String() : '' }}"
                                         data-last-validation-note="{{ (bool) ($item->is_validated ?? false) ? (string) ($item->validation_notes ?? '') : '' }}"
@@ -1857,6 +1939,20 @@
                             <div data-confirm-field="item-service-date">
                                 <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Service Date') }}</dt>
                                 <dd class="mt-0.5 font-semibold text-gray-800 dark:text-gray-100" data-confirm-item-service-date></dd>
+                            </div>
+                            <div data-confirm-hotel-confirmation-field class="hidden sm:col-span-2">
+                                <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Hotel Confirmation Number') }}</dt>
+                                <dd class="mt-1">
+                                    <input
+                                        type="text"
+                                        maxlength="255"
+                                        class="app-input text-xs"
+                                        data-confirm-hotel-confirmation-input
+                                        placeholder="{{ ui_phrase('Enter confirmation number provided by hotel') }}"
+                                    >
+                                    <p class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">{{ ui_phrase('Enter the confirmation number provided by the hotel to identify and verify this reservation.') }}</p>
+                                    <p data-confirm-hotel-confirmation-error class="mt-1 hidden text-[11px] font-medium text-rose-600 dark:text-rose-300"></p>
+                                </dd>
                             </div>
                         </dl>
                     </div>

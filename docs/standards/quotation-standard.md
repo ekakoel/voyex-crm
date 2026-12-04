@@ -166,6 +166,33 @@ Last Updated: 2026-06-15
 - Quotation PDF service table must only show customer-safe pricing columns: `Description`, `Unit Price`, `Qty`, `Total`.
 - Sensitive internal columns such as `Status`, `Contract Rate`, and `Markup` must not appear in quotation PDF output.
 
+## Service Vouchers
+- Service vouchers can be generated only from a quotation whose status normalizes to logical `approved`; draft, ready-to-send, sent, and converted quotations must be rejected.
+- Voucher generation must be authorized with the quotation `update` policy and the active quotation module permission.
+- Voucher grouping follows the service provider:
+  - vendor-backed Activity/F&B/transport services group by vendor,
+  - hotel rooms group by hotel,
+  - tourist attractions group by attraction,
+  - provider metadata fallback groups by provider name,
+  - unresolved providers must be blocked with a clear warning.
+- One voucher covers all eligible services for the same provider group; different providers must never share a voucher.
+- Ineligible services remain visible in the UI but must not be included in a newly generated voucher. Ineligible statuses include `cancelled_free`, `cancelled_with_charge`, `not_available`, `replaced`, `voucher_generated`, `used`, and items with `replaced_by_item_id`.
+- Voucher data must be snapshotted at generation time (`customer_snapshot`, `provider_snapshot`, `services_snapshot`, and per-item `snapshot`) so later quotation edits cannot alter an issued voucher.
+- Voucher content must not expose selling price, contract rate, markup, or internal pricing metadata.
+- Voucher numbers use `VCH-YYYYMMDD-####` sequences stored in `quotation_voucher_sequences`; numbers must never be derived from the quotation id.
+- Voucher duplicates are prevented by a unique `(quotation_id, provider_key)` constraint plus a transactional recheck; generating again for the same provider returns the existing voucher.
+- Generated PDFs are stored on the private `local` disk under `vouchers/quotations/{quotation_id}/` and must be rendered in A4 landscape, one voucher per page, with customer, tour, provider, service, and confirmation details.
+- Quotation detail must show provider-group voucher cards with per-service eligibility status, provider warnings, and view/download actions only for users who can manage voucher actions.
+- Voucher generation must not change quotation item workflow status; eligibility is determined by voucher-item linkage so existing item validation/revision behavior stays intact.
+
+## Hotel Confirmation Number
+- Hotel service items store the hotel confirmation number in `quotation_items.serviceable_meta.hotel_confirmation_number`; it must stay distinct from generic voucher/booking confirmation fields.
+- The `Confirm Validation` modal shows `Hotel Confirmation Number` only for hotel services. Validating a hotel service requires a non-empty trimmed value, enforced server-side for single-item, bulk, and direct route submissions.
+- Revalidation preserves the existing hotel confirmation when the payload omits it. Changing the confirmation on an already validated hotel service must be logged.
+- Quotation detail shows the hotel confirmation only for validated hotel services.
+- Hotel service vouchers require a hotel confirmation number before generation, display it prominently, and snapshot it so later quotation edits do not alter issued vouchers.
+- Non-hotel services and vouchers must not require or display hotel confirmation numbers.
+
 ## Itinerary PDF
 - Clicking `Preview / Download PDF` from itinerary detail should open the generated PDF in a new browser tab, matching quotation detail behavior.
 - Itinerary detail PDF action visibility should follow `module.itineraries.access`, not a hardcoded role list, because the PDF route uses the same module access permission.

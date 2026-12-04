@@ -85,9 +85,15 @@ class SidebarComposer
                 'icon'  => 'chalkboard-user',
                 'children' => [
                     [
-                        'title' => 'Customers / Agents',
+                        'title' => 'Agents',
                         'route' => 'customers.index',
                         'icon'  => 'users',
+                        'module' => 'customer_management',
+                    ],
+                    [
+                        'title' => 'Guests',
+                        'route' => 'guests.index',
+                        'icon'  => 'user-group',
                         'module' => 'customer_management',
                     ],
                 ],

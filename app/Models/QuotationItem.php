@@ -18,6 +18,7 @@ class QuotationItem extends Model
     public const STATUS_NOT_AVAILABLE = 'not_available';
     public const STATUS_REPLACED = 'replaced';
     public const STATUS_ADDED_AFTER_APPROVAL = 'added_after_approval';
+    public const META_HOTEL_CONFIRMATION_NUMBER = 'hotel_confirmation_number';
 
     protected $fillable = [
         'quotation_id',
@@ -81,6 +82,19 @@ class QuotationItem extends Model
         'last_validated_markup' => 'decimal:2',
     ];
 
+    public function isHotelService(): bool
+    {
+        return class_basename((string) ($this->serviceable_type ?? '')) === 'HotelRoom';
+    }
+
+    public function hotelConfirmationNumber(): ?string
+    {
+        $meta = is_array($this->serviceable_meta ?? null) ? $this->serviceable_meta : [];
+        $value = trim((string) ($meta[self::META_HOTEL_CONFIRMATION_NUMBER] ?? ''));
+
+        return $value !== '' ? $value : null;
+    }
+
     public function quotation()
     {
         return $this->belongsTo(Quotation::class);
@@ -99,5 +113,10 @@ class QuotationItem extends Model
     public function replacedByItem()
     {
         return $this->belongsTo(self::class, 'replaced_by_item_id');
+    }
+
+    public function voucherItems()
+    {
+        return $this->hasMany(QuotationVoucherItem::class);
     }
 }

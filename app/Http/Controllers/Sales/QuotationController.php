@@ -25,6 +25,7 @@ use App\Services\ItineraryQuotationService;
 use App\Services\InvoiceService;
 use App\Services\ModuleService;
 use App\Services\QuotationValidationService;
+use App\Services\QuotationVoucherService;
 use App\Services\Quotation\QuotationFollowUpAutomationService;
 use App\Services\Quotation\ItineraryQuotationRevisionOrchestrator;
 use App\Services\Quotation\QuotationStatusService;
@@ -59,7 +60,8 @@ class QuotationController extends Controller
         private readonly ItineraryQuotationRevisionOrchestrator $itineraryQuotationRevisionOrchestrator,
         private readonly QuotationFollowUpAutomationService $quotationFollowUpAutomationService,
         private readonly QuotationActionResolver $quotationActionResolver,
-        private readonly QuotationStatusService $quotationStatusService
+        private readonly QuotationStatusService $quotationStatusService,
+        private readonly QuotationVoucherService $quotationVoucherService
     )
     {
     }
@@ -357,6 +359,7 @@ class QuotationController extends Controller
             'followUps.creator',
             'followUps.handler',
             'customerResponses.creator',
+            'guests',
         ]);
         $this->applyQuotationServiceDescriptions($quotation);
         $this->quotationValidationService->syncValidationRequirements($quotation);
@@ -393,8 +396,12 @@ class QuotationController extends Controller
             $invoicesModuleEnabled
         );
         $availableActions = $this->quotationActionResolver->availableActions($quotation, $request->user());
+        $canManageQuotationVouchers = $request->user()?->can('update', $quotation) ?? false;
+        $canManageQuotationGuests = $canManageQuotationVouchers;
+        $quotationVouchersApproved = QuotationStatusNormalizer::isApproved((string) ($quotation->status ?? ''));
+        $quotationVoucherGroups = $this->quotationVoucherService->buildGroups($quotation, $canManageQuotationVouchers);
 
-        return view('modules.quotations.show', compact('quotation', 'validationProgress', 'canValidateQuotation', 'activities', 'kpiSummary', 'groupedItemsByDay', 'revisionHistory', 'followUpHistory', 'workflowOverview', 'availableActions', 'bookingsModuleEnabled', 'invoicesModuleEnabled'));
+        return view('modules.quotations.show', compact('quotation', 'validationProgress', 'canValidateQuotation', 'activities', 'kpiSummary', 'groupedItemsByDay', 'revisionHistory', 'followUpHistory', 'workflowOverview', 'availableActions', 'bookingsModuleEnabled', 'invoicesModuleEnabled', 'quotationVoucherGroups', 'canManageQuotationVouchers', 'quotationVouchersApproved', 'canManageQuotationGuests'));
     }
 
 

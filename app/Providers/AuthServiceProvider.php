@@ -7,10 +7,12 @@ use App\Models\FeatureAccess;
 use App\Models\Inquiry;
 use App\Models\Itinerary;
 use App\Models\Quotation;
+use App\Models\QuotationGuest;
 use App\Policies\BookingPolicy;
 use App\Policies\FeatureAccessPolicy;
 use App\Policies\InquiryPolicy;
 use App\Policies\ItineraryPolicy;
+use App\Policies\QuotationGuestPolicy;
 use App\Policies\QuotationPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -26,6 +28,7 @@ class AuthServiceProvider extends ServiceProvider
         Inquiry::class => InquiryPolicy::class,
         Itinerary::class => ItineraryPolicy::class,
         Quotation::class => QuotationPolicy::class,
+        QuotationGuest::class => QuotationGuestPolicy::class,
         Booking::class => BookingPolicy::class,
         FeatureAccess::class => FeatureAccessPolicy::class,
     ];

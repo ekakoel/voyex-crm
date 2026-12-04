@@ -37,11 +37,14 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\AccessMatrixController as SuperAdminAccessMatrixController;
 use App\Http\Controllers\Sales\CustomerImportController as SalesCustomerImportController;
+use App\Http\Controllers\Sales\GuestController as SalesGuestController;
 use App\Http\Controllers\Sales\InquiryController as SalesInquiryController;
 use App\Http\Controllers\Sales\QuotationCustomerResponseController as SalesQuotationCustomerResponseController;
 use App\Http\Controllers\Sales\QuotationFollowUpController as SalesQuotationFollowUpController;
+use App\Http\Controllers\Sales\QuotationGuestController as SalesQuotationGuestController;
 use App\Http\Controllers\Sales\QuotationFollowUpNotificationController as SalesQuotationFollowUpNotificationController;
 use App\Http\Controllers\Sales\QuotationValidationController as SalesQuotationValidationController;
+use App\Http\Controllers\Sales\QuotationVoucherController as SalesQuotationVoucherController;
 use App\Http\Controllers\Sales\QuotationController as SalesQuotationController;
 use Illuminate\Support\Facades\Route;
 
@@ -180,6 +183,21 @@ Route::middleware('auth')->group(function () {
             'module.permission:customer_management',
         ]);
 
+    Route::resource('guests', SalesGuestController::class)
+        ->middleware([
+            'module:customer_management',
+            'permission:module.customer_management.access',
+            'module.permission:customer_management',
+        ]);
+    Route::get('guests/{guest}/document', [SalesGuestController::class, 'document'])
+        ->name('guests.document')
+        ->middleware([
+            'module:customer_management',
+            'permission:module.customer_management.access',
+            'module.permission:customer_management',
+            'permission:module.customer_management.read',
+        ]);
+
     Route::resource('inquiries', SalesInquiryController::class)
         ->middleware([
             'module:inquiries',
@@ -310,6 +328,55 @@ Route::middleware('auth')->group(function () {
         ]);
     Route::post('quotations/{quotation}/items/{item}/cancel-with-charge', [SalesQuotationController::class, 'cancelItemWithCharge'])
         ->name('quotations.items.cancel-with-charge')
+        ->middleware([
+            'module:quotations',
+            'permission:module.quotations.access',
+            'module.permission:quotations',
+        ]);
+    Route::post('quotations/{quotation}/items/{item}/voucher', [SalesQuotationVoucherController::class, 'generate'])
+        ->name('quotations.items.voucher.generate')
+        ->middleware([
+            'module:quotations',
+            'permission:module.quotations.access',
+            'module.permission:quotations',
+        ]);
+    Route::get('quotations/{quotation}/vouchers/{voucher}/pdf', [SalesQuotationVoucherController::class, 'pdf'])
+        ->name('quotations.vouchers.pdf')
+        ->middleware([
+            'module:quotations',
+            'permission:module.quotations.access',
+            'module.permission:quotations',
+        ]);
+    Route::get('quotations/{quotation}/vouchers/{voucher}/download', [SalesQuotationVoucherController::class, 'download'])
+        ->name('quotations.vouchers.download')
+        ->middleware([
+            'module:quotations',
+            'permission:module.quotations.access',
+            'module.permission:quotations',
+        ]);
+    Route::post('quotations/{quotation}/guests', [SalesQuotationGuestController::class, 'store'])
+        ->name('quotations.guests.store')
+        ->middleware([
+            'module:quotations',
+            'permission:module.quotations.access',
+            'module.permission:quotations',
+        ]);
+    Route::put('quotations/{quotation}/guests/{guest}', [SalesQuotationGuestController::class, 'update'])
+        ->name('quotations.guests.update')
+        ->middleware([
+            'module:quotations',
+            'permission:module.quotations.access',
+            'module.permission:quotations',
+        ]);
+    Route::delete('quotations/{quotation}/guests/{guest}', [SalesQuotationGuestController::class, 'destroy'])
+        ->name('quotations.guests.destroy')
+        ->middleware([
+            'module:quotations',
+            'permission:module.quotations.access',
+            'module.permission:quotations',
+        ]);
+    Route::get('quotations/{quotation}/guests/{guest}/document', [SalesQuotationGuestController::class, 'document'])
+        ->name('quotations.guests.document')
         ->middleware([
             'module:quotations',
             'permission:module.quotations.access',
@@ -1266,5 +1333,7 @@ Route::middleware('auth')->group(function () {
             ->middleware(['permission:dashboard.editor.view']);
     });
 });
+
+route::get('/voucher-test',[SalesQuotationVoucherController::class, 'voucher']);
 
 require __DIR__.'/auth.php';

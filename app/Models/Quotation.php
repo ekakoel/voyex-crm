@@ -173,6 +173,16 @@ class Quotation extends Model
         return $this->hasMany(QuotationItem::class);
     }
 
+    public function vouchers()
+    {
+        return $this->hasMany(QuotationVoucher::class);
+    }
+
+    public function guests()
+    {
+        return $this->hasMany(QuotationGuest::class)->orderBy('id');
+    }
+
     public function approvals()
     {
         return $this->hasMany(QuotationApproval::class)->latest('approved_at');

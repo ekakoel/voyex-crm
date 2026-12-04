@@ -249,6 +249,8 @@ class QuotationValidationService
                 'serviceable_type' => $serviceableType,
                 'day_number' => $dayNumber > 0 ? $dayNumber : null,
                 'item_name' => $itemName,
+                'is_hotel_service' => $item->isHotelService(),
+                'hotel_confirmation_number' => $item->hotelConfirmationNumber(),
                 'serviceable_meta' => $meta,
                 'contract_rate' => (float) ($item->contract_rate ?? 0),
                 'markup_type' => $this->normalizeMarkupType((string) ($item->markup_type ?? 'fixed')),
@@ -452,14 +454,19 @@ class QuotationValidationService
             $affectedItems = [$item];
             $relatedItems = $this->findMatchingQuotationItems($quotation, $item);
             foreach ($relatedItems as $relatedItem) {
-                $this->applyItemUpdate($quotation, $relatedItem, [
+                $propagationPayload = [
                     'qty' => (int) ($relatedItem->qty ?? 1),
                     'contract_rate' => (float) ($item->contract_rate ?? 0),
                     'markup_type' => (string) ($item->markup_type ?? 'fixed'),
                     'markup' => (float) ($item->markup ?? 0),
                     'validation_notes' => (string) ($item->validation_notes ?? ''),
                     'is_validated' => (bool) ($item->is_validated ?? false),
-                ], $actorId, 'propagate_item_validation', false);
+                ];
+                if ($item->isHotelService() && $item->hotelConfirmationNumber() !== null) {
+                    $propagationPayload[QuotationItem::META_HOTEL_CONFIRMATION_NUMBER] = $item->hotelConfirmationNumber();
+                }
+
+                $this->applyItemUpdate($quotation, $relatedItem, $propagationPayload, $actorId, 'propagate_item_validation', false);
                 $affectedItems[] = $relatedItem->fresh();
             }
 
@@ -633,6 +640,7 @@ class QuotationValidationService
         $oldMarkup = (float) ($item->markup ?? 0);
         $oldQty = max(1, (int) ($item->qty ?? 1));
         $oldIsValidated = (bool) ($item->is_validated ?? false);
+        $oldHotelConfirmation = $item->hotelConfirmationNumber();
 
         $newContractRate = array_key_exists('contract_rate', $payload)
             ? (float) $payload['contract_rate']
@@ -676,6 +684,19 @@ class QuotationValidationService
             $newIsValidated = false;
         }
 
+        $hotelConfirmationProvided = array_key_exists(QuotationItem::META_HOTEL_CONFIRMATION_NUMBER, $payload);
+        $newHotelConfirmation = $hotelConfirmationProvided
+            ? trim((string) ($payload[QuotationItem::META_HOTEL_CONFIRMATION_NUMBER] ?? ''))
+            : (string) ($oldHotelConfirmation ?? '');
+        $hasHotelConfirmationChange = $item->isHotelService()
+            && $newHotelConfirmation !== (string) ($oldHotelConfirmation ?? '');
+
+        if ($item->isHotelService() && $newIsValidated && $newHotelConfirmation === '') {
+            throw ValidationException::withMessages([
+                QuotationItem::META_HOTEL_CONFIRMATION_NUMBER => 'Hotel confirmation number is required to validate this hotel service.',
+            ]);
+        }
+
         if ($newIsValidated) {
             $this->assertItemCanBeValidated($newContractRate, $newMarkupType, $newMarkup);
         }
@@ -696,6 +717,16 @@ class QuotationValidationService
 
         if (array_key_exists('validation_notes', $payload)) {
             $patch['validation_notes'] = trim((string) ($payload['validation_notes'] ?? ''));
+        }
+
+        if ($hasHotelConfirmationChange) {
+            $meta = is_array($item->serviceable_meta ?? null) ? $item->serviceable_meta : [];
+            if ($newHotelConfirmation === '') {
+                unset($meta[QuotationItem::META_HOTEL_CONFIRMATION_NUMBER]);
+            } else {
+                $meta[QuotationItem::META_HOTEL_CONFIRMATION_NUMBER] = $newHotelConfirmation;
+            }
+            $patch['serviceable_meta'] = $meta;
         }
 
         if ($newIsValidated) {
@@ -739,8 +770,15 @@ class QuotationValidationService
 
         $hasValidationChange = $oldIsValidated !== (bool) ($item->is_validated ?? false);
         $hasNotesChange = array_key_exists('validation_notes', $patch);
+        $logSourceSnapshot = $sourceUpdate['snapshot'] ?? null;
+        if ($hasHotelConfirmationChange) {
+            $logSourceSnapshot = array_merge(is_array($logSourceSnapshot) ? $logSourceSnapshot : [], [
+                'hotel_confirmation_before' => $oldHotelConfirmation,
+                'hotel_confirmation_after' => $newHotelConfirmation !== '' ? $newHotelConfirmation : null,
+            ]);
+        }
 
-        if ($hasRateChange || $hasQtyChange || $hasValidationChange || $hasNotesChange) {
+        if ($hasRateChange || $hasQtyChange || $hasValidationChange || $hasNotesChange || $hasHotelConfirmationChange) {
             QuotationItemValidation::query()->create([
                 'quotation_id' => $quotation->id,
                 'quotation_item_id' => $item->id,
@@ -756,7 +794,7 @@ class QuotationValidationService
                 'new_markup' => (float) ($item->markup ?? 0),
                 'source_rate_type' => $sourceUpdate['type'] ?? null,
                 'source_rate_id' => $sourceUpdate['id'] ?? null,
-                'source_rate_snapshot' => $sourceUpdate['snapshot'] ?? null,
+                'source_rate_snapshot' => $logSourceSnapshot,
             ]);
 
             $this->createServiceItemValidationLog(
@@ -773,7 +811,7 @@ class QuotationValidationService
                 newMarkup: (float) ($item->markup ?? 0),
                 newQty: max(1, (int) ($item->qty ?? 1)),
                 notes: (string) ($item->validation_notes ?? ''),
-                sourceSnapshot: $sourceUpdate['snapshot'] ?? null
+                sourceSnapshot: $logSourceSnapshot
             );
         }
     }
