@@ -10,7 +10,7 @@ use App\Models\HotelRoom;
 use App\Models\IslandTransfer;
 use App\Models\TransportUnit;
 use App\Services\BookingVoucherService;
-use Illuminate\Database\Facades\DB;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use PDF;
