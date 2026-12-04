@@ -59,7 +59,8 @@ class QuotationController extends Controller
         private readonly ItineraryQuotationRevisionOrchestrator $itineraryQuotationRevisionOrchestrator,
         private readonly QuotationFollowUpAutomationService $quotationFollowUpAutomationService,
         private readonly QuotationActionResolver $quotationActionResolver,
-        private readonly QuotationStatusService $quotationStatusService    )
+        private readonly QuotationStatusService $quotationStatusService
+    )
     {
     }
 
