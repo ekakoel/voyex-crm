@@ -244,7 +244,7 @@
                                                         {{ ui_phrase('Availability') }}:
                                                         <span class="font-semibold">{{ ui_phrase(ucwords(str_replace('_', ' ', (string) ($latestAvailability['status'] ?? 'pending')))) }}</span>
                                                         @if (!empty($latestAvailability['checked_at']))
-                                                            · {{ \Illuminate\Support\Carbon::parse($latestAvailability['checked_at'])->format('d M Y H:i') }}
+                                                            · {{ \Illuminate\Support\Carbon::parse($latestAvailability['checked_at'])->format('Y-m-d H:i') }}
                                                         @endif
                                                     </div>
                                                     @if (!empty($latestAvailability['notes']))
