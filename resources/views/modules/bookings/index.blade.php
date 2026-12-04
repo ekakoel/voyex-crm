@@ -18,6 +18,7 @@
                     <x-ui.metric-card :title="ui_phrase('Voucher Preparation')" :value="(int) ($bookingMetrics['voucher_preparation'] ?? 0)" icon="fa-solid fa-file-lines" />
                     <x-ui.metric-card :title="ui_phrase('In Operation')" :value="(int) ($bookingMetrics['in_operation'] ?? 0)" icon="fa-solid fa-route" />
                 </div>
+                <x-module-status-tabs :tabs="$bookingTabs" :active="$activeBookingStage" />
                 <div class="app-card p-4">
                     <form method="GET" action="{{ route('bookings.index') }}"
                         class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" data-service-filter-form
@@ -52,14 +53,6 @@
                             @foreach ($perPageOptions as $size)
                                 <option value="{{ $size }}" @selected((string) request('per_page', 10) === (string) $size)>
                                     {{ ui_phrase(':size/page', ['size' => $size]) }}</option>
-                            @endforeach
-                        </select>
-                        <select name="status" class="app-input" data-service-filter-input>
-                            <option value="">{{ ui_phrase('Status') }}</option>
-                            @foreach (\App\Models\Booking::STATUS_OPTIONS as $statusOption)
-                                <option value="{{ $statusOption }}" @selected((string) request('status') === (string) $statusOption)>
-                                    {{ ui_phrase((string) $statusOption) }}
-                                </option>
                             @endforeach
                         </select>
                         <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-4 filter-actions h-[42px]">
