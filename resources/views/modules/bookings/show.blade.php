@@ -451,7 +451,7 @@
                             <tbody>
                                 @forelse($booking->items as $dispatchIndex => $dispatchItem)
                                     @php
-                                        $dispatchVendorStatus = (string) ($dispatchItem->vendor_confirmation_status ?? \App\\Models\\BookingItem::VENDOR_CONFIRMATION_PENDING);
+                                        $dispatchVendorStatus = (string) ($dispatchItem->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING);
                                         $dispatchStatus = (string) ($dispatchItem->dispatch_status ?? 'pending');
                                         $dispatchAssigned = trim(implode(' | ', array_filter([
                                             trim((string) ($dispatchItem->assigned_driver_name ?? '')),
@@ -463,7 +463,7 @@
                                         <td class="px-3 py-3 align-top">{{ $dispatchIndex + 1 }}</td>
                                         <td class="px-3 py-3 align-top">
                                             <p class="font-medium text-gray-800 dark:text-gray-100">{{ $dispatchItem->description }}</p>
-                                            @if ($dispatchVendorStatus === \App\\Models\\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE && filled($dispatchItem->vendor_unavailable_reason))
+                                            @if ($dispatchVendorStatus === \App\Models\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE && filled($dispatchItem->vendor_unavailable_reason))
                                                 <p class="mt-1 max-w-xs text-xs text-rose-600 dark:text-rose-400">{{ $dispatchItem->vendor_unavailable_reason }}</p>
                                             @endif
                                         </td>
@@ -505,7 +505,7 @@
 
                                                 <div class="space-y-5 p-5">
                                                     @can('bookings.operation.vendor_confirm')
-                                                        @if (!in_array($dispatchVendorStatus, [\App\\Models\\BookingItem::VENDOR_CONFIRMATION_CONFIRMED, \App\\Models\\BookingItem::VENDOR_CONFIRMATION_CANCELLED], true))
+                                                        @if (!in_array($dispatchVendorStatus, [\App\Models\BookingItem::VENDOR_CONFIRMATION_CONFIRMED, \App\Models\BookingItem::VENDOR_CONFIRMATION_CANCELLED], true))
                                                             <section class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
                                                                 <h4 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Vendor Confirmation') }}</h4>
                                                                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -517,7 +517,7 @@
                                                                         @endif
                                                                         <button type="submit" class="btn-primary w-full">{{ ui_phrase('Confirm Vendor') }}</button>
                                                                     </form>
-                                                                    @if ($dispatchVendorStatus !== \App\\Models\\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE)
+                                                                    @if ($dispatchVendorStatus !== \App\Models\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE)
                                                                         <form method="POST" action="{{ route('bookings.items.vendor-not-available', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="space-y-2">
                                                                             @csrf
                                                                             <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Vendor not available reason') }}</label>
