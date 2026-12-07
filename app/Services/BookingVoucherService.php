@@ -76,6 +76,7 @@ class BookingVoucherService
             'booking.quotation.inquiry.customer',
             'booking.quotation.itinerary',
             'serviceable',
+            'latestBookingLog',
         ]);
 
         $quotation = $bookingItem->booking?->quotation;
@@ -99,6 +100,21 @@ class BookingVoucherService
             'customer_name' => (string) ($customer?->name ?? ''),
             'itinerary_title' => (string) ($itinerary?->title ?? ''),
             'vendor_name' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->name ?? '') : '',
+            'vendor_address' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->address ?? '') : '',
+            'vendor_location' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->location ?? '') : '',
+            'vendor_phone' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->contact_phone ?? '') : '',
+            'vendor_email' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->contact_email ?? '') : '',
+            'booking_item_status' => (string) ($bookingItem->status ?? ''),
+            'booking_log' => [
+                'vendor_provider_item_name' => (string) ($bookingItem->latestBookingLog?->vendor_provider_item_name ?? ''),
+                'contact_channel' => (string) ($bookingItem->latestBookingLog?->contact_channel ?? ''),
+                'contact_value' => (string) ($bookingItem->latestBookingLog?->contact_value ?? ''),
+                'contacted_person_name' => (string) ($bookingItem->latestBookingLog?->contacted_person_name ?? ''),
+                'service_date' => optional($bookingItem->latestBookingLog?->service_date)->format('Y-m-d'),
+                'confirmation_number' => (string) ($bookingItem->latestBookingLog?->confirmation_number ?? ''),
+                'pax_adult' => (int) ($bookingItem->latestBookingLog?->pax_adult ?? 0),
+                'pax_child' => (int) ($bookingItem->latestBookingLog?->pax_child ?? 0),
+            ],
         ];
 
         return hash('sha256', json_encode($payload));

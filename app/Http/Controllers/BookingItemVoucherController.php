@@ -10,7 +10,7 @@ use App\Models\HotelRoom;
 use App\Models\IslandTransfer;
 use App\Models\TransportUnit;
 use App\Services\BookingVoucherService;
-use Illuminate\Database\Facades\DB;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use PDF;
@@ -129,10 +129,10 @@ class BookingItemVoucherController extends Controller
             HotelRoom::class => ['hotel'],
         ]);
         $voucher = $bookingItem->voucher;
-        if (! $voucher) {
+        if (! $voucher || (string) $voucher->status === BookingItemVoucher::STATUS_CANCELLED) {
             return redirect()
                 ->route('bookings.show', $bookingItem->booking_id)
-                ->with('error', ui_phrase('Voucher is not available yet for this item.'));
+                ->with('error', ui_phrase('An active voucher is not available for this service.'));
         }
 
         $preview = $this->buildVoucherPreviewData($bookingItem, $voucher);

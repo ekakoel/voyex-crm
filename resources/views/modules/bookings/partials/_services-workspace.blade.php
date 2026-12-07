@@ -244,7 +244,7 @@
                         <td class="px-3 py-2">{{ $qty }}</td>
                         <td class="px-3 py-2 text-right">
                             <div class="flex items-center justify-end gap-2">
-                                @if ($isBooked && $item && ! $isCancelled && $item->voucher)
+                                @if ($isBooked && $item && ! $isCancelled && $item->voucher && (string) $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_CANCELLED)
                                     <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900/30 dark:text-slate-200">
                                         {{ ui_phrase('Voucher') }}: {{ ui_phrase((string) ($item->voucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)) }}
                                         @if (!empty($item->voucher->revision_number))
