@@ -444,8 +444,13 @@ class BookingController extends Controller
                 if ($item->status !== BookingItem::STATUS_USED && $item->status !== BookingItem::STATUS_NOT_USED) {
                     $item->update([
                         'status' => BookingItem::STATUS_CANCELLED,
+                        'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CANCELLED,
                         'cancelled_at' => $item->cancelled_at ?? now(),
                     ]);
+                }
+
+                if ($item->status === BookingItem::STATUS_CANCELLED && $item->vendor_confirmation_status !== BookingItem::VENDOR_CONFIRMATION_CANCELLED) {
+                    $item->update(['vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CANCELLED]);
                 }
 
                 if ($item->voucher && $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_USED) {
@@ -632,6 +637,10 @@ class BookingController extends Controller
         if ((int) $bookingItem->booking_id !== (int) $booking->id) {
             abort(404);
         }
+        if ($booking->isFinal() || (string) $booking->status === 'cancelled' || $bookingItem->isCancelled()) {
+            return redirect()->route('bookings.show', $booking)
+                ->with('error', ui_phrase('Vendor confirmation is not allowed for a cancelled service or closed booking.'));
+        }
 
         $bookingItem->loadMissing('quotationItem');
         $isHotelService = $bookingItem->quotationItem && $bookingItem->quotationItem->isHotelService();
@@ -681,6 +690,10 @@ class BookingController extends Controller
         }
         if ((int) $bookingItem->booking_id !== (int) $booking->id) {
             abort(404);
+        }
+        if ($booking->isFinal() || (string) $booking->status === 'cancelled' || $bookingItem->isCancelled()) {
+            return redirect()->route('bookings.show', $booking)
+                ->with('error', ui_phrase('Vendor status cannot be changed for a cancelled service or closed booking.'));
         }
 
         $validated = $request->validate([
@@ -1046,10 +1059,10 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
         }
-        if ($booking->isFinal()) {
+        if ($booking->isFinal() || (string) $booking->status === 'cancelled') {
             return redirect()
                 ->route('bookings.show', $booking)
-                ->with('error', ui_phrase('Booking is final and cannot be edited.'));
+                ->with('error', ui_phrase('Cancelled or closed booking cannot be changed.'));
         }
         if ((int) $quotationItem->quotation_id !== (int) $booking->quotation_id) {
             return redirect()
@@ -1100,6 +1113,7 @@ class BookingController extends Controller
         DB::transaction(function () use ($bookingItem, $finalFee, $isManualFallback, $cancelledAt, $policyResult, $feeType, $feeInput): void {
             $bookingItem->update([
                 'status' => BookingItem::STATUS_CANCELLED,
+                'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CANCELLED,
                 'cancellation_fee' => $finalFee,
                 'cancellation_fee_calculated' => $finalFee,
                 'cancellation_fee_overridden' => $isManualFallback,
