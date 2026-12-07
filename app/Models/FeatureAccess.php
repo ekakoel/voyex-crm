@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class FeatureAccess extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'title',
         'route',
@@ -16,7 +17,7 @@ class FeatureAccess extends Model
         'roles',
         'parent_id',
     ];
-    
+
     public function parent()
     {
         return $this->belongsTo(FeatureAccess::class, 'parent_id');
@@ -27,6 +28,3 @@ class FeatureAccess extends Model
         return $this->hasMany(FeatureAccess::class, 'parent_id')->orderBy('id');
     }
 }
-
-
-

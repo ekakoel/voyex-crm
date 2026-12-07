@@ -12,8 +12,11 @@ class Vendor extends Model
     use SoftDeletes;
 
     public const TYPE_TRANSPORTATION = 'transportation';
+
     public const TYPE_ISLAND_TRANSFER = 'island_transfer';
+
     public const TYPE_FOOD_BEVERAGE = 'food_beverage';
+
     public const TYPE_ACTIVITIES = 'activities';
 
     protected $fillable = [
@@ -90,7 +93,6 @@ class Vendor extends Model
         return $this->hasMany(FoodBeverage::class);
     }
 
-
     public function transports()
     {
         return $this->hasMany(Transport::class);
@@ -100,5 +102,4 @@ class Vendor extends Model
     {
         return $this->hasMany(IslandTransfer::class);
     }
-
 }

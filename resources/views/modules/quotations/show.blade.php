@@ -230,11 +230,6 @@
                                                         </span>
                                                     @endif
                                                 </div>
-                                                @if ($hotelConfirmationNumber !== null)
-                                                    <div class="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
-                                                        {{ ui_phrase('Hotel Confirmation No') }}: {{ $hotelConfirmationNumber }}
-                                                    </div>
-                                                @endif
                                                 @php
                                                     $availabilityChecks = is_array($meta['availability_checks'] ?? null) ? $meta['availability_checks'] : [];
                                                     $latestAvailability = !empty($availabilityChecks) ? end($availabilityChecks) : null;
@@ -381,13 +376,8 @@
                                         @if ($paxBadgeLabel !== '')
                                             <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide {{ $paxType === 'child' ? 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' }}">{{ $paxBadgeLabel }}</span>
                                         @endif
-                                    </div>
-                                    @if ($hotelConfirmationNumber !== null)
-                                        <p class="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
-                                            {{ ui_phrase('Hotel Confirmation No') }}: {{ $hotelConfirmationNumber }}
-                                        </p>
-                                    @endif
-                                    <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
+                                        </div>
+                                        <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
                                         <div>{{ ui_phrase('Contract Rate') }}</div><div class="text-right"><x-ui.money :amount="$item->contract_rate ?? 0" :currency="$currentCurrency ?? 'IDR'" /></div>
                                         <div>{{ ui_phrase('Markup') }}</div>
                                         <div class="text-right">

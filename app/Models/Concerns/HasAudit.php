@@ -11,7 +11,7 @@ trait HasAudit
 
     protected static function hasAuditColumn(string $table, string $column): bool
     {
-        $key = $table . ':' . $column;
+        $key = $table.':'.$column;
         if (! array_key_exists($key, static::$auditColumnCache)) {
             static::$auditColumnCache[$key] = Schema::hasColumn($table, $column);
         }
@@ -68,6 +68,3 @@ trait HasAudit
         return (int) ($this->created_by ?? 0) === (int) $user->id;
     }
 }
-
-
-

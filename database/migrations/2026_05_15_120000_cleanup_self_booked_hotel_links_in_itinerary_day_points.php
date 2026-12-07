@@ -34,4 +34,3 @@ return new class extends Migration
         // No-op: previous hotel linkage for self-booked rows cannot be restored safely.
     }
 };
-

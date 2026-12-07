@@ -9,13 +9,13 @@ use App\Http\Requests\UpdateQuotationValidationItemContactRequest;
 use App\Http\Requests\ValidateSelectedQuotationItemsRequest;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
-use App\Services\QuotationValidationService;
 use App\Services\Quotation\QuotationStatusService;
 use App\Services\Quotation\QuotationWorkflowService;
+use App\Services\QuotationValidationService;
 use App\Support\Workflow\QuotationStatusNormalizer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
 
 class QuotationValidationController extends Controller
 {
@@ -23,8 +23,7 @@ class QuotationValidationController extends Controller
         private readonly QuotationValidationService $quotationValidationService,
         private readonly QuotationWorkflowService $quotationWorkflowService,
         private readonly QuotationStatusService $quotationStatusService
-    ) {
-    }
+    ) {}
 
     public function show(Request $request, Quotation $quotation)
     {

@@ -39,7 +39,7 @@ return new class extends Migration
             $slug = $baseSlug;
             $counter = 2;
             while (isset($usedSlugs[$slug])) {
-                $slug = $baseSlug . '-' . $counter;
+                $slug = $baseSlug.'-'.$counter;
                 $counter++;
             }
             $usedSlugs[$slug] = true;
@@ -59,4 +59,3 @@ return new class extends Migration
         Schema::dropIfExists('activity_types');
     }
 };
-

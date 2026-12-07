@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Booking;
-use App\Models\BookingAdjustment;
 use App\Models\BookingSettlement;
 use Illuminate\Support\Facades\DB;
 
@@ -12,7 +11,7 @@ class SettlementService
     public function generateSettlementNumber(): string
     {
         do {
-            $number = 'STL-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
+            $number = 'STL-'.now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (BookingSettlement::query()->where('settlement_number', $number)->exists());
 
         return $number;
@@ -50,6 +49,8 @@ class SettlementService
                     'pending_payment_ids' => $summary['pending_payment_ids'],
                     'pending_adjustment_ids' => $summary['pending_adjustment_ids'],
                     'active_invoice_ids' => $summary['active_invoice_ids'],
+                    'billable_invoice_ids' => $summary['billable_invoice_ids'],
+                    'superseded_invoice_ids' => $summary['superseded_invoice_ids'],
                 ],
             ]);
             $settlement->save();
@@ -75,11 +76,25 @@ class SettlementService
 
     public function calculateSettlementSummary(Booking $booking): array
     {
+        $booking->loadMissing(['invoices.payments', 'adjustments']);
+
         $activeInvoices = $booking->invoices
             ->filter(fn ($invoice) => ! in_array((string) ($invoice->status ?? ''), ['void', 'cancelled'], true))
             ->values();
 
-        $totalInvoiceAmount = (float) $activeInvoices->sum(fn ($invoice) => (float) ($invoice->total_amount ?? 0));
+        $hasFinalInvoice = $activeInvoices->contains(
+            fn ($invoice) => (string) ($invoice->invoice_type ?? '') === 'final'
+        );
+
+        $billableInvoices = $hasFinalInvoice
+            ? $activeInvoices->reject(fn ($invoice) => (string) ($invoice->invoice_type ?? '') === 'proforma')->values()
+            : $activeInvoices;
+
+        $supersededInvoices = $hasFinalInvoice
+            ? $activeInvoices->filter(fn ($invoice) => (string) ($invoice->invoice_type ?? '') === 'proforma')->values()
+            : collect();
+
+        $totalInvoiceAmount = (float) $billableInvoices->sum(fn ($invoice) => (float) ($invoice->total_amount ?? 0));
         $confirmedPayments = $activeInvoices->flatMap(function ($invoice) {
             return $invoice->payments->filter(fn ($payment) => (string) ($payment->status ?? '') === 'confirmed');
         });
@@ -104,6 +119,8 @@ class SettlementService
             'pending_payment_ids' => $pendingPayments->pluck('id')->values()->all(),
             'pending_adjustment_ids' => $pendingAdjustments->pluck('id')->values()->all(),
             'active_invoice_ids' => $activeInvoices->pluck('id')->values()->all(),
+            'billable_invoice_ids' => $billableInvoices->pluck('id')->values()->all(),
+            'superseded_invoice_ids' => $supersededInvoices->pluck('id')->values()->all(),
         ];
     }
 
@@ -111,7 +128,7 @@ class SettlementService
     {
         $blockers = [];
 
-        if (! in_array((string) ($booking->status ?? ''), ['service_completed', 'completed_settled'], true)) {
+        if (! in_array((string) ($booking->status ?? ''), $this->serviceCompletedStatuses(), true)) {
             $blockers[] = 'service_not_completed';
         }
         if ((float) ($summary['outstanding_amount'] ?? 0) > 0) {
@@ -200,6 +217,20 @@ class SettlementService
             'settlement_id' => $settlement?->id,
             'settlement_number' => $settlement?->settlement_number,
         ]);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function serviceCompletedStatuses(): array
+    {
+        return [
+            'service_completed',
+            'reconciliation',
+            'invoiced',
+            'completed_settled',
+            'closed',
+        ];
     }
 
     private function resolveStatusFromBlockers(array $blockers, array $summary): string

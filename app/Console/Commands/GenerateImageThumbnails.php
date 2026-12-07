@@ -47,12 +47,14 @@ class GenerateImageThumbnails extends Command
 
             if (! $force && $storage->exists($thumbnailPath)) {
                 $skipped++;
+
                 continue;
             }
 
             $result = ImageThumbnailGenerator::generate($disk, $normalized, $width, $height);
             if ($result !== null) {
                 $generated++;
+
                 continue;
             }
 
@@ -67,4 +69,3 @@ class GenerateImageThumbnails extends Command
         return self::SUCCESS;
     }
 }
-

@@ -3,9 +3,9 @@
 return [
     'inquiry' => [
         'options' => [
-            'new_request','need_customer_data','registered','assigned','contacted','waiting_customer','qualified','unqualified','itinerary_in_progress','quotation_in_progress','quotation_sent','under_negotiation','accepted','converted_to_booking','lost','cancelled','expired',
+            'new_request', 'need_customer_data', 'registered', 'assigned', 'contacted', 'waiting_customer', 'qualified', 'unqualified', 'itinerary_in_progress', 'quotation_in_progress', 'quotation_sent', 'under_negotiation', 'accepted', 'converted_to_booking', 'lost', 'cancelled', 'expired',
         ],
-        'terminal' => ['converted_to_booking','lost','cancelled','expired','unqualified'],
+        'terminal' => ['converted_to_booking', 'lost', 'cancelled', 'expired', 'unqualified'],
         'default' => 'new_request',
         'legacy_map' => [
             'new' => 'new_request',
@@ -23,9 +23,9 @@ return [
     ],
     'itinerary' => [
         'options' => [
-            'draft','in_review','approved','quotation_generated','revised','confirmed','converted_to_booking','cancelled','archived',
+            'draft', 'in_review', 'approved', 'quotation_generated', 'revised', 'confirmed', 'converted_to_booking', 'cancelled', 'archived',
         ],
-        'terminal' => ['converted_to_booking','cancelled','archived'],
+        'terminal' => ['converted_to_booking', 'cancelled', 'archived'],
         'default' => 'draft',
         'legacy_map' => [
             'pending' => 'draft',
@@ -38,10 +38,10 @@ return [
     ],
     'quotation' => [
         'options' => [
-            'draft','pending_validation','validated','sent','revision_requested','revised','accepted','rejected','expired','converted','superseded','amended','cancelled',
+            'draft', 'pending_validation', 'validated', 'sent', 'revision_requested', 'revised', 'accepted', 'rejected', 'expired', 'converted', 'superseded', 'amended', 'cancelled',
         ],
-        'terminal' => ['converted','cancelled','superseded','expired','rejected'],
-        'bookable' => ['accepted','converted'],
+        'terminal' => ['converted', 'cancelled', 'superseded', 'expired', 'rejected'],
+        'bookable' => ['accepted', 'converted'],
         'default' => 'draft',
         'legacy_map' => [
             'draft' => 'draft',
@@ -55,9 +55,9 @@ return [
     ],
     'booking' => [
         'options' => [
-            'pending_confirmation','confirmed','awaiting_dp','dp_received','awaiting_balance','ready_to_operate','in_operation','service_completed','completed_unsettled','completed_settled','closed','cancelled',
+            'pending_confirmation', 'confirmed', 'awaiting_dp', 'dp_received', 'awaiting_balance', 'ready_to_operate', 'in_operation', 'service_completed', 'completed_unsettled', 'completed_settled', 'closed', 'cancelled',
         ],
-        'terminal' => ['closed','cancelled'],
+        'terminal' => ['closed', 'cancelled'],
         'default' => 'pending_confirmation',
         'legacy_map' => [
             'draft' => 'pending_confirmation',
@@ -73,9 +73,9 @@ return [
     ],
     'invoice' => [
         'options' => [
-            'draft','issued','partially_paid','paid','overpaid','revised','void','cancelled',
+            'draft', 'issued', 'partially_paid', 'paid', 'overpaid', 'revised', 'void', 'cancelled',
         ],
-        'terminal' => ['paid','void','cancelled'],
+        'terminal' => ['paid', 'void', 'cancelled'],
         'default' => 'draft',
         'legacy_map' => [
             'issued' => 'issued',
@@ -91,7 +91,7 @@ return [
     ],
     'payment' => [
         'options' => [
-            'pending','waiting_confirmation','confirmed','rejected','cancelled','refunded','allocated_as_deposit',
+            'pending', 'waiting_confirmation', 'confirmed', 'rejected', 'cancelled', 'refunded', 'allocated_as_deposit',
         ],
         'default' => 'pending',
     ],

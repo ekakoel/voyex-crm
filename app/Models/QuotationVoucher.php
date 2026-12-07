@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class QuotationVoucher extends Model
 {
     public const STATUS_GENERATED = 'generated';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [

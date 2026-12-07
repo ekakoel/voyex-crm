@@ -10,6 +10,7 @@ class Airport extends Model
 {
     use HasAudit;
     use SoftDeletes;
+
     protected $fillable = [
         'code',
         'name',
@@ -41,8 +42,3 @@ class Airport extends Model
         return $this->belongsTo(Destination::class);
     }
 }
-
-
-
-
-

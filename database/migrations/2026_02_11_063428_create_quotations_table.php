@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('quotation_number')->unique();
             $table->foreignId('inquiry_id')->constrained()->cascadeOnDelete();
-            $table->enum('status', ['draft','pending','sent','approved','rejected'])->default('draft');
+            $table->enum('status', ['draft', 'pending', 'sent', 'approved', 'rejected'])->default('draft');
             $table->date('validity_date');
             $table->decimal('sub_total', 15, 2)->default(0);
             $table->enum('discount_type', ['percent', 'fixed'])->nullable();

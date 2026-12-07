@@ -1,14 +1,13 @@
 <form method="GET" action="{{ route('inquiries.index') }}"
-    class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-service-filter-form data-filter-min-text="3"
-    data-disable-submit-lock="1" data-page-spinner="off">
+    class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5" data-service-filter-form
+    data-filter-min-text="3" data-disable-submit-lock="1" data-page-spinner="off">
     <input type="hidden" name="tab" value="{{ $selectedTab }}">
-    <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ ui_phrase('Search') }}"
-        class="app-input sm:col-span-2 lg:col-span-2" data-service-filter-input data-filter-min-text="3">
+    <input name="q" value="{{ request('q') }}" placeholder="{{ ui_phrase('Search (min 3 characters)') }}"
+        class="app-input sm:col-span-2 lg:col-span-2" data-filter-min-text="3" data-service-filter-input>
     <select name="priority" class="app-input" data-service-filter-input>
         <option value="">{{ ui_phrase('Priority') }}</option>
         @foreach (['low', 'normal', 'high'] as $priority)
-            <option value="{{ $priority }}" @selected(request('priority') === $priority)>{{ ui_phrase($priority) }}
-            </option>
+            <option value="{{ $priority }}" @selected(request('priority') === $priority)>{{ ui_phrase($priority) }}</option>
         @endforeach
     </select>
     <select name="per_page" class="app-input" data-service-filter-input>
@@ -18,9 +17,9 @@
             </option>
         @endforeach
     </select>
-    <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-3 filter-actions h-[42px]">
+    <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-1 filter-actions h-[42px]">
         <a href="{{ route('inquiries.index', ['tab' => $selectedTab]) }}"
-            class="btn-secondary h-[42px] rounded-[var(--app-radius-sm)] px-4"
+            class="btn-secondary h-[42px] w-full rounded-[var(--app-radius-sm)] px-4"
             data-service-filter-reset>{{ ui_phrase('Reset') }}</a>
     </div>
 </form>

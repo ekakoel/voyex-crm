@@ -234,6 +234,7 @@ class RoleController extends Controller
 
         if (in_array($role->name, ['Super Admin', 'Administrator'], true)) {
             $blockedLabel = $role->name === 'Super Admin' && ! $isSuperAdminActor ? 'This role' : $role->name;
+
             return redirect()
                 ->route('roles.index')
                 ->with('error', ui_phrase('The :role role cannot be deleted.', ['role' => $blockedLabel]));
@@ -269,6 +270,7 @@ class RoleController extends Controller
                 if (in_array($permission->name, $systemPermissionNames, true)) {
                     $systemPermissions[] = $permission->name;
                     $permissionLabels[$permission->name] = $this->friendlyPermissionLabel($permission->name);
+
                     continue;
                 }
                 $otherPermissions[] = $permission->name;
@@ -312,6 +314,7 @@ class RoleController extends Controller
     {
         $label = str_replace(['.', '_'], ' ', $name);
         $label = preg_replace('/\s+/', ' ', $label);
+
         return ucwords(trim($label));
     }
 

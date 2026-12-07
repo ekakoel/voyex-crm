@@ -26,8 +26,11 @@ use Illuminate\Validation\ValidationException;
 class QuotationValidationService
 {
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_PARTIAL = 'partial';
+
     public const STATUS_VALID = 'valid';
+
     public const STATUS_VALIDATED = 'validated';
 
     public function isValidationActor($user): bool
@@ -581,9 +584,10 @@ class QuotationValidationService
             ->pluck('name', 'id');
         $validators = $validatorRows->map(function ($row) use ($validatorNames): array {
             $validatorId = (int) ($row->validated_by ?? 0);
+
             return [
                 'id' => $validatorId,
-                'name' => (string) ($validatorNames[$validatorId] ?? ('User #' . $validatorId)),
+                'name' => (string) ($validatorNames[$validatorId] ?? ('User #'.$validatorId)),
                 'validated_items' => (int) ($row->validated_items ?? 0),
                 'last_validated_at' => $row->last_validated_at,
             ];
@@ -690,12 +694,6 @@ class QuotationValidationService
             : (string) ($oldHotelConfirmation ?? '');
         $hasHotelConfirmationChange = $item->isHotelService()
             && $newHotelConfirmation !== (string) ($oldHotelConfirmation ?? '');
-
-        if ($item->isHotelService() && $newIsValidated && $newHotelConfirmation === '') {
-            throw ValidationException::withMessages([
-                QuotationItem::META_HOTEL_CONFIRMATION_NUMBER => 'Hotel confirmation number is required to validate this hotel service.',
-            ]);
-        }
 
         if ($newIsValidated) {
             $this->assertItemCanBeValidated($newContractRate, $newMarkupType, $newMarkup);
@@ -1726,7 +1724,7 @@ class QuotationValidationService
     }
 
     /**
-     * @param array<int, mixed> $candidates
+     * @param  array<int, mixed>  $candidates
      */
     private function firstNonEmptyString(array $candidates): ?string
     {

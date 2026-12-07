@@ -30,4 +30,3 @@ class ItineraryIslandTransfer extends Model
         return $this->belongsTo(IslandTransfer::class);
     }
 }
-

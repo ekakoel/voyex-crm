@@ -40,4 +40,3 @@ class BookingWorkflowTest extends TestCase
         $this->assertNotContains('created', BookingWorkflow::lockedStatuses());
     }
 }
-

@@ -4,7 +4,6 @@ namespace Tests\Unit\Support;
 
 use App\Models\Inquiry;
 use App\Support\Concerns\ResolvesInquiryHandler;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -68,7 +67,8 @@ class ResolvesInquiryHandlerTest extends TestCase
             ],
         ]);
 
-        $helper = new class {
+        $helper = new class
+        {
             use ResolvesInquiryHandler;
 
             public function matchingIds(int $userId): array
@@ -114,7 +114,8 @@ class ResolvesInquiryHandlerTest extends TestCase
         $assignedInquiry = Inquiry::query()->findOrFail(12);
         $createdInquiry = Inquiry::query()->findOrFail(13);
 
-        $helper = new class {
+        $helper = new class
+        {
             use ResolvesInquiryHandler;
 
             public function handlerId(Inquiry $inquiry): int

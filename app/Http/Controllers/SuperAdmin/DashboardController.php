@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Airport;
 use App\Models\Activity;
 use App\Models\ActivityLog;
+use App\Models\Airport;
 use App\Models\Booking;
-use App\Models\Customer;
 use App\Models\Currency;
+use App\Models\Customer;
 use App\Models\Destination;
 use App\Models\FoodBeverage;
 use App\Models\Hotel;

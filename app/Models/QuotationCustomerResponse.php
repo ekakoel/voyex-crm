@@ -7,11 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 class QuotationCustomerResponse extends Model
 {
     public const STATUS_PENDING_DECISION = 'pending_decision';
+
     public const STATUS_NEED_MORE_INFORMATION = 'need_more_information';
+
     public const STATUS_REVISION_REQUESTED = 'revision_requested';
+
     public const STATUS_APPROVED = 'approved';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_REJECTED = 'rejected';
+
     public const STATUS_NO_RESPONSE_NOTE = 'no_response_note';
 
     protected $fillable = [

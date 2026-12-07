@@ -10,8 +10,7 @@ class QuotationItinerarySyncService
     public function __construct(
         private readonly ItineraryQuotationService $itineraryQuotationService,
         private readonly QuotationValidationService $quotationValidationService
-    ) {
-    }
+    ) {}
 
     public function syncLinkedQuotationFromItinerary(\App\Models\Itinerary $itinerary): bool
     {

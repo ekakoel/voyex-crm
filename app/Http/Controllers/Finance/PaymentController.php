@@ -9,15 +9,14 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
-use Throwable;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class PaymentController extends Controller
 {
     public function __construct(
         private readonly PaymentService $paymentService
-    ) {
-    }
+    ) {}
 
     public function index(Request $request)
     {

@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Schema;
 class QuotationStatusService
 {
     public const VALIDATION_PENDING = 'pending';
+
     public const VALIDATION_PARTIAL = 'partial';
+
     public const VALIDATION_VALIDATED = 'validated';
 
     public function syncStatus(Quotation $quotation): void

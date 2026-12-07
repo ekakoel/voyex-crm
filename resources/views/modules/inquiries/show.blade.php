@@ -27,6 +27,37 @@
             <span>{{ ui_phrase('Generate Quotation') }}</span>
         </a>
     @endif
+    @if (! $inquiry->isFinal())
+        @if ($inquiry->trashed() && auth()->user()?->can('restore', $inquiry))
+            <x-ui.confirm-action
+                :action="route('inquiries.toggle-status', $inquiry)"
+                method="PATCH"
+                :modal-name="'inquiry-show-restore-' . $inquiry->id"
+                :title="ui_phrase('Activate Inquiry')"
+                :message="ui_phrase('Are you sure you want to activate this inquiry?')"
+                :notice-message="__('confirm.notification_after_action')"
+                :confirm-label="ui_phrase('Activate')"
+                :trigger-label="ui_phrase('Activate')"
+                :trigger-icon="ui_phrase('fa-solid fa-rotate-right')"
+                :trigger-class="'btn-secondary'"
+                confirm-class="btn-primary-sm"
+            />
+        @elseif (! $inquiry->trashed() && auth()->user()?->can('delete', $inquiry))
+            <x-ui.confirm-action
+                :action="route('inquiries.toggle-status', $inquiry)"
+                method="PATCH"
+                :modal-name="'inquiry-show-toggle-' . $inquiry->id"
+                :title="ui_phrase('Deactivate Inquiry')"
+                :message="ui_phrase('Are you sure you want to deactivate this inquiry?')"
+                :notice-message="__('confirm.notification_after_action')"
+                :confirm-label="ui_phrase('Deactivate')"
+                :trigger-label="ui_phrase('Deactivate')"
+                :trigger-icon="ui_phrase('fa-solid fa-trash')"
+                :trigger-class="'btn-outline'"
+                confirm-class="btn-primary-sm"
+            />
+        @endif
+    @endif
     <a href="{{ route('inquiries.index') }}" class="btn-ghost" data-page-back-action>{{ ui_phrase('Back') }}</a>
 @endsection
 @section('content')
@@ -166,10 +197,36 @@
                         </div>
                         <div class="md:col-span-2">
                             <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Notes') }}:</dt>
-                            <dd class="mt-1 font-medium text-gray-800 dark:text-gray-100">{!! $inquiry->notes ?: '-' !!}</dd>
+                            <dd class="mt-1 whitespace-pre-line font-medium text-gray-800 dark:text-gray-100">{{ strip_tags($inquiry->notes) ?: '-' }}</dd>
                         </div>
                     </dl>
                 </div>
+
+                @if (! $inquiry->isFinal() && ! $inquiry->hasLinkedQuotation() && auth()->user()?->can('transitionStatus', $inquiry))
+                    @php
+                        $allowedTransitions = collect(\App\Models\Inquiry::STATUS_OPTIONS)
+                            ->filter(fn ($status) => \App\Support\Workflow\InquiryWorkflow::canTransition($inquiry->status, $status))
+                            ->values();
+                    @endphp
+                    @if ($allowedTransitions->isNotEmpty())
+                        <div class="app-card p-5 mt-4">
+                            <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Change Status') }}</h2>
+                            <form action="{{ route('inquiries.update-status', $inquiry) }}" method="POST" class="mt-4">
+                                @csrf
+                                @method('PATCH')
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <select name="status" class="app-input w-auto" required>
+                                        <option value="">{{ ui_phrase('Select new status') }}</option>
+                                        @foreach ($allowedTransitions as $status)
+                                            <option value="{{ $status }}">{{ ucwords(str_replace('_', ' ', $status)) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="btn-primary">{{ ui_phrase('Update Status') }}</button>
+                                </div>
+                            </form>
+                        </div>
+                    @endif
+                @endif
             </div>
         </div>
     </div>

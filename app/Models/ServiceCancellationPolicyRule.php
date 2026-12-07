@@ -28,4 +28,3 @@ class ServiceCancellationPolicyRule extends Model
         return $this->belongsTo(ServiceCancellationPolicy::class, 'policy_id');
     }
 }
-

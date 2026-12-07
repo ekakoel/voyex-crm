@@ -13,4 +13,3 @@ trait HasCancellationPolicy
             ->latest('id');
     }
 }
-

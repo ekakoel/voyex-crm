@@ -574,7 +574,7 @@ class QuotationFollowUpWorkflowTest extends TestCase
     private function quotation(array $overrides = []): Quotation
     {
         $defaults = [
-            'quotation_number' => 'QT-' . uniqid(),
+            'quotation_number' => 'QT-'.uniqid(),
             'inquiry_id' => 1,
             'created_by' => 1,
             'handled_by' => null,

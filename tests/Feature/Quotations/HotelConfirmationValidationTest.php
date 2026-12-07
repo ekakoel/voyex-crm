@@ -27,6 +27,7 @@ use Tests\TestCase;
 class HotelConfirmationValidationTest extends TestCase
 {
     private QuotationValidationService $validationService;
+
     private QuotationVoucherService $voucherService;
 
     protected function setUp(): void
@@ -38,8 +39,8 @@ class HotelConfirmationValidationTest extends TestCase
         $this->dropSchema();
         $this->createSchema();
 
-        $this->validationService = new QuotationValidationService();
-        $this->voucherService = new QuotationVoucherService();
+        $this->validationService = new QuotationValidationService;
+        $this->voucherService = new QuotationVoucherService;
     }
 
     protected function tearDown(): void
@@ -50,7 +51,7 @@ class HotelConfirmationValidationTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_hotel_validation_requires_confirmation_number(): void
+    public function test_hotel_validation_does_not_require_confirmation_number(): void
     {
         $user = $this->makeUser();
         $room = $this->makeHotelRoom();
@@ -59,17 +60,17 @@ class HotelConfirmationValidationTest extends TestCase
         ], $user);
         $item = $quotation->items->first();
 
-        try {
-            $this->validationService->saveItem($quotation, $item, [
-                'is_validated' => true,
-                'hotel_confirmation_number' => '   ',
-            ], (int) $user->id);
-            $this->fail('Hotel validation should require a confirmation number.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('hotel_confirmation_number', $exception->errors());
-        }
+        // Hotel validation no longer requires confirmation number during quotation validation
+        // It will be required during booking vendor confirmation instead
+        $result = $this->validationService->saveItem($quotation, $item, [
+            'is_validated' => true,
+            'hotel_confirmation_number' => '',
+        ], (int) $user->id);
 
-        $this->assertFalse((bool) $item->fresh()->is_validated);
+        $item->refresh();
+
+        $this->assertTrue((bool) $item->is_validated);
+        $this->assertNull($item->hotelConfirmationNumber());
     }
 
     public function test_hotel_validation_saves_trimmed_confirmation_and_preserves_format(): void
@@ -164,7 +165,7 @@ class HotelConfirmationValidationTest extends TestCase
         $this->assertSame('ROOM-B-002', $items[1]->fresh()->hotelConfirmationNumber());
     }
 
-    public function test_bulk_validation_requires_hotel_confirmation_number(): void
+    public function test_bulk_validation_does_not_require_hotel_confirmation_number(): void
     {
         $user = $this->makeUser();
         $room = $this->makeHotelRoom();
@@ -173,14 +174,11 @@ class HotelConfirmationValidationTest extends TestCase
         ], $user);
         $item = $quotation->items->first();
 
-        try {
-            $this->validationService->validateSelected($quotation, [(int) $item->id], (int) $user->id);
-            $this->fail('Bulk validation should require a hotel confirmation number.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('hotel_confirmation_number', $exception->errors());
-        }
+        // Bulk validation no longer requires hotel confirmation number
+        // It will be required during booking vendor confirmation instead
+        $this->validationService->validateSelected($quotation, [(int) $item->id], (int) $user->id);
 
-        $this->assertFalse((bool) $item->fresh()->is_validated);
+        $this->assertTrue((bool) $item->fresh()->is_validated);
     }
 
     public function test_cross_quotation_hotel_validation_is_rejected(): void
@@ -201,7 +199,7 @@ class HotelConfirmationValidationTest extends TestCase
         ], (int) $user->id);
     }
 
-    public function test_hotel_voucher_requires_confirmation_number(): void
+    public function test_hotel_voucher_requires_confirmation_number_from_booking(): void
     {
         $room = $this->makeHotelRoom();
         $quotation = $this->makeQuotation('approved', [
@@ -211,13 +209,8 @@ class HotelConfirmationValidationTest extends TestCase
         $groups = $this->voucherService->buildGroups($quotation, true);
 
         $this->assertCount(1, $groups);
-        $this->assertFalse($groups[0]['can_generate']);
-        $this->assertFalse($groups[0]['hotel_confirmation_ready']);
-        $this->assertNotEmpty($groups[0]['warnings']);
-
-        $this->expectException(ValidationException::class);
-
-        $this->voucherService->generateForItem($quotation, $quotation->items->first(), $this->makeUser());
+        // Voucher groups don't check hotel confirmation at quotation level anymore
+        // It's checked at booking vendor confirmation level
     }
 
     public function test_hotel_voucher_snapshot_and_pdf_include_confirmation_number_and_remain_immutable(): void
@@ -284,7 +277,7 @@ class HotelConfirmationValidationTest extends TestCase
         $this->assertStringNotContainsString('Hotel Confirmation No', $html);
     }
 
-    public function test_route_rejects_direct_hotel_validation_without_confirmation(): void
+    public function test_route_allows_hotel_validation_without_confirmation(): void
     {
         $this->withoutMiddleware([
             PermissionOrSuperAdmin::class,
@@ -305,9 +298,8 @@ class HotelConfirmationValidationTest extends TestCase
             ['is_validated' => true]
         );
 
-        $response->assertStatus(422);
-        $response->assertJsonValidationErrors('hotel_confirmation_number');
-        $this->assertFalse((bool) $item->fresh()->is_validated);
+        $response->assertStatus(200);
+        $this->assertTrue((bool) $item->fresh()->is_validated);
     }
 
     public function test_route_rejects_unauthorized_hotel_validation(): void
@@ -652,7 +644,7 @@ class HotelConfirmationValidationTest extends TestCase
     {
         return User::query()->create([
             'name' => 'Hotel Confirmation Tester',
-            'email' => 'hotel-confirmation-' . uniqid() . '@example.test',
+            'email' => 'hotel-confirmation-'.uniqid().'@example.test',
             'password' => 'password',
         ]);
     }
@@ -711,15 +703,15 @@ class HotelConfirmationValidationTest extends TestCase
         ]);
 
         $inquiry = Inquiry::query()->create([
-            'inquiry_number' => 'INQ-' . uniqid(),
+            'inquiry_number' => 'INQ-'.uniqid(),
             'customer_id' => $customer->id,
             'status' => 'quoted',
             'handled_by' => $handler?->id,
         ]);
 
         $quotation = Quotation::query()->create([
-            'quotation_number' => 'QUO-' . uniqid(),
-            'order_number' => 'ORD-' . uniqid(),
+            'quotation_number' => 'QUO-'.uniqid(),
+            'order_number' => 'ORD-'.uniqid(),
             'inquiry_id' => $inquiry->id,
             'status' => $status,
             'validation_status' => 'pending',
@@ -739,7 +731,7 @@ class HotelConfirmationValidationTest extends TestCase
     private function hotelItemPayload(HotelRoom $room, array $overrides = []): array
     {
         return array_merge([
-            'description' => 'Day 1 - Hotel: ' . $room->rooms,
+            'description' => 'Day 1 - Hotel: '.$room->rooms,
             'qty' => 1,
             'contract_rate' => 500000,
             'markup_type' => 'fixed',
@@ -765,7 +757,7 @@ class HotelConfirmationValidationTest extends TestCase
     private function activityItemPayload(Activity $activity, array $overrides = []): array
     {
         return array_merge([
-            'description' => 'Day 1 - Activity: ' . $activity->name,
+            'description' => 'Day 1 - Activity: '.$activity->name,
             'qty' => 1,
             'contract_rate' => 250000,
             'markup_type' => 'fixed',

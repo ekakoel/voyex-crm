@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\ActivityLog;
 use App\Models\Concerns\HasAudit;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
@@ -32,6 +31,7 @@ class Booking extends Model
     ];
 
     public const FINAL_STATUS = 'closed';
+
     protected $fillable = [
         'booking_number',
         'quotation_id',
@@ -41,6 +41,7 @@ class Booking extends Model
         'status',
         'itinerary_snapshot',
     ];
+
     protected $casts = [
         'travel_date' => 'date',
         'pax_adult' => 'integer',

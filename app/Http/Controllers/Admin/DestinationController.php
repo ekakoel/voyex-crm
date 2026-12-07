@@ -292,7 +292,7 @@ class DestinationController extends Controller
         $base = trim((string) $slug) !== '' ? trim((string) $slug) : $name;
         $normalized = \Illuminate\Support\Str::slug($base);
 
-        return $normalized !== '' ? $normalized : \Illuminate\Support\Str::slug($name . '-' . uniqid());
+        return $normalized !== '' ? $normalized : \Illuminate\Support\Str::slug($name.'-'.uniqid());
     }
 
     private function buildDestinationIndexRows($destinations, bool $canManageActivationActions): array
@@ -301,7 +301,7 @@ class DestinationController extends Controller
             $isActive = ! $destination->trashed();
             $city = trim((string) ($destination->city ?? ''));
             $province = trim((string) ($destination->province ?? ''));
-            $locationLabel = trim($city . ($city !== '' && $province !== '' ? ', ' : '') . $province);
+            $locationLabel = trim($city.($city !== '' && $province !== '' ? ', ' : '').$province);
 
             return [
                 'destination' => $destination,
@@ -310,17 +310,17 @@ class DestinationController extends Controller
                 'display_name' => $destination->province ?: $destination->name,
                 'location_label' => $locationLabel !== '' ? $locationLabel : '-',
                 'linked_summary' => implode(' | ', [
-                    ui_phrase('Vendors') . ': ' . (int) ($destination->vendors_count ?? 0),
-                    ui_phrase('Hotels') . ': ' . (int) ($destination->hotels_count ?? 0),
-                    ui_phrase('Attractions') . ': ' . (int) ($destination->tourist_attractions_count ?? 0),
-                    ui_phrase('Airports') . ': ' . (int) ($destination->airports_count ?? 0),
+                    ui_phrase('Vendors').': '.(int) ($destination->vendors_count ?? 0),
+                    ui_phrase('Hotels').': '.(int) ($destination->hotels_count ?? 0),
+                    ui_phrase('Attractions').': '.(int) ($destination->tourist_attractions_count ?? 0),
+                    ui_phrase('Airports').': '.(int) ($destination->airports_count ?? 0),
                 ]),
                 'show_url' => route('destinations.show', $destination),
                 'edit_url' => route('destinations.edit', $destination),
                 'toggle_url' => route('destinations.toggle-status', $destination->id),
                 'toggle_title' => $isActive
-                    ? ui_phrase('Deactivate') . ' ' . ui_phrase('Destination')
-                    : ui_phrase('Activate') . ' ' . ui_phrase('Destination'),
+                    ? ui_phrase('Deactivate').' '.ui_phrase('Destination')
+                    : ui_phrase('Activate').' '.ui_phrase('Destination'),
                 'toggle_message' => $isActive ? ui_phrase('confirm deactivate') : ui_phrase('confirm activate'),
                 'toggle_label' => $isActive ? ui_phrase('Deactivate') : ui_phrase('Activate'),
                 'toggle_icon' => $isActive ? 'fa-solid fa-toggle-off w-4' : 'fa-solid fa-toggle-on w-4',

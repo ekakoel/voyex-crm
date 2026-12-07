@@ -12,6 +12,7 @@ class StatusCatalog
     public static function default(string $module): ?string
     {
         $value = config("statuses.{$module}.default");
+
         return is_string($value) && $value !== '' ? $value : null;
     }
 
@@ -46,6 +47,7 @@ class StatusCatalog
     public static function isTerminal(string $module, ?string $status): bool
     {
         $terminal = (array) config("statuses.{$module}.terminal", []);
+
         return in_array(strtolower(trim((string) $status)), $terminal, true);
     }
 

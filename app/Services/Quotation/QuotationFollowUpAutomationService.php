@@ -6,20 +6,19 @@ use App\Models\Quotation;
 use App\Models\QuotationCustomerResponse;
 use App\Models\QuotationFollowUp;
 use App\Models\QuotationFollowUpNotification;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class QuotationFollowUpAutomationService
 {
     private const OPEN_AUTOMATION_STATUSES = ['sent', 'pending'];
+
     private const CLOSED_STATUSES = ['customer_approved', 'approved', 'booking_created', 'converted_to_booking', 'completed', 'cancelled', 'rejected', 'lost'];
 
     public function __construct(
         private readonly QuotationWorkflowService $workflowService,
         private readonly QuotationFollowUpNotificationService $notificationService
-    ) {
-    }
+    ) {}
 
     public function ensureInitialFollowUpNotification(Quotation $quotation): void
     {
@@ -53,7 +52,7 @@ class QuotationFollowUpAutomationService
         $nextFollowUpAt = now()->addDays(3);
         $revisionNumber = max(1, (int) ($quotation->revision_number ?? 1));
         $revisionLabel = $revisionNumber > 1
-            ? 'Quotation Revision ' . $revisionNumber
+            ? 'Quotation Revision '.$revisionNumber
             : 'Quotation';
 
         $exists = QuotationFollowUp::query()
@@ -70,7 +69,7 @@ class QuotationFollowUpAutomationService
             'handled_by' => $handledBy,
             'channel' => 'system',
             'follow_up_type' => 'quotation_sent',
-            'follow_up_note' => $revisionLabel . ' sent to customer. Waiting for response.',
+            'follow_up_note' => $revisionLabel.' sent to customer. Waiting for response.',
             'follow_up_at' => now(),
             'next_follow_up_at' => $nextFollowUpAt,
             'created_by' => $handledBy,
@@ -134,6 +133,7 @@ class QuotationFollowUpAutomationService
         if ($this->hasFollowedUpToday($quotation)) {
             if ((string) ($quotation->follow_up_status ?? '') !== 'followed_up') {
                 $this->safeQuotationUpdate($quotation, ['follow_up_status' => 'followed_up']);
+
                 return 1;
             }
 

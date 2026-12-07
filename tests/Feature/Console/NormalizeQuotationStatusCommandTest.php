@@ -73,7 +73,7 @@ class NormalizeQuotationStatusCommandTest extends TestCase
     private function insertQuotation(string $status): void
     {
         DB::table('quotations')->insert([
-            'quotation_number' => 'QT-' . uniqid(),
+            'quotation_number' => 'QT-'.uniqid(),
             'status' => $status,
             'created_at' => now(),
             'updated_at' => now(),

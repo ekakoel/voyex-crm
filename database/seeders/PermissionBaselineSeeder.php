@@ -15,4 +15,3 @@ class PermissionBaselineSeeder extends Seeder
         $this->call(RolePermissionSeeder::class);
     }
 }
-

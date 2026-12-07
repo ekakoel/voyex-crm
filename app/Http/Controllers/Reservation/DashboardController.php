@@ -10,10 +10,8 @@ use App\Models\Quotation;
 use App\Services\ModuleService;
 use App\Support\Concerns\ResolvesInquiryHandler;
 use App\Support\InquiryDeadlineReminder;
-use App\Support\SchemaInspector;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {

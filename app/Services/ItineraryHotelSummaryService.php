@@ -37,7 +37,7 @@ class ItineraryHotelSummaryService
                 $roomType = trim((string) ($point->endHotelRoom?->view ?? ''));
                 $roomLabel = $roomName;
                 if ($roomLabel !== '' && $roomType !== '') {
-                    $roomLabel .= ' (' . $roomType . ')';
+                    $roomLabel .= ' ('.$roomType.')';
                 }
 
                 $hotelRegion = $this->resolveHotelRegionLabel($hotel);
@@ -94,6 +94,7 @@ class ItineraryHotelSummaryService
             })
             ->sortBy(function (array $summary): int {
                 $days = $summary['day_numbers'] ?? [];
+
                 return (int) ($days[0] ?? 9999);
             })
             ->values();
@@ -148,19 +149,20 @@ class ItineraryHotelSummaryService
             $day = $dayNumbers[$i];
             if ($day === $end + 1) {
                 $end = $day;
+
                 continue;
             }
 
             $ranges[] = $start === $end
-                ? 'Day ' . $start
-                : 'Day ' . $start . '-' . $end;
+                ? 'Day '.$start
+                : 'Day '.$start.'-'.$end;
             $start = $day;
             $end = $day;
         }
 
         $ranges[] = $start === $end
-            ? 'Day ' . $start
-            : 'Day ' . $start . '-' . $end;
+            ? 'Day '.$start
+            : 'Day '.$start.'-'.$end;
 
         return implode(', ', $ranges);
     }

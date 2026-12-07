@@ -233,7 +233,7 @@
         </div>
 
         <x-ui.action-panel :title="ui_phrase('Finalize Actions')" :description="ui_phrase('Finalize reconciliation before generating final invoice.')">
-            @if (! $isLocked)
+            @if (! $isLocked && (string) ($booking->status ?? '') === 'service_completed')
                 <form method="POST" action="{{ route('bookings.reconciliation.finalize', $booking) }}">
                     @csrf
                     <button type="submit" class="btn-primary">{{ ui_phrase('Finalize Reconciliation') }}</button>

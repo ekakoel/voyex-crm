@@ -153,7 +153,7 @@
                                            {{ $isChildActive ? 'bg-gray-700 font-semibold is-active' : 'hover:bg-gray-700' }}"
                                     :class="sidebarCollapsed ? 'md:justify-center md:px-2' : ''"
                                     :title="sidebarCollapsed ? '{{ $itemTitle }}' : ''"
-                                    @click="openChildren = !openChildren">
+                                    @click="if (sidebarCollapsed) { sidebarCollapsed = false; openChildren = true } else { openChildren = !openChildren }">
                                 <span class="inline-flex h-5 w-5 items-center justify-center">
                                     <i class="fa-solid fa-{{ $icon }}"></i>
                                 </span>
@@ -261,6 +261,10 @@
                     $quotationFollowUpCount = (int) ($quotationFollowUpNotif['count'] ?? 0);
                     $inquiryDeadlineNotif = is_array($inquiryDeadlineReminderNotification ?? null) ? $inquiryDeadlineReminderNotification : ['visible' => false, 'count' => 0];
                     $inquiryDeadlineCount = (int) ($inquiryDeadlineNotif['count'] ?? 0);
+                    $inquiryAssignmentNotif = is_array($inquiryAssignmentNotification ?? null) ? $inquiryAssignmentNotification : ['visible' => false, 'count' => 0];
+                    $inquiryAssignmentCount = (int) ($inquiryAssignmentNotif['count'] ?? 0);
+                    $itineraryAssignmentNotif = is_array($itineraryAssignmentNotification ?? null) ? $itineraryAssignmentNotification : ['visible' => false, 'count' => 0];
+                    $itineraryAssignmentCount = (int) ($itineraryAssignmentNotif['count'] ?? 0);
                 @endphp
 
                 @if (($quotationFollowUpNotif['visible'] ?? false))
@@ -343,6 +347,88 @@
                         class="hidden"
                         data-inquiry-deadline-notifier="1"
                         data-endpoint="{{ route('inquiries.deadline-reminder-notifications.poll') }}"
+                        data-user-id="{{ auth()->id() }}"
+                    ></span>
+                @endif
+
+                @if (($inquiryAssignmentNotif['visible'] ?? false))
+                    <div
+                        class="relative"
+                        x-data="{ open: false, items: [] }"
+                        data-inquiry-assignment-wrapper="1"
+                    >
+                        <button
+                            type="button"
+                            class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-300 dark:hover:bg-indigo-900/30 {{ $inquiryAssignmentCount > 0 ? '' : 'hidden' }}"
+                            title="{{ ui_phrase('Inquiry Assignment Notifications') }}"
+                            aria-label="{{ ui_phrase('Inquiry Assignment Notifications') }}"
+                            data-inquiry-assignment-bell="1"
+                            x-on:click="open = ! open"
+                        >
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span class="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" data-inquiry-assignment-count="1">
+                                {{ $inquiryAssignmentCount > 99 ? '99+' : $inquiryAssignmentCount }}
+                            </span>
+                        </button>
+                        <div
+                            x-show="open"
+                            x-cloak
+                            x-on:click.outside="open = false"
+                            class="absolute right-0 z-20 mt-2 w-80 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900"
+                        >
+                            <div class="border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 dark:border-gray-800 dark:text-gray-200">
+                                {{ ui_phrase('Inquiry Assignment Notifications') }}
+                            </div>
+                            <div class="max-h-80 overflow-y-auto" data-inquiry-assignment-list="1">
+                                <div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Loading') }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <span
+                        class="hidden"
+                        data-inquiry-assignment-notifier="1"
+                        data-endpoint="{{ route('inquiries.assignment-notifications.poll') }}"
+                        data-user-id="{{ auth()->id() }}"
+                    ></span>
+                @endif
+
+                @if (($itineraryAssignmentNotif['visible'] ?? false))
+                    <div
+                        class="relative"
+                        x-data="{ open: false, items: [] }"
+                        data-itinerary-assignment-wrapper="1"
+                    >
+                        <button
+                            type="button"
+                            class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-green-300 bg-green-50 text-green-700 hover:bg-green-100 dark:border-green-700 dark:bg-green-900/20 dark:text-green-300 dark:hover:bg-green-900/30 {{ $itineraryAssignmentCount > 0 ? '' : 'hidden' }}"
+                            title="{{ ui_phrase('Itinerary Assignment Notifications') }}"
+                            aria-label="{{ ui_phrase('Itinerary Assignment Notifications') }}"
+                            data-itinerary-assignment-bell="1"
+                            x-on:click="open = ! open"
+                        >
+                            <i class="fa-solid fa-route"></i>
+                            <span class="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" data-itinerary-assignment-count="1">
+                                {{ $itineraryAssignmentCount > 99 ? '99+' : $itineraryAssignmentCount }}
+                            </span>
+                        </button>
+                        <div
+                            x-show="open"
+                            x-cloak
+                            x-on:click.outside="open = false"
+                            class="absolute right-0 z-20 mt-2 w-80 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900"
+                        >
+                            <div class="border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 dark:border-gray-800 dark:text-gray-200">
+                                {{ ui_phrase('Itinerary Assignment Notifications') }}
+                            </div>
+                            <div class="max-h-80 overflow-y-auto" data-itinerary-assignment-list="1">
+                                <div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Loading') }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <span
+                        class="hidden"
+                        data-itinerary-assignment-notifier="1"
+                        data-endpoint="{{ route('itineraries.assignment-notifications.poll') }}"
                         data-user-id="{{ auth()->id() }}"
                     ></span>
                 @endif
@@ -912,6 +998,8 @@
         initQuotationFollowUpNotifier();
         initEditorManualItemNotifier();
         initInquiryDeadlineNotifier();
+        initInquiryAssignmentNotifier();
+        initItineraryAssignmentNotifier();
 
         const observer = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
@@ -1503,6 +1591,283 @@
             window.clearInterval(window.__inquiryDeadlinePollIntervalId);
         }
         window.__inquiryDeadlinePollIntervalId = window.setInterval(poll, 20000);
+    }
+
+    function initInquiryAssignmentNotifier() {
+        const configNode = document.querySelector('[data-inquiry-assignment-notifier="1"]');
+        if (!configNode || configNode.dataset.bound === '1') {
+            return;
+        }
+        configNode.dataset.bound = '1';
+
+        const endpoint = configNode.getAttribute('data-endpoint');
+        const userId = configNode.getAttribute('data-user-id') || '0';
+        const bellNode = document.querySelector('[data-inquiry-assignment-bell="1"]');
+        const countNode = bellNode ? bellNode.querySelector('[data-inquiry-assignment-count="1"]') : null;
+        const listNode = document.querySelector('[data-inquiry-assignment-list="1"]');
+        const storageKey = `inquiry_assignment_latest_${userId}`;
+
+        if (!endpoint || !bellNode || !countNode || !listNode) {
+            return;
+        }
+
+        let bootstrapped = false;
+
+        const setBellCount = (count) => {
+            const safeCount = Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0;
+            if (safeCount > 0) {
+                bellNode.classList.remove('hidden');
+                countNode.textContent = safeCount > 99 ? '99+' : String(safeCount);
+            } else {
+                bellNode.classList.add('hidden');
+                countNode.textContent = '0';
+            }
+        };
+
+        const escapeHtml = (value) => String(value || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+
+        const renderItems = (items) => {
+            if (!Array.isArray(items) || items.length === 0) {
+                listNode.innerHTML = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No unread assignment notifications'))}</div>`;
+                return;
+            }
+
+            listNode.innerHTML = items.map((item) => {
+                const id = item.id || '';
+                const title = escapeHtml(item.title || '');
+                const inquiryNumber = escapeHtml(item.inquiry_number || '-');
+                const customer = escapeHtml(item.customer_name || '-');
+                const deadline = escapeHtml(item.deadline || '-');
+                const priority = escapeHtml(item.priority || '');
+                const url = item.url || '#';
+                const color = item.color || 'blue';
+                return `
+                    <a href="${url}" data-inquiry-assignment-read-id="${id}" class="block border-l-4 border-l-${color}-500 border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
+                        <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
+                            <i class="fa-solid fa-${item.icon || 'file-lines'}"></i>
+                            <span>${title}</span>
+                        </div>
+                        <div class="mt-1 text-gray-600 dark:text-gray-300">${inquiryNumber} - ${customer}</div>
+                        <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${deadline} (${priority})</div>
+                    </a>
+                `;
+            }).join('');
+
+            listNode.querySelectorAll('[data-inquiry-assignment-read-id]').forEach((node) => {
+                node.addEventListener('click', () => {
+                    markRead(node.getAttribute('data-inquiry-assignment-read-id'));
+                });
+            });
+        };
+
+        const markRead = async (id) => {
+            if (!id) return;
+            try {
+                await fetch(`{{ route('notifications.read') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ notification_id: id }),
+                    credentials: 'same-origin',
+                });
+            } catch (_) {
+                // Ignore read marker network error.
+            }
+        };
+
+        const poll = async () => {
+            if (document.hidden) {
+                return;
+            }
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                });
+                if (!response.ok) {
+                    return;
+                }
+                const payload = await response.json();
+                if (!payload || payload.enabled !== true) {
+                    setBellCount(0);
+                    renderItems([]);
+                    return;
+                }
+
+                setBellCount(Number(payload.count || 0));
+                renderItems(payload.notifications || []);
+
+                const latestId = payload.notifications && payload.notifications[0] && payload.notifications[0].id ? String(payload.notifications[0].id) : '';
+                const previousLatestId = sessionStorage.getItem(storageKey) || '';
+                if (!bootstrapped) {
+                    if (latestId) sessionStorage.setItem(storageKey, latestId);
+                    bootstrapped = true;
+                    return;
+                }
+                if (latestId && latestId !== previousLatestId) {
+                    sessionStorage.setItem(storageKey, latestId);
+                }
+            } catch (_) {
+                // Ignore polling network error.
+            }
+        };
+
+        poll();
+        if (window.__inquiryAssignmentPollIntervalId) {
+            window.clearInterval(window.__inquiryAssignmentPollIntervalId);
+        }
+        window.__inquiryAssignmentPollIntervalId = window.setInterval(poll, 20000);
+    }
+
+    function initItineraryAssignmentNotifier() {
+        const configNode = document.querySelector('[data-itinerary-assignment-notifier="1"]');
+        if (!configNode || configNode.dataset.bound === '1') {
+            return;
+        }
+        configNode.dataset.bound = '1';
+
+        const endpoint = configNode.getAttribute('data-endpoint');
+        const userId = configNode.getAttribute('data-user-id') || '0';
+        const bellNode = document.querySelector('[data-itinerary-assignment-bell="1"]');
+        const countNode = bellNode ? bellNode.querySelector('[data-itinerary-assignment-count="1"]') : null;
+        const listNode = document.querySelector('[data-itinerary-assignment-list="1"]');
+        const storageKey = `itinerary_assignment_latest_${userId}`;
+
+        if (!endpoint || !bellNode || !countNode || !listNode) {
+            return;
+        }
+
+        let bootstrapped = false;
+
+        const setBellCount = (count) => {
+            const safeCount = Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0;
+            if (safeCount > 0) {
+                bellNode.classList.remove('hidden');
+                countNode.textContent = safeCount > 99 ? '99+' : String(safeCount);
+            } else {
+                bellNode.classList.add('hidden');
+                countNode.textContent = '0';
+            }
+        };
+
+        const escapeHtml = (value) => String(value || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+
+        const renderItems = (items) => {
+            if (!Array.isArray(items) || items.length === 0) {
+                listNode.innerHTML = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No unread assignment notifications'))}</div>`;
+                return;
+            }
+
+            listNode.innerHTML = items.map((item) => {
+                const id = item.id || '';
+                const title = escapeHtml(item.title || '');
+                const itineraryTitle = escapeHtml(item.itinerary_title || '-');
+                const duration = escapeHtml(item.itinerary_duration || '-');
+                const destination = escapeHtml(item.destination || '-');
+                const url = item.url || '#';
+                const color = item.color || 'green';
+                return `
+                    <a href="${url}" data-itinerary-assignment-read-id="${id}" class="block border-l-4 border-l-${color}-500 border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
+                        <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
+                            <i class="fa-solid fa-${item.icon || 'route'}"></i>
+                            <span>${title}</span>
+                        </div>
+                        <div class="mt-1 text-gray-600 dark:text-gray-300">${itineraryTitle} (${duration})</div>
+                        <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${destination}</div>
+                    </a>
+                `;
+            }).join('');
+
+            listNode.querySelectorAll('[data-itinerary-assignment-read-id]').forEach((node) => {
+                node.addEventListener('click', () => {
+                    markRead(node.getAttribute('data-itinerary-assignment-read-id'));
+                });
+            });
+        };
+
+        const markRead = async (id) => {
+            if (!id) return;
+            try {
+                await fetch(`{{ route('notifications.read') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ notification_id: id }),
+                    credentials: 'same-origin',
+                });
+            } catch (_) {
+                // Ignore read marker network error.
+            }
+        };
+
+        const poll = async () => {
+            if (document.hidden) {
+                return;
+            }
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                });
+                if (!response.ok) {
+                    return;
+                }
+                const payload = await response.json();
+                if (!payload || payload.enabled !== true) {
+                    setBellCount(0);
+                    renderItems([]);
+                    return;
+                }
+
+                setBellCount(Number(payload.count || 0));
+                renderItems(payload.notifications || []);
+
+                const latestId = payload.notifications && payload.notifications[0] && payload.notifications[0].id ? String(payload.notifications[0].id) : '';
+                const previousLatestId = sessionStorage.getItem(storageKey) || '';
+                if (!bootstrapped) {
+                    if (latestId) sessionStorage.setItem(storageKey, latestId);
+                    bootstrapped = true;
+                    return;
+                }
+                if (latestId && latestId !== previousLatestId) {
+                    sessionStorage.setItem(storageKey, latestId);
+                }
+            } catch (_) {
+                // Ignore polling network error.
+            }
+        };
+
+        poll();
+        if (window.__itineraryAssignmentPollIntervalId) {
+            window.clearInterval(window.__itineraryAssignmentPollIntervalId);
+        }
+        window.__itineraryAssignmentPollIntervalId = window.setInterval(poll, 20000);
     }
 </script>
 <script>

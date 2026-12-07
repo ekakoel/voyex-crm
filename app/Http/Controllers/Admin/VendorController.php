@@ -20,6 +20,7 @@ class VendorController extends Controller
         Vendor::TYPE_FOOD_BEVERAGE,
         Vendor::TYPE_ACTIVITIES,
     ];
+
     public function index(Request $request)
     {
         $perPageOptions = [10, 25, 50, 100];
@@ -189,6 +190,7 @@ class VendorController extends Controller
         }
 
         $vendor->delete();
+
         return redirect()->route('vendors.index')->with('success', ui_phrase('Vendor deleted successfully.'));
     }
 
@@ -199,6 +201,7 @@ class VendorController extends Controller
         if ($vendor->trashed()) {
             $vendor->restore();
             $vendor->update(['is_active' => true]);
+
             return redirect()
                 ->route('vendors.index')
                 ->with('success', ui_phrase('Vendor activated successfully.'));
@@ -233,13 +236,14 @@ class VendorController extends Controller
             if (empty($validated['timezone']) && ! empty($destination->timezone)) {
                 $validated['timezone'] = (string) $destination->timezone;
             }
+
             return;
         }
     }
 
     private function filterPersistableColumns(array $payload): array
     {
-        $table = (new Vendor())->getTable();
+        $table = (new Vendor)->getTable();
         $columns = array_flip(Schema::getColumnListing($table));
 
         $filtered = [];
@@ -262,6 +266,7 @@ class VendorController extends Controller
             ->when($search !== '', function (Builder $query) use ($search) {
                 if (mb_strlen($search) < 3) {
                     $query->whereRaw('1 = 0');
+
                     return;
                 }
 
@@ -347,7 +352,7 @@ class VendorController extends Controller
 
     private function vendorTypeLikePattern(string $vendorType): string
     {
-        return '%"' . $vendorType . '"%';
+        return '%"'.$vendorType.'"%';
     }
 
     private function buildVendorIndexRows($vendors): array
@@ -398,8 +403,8 @@ class VendorController extends Controller
                     'service_badges' => $filteredServiceBadges,
                     'status_key' => $isActive ? 'active' : 'inactive',
                     'toggle_title' => $isActive
-                        ? ui_phrase('Deactivate') . ' ' . ui_phrase('Vendor')
-                        : ui_phrase('Activate') . ' ' . ui_phrase('Vendor'),
+                        ? ui_phrase('Deactivate').' '.ui_phrase('Vendor')
+                        : ui_phrase('Activate').' '.ui_phrase('Vendor'),
                     'toggle_message' => $isActive
                         ? ui_phrase('confirm deactivate')
                         : ui_phrase('confirm activate'),

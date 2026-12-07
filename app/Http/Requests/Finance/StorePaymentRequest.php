@@ -29,4 +29,3 @@ class StorePaymentRequest extends FormRequest
         ];
     }
 }
-

@@ -100,7 +100,7 @@ return new class extends Migration
         });
 
         if (Schema::hasTable('transports_legacy')) {
-            DB::statement("
+            DB::statement('
                 UPDATE transports tu
                 INNER JOIN transports_legacy tl ON tl.id = tu.transport_id
                 SET
@@ -134,7 +134,7 @@ return new class extends Migration
                         ELSE tu.is_active
                     END,
                     tu.deleted_at = tl.deleted_at
-            ");
+            ');
 
             $mapping = DB::table('transports')
                 ->selectRaw('transport_id as legacy_id, MIN(id) as new_id')
@@ -158,7 +158,7 @@ return new class extends Migration
         foreach ($rows as $row) {
             $rawCode = strtoupper(trim((string) ($row->code ?? '')));
             if ($rawCode === '' || isset($usedCodes[$rawCode])) {
-                $rawCode = 'TRN-UNIT-' . (int) $row->id;
+                $rawCode = 'TRN-UNIT-'.(int) $row->id;
             }
             $usedCodes[$rawCode] = true;
             DB::table('transports')->where('id', (int) $row->id)->update(['code' => $rawCode]);

@@ -2,29 +2,14 @@
 
 namespace App\Support\Workflow;
 
+use App\Enums\QuotationStatus;
+use App\Models\Inquiry;
+
 class InquiryWorkflow
 {
     public static function statuses(): array
     {
-        return [
-            'new_request',
-            'need_customer_data',
-            'registered',
-            'assigned',
-            'contacted',
-            'waiting_customer',
-            'qualified',
-            'unqualified',
-            'itinerary_in_progress',
-            'quotation_in_progress',
-            'quotation_sent',
-            'under_negotiation',
-            'accepted',
-            'converted_to_booking',
-            'lost',
-            'cancelled',
-            'expired',
-        ];
+        return Inquiry::STATUS_OPTIONS;
     }
 
     public static function editableStatuses(): array
@@ -34,7 +19,80 @@ class InquiryWorkflow
 
     public static function lockedStatuses(): array
     {
-        return ['converted_to_booking', 'lost', 'cancelled', 'expired', 'unqualified'];
+        return Inquiry::TERMINAL_STATUSES;
+    }
+
+    public static function isTerminal(?string $status): bool
+    {
+        return in_array((string) $status, self::lockedStatuses(), true);
+    }
+
+    public static function inquiryStatusFromQuotationStatus(?string $quotationStatus): ?string
+    {
+        $status = QuotationStatus::normalize((string) $quotationStatus);
+
+        return match ($status) {
+            QuotationStatus::Draft->value,
+            QuotationStatus::NeedValidation->value,
+            QuotationStatus::PendingValidation->value,
+            QuotationStatus::Validated->value,
+            QuotationStatus::ReadyToSend->value => 'quotation_in_progress',
+            QuotationStatus::Sent->value,
+            QuotationStatus::Pending->value => 'quotation_sent',
+            QuotationStatus::RevisionRequested->value,
+            QuotationStatus::UnderRevision->value,
+            QuotationStatus::NeedRevalidation->value,
+            QuotationStatus::PendingRevalidation->value => 'under_negotiation',
+            QuotationStatus::CustomerApproved->value,
+            QuotationStatus::Approved->value => 'accepted',
+            QuotationStatus::ConvertedToBooking->value,
+            QuotationStatus::BookingCreated->value,
+            QuotationStatus::BookingInProgress->value,
+            QuotationStatus::BookingIssue->value,
+            QuotationStatus::Invoiced->value,
+            QuotationStatus::WaitingPayment->value,
+            QuotationStatus::InOperation->value,
+            QuotationStatus::OperationAdjustment->value,
+            QuotationStatus::Finalized->value,
+            QuotationStatus::Completed->value => Inquiry::FINAL_STATUS,
+            QuotationStatus::Cancelled->value => 'cancelled',
+            QuotationStatus::Rejected->value,
+            QuotationStatus::Lost->value => 'lost',
+            default => null,
+        };
+    }
+
+    /**
+     * Resolve the furthest inquiry stage represented by the linked quotation statuses.
+     *
+     * @param  iterable<int, string>  $quotationStatuses
+     */
+    public static function inquiryStatusFromQuotationStatuses(iterable $quotationStatuses): ?string
+    {
+        $resolvedStatuses = [];
+
+        foreach ($quotationStatuses as $quotationStatus) {
+            $inquiryStatus = self::inquiryStatusFromQuotationStatus((string) $quotationStatus);
+            if ($inquiryStatus !== null) {
+                $resolvedStatuses[$inquiryStatus] = true;
+            }
+        }
+
+        foreach ([
+            Inquiry::FINAL_STATUS,
+            'accepted',
+            'under_negotiation',
+            'cancelled',
+            'lost',
+            'quotation_sent',
+            'quotation_in_progress',
+        ] as $status) {
+            if (isset($resolvedStatuses[$status])) {
+                return $status;
+            }
+        }
+
+        return null;
     }
 
     public static function canTransition(string $from, string $to): bool
@@ -44,7 +102,7 @@ class InquiryWorkflow
         }
 
         if ($from === $to) {
-            return true;
+            return false;
         }
 
         $map = [
@@ -93,4 +151,3 @@ class InquiryWorkflow
         return ucwords(str_replace('_', ' ', $value));
     }
 }
-

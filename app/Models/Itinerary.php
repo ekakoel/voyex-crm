@@ -3,9 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasAudit;
-use App\Models\ActivityLog;
-use App\Models\User;
-use App\Models\Destination;
+use App\Support\Workflow\QuotationStatusNormalizer;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -14,27 +12,44 @@ use Illuminate\Support\Facades\Schema;
 
 class Itinerary extends Model
 {
-    use SoftDeletes;
     use HasAudit;
     use LogsActivity;
+    use SoftDeletes;
 
-    public const STATUS_PENDING = 'draft';
-    public const STATUS_PROCESSED = 'quotation_generated';
-    public const STATUS_FINAL = 'converted_to_booking';
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_IN_REVIEW = 'in_review';
+
+    public const STATUS_APPROVED = 'approved';
+
+    public const STATUS_PUBLISHED = 'published';
+
+    public const STATUS_QUOTATION_GENERATED = 'quotation_generated';
+
+    public const STATUS_REVISED = 'revised';
+
+    public const STATUS_CONFIRMED = 'confirmed';
+
+    public const STATUS_CONVERTED = 'converted_to_booking';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const STATUS_ARCHIVED = 'archived';
 
     public const STATUS_OPTIONS = [
-        'draft',
-        'in_review',
-        'approved',
-        'quotation_generated',
-        'revised',
-        'confirmed',
-        'converted_to_booking',
-        'cancelled',
-        'archived',
+        self::STATUS_DRAFT,
+        self::STATUS_IN_REVIEW,
+        self::STATUS_APPROVED,
+        self::STATUS_PUBLISHED,
+        self::STATUS_QUOTATION_GENERATED,
+        self::STATUS_REVISED,
+        self::STATUS_CONFIRMED,
+        self::STATUS_CONVERTED,
+        self::STATUS_CANCELLED,
+        self::STATUS_ARCHIVED,
     ];
 
-    public const FINAL_STATUS = self::STATUS_FINAL;
+    public const FINAL_STATUS = self::STATUS_CONVERTED;
 
     protected $fillable = [
         'revision_of_id',
@@ -56,11 +71,13 @@ class Itinerary extends Model
         'term_conditions',
         'tour_highlights',
         'is_active',
+        'is_published',
         'status',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_published' => 'boolean',
         'revision_number' => 'integer',
     ];
 
@@ -79,16 +96,159 @@ class Itinerary extends Model
         return $this->status === self::FINAL_STATUS;
     }
 
+    public function isPublished(): bool
+    {
+        return (bool) $this->is_published;
+    }
+
+    public function canBePublished(): bool
+    {
+        return in_array($this->status, [self::STATUS_APPROVED, self::STATUS_QUOTATION_GENERATED], true);
+    }
+
+    public function publish(): bool
+    {
+        if (! $this->canBePublished()) {
+            return false;
+        }
+
+        $this->update([
+            'is_published' => true,
+            'status' => self::STATUS_PUBLISHED,
+        ]);
+
+        return true;
+    }
+
+    public function unpublish(): bool
+    {
+        if (! $this->isPublished()) {
+            return false;
+        }
+
+        $this->update([
+            'is_published' => false,
+            'status' => self::STATUS_APPROVED,
+        ]);
+
+        return true;
+    }
+
+    public static function canTransition(string $from, string $to): bool
+    {
+        if ($from === $to) {
+            return true;
+        }
+
+        $transitions = [
+            self::STATUS_DRAFT => [
+                self::STATUS_IN_REVIEW,
+                self::STATUS_CANCELLED,
+                self::STATUS_ARCHIVED,
+            ],
+            self::STATUS_IN_REVIEW => [
+                self::STATUS_APPROVED,
+                self::STATUS_DRAFT,
+                self::STATUS_CANCELLED,
+            ],
+            self::STATUS_APPROVED => [
+                self::STATUS_PUBLISHED,
+                self::STATUS_QUOTATION_GENERATED,
+                self::STATUS_IN_REVIEW,
+                self::STATUS_CANCELLED,
+            ],
+            self::STATUS_PUBLISHED => [
+                self::STATUS_QUOTATION_GENERATED,
+                self::STATUS_APPROVED,
+                self::STATUS_CONFIRMED,
+                self::STATUS_CANCELLED,
+            ],
+            self::STATUS_QUOTATION_GENERATED => [
+                self::STATUS_REVISED,
+                self::STATUS_PUBLISHED,
+                self::STATUS_CONFIRMED,
+                self::STATUS_CONVERTED,
+                self::STATUS_CANCELLED,
+            ],
+            self::STATUS_REVISED => [
+                self::STATUS_IN_REVIEW,
+                self::STATUS_QUOTATION_GENERATED,
+                self::STATUS_CANCELLED,
+            ],
+            self::STATUS_CONFIRMED => [
+                self::STATUS_CONVERTED,
+                self::STATUS_QUOTATION_GENERATED,
+                self::STATUS_CANCELLED,
+            ],
+            self::STATUS_CONVERTED => [
+                self::STATUS_ARCHIVED,
+            ],
+            self::STATUS_CANCELLED => [
+                self::STATUS_DRAFT,
+                self::STATUS_ARCHIVED,
+            ],
+            self::STATUS_ARCHIVED => [],
+        ];
+
+        return in_array($to, $transitions[$from] ?? [], true);
+    }
+
+    public function transitionTo(string $newStatus, ?User $user = null): bool
+    {
+        if (! self::canTransition($this->status, $newStatus)) {
+            return false;
+        }
+
+        $oldStatus = $this->status;
+        $this->update(['status' => $newStatus]);
+
+        if ($user) {
+            $this->logStatusTransition($oldStatus, $newStatus, $user);
+        }
+
+        return true;
+    }
+
+    protected function logStatusTransition(string $from, string $to, User $user): void
+    {
+        ActivityLog::query()->create([
+            'user_id' => $user->id,
+            'module' => 'Itinerary',
+            'action' => 'status_transition',
+            'subject_id' => $this->id,
+            'subject_type' => self::class,
+            'properties' => [
+                'from_status' => $from,
+                'to_status' => $to,
+                'action' => 'status_transition',
+            ],
+        ]);
+    }
+
     public function syncLifecycleStatus(): void
     {
         $this->loadMissing('quotations:id,itinerary_id,status');
 
-        $nextStatus = self::STATUS_PENDING;
+        $nextStatus = self::STATUS_DRAFT;
         if ($this->quotations->isNotEmpty()) {
+            $finalQuotationStatuses = [
+                'converted_to_booking',
+                'booking_in_progress',
+                'invoiced',
+                'waiting_payment',
+                'in_operation',
+                'operation_adjustment',
+                'finalized',
+                'completed',
+            ];
             $hasFinalQuotation = $this->quotations->contains(
-                fn (Quotation $quotation): bool => Quotation::normalizeStatus((string) ($quotation->status ?? '')) === Quotation::STATUS_COMPLETED
+                fn (Quotation $quotation): bool => in_array(
+                    QuotationStatusNormalizer::normalize((string) ($quotation->status ?? '')),
+                    $finalQuotationStatuses,
+                    true
+                )
             );
-            $nextStatus = $hasFinalQuotation ? self::STATUS_FINAL : self::STATUS_PROCESSED;
+            $nextStatus = $hasFinalQuotation ? self::STATUS_CONVERTED : self::STATUS_QUOTATION_GENERATED;
         }
 
         if ((string) ($this->status ?? '') === $nextStatus) {

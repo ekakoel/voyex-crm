@@ -5,4 +5,3 @@ return [
     'password' => '提供的密碼不正確。',
     'throttle' => '嘗試登入次數過多，請於 :seconds 秒後再試。',
 ];
-

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Concerns\ManagesServiceCancellationPolicy;
+use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
 use App\Models\Transport;
@@ -17,8 +17,8 @@ use Illuminate\Validation\ValidationException;
 
 class TransportController extends Controller
 {
-    use NormalizesDisplayCurrencyToIdr;
     use ManagesServiceCancellationPolicy;
+    use NormalizesDisplayCurrencyToIdr;
 
     public function index(Request $request)
     {
@@ -83,6 +83,7 @@ class TransportController extends Controller
             ->get(['id', 'name', 'city', 'province']);
 
         $cancellationPolicyRules = [];
+
         return view('modules.transports.create', compact('vendors', 'destinations', 'cancellationPolicyRules'));
     }
 
@@ -116,6 +117,7 @@ class TransportController extends Controller
             ->get(['id', 'name', 'city', 'province']);
 
         $cancellationPolicyRules = $this->resolveCancellationPolicyRules($transport);
+
         return view('modules.transports.edit', compact('transport', 'vendors', 'destinations', 'cancellationPolicyRules'));
     }
 
@@ -323,7 +325,7 @@ class TransportController extends Controller
                 'vendor_name' => $transport->vendor?->name ?: '-',
                 'transport_type_label' => ucfirst(str_replace('_', ' ', (string) $transport->transport_type)),
                 'unit_spec_label' => $transport->brand_model ?: '-',
-                'seat_capacity_label' => (int) ($transport->seat_capacity ?? 0) . ' seats',
+                'seat_capacity_label' => (int) ($transport->seat_capacity ?? 0).' seats',
                 'has_rates' => $transport->contract_rate !== null,
                 'markup_display' => $this->formatTransportMarkupDisplay(
                     (string) ($transport->markup_type ?? 'fixed'),
@@ -333,8 +335,8 @@ class TransportController extends Controller
                 'edit_url' => route('transports.edit', $transport),
                 'toggle_url' => route('transports.toggle-status', $transport->id),
                 'toggle_title' => $isActive
-                    ? ui_phrase('Deactivate') . ' ' . ui_phrase('Transport')
-                    : ui_phrase('Activate') . ' ' . ui_phrase('Transport'),
+                    ? ui_phrase('Deactivate').' '.ui_phrase('Transport')
+                    : ui_phrase('Activate').' '.ui_phrase('Transport'),
                 'toggle_message_desktop' => $isActive ? ui_phrase('confirm deactivate') : ui_phrase('confirm activate'),
                 'toggle_message_mobile' => $isActive ? ui_phrase('confirm deactivate mobile') : ui_phrase('confirm activate mobile'),
                 'toggle_label' => $isActive ? ui_phrase('Deactivate') : ui_phrase('Activate'),
@@ -350,7 +352,7 @@ class TransportController extends Controller
     private function formatTransportMarkupDisplay(string $markupType, float $markup): string
     {
         if ($markupType === 'percent') {
-            return rtrim(rtrim(number_format($markup, 2, '.', ''), '0'), '.') . '%';
+            return rtrim(rtrim(number_format($markup, 2, '.', ''), '0'), '.').'%';
         }
 
         return Currency::format($markup, 'IDR');

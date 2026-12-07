@@ -57,7 +57,8 @@ class QuotationVoucherPdfService
      */
     private function createVoucherObject(array $data): object
     {
-        $voucher = new class($data) {
+        $voucher = new class($data)
+        {
             public function __construct(private array $data) {}
 
             public function __get(string $name): mixed
@@ -78,20 +79,20 @@ class QuotationVoucherPdfService
     {
         $safeNumber = preg_replace('/[^A-Za-z0-9\-_]/', '-', (string) $voucher->voucher_number) ?: (string) $voucher->id;
 
-        return 'vouchers/quotations/' . (int) $voucher->quotation_id . '/' . $safeNumber . '.pdf';
+        return 'vouchers/quotations/'.(int) $voucher->quotation_id.'/'.$safeNumber.'.pdf';
     }
 
     public function buildPathFromData(string $voucherNumber, int $quotationId): string
     {
         $safeNumber = preg_replace('/[^A-Za-z0-9\-_]/', '-', $voucherNumber) ?: 'voucher';
 
-        return 'vouchers/quotations/' . $quotationId . '/' . $safeNumber . '.pdf';
+        return 'vouchers/quotations/'.$quotationId.'/'.$safeNumber.'.pdf';
     }
 
     public function downloadName(QuotationVoucher $voucher): string
     {
         $safeNumber = preg_replace('/[^A-Za-z0-9\-_]/', '-', (string) $voucher->voucher_number) ?: 'voucher';
 
-        return $safeNumber . '.pdf';
+        return $safeNumber.'.pdf';
     }
 }

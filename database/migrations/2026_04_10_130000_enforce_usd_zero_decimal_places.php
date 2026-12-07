@@ -22,4 +22,3 @@ return new class extends Migration
         // Keep USD decimal places at zero as system standard.
     }
 };
-

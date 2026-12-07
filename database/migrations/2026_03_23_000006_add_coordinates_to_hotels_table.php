@@ -9,10 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('hotels', function (Blueprint $table) {
-            if (!Schema::hasColumn('hotels', 'latitude')) {
+            if (! Schema::hasColumn('hotels', 'latitude')) {
                 $table->decimal('latitude', 10, 7)->nullable()->after('map');
             }
-            if (!Schema::hasColumn('hotels', 'longitude')) {
+            if (! Schema::hasColumn('hotels', 'longitude')) {
                 $table->decimal('longitude', 10, 7)->nullable()->after('latitude');
             }
         });

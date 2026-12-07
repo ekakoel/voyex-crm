@@ -37,6 +37,3 @@ class HotelPrice extends Model
         return $this->belongsTo(HotelRoom::class, 'rooms_id');
     }
 }
-
-
-

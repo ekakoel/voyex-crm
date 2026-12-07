@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Concerns\ManagesServiceCancellationPolicy;
+use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
 use App\Models\TouristAttraction;
@@ -19,8 +19,8 @@ use Illuminate\Validation\ValidationException;
 
 class TouristAttractionController extends Controller
 {
-    use NormalizesDisplayCurrencyToIdr;
     use ManagesServiceCancellationPolicy;
+    use NormalizesDisplayCurrencyToIdr;
 
     private const GALLERY_DIRECTORY = 'tourist-attractions';
 
@@ -147,7 +147,7 @@ class TouristAttractionController extends Controller
                 'invalid' => (int) $summary['invalid'],
             ]);
             if ($request->boolean('dry_run')) {
-                $message .= ' ' . ui_phrase('(dry run: no data saved)');
+                $message .= ' '.ui_phrase('(dry run: no data saved)');
             }
 
             return redirect()
@@ -156,7 +156,7 @@ class TouristAttractionController extends Controller
         } catch (\Throwable $exception) {
             return redirect()
                 ->route('tourist-attractions.index')
-                ->with('error', ui_phrase('Google Places import failed:') . ' ' . $exception->getMessage());
+                ->with('error', ui_phrase('Google Places import failed:').' '.$exception->getMessage());
         }
     }
 
@@ -168,6 +168,7 @@ class TouristAttractionController extends Controller
             ->get(['id', 'name', 'city', 'province']);
 
         $cancellationPolicyRules = [];
+
         return view('modules.tourist-attractions.create', compact('destinations', 'cancellationPolicyRules'));
     }
 
@@ -191,6 +192,7 @@ class TouristAttractionController extends Controller
             ->get(['id', 'name', 'city', 'province']);
 
         $cancellationPolicyRules = $this->resolveCancellationPolicyRules($touristAttraction);
+
         return view('modules.tourist-attractions.edit', compact('touristAttraction', 'destinations', 'cancellationPolicyRules'));
     }
 
@@ -293,7 +295,7 @@ class TouristAttractionController extends Controller
         $imageCandidates = array_values(array_unique(array_filter([
             $this->normalizeGalleryPath($imageRaw),
             $rawNormalized,
-            $rawNormalized !== '' ? (self::GALLERY_DIRECTORY . '/' . ltrim($rawNormalized, '/')) : '',
+            $rawNormalized !== '' ? (self::GALLERY_DIRECTORY.'/'.ltrim($rawNormalized, '/')) : '',
         ], fn ($value) => is_string($value) && trim($value) !== '')));
         $image = collect($imageCandidates)->first(fn ($candidate) => in_array($candidate, $gallery, true));
 
@@ -433,6 +435,7 @@ class TouristAttractionController extends Controller
             ImageThumbnailGenerator::generate('public', $normalizedSelectedPath, 360, 240);
             $stored[] = $normalizedSelectedPath;
         }
+
         return $stored;
     }
 
@@ -470,7 +473,7 @@ class TouristAttractionController extends Controller
                     $normalizedPath,
                     $baseNormalized,
                     $baseNormalized !== '' && ! str_contains($baseNormalized, '/')
-                        ? self::GALLERY_DIRECTORY . '/' . ltrim($baseNormalized, '/')
+                        ? self::GALLERY_DIRECTORY.'/'.ltrim($baseNormalized, '/')
                         : '',
                 ], fn ($value) => is_string($value) && trim($value) !== '')));
 
@@ -493,7 +496,7 @@ class TouristAttractionController extends Controller
             $normalized = ltrim(substr($normalized, 8), '/');
         }
 
-        if (str_starts_with($normalized, self::GALLERY_DIRECTORY . '/')) {
+        if (str_starts_with($normalized, self::GALLERY_DIRECTORY.'/')) {
             return $normalized;
         }
 
@@ -503,7 +506,7 @@ class TouristAttractionController extends Controller
 
         // Legacy compatibility: filename-only can be at root OR in tourist-attractions/.
         $storage = Storage::disk('public');
-        $prefixed = self::GALLERY_DIRECTORY . '/' . $normalized;
+        $prefixed = self::GALLERY_DIRECTORY.'/'.$normalized;
         if ($storage->exists($prefixed)) {
             return $prefixed;
         }

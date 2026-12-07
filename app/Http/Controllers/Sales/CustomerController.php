@@ -101,6 +101,7 @@ class CustomerController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 if (mb_strlen($search) < 3) {
                     $query->whereRaw('1 = 0');
+
                     return;
                 }
 
@@ -145,6 +146,7 @@ class CustomerController extends Controller
     public function create()
     {
         $countries = $this->countryOptions();
+
         return view('modules.customers.create', compact('countries'));
     }
 
@@ -174,6 +176,7 @@ class CustomerController extends Controller
     public function edit(Customer $customer)
     {
         $countries = $this->countryOptions();
+
         return view('modules.customers.edit', compact('customer', 'countries'));
     }
 
@@ -266,13 +269,13 @@ class CustomerController extends Controller
                 'country' => $customer->country ?: '-',
                 'company_name' => $customer->company_name ?: '-',
                 'customer_type_label' => $customerType !== ''
-                    ? ui_phrase('type ' . $customerType)
+                    ? ui_phrase('type '.$customerType)
                     : ui_phrase('unknown'),
                 'edit_url' => route('customers.edit', $customer),
                 'toggle_url' => route('customers.toggle-status', $customer->id),
                 'toggle_modal_title' => $isActive
-                    ? ui_phrase('Deactivate') . ' ' . ui_phrase('Customer')
-                    : ui_phrase('Activate') . ' ' . ui_phrase('Customer'),
+                    ? ui_phrase('Deactivate').' '.ui_phrase('Customer')
+                    : ui_phrase('Activate').' '.ui_phrase('Customer'),
                 'toggle_message' => $isActive ? ui_phrase('confirm deactivate') : ui_phrase('confirm activate'),
                 'toggle_label' => $isActive ? ui_phrase('Deactivate') : ui_phrase('Activate'),
                 'toggle_icon' => $isActive ? 'fa-solid fa-toggle-off w-4' : 'fa-solid fa-toggle-on w-4',
@@ -315,8 +318,8 @@ class CustomerController extends Controller
                             $normalizedType = (string) $type;
 
                             return ($normalizedType !== 'unknown'
-                                ? ui_phrase('type ' . $normalizedType)
-                                : ui_phrase('unknown')) . ': ' . $count;
+                                ? ui_phrase('type '.$normalizedType)
+                                : ui_phrase('unknown')).': '.$count;
                         })
                         ->implode(', '),
                 ],
@@ -332,6 +335,7 @@ class CustomerController extends Controller
     {
         $countries = config('countries', []);
         asort($countries);
+
         return $countries;
     }
 }

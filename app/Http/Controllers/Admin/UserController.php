@@ -25,8 +25,8 @@ class UserController extends Controller
                 return;
             }
             $q->where(function ($sub) use ($keyword) {
-                $sub->where('name', 'like', '%' . $keyword . '%')
-                    ->orWhere('email', 'like', '%' . $keyword . '%');
+                $sub->where('name', 'like', '%'.$keyword.'%')
+                    ->orWhere('email', 'like', '%'.$keyword.'%');
             });
         });
 

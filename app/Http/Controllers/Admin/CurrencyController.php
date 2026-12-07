@@ -7,8 +7,8 @@ use App\Models\Currency;
 use App\Support\Currency as CurrencySupport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class CurrencyController extends Controller
 {
@@ -251,8 +251,8 @@ class CurrencyController extends Controller
                 'edit_url' => route('currencies.edit', $currency),
                 'delete_url' => route('currencies.destroy', $currency),
                 'can_delete' => $canDelete,
-                'delete_modal_name_desktop' => 'currencies-index-delete-desktop-' . $currency->id,
-                'delete_modal_name_mobile' => 'currencies-index-delete-mobile-' . $currency->id,
+                'delete_modal_name_desktop' => 'currencies-index-delete-desktop-'.$currency->id,
+                'delete_modal_name_mobile' => 'currencies-index-delete-mobile-'.$currency->id,
             ];
         })->all();
     }
@@ -264,11 +264,11 @@ class CurrencyController extends Controller
                 'id' => (int) $currency->id,
                 'code' => (string) ($currency->code ?? '-'),
                 'name' => (string) ($currency->name ?? '-'),
-                'rate_input_name' => 'rates[' . $index . '][rate_to_idr]',
-                'rate_input_value' => old('rates.' . $index . '.rate_to_idr', $currency->rate_to_idr),
-                'decimal_input_name' => 'rates[' . $index . '][decimal_places]',
-                'decimal_input_value' => old('rates.' . $index . '.decimal_places', $currency->decimal_places),
-                'id_input_name' => 'rates[' . $index . '][id]',
+                'rate_input_name' => 'rates['.$index.'][rate_to_idr]',
+                'rate_input_value' => old('rates.'.$index.'.rate_to_idr', $currency->rate_to_idr),
+                'decimal_input_name' => 'rates['.$index.'][decimal_places]',
+                'decimal_input_value' => old('rates.'.$index.'.decimal_places', $currency->decimal_places),
+                'id_input_name' => 'rates['.$index.'][id]',
             ];
         })->all();
     }

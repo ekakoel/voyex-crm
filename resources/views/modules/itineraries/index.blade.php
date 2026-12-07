@@ -10,9 +10,15 @@
     <div class="space-y-5 module-page module-page--itineraries" data-service-filter-page data-page-spinner="off">
         <div class="module-grid-main min-w-0">
             <div data-service-filter-results>
+                <div class="grid grid-cols-2 gap-3 xl:grid-cols-4 mb-3">
+                    @foreach (collect($statsCards ?? [])->take(4) as $stat)
+                        <x-ui.metric-card :title="(string) ($stat['label'] ?? '-')" :value="(string) ($stat['value'] ?? 0)" />
+                    @endforeach
+                </div>
+
                 <div class="app-card p-4 mb-3">
                     <form method="GET" action="{{ route('itineraries.index') }}"
-                        class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" data-service-filter-form
+                        class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5" data-service-filter-form
                         data-filter-min-text="3" data-disable-submit-lock="1" data-page-spinner="off">
                         <input type="text" name="title" value="{{ request('title') }}"
                             placeholder="{{ ui_phrase('Search (min 3 characters)') }}"
@@ -25,6 +31,12 @@
                                     {{ $destination->name }}</option>
                             @endforeach
                         </select>
+                        <select name="status" class="app-input" data-service-filter-input>
+                            <option value="">{{ ui_phrase('All Statuses') }}</option>
+                            @foreach (\App\Models\Itinerary::STATUS_OPTIONS as $status)
+                                <option value="{{ $status }}" @selected((string) request('status') === $status)>{{ ucwords(str_replace('_', ' ', $status)) }}</option>
+                            @endforeach
+                        </select>
                         <input name="duration" type="number" min="1" value="{{ request('duration') }}"
                             placeholder="{{ ui_phrase('Duration (days)') }}" class="app-input"
                             data-service-filter-input data-filter-min-text="0">
@@ -35,13 +47,14 @@
                             @endforeach
                         </select>
                         <div
-                            class="flex items-center gap-2 sm:col-span-2 lg:col-span-4 filter-actions h-[42px]">
+                            class="flex items-center gap-2 sm:col-span-2 lg:col-span-1 filter-actions h-[42px]">
                             <a href="{{ route('itineraries.index') }}"
-                                class="btn-secondary h-[42px] rounded-[var(--app-radius-sm)] px-4"
+                                class="btn-secondary h-[42px] w-full rounded-[var(--app-radius-sm)] px-4"
                                 data-service-filter-reset>{{ ui_phrase('Reset') }}</a>
                         </div>
                     </form>
                 </div>
+
                 <div class="hidden md:block app-card overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
@@ -85,8 +98,7 @@
                                         <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                                             <div>{{ $row['duration_label'] }}</div>
                                             <div class="text-xs text-gray-500 dark:text-gray-400">
-                                                {{ $row['destination_label'] }}
-                                            </div>
+                                                {{ $row['destination_label'] }}</div>
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                                             @if ($row['quotation_count'] > 0)
@@ -157,6 +169,7 @@
                         </table>
                     </div>
                 </div>
+
                 <div class="md:hidden space-y-3">
                     @forelse ($itineraryRows as $row)
                         @php($itinerary = $row['itinerary'])
@@ -191,6 +204,7 @@
                             {{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Itineraries')]) }}</div>
                     @endforelse
                 </div>
+
                 <div class="mt-3">{{ $itineraries->links() }}</div>
             </div>
         </div>

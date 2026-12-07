@@ -20,7 +20,6 @@ class SaveQuotationValidationItemRequest extends FormRequest
             'markup_type' => ['nullable', Rule::in(['fixed', 'percent'])],
             'markup' => ['nullable', 'numeric', 'min:0'],
             'validation_notes' => ['nullable', 'string', 'max:2000'],
-            'hotel_confirmation_number' => ['nullable', 'string', 'max:255'],
             'is_validated' => ['nullable', 'boolean'],
             'items' => ['nullable', 'array'],
             'items.*.qty' => ['nullable', 'integer', 'min:1'],
@@ -28,7 +27,6 @@ class SaveQuotationValidationItemRequest extends FormRequest
             'items.*.markup_type' => ['nullable', Rule::in(['fixed', 'percent'])],
             'items.*.markup' => ['nullable', 'numeric', 'min:0'],
             'items.*.validation_notes' => ['nullable', 'string', 'max:2000'],
-            'items.*.hotel_confirmation_number' => ['nullable', 'string', 'max:255'],
             'items.*.is_validated' => ['nullable', 'boolean'],
         ];
     }

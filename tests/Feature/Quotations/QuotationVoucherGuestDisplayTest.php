@@ -35,7 +35,8 @@ class QuotationVoucherGuestDisplayTest extends TestCase
         Storage::fake('local');
 
         $this->mock(QuotationVoucherPdfService::class, function ($mock): void {
-            $mock->shouldReceive('generatePdf')->andReturn(new class {
+            $mock->shouldReceive('generatePdf')->andReturn(new class
+            {
                 public function setPaper(...$args)
                 {
                     return $this;
@@ -48,7 +49,7 @@ class QuotationVoucherGuestDisplayTest extends TestCase
             });
         });
 
-        $this->service = new QuotationVoucherService();
+        $this->service = new QuotationVoucherService;
     }
 
     protected function tearDown(): void
@@ -102,7 +103,7 @@ class QuotationVoucherGuestDisplayTest extends TestCase
         $html = $this->renderVoucher($voucher, $quotation);
 
         $this->assertStringContainsString(
-            '<span class="muted guest-names">' . e($expectedNames) . '</span>',
+            '<span class="muted guest-names">'.e($expectedNames).'</span>',
             $html
         );
     }
@@ -114,7 +115,7 @@ class QuotationVoucherGuestDisplayTest extends TestCase
             'guest_name' => 'Document Guest',
             'mandarin_name' => null,
             'id_number' => 'SECRET-PASSPORT-998877',
-            'id_document_path' => 'quotation-guests/' . $quotation->id . '/secret-passport.jpg',
+            'id_document_path' => 'quotation-guests/'.$quotation->id.'/secret-passport.jpg',
         ]);
 
         $voucher = $this->generateVoucher($quotation);

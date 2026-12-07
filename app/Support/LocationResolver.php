@@ -21,8 +21,6 @@ class LocationResolver
 
         $resolvedUrl = $this->resolveGoogleMapsRedirectUrl($url);
 
-
-
         // 1) Try extract coordinates from original and effective URLs.
         $coordinates = $this->extractCoordinatesFromGoogleMapsUrl($url)
             ?? ($resolvedUrl !== null ? $this->extractCoordinatesFromGoogleMapsUrl($resolvedUrl) : null);
@@ -40,9 +38,6 @@ class LocationResolver
                 // ignore logging failure
             }
         }
-
-
-
 
         // 2) Fallback: try extract coordinates from full URL fragment/path even if not matched earlier.
         if (! $coordinates) {
@@ -65,7 +60,6 @@ class LocationResolver
                 $coordinates = $this->normalizeCoordinates((float) $m[1], (float) $m[2]);
             }
         }
-
 
         if (! $coordinates) {
             return;
@@ -268,7 +262,6 @@ class LocationResolver
     }
 
     private function extractSearchQueryFromGoogleMapsUrl(string $url): ?string
-
     {
         $url = urldecode($url);
         $query = parse_url($url, PHP_URL_QUERY);
@@ -289,6 +282,7 @@ class LocationResolver
 
         if (preg_match('#/(?:maps/)?(?:place|search)/([^/@?]+)#', $path, $matches) === 1) {
             $place = trim(str_replace('+', ' ', urldecode($matches[1])));
+
             return $place !== '' ? $place : null;
         }
 
@@ -385,6 +379,7 @@ class LocationResolver
             }
 
             $timezone = trim((string) ($response->json('timezone') ?? ''));
+
             return $timezone !== '' ? $timezone : null;
         } catch (\Throwable $e) {
             return null;
@@ -403,6 +398,7 @@ class LocationResolver
 
         if ($overwrite) {
             $payload[$key] = $value;
+
             return;
         }
 
@@ -416,7 +412,7 @@ class LocationResolver
     private function generateDestinationCode(): string
     {
         do {
-            $code = 'DST-' . strtoupper(Str::random(6));
+            $code = 'DST-'.strtoupper(Str::random(6));
         } while (Destination::query()->where('code', $code)->exists());
 
         return $code;

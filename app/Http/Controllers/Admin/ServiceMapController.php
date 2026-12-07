@@ -103,7 +103,6 @@ class ServiceMapController extends Controller
                 });
         }
 
-
         if ($this->hasMapColumns('hotels')) {
             Hotel::query()
                 ->whereNotNull('latitude')

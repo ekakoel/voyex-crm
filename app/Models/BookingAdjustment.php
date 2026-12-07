@@ -147,20 +147,58 @@ class BookingAdjustment extends Model
         return $this->belongsTo(User::class, 'applied_by');
     }
 
-    public function isDraft(): bool { return (string) $this->status === 'draft'; }
-    public function isPendingApproval(): bool { return (string) $this->status === 'pending_approval'; }
-    public function isApproved(): bool { return (string) $this->status === 'approved'; }
-    public function isRejected(): bool { return (string) $this->status === 'rejected'; }
-    public function isApplied(): bool { return (string) $this->status === 'applied'; }
+    public function isDraft(): bool
+    {
+        return (string) $this->status === 'draft';
+    }
+
+    public function isPendingApproval(): bool
+    {
+        return (string) $this->status === 'pending_approval';
+    }
+
+    public function isApproved(): bool
+    {
+        return (string) $this->status === 'approved';
+    }
+
+    public function isRejected(): bool
+    {
+        return (string) $this->status === 'rejected';
+    }
+
+    public function isApplied(): bool
+    {
+        return (string) $this->status === 'applied';
+    }
 
     public function isFinancial(): bool
     {
         return in_array((string) $this->impact_type, ['charge', 'credit', 'refund'], true);
     }
 
-    public function canSubmit(): bool { return $this->isDraft(); }
-    public function canApprove(): bool { return $this->isPendingApproval(); }
-    public function canReject(): bool { return $this->isPendingApproval(); }
-    public function canApply(): bool { return $this->isApproved(); }
-    public function canCancel(): bool { return in_array((string) $this->status, ['draft', 'pending_approval', 'approved'], true); }
+    public function canSubmit(): bool
+    {
+        return $this->isDraft();
+    }
+
+    public function canApprove(): bool
+    {
+        return $this->isPendingApproval();
+    }
+
+    public function canReject(): bool
+    {
+        return $this->isPendingApproval();
+    }
+
+    public function canApply(): bool
+    {
+        return $this->isApproved();
+    }
+
+    public function canCancel(): bool
+    {
+        return in_array((string) $this->status, ['draft', 'pending_approval', 'approved'], true);
+    }
 }

@@ -34,7 +34,7 @@ class QuotationVoucherGenerationTest extends TestCase
         $this->dropVoucherSchema();
         $this->createVoucherSchema();
 
-        $this->service = new QuotationVoucherService();
+        $this->service = new QuotationVoucherService;
     }
 
     protected function tearDown(): void
@@ -215,7 +215,7 @@ class QuotationVoucherGenerationTest extends TestCase
         $voucher = $this->service->generateForItem($quotation, $quotation->items->first(), $this->makeUser());
         $path = app(QuotationVoucherPdfService::class)->ensurePdf($voucher);
 
-        $this->assertStringStartsWith('vouchers/quotations/' . $quotation->id . '/', $path);
+        $this->assertStringStartsWith('vouchers/quotations/'.$quotation->id.'/', $path);
         $this->assertTrue(Storage::disk('local')->exists($path));
         $this->assertNotSame($voucher->pdf_path, null);
         $this->assertSame($path, $voucher->fresh()->pdf_path);
@@ -252,9 +252,17 @@ class QuotationVoucherGenerationTest extends TestCase
             $mock->shouldReceive('generatePdf')
                 ->once()
                 ->andReturn(
-                    (new class {
-                        public function setPaper(...$args) { return $this; }
-                        public function output() { return ''; }
+                    (new class
+                    {
+                        public function setPaper(...$args)
+                        {
+                            return $this;
+                        }
+
+                        public function output()
+                        {
+                            return '';
+                        }
                     })
                 );
         });
@@ -613,7 +621,7 @@ class QuotationVoucherGenerationTest extends TestCase
     {
         return User::query()->create([
             'name' => 'Voucher Tester',
-            'email' => 'voucher-' . uniqid() . '@example.test',
+            'email' => 'voucher-'.uniqid().'@example.test',
             'password' => 'password',
         ]);
     }
@@ -627,7 +635,7 @@ class QuotationVoucherGenerationTest extends TestCase
             'province' => 'Bali',
             'contact_name' => 'Contact Person',
             'contact_phone' => '+62 812 0000 0000',
-            'contact_email' => strtolower(str_replace(' ', '.', $name)) . '@example.test',
+            'contact_email' => strtolower(str_replace(' ', '.', $name)).'@example.test',
         ]);
     }
 
@@ -664,14 +672,14 @@ class QuotationVoucherGenerationTest extends TestCase
         ]);
 
         $inquiry = Inquiry::query()->create([
-            'inquiry_number' => 'INQ-' . uniqid(),
+            'inquiry_number' => 'INQ-'.uniqid(),
             'customer_id' => $customer->id,
             'status' => 'quoted',
         ]);
 
         $quotation = Quotation::query()->create([
-            'quotation_number' => 'QUO-' . uniqid(),
-            'order_number' => 'ORD-' . uniqid(),
+            'quotation_number' => 'QUO-'.uniqid(),
+            'order_number' => 'ORD-'.uniqid(),
             'inquiry_id' => $inquiry->id,
             'status' => $status,
             'service_date' => '2026-12-10',
@@ -693,7 +701,7 @@ class QuotationVoucherGenerationTest extends TestCase
             'qty' => 1,
             'day_number' => $day,
             'sort_order' => 1,
-            'service_date' => '2026-12-' . str_pad((string) (9 + $day), 2, '0', STR_PAD_LEFT),
+            'service_date' => '2026-12-'.str_pad((string) (9 + $day), 2, '0', STR_PAD_LEFT),
             'serviceable_type' => $serviceable::class,
             'serviceable_id' => $serviceable->id,
             'serviceable_meta' => ['pax_type' => 'adult'],

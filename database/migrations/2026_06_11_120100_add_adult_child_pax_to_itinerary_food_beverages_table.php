@@ -22,12 +22,12 @@ return new class extends Migration
             }
         });
 
-        DB::statement("
+        DB::statement('
             UPDATE itinerary_food_beverages
             SET
                 pax_adult = COALESCE(pax_adult, pax, 1),
                 pax_child = COALESCE(pax_child, 0)
-        ");
+        ');
     }
 
     public function down(): void

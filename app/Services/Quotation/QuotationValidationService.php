@@ -14,9 +14,13 @@ use Illuminate\Support\Facades\Schema;
 class QuotationValidationService
 {
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_PARTIAL = 'partial';
+
     public const STATUS_VALID = 'valid';
+
     public const STATUS_VALIDATED = 'validated';
+
     public const STATUS_NEEDS_REVALIDATION = 'needs_revalidation';
 
     public function calculateProgress(Quotation $quotation): array

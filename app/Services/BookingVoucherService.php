@@ -36,7 +36,7 @@ class BookingVoucherService
 
         $voucher = $bookingItem->voucher;
         if (! $voucher) {
-            $voucher = new BookingItemVoucher();
+            $voucher = new BookingItemVoucher;
             $voucher->booking_item_id = $bookingItem->id;
             $voucher->voucher_number = $this->generateVoucherNumber();
             $voucher->revision_number = 1;
@@ -140,7 +140,7 @@ class BookingVoucherService
             ]);
         }
 
-        if ($bookingItem->quotationItem && $bookingItem->quotationItem->isHotelService() && ! $bookingItem->quotationItem->hotelConfirmationNumber()) {
+        if ($bookingItem->quotationItem && $bookingItem->quotationItem->isHotelService() && ! $bookingItem->hotel_confirmation_number) {
             throw ValidationException::withMessages([
                 'booking_item_id' => ui_phrase('Hotel Confirmation Number is required before generating a voucher.'),
             ]);
@@ -227,7 +227,7 @@ class BookingVoucherService
         $customerAgentName = $this->resolveCustomerAgentName($bookingItem);
         $orderNumber = trim((string) ($quotation?->order_number ?? ''));
         $tourName = $customerAgentName !== '' && $orderNumber !== ''
-            ? trim($orderNumber . ' - ' . $customerAgentName)
+            ? trim($orderNumber.' - '.$customerAgentName)
             : null;
 
         return [
@@ -240,7 +240,7 @@ class BookingVoucherService
             'pickup_location' => null,
             'confirmation_code' => trim((string) ($latestLog?->confirmation_number ?? '')) !== ''
                 ? trim((string) $latestLog?->confirmation_number)
-                : strtoupper(substr(hash('sha1', (string) $bookingItem->id . '|' . (string) ($quotation?->order_number ?? '')), 0, 10)),
+                : strtoupper(substr(hash('sha1', (string) $bookingItem->id.'|'.(string) ($quotation?->order_number ?? '')), 0, 10)),
         ];
     }
 
@@ -248,13 +248,14 @@ class BookingVoucherService
     {
         $quotation = $bookingItem->booking?->quotation;
         $customerName = trim((string) ($quotation?->inquiry?->customer?->name ?? ''));
+
         return $customerName;
     }
 
     private function generateVoucherNumber(): string
     {
         do {
-            $number = 'VCH-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
+            $number = 'VCH-'.now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (BookingItemVoucher::query()->where('voucher_number', $number)->exists());
 
         return $number;
@@ -270,7 +271,7 @@ class BookingVoucherService
         $base = preg_replace('/-R\d+$/', '', $base) ?: $base;
         $revisionNumber = max(2, $revisionNumber);
         do {
-            $candidate = $base . '-R' . $revisionNumber;
+            $candidate = $base.'-R'.$revisionNumber;
             if (! BookingItemVoucher::query()->where('voucher_number', $candidate)->exists()) {
                 break;
             }

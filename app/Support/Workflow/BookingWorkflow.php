@@ -77,4 +77,3 @@ class BookingWorkflow
         return $palette[$status] ?? 'slate';
     }
 }
-

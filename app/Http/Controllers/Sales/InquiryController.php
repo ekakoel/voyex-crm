@@ -19,10 +19,7 @@ class InquiryController extends Controller
 {
     use HandlesActivityTimelineAjax;
 
-    public function __construct(
-        private readonly ActivityAuditLogger $activityAuditLogger
-    ) {
-    }
+    public function __construct(private readonly ActivityAuditLogger $activityAuditLogger) {}
 
     private const SOURCE_OPTIONS = [
         'phone',
@@ -61,7 +58,7 @@ class InquiryController extends Controller
                 'creator',
                 'handledBy:id,name',
                 'assignedTo:id,name',
-                'quotation' => function ($quotationQuery) {
+                'activeQuotation' => function ($quotationQuery) {
                     $quotationQuery
                         ->select([
                             'quotations.id',
@@ -118,14 +115,17 @@ class InquiryController extends Controller
 
         $baseFilteredQuery = clone $query;
 
+        // Build stats cards for KPI
+        $statsCards = $this->buildInquiryStatsCards(clone $baseFilteredQuery);
+
         $this->applyInquiryTabFilter($query, $selectedTab);
 
         $perPage = (int) request('per_page', 10);
         $perPage = $perPage > 0 && $perPage <= 100 ? $perPage : 10;
 
         $inquiries = $query
-            ->orderByRaw('deadline IS NULL, deadline ASC')
             ->orderByDesc('created_at')
+            ->orderByRaw('deadline IS NULL, deadline ASC')
             ->paginate($perPage)
             ->withQueryString();
 
@@ -149,8 +149,36 @@ class InquiryController extends Controller
             'tabCounts',
             'inquiryTabs',
             'inquiryRows',
-            'perPageOptions'
+            'perPageOptions',
+            'statsCards'
         ));
+    }
+
+    private function buildInquiryStatsCards(Builder $query): array
+    {
+        $total = (clone $query)->count();
+        $newCount = $this->countInquiryTab(clone $query, 'new');
+        $inProgressCount = $this->countInquiryTab(clone $query, 'in_progress');
+        $archivedCount = $this->countInquiryTab(clone $query, 'archived');
+
+        return [
+            [
+                'label' => ui_phrase('Total Inquiries'),
+                'value' => (string) $total,
+            ],
+            [
+                'label' => ui_phrase('New'),
+                'value' => (string) $newCount,
+            ],
+            [
+                'label' => ui_phrase('In Progress'),
+                'value' => (string) $inProgressCount,
+            ],
+            [
+                'label' => ui_phrase('Archived'),
+                'value' => (string) $archivedCount,
+            ],
+        ];
     }
 
     private function buildInquiryTabs(array $tabCounts, string $selectedTab, array $queryBase): array
@@ -180,9 +208,10 @@ class InquiryController extends Controller
         ];
     }
 
-    private function buildInquiryIndexRows($inquiries): array
+    private function buildInquiryIndexRows(\Illuminate\Pagination\LengthAwarePaginator $inquiries): array
     {
         $currentUserId = (int) (auth()->id() ?? 0);
+        /** @var \App\Models\User|null $user */
         $user = auth()->user();
         $canAccessQuotationModule = $user?->can('module.quotations.access') ?? false;
         $canCreateQuotation = $user?->can('module.quotations.create') ?? false;
@@ -196,7 +225,7 @@ class InquiryController extends Controller
             $firstItem
         ): array {
             $handlerIdForActions = (int) ($inquiry->handled_by ?? ($inquiry->assigned_to ?? 0));
-            $linkedQuotation = $inquiry->quotation;
+            $linkedQuotation = $inquiry->activeQuotation;
             $hasLinkedQuotation = $linkedQuotation !== null;
             $canProcessInquiry = ! $inquiry->isFinal()
                 && ($handlerIdForActions <= 0 || $handlerIdForActions === $currentUserId);
@@ -204,11 +233,10 @@ class InquiryController extends Controller
             $quotationNumber = trim((string) ($linkedQuotation?->quotation_number ?? ''));
             $orderNumber = trim((string) ($linkedQuotation?->order_number ?? ''));
             $quotationSummary = $hasLinkedQuotation
-                ? ($quotationNumber !== '' ? $quotationNumber : '-') . ' | ' . ($orderNumber !== '' ? $orderNumber : '-')
+                ? ($quotationNumber !== '' ? $quotationNumber : '-').' | '.($orderNumber !== '' ? $orderNumber : '-')
                 : '-';
 
             $canOpenLinkedQuotation = $hasLinkedQuotation
-                && ! $linkedQuotation->trashed()
                 && Route::has('quotations.show')
                 && $canAccessQuotationModule;
 
@@ -248,17 +276,28 @@ class InquiryController extends Controller
     private function countInquiryTab(Builder $query, string $tab): int
     {
         $this->applyInquiryTabFilter($query, $tab);
+
         return (int) $query->count();
     }
 
     private function applyInquiryTabFilter(Builder $query, string $tab): void
     {
-        $archivedStatuses = ['expired', 'cancelled', 'lost', 'unqualified', Inquiry::FINAL_STATUS];
-        $inProgressStatuses = ['qualified', 'itinerary_in_progress', 'quotation_in_progress', 'quotation_sent', 'under_negotiation', 'accepted'];
-        $newStatuses = ['new_request', 'need_customer_data', 'registered', 'assigned', 'contacted', 'waiting_customer'];
+        // CRM Standard: Archived = Closed deals (won/lost/expired)
+        $archivedStatuses = ['converted_to_booking', 'lost', 'cancelled', 'expired', 'unqualified'];
+
+        // CRM Standard: In Progress = Already handled by sales, active pipeline
+        $inProgressStatuses = [
+            'assigned', 'contacted', 'waiting_customer', 'qualified',
+            'itinerary_in_progress', 'quotation_in_progress', 'quotation_sent',
+            'under_negotiation', 'accepted',
+        ];
+
+        // CRM Standard: New = Raw leads, no sales activity yet
+        $newStatuses = ['new_request', 'need_customer_data', 'registered'];
 
         if ($tab === 'archived') {
             $query->whereIn('status', $archivedStatuses);
+
             return;
         }
 
@@ -267,17 +306,19 @@ class InquiryController extends Controller
                 $subQuery
                     ->whereIn('status', $inProgressStatuses)
                     ->orWhereHas('itineraries')
-                    ->orWhereHas('quotation')
-                    ->orWhereHas('itineraries.quotations');
+                    ->orWhereHas('activeQuotation')
+                    ->orWhereHas('itineraries.quotation');
             });
-            $query->whereNotIn('status', ['expired', 'cancelled', 'lost', 'unqualified']);
+            $query->whereNotIn('status', ['expired', 'cancelled', 'lost', 'unqualified', 'converted_to_booking']);
+
             return;
         }
 
+        // New tab: only raw leads without any sales activity
         $query->whereIn('status', $newStatuses)
             ->whereDoesntHave('itineraries')
-            ->whereDoesntHave('quotation')
-            ->whereDoesntHave('itineraries.quotations');
+            ->whereDoesntHave('activeQuotation')
+            ->whereDoesntHave('itineraries.quotation');
     }
 
     /**
@@ -312,7 +353,7 @@ class InquiryController extends Controller
      */
     public function show(Request $request, Inquiry $inquiry)
     {
-        $inquiry->load(['customer', 'creator', 'handledBy:id,name', 'assignedTo:id,name', 'quotation:id,inquiry_id,status,deleted_at']);
+        $inquiry->load(['customer', 'creator', 'handledBy:id,name', 'assignedTo:id,name', 'activeQuotation:id,inquiry_id,status,deleted_at']);
         $itineraries = $inquiry->itineraries()
             ->with('destination:id,name')
             ->with(['dayPoints:id,itinerary_id,day_number,break_start_time,break_end_time'])
@@ -391,12 +432,68 @@ class InquiryController extends Controller
         ]);
     }
 
+    public function assignmentNotifications(Request $request)
+    {
+        $user = $request->user();
+        if (! $user) {
+            return response()->json([
+                'enabled' => false,
+                'count' => 0,
+                'latest' => null,
+            ], 401);
+        }
+
+        if (! $user->can('module.inquiries.access')) {
+            return response()->json([
+                'enabled' => false,
+                'count' => 0,
+                'latest' => null,
+            ]);
+        }
+
+        $notifications = \App\Models\Notification::query()
+            ->where('notifiable_id', (int) $user->id)
+            ->where('notifiable_type', get_class($user))
+            ->where('type', 'App\Notifications\InquiryAssignedNotification')
+            ->where('read_at', null)
+            ->latest('id')
+            ->limit(5)
+            ->get()
+            ->map(function ($notification) {
+                $data = $notification->data ?? [];
+
+                return [
+                    'id' => $notification->id,
+                    'type' => $data['type'] ?? '',
+                    'title' => $data['title'] ?? '',
+                    'message' => $data['message'] ?? '',
+                    'inquiry_id' => $data['inquiry_id'] ?? 0,
+                    'inquiry_number' => $data['inquiry_number'] ?? '',
+                    'customer_name' => $data['customer_name'] ?? '',
+                    'deadline' => $data['deadline'] ?? '',
+                    'status' => $data['status'] ?? '',
+                    'priority' => $data['priority'] ?? '',
+                    'action' => $data['action'] ?? '',
+                    'url' => $data['url'] ?? '',
+                    'icon' => $data['icon'] ?? '',
+                    'color' => $data['color'] ?? '',
+                    'created_at' => $notification->created_at?->toIso8601String(),
+                ];
+            });
+
+        return response()->json([
+            'enabled' => true,
+            'count' => $notifications->count(),
+            'notifications' => $notifications,
+        ]);
+    }
+
     /**
      * Show the form for editing the specified resource.
      */
     public function edit(Request $request, Inquiry $inquiry)
     {
-        $inquiry->loadMissing(['quotation:id,inquiry_id,status,deleted_at']);
+        $inquiry->loadMissing(['activeQuotation:id,inquiry_id,status,deleted_at']);
         if (! $this->canManageInquiry($inquiry, 'update')) {
             return $this->denyInquiryMutation($inquiry);
         }
@@ -431,7 +528,7 @@ class InquiryController extends Controller
      */
     public function update(Request $request, Inquiry $inquiry)
     {
-        $inquiry->loadMissing(['quotation:id,inquiry_id,status,deleted_at']);
+        $inquiry->loadMissing(['activeQuotation:id,inquiry_id,status,deleted_at']);
         if (! $this->canManageInquiry($inquiry, 'update')) {
             return $this->denyInquiryMutation($inquiry);
         }
@@ -448,6 +545,7 @@ class InquiryController extends Controller
         $validated = $this->validateInquiryPayload($request);
         $existingHandlerId = (int) ($inquiry->handled_by ?? $inquiry->assigned_to ?? 0);
         $validated = $this->normalizeInquiryAssignmentPayload($validated, $existingHandlerId);
+        $newHandlerId = (int) ($validated['assigned_to'] ?? $validated['handled_by'] ?? 0);
 
         $beforeAudit = $this->buildInquiryAuditSnapshot($inquiry);
         Inquiry::withoutActivityLogging(function () use ($inquiry, $validated): void {
@@ -455,6 +553,15 @@ class InquiryController extends Controller
         });
         $inquiry->refresh();
         $this->activityAuditLogger->logUpdated($inquiry, $beforeAudit, $this->buildInquiryAuditSnapshot($inquiry), 'Inquiry');
+
+        // Send assignment notification if handler changed
+        if ($newHandlerId > 0 && $newHandlerId !== $existingHandlerId) {
+            $handler = \App\Models\User::find($newHandlerId);
+            if ($handler) {
+                $action = $existingHandlerId > 0 ? 'reassigned' : 'assigned';
+                $handler->notify(new \App\Notifications\InquiryAssignedNotification($inquiry, $action));
+            }
+        }
 
         return redirect()
             ->route('inquiries.show', $inquiry)
@@ -478,9 +585,11 @@ class InquiryController extends Controller
             ->with('success', ui_phrase('Inquiry deactivated successfully.'));
     }
 
-    public function toggleStatus($inquiry)
+    public function toggleStatus(string|int $inquiry)
     {
-        abort_unless(auth()->user()?->canManageActivationActions(), 403);
+        /** @var \App\Models\User|null $user */
+        $user = auth()->user();
+        abort_unless($user?->canManageActivationActions(), 403);
         $inquiry = Inquiry::withTrashed()->findOrFail($inquiry);
         if ($inquiry->isFinal()) {
             return redirect()
@@ -503,9 +612,60 @@ class InquiryController extends Controller
             ->with('success', ui_phrase('Inquiry deactivated successfully.'));
     }
 
+    public function updateStatus(Request $request, Inquiry $inquiry)
+    {
+        /** @var \App\Models\User|null $user */
+        $user = auth()->user();
+        if (! $user?->can('transitionStatus', $inquiry)) {
+            return redirect()
+                ->route('inquiries.show', $inquiry)
+                ->with('error', ui_phrase('You do not have permission to change the status of this inquiry.'));
+        }
+        if ($inquiry->isFinal()) {
+            return redirect()
+                ->route('inquiries.show', $inquiry)
+                ->with('error', ui_phrase('Inquiry is final and status cannot be changed.'));
+        }
+        if ($inquiry->hasLinkedQuotation()) {
+            return redirect()
+                ->route('inquiries.show', $inquiry)
+                ->with('error', ui_phrase('Inquiry is locked by quotation and status cannot be changed.'));
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', Rule::in(Inquiry::STATUS_OPTIONS)],
+        ]);
+
+        $newStatus = (string) $validated['status'];
+        $currentStatus = (string) ($inquiry->status ?? '');
+
+        if ($currentStatus === $newStatus) {
+            return redirect()
+                ->route('inquiries.show', $inquiry)
+                ->with('info', ui_phrase('Status is already set to this value.'));
+        }
+
+        if (! \App\Support\Workflow\InquiryWorkflow::canTransition($currentStatus, $newStatus)) {
+            return redirect()
+                ->route('inquiries.show', $inquiry)
+                ->with('error', ui_phrase('Invalid status transition.'));
+        }
+
+        $beforeAudit = $this->buildInquiryAuditSnapshot($inquiry);
+        Inquiry::withoutActivityLogging(function () use ($inquiry, $newStatus): void {
+            $inquiry->update(['status' => $newStatus]);
+        });
+        $inquiry->refresh();
+        $this->activityAuditLogger->logUpdated($inquiry, $beforeAudit, $this->buildInquiryAuditSnapshot($inquiry), 'Inquiry');
+
+        return redirect()
+            ->route('inquiries.show', $inquiry)
+            ->with('success', ui_phrase('Inquiry status updated successfully.'));
+    }
 
     private function canManageInquiry(Inquiry $inquiry, string $ability = 'update'): bool
     {
+        /** @var \App\Models\User|null $user */
         $user = auth()->user();
         if (! $user) {
             return false;
@@ -519,7 +679,8 @@ class InquiryController extends Controller
 
     private function isInquiryLockedByQuotation(Inquiry $inquiry): bool
     {
-        $inquiry->loadMissing('quotation:id,inquiry_id,status,deleted_at');
+        $inquiry->loadMissing('activeQuotation:id,inquiry_id,status,deleted_at');
+
         return $inquiry->hasLinkedQuotation();
     }
 
@@ -583,12 +744,12 @@ class InquiryController extends Controller
         return $validated;
     }
 
-    private function pendingInquiryDeadlineReminderQuery($user): Builder
+    private function pendingInquiryDeadlineReminderQuery(\App\Models\User $user): Builder
     {
         return InquiryDeadlineReminder::queryForUser($user);
     }
 
-    private function handlerUsersQuery()
+    private function handlerUsersQuery(): Builder
     {
         return User::query()
             ->whereHas('roles', function (Builder $query): void {
@@ -597,7 +758,7 @@ class InquiryController extends Controller
             ->orderBy('name');
     }
 
-    private function assertAssignedToRole($assignedToId): void
+    private function assertAssignedToRole(?int $assignedToId): void
     {
         $id = (int) ($assignedToId ?? 0);
         if ($id <= 0) {
@@ -614,5 +775,4 @@ class InquiryController extends Controller
             ]);
         }
     }
-
 }

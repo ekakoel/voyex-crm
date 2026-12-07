@@ -12,8 +12,7 @@ class ServiceController extends Controller
 {
     public function __construct(
         private readonly ModuleService $moduleService
-    ) {
-    }
+    ) {}
 
     /**
      * Display a listing of services available in CRM.

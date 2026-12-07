@@ -2,24 +2,23 @@
 
 namespace App\Http\View;
 
-use App\Models\Inquiry;
-use App\Models\QuotationFollowUpNotification;
 use App\Models\ActivityLog;
+use App\Models\Notification as NotificationModel;
+use App\Models\QuotationFollowUpNotification;
 use App\Services\ModuleService;
 use App\Support\CompanySettingsCache;
 use App\Support\InquiryDeadlineReminder;
 use App\Support\SchemaInspector;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
-use Illuminate\Support\Facades\Auth;
 
 class SidebarComposer
 {
     /**
      * Bind data to the view.
      *
-     * @param  \Illuminate\View\View  $view
      * @return void
      */
     public function compose(View $view)
@@ -44,12 +43,12 @@ class SidebarComposer
         $view->with('quotationFollowUpNotification', $this->buildQuotationFollowUpNotification($user, $enabledModules));
         $view->with('editorManualItemNotification', $this->buildEditorManualItemNotification($user, $enabledModules));
         $view->with('inquiryDeadlineReminderNotification', $this->buildInquiryDeadlineReminderNotification($user, $enabledModules));
+        $view->with('inquiryAssignmentNotification', $this->buildInquiryAssignmentNotification($user, $enabledModules));
+        $view->with('itineraryAssignmentNotification', $this->buildItineraryAssignmentNotification($user, $enabledModules));
     }
 
     /**
      * Defines the entire sidebar menu structure.
-     *
-     * @return array
      */
     private function getMenuItems(): array
     {
@@ -61,7 +60,7 @@ class SidebarComposer
             [
                 'title' => 'Dashboard',
                 'route' => 'dashboard',
-                'icon'  => 'dashboard',
+                'icon' => 'dashboard',
                 'any_permissions' => [
                     'dashboard.administrator.view',
                     'dashboard.manager.view',
@@ -82,18 +81,18 @@ class SidebarComposer
             [
                 'title' => 'Customers',
                 'route' => '#',
-                'icon'  => 'chalkboard-user',
+                'icon' => 'chalkboard-user',
                 'children' => [
                     [
                         'title' => 'Agents',
                         'route' => 'customers.index',
-                        'icon'  => 'users',
+                        'icon' => 'users',
                         'module' => 'customer_management',
                     ],
                     [
                         'title' => 'Guests',
                         'route' => 'guests.index',
-                        'icon'  => 'user-group',
+                        'icon' => 'user-group',
                         'module' => 'customer_management',
                     ],
                 ],
@@ -101,37 +100,37 @@ class SidebarComposer
             [
                 'title' => 'Reservations',
                 'route' => '#',
-                'icon'  => 'cart-flatbed-suitcase',
+                'icon' => 'cart-flatbed-suitcase',
                 'children' => [
                     [
                         'title' => 'Inquiries',
                         'route' => 'inquiries.index',
-                        'icon'  => 'file-lines',
+                        'icon' => 'file-lines',
                         'module' => 'inquiries',
                     ],
                     [
                         'title' => 'Itineraries',
                         'route' => 'itineraries.index',
-                        'icon'  => 'route',
+                        'icon' => 'route',
                         'module' => 'itineraries',
                     ],
                     [
                         'title' => 'Quotations',
                         'route' => 'quotations.index',
-                        'icon'  => 'file-circle-plus',
+                        'icon' => 'file-circle-plus',
                         'module' => 'quotations',
                     ],
                     [
                         'title' => 'Bookings',
                         'route' => 'bookings.index',
-                        'icon'  => 'tags',
+                        'icon' => 'tags',
                         'module' => 'bookings',
                         'roles' => ['Administrator', 'Super Admin', 'Reservation', 'Manager'],
                     ],
                     [
                         'title' => 'Invoices',
                         'route' => 'invoices.index',
-                        'icon'  => 'file-invoice-dollar',
+                        'icon' => 'file-invoice-dollar',
                         'module' => 'invoices',
                         'roles' => ['Administrator', 'Super Admin', 'Finance', 'Director'],
                     ],
@@ -147,75 +146,75 @@ class SidebarComposer
             [
                 'title' => 'Airports',
                 'route' => 'airports.index',
-                'icon'  => 'plane-departure',
+                'icon' => 'plane-departure',
                 'module' => 'airports',
                 'roles' => ['Administrator', 'Super Admin', 'Reservation', 'Manager', 'Marketing', 'Editor'],
             ],
             [
                 'title' => 'Destinations',
                 'route' => 'destinations.index',
-                'icon'  => 'map-location-dot',
+                'icon' => 'map-location-dot',
                 'module' => 'destinations',
                 'roles' => ['Administrator', 'Super Admin', 'Reservation', 'Manager', 'Marketing', 'Editor'],
             ],
             [
                 'title' => 'Vendors / Providers',
                 'route' => 'vendors.index',
-                'icon'  => 'handshake',
+                'icon' => 'handshake',
                 'module' => 'vendor_management',
                 'roles' => ['Administrator', 'Super Admin', 'Reservation', 'Manager', 'Marketing', 'Editor'],
             ],
             [
                 'title' => 'Item Validation',
                 'route' => 'itineraries.manual-item-validation-queue',
-                'icon'  => 'clipboard-check',
+                'icon' => 'clipboard-check',
                 'module' => 'item_validation_queue',
                 'permission' => 'itineraries.manual_item_queue.view',
             ],
             [
                 'title' => 'Service Items',
                 'route' => '#',
-                'icon'  => 'briefcase',
+                'icon' => 'briefcase',
                 'children' => [
                     [
                         'title' => 'Activities',
                         'route' => 'activities.index',
-                        'icon'  => 'person-hiking',
+                        'icon' => 'person-hiking',
                         'module' => 'activities',
                         'roles' => ['Administrator', 'Super Admin', 'Reservation', 'Manager', 'Marketing', 'Editor'],
                     ],
                     [
                         'title' => 'Island Transfers',
                         'route' => 'island-transfers.index',
-                        'icon'  => 'ship',
+                        'icon' => 'ship',
                         'module' => 'island_transfers',
                         'roles' => ['Administrator', 'Super Admin', 'Reservation', 'Manager', 'Marketing', 'Editor'],
                     ],
                     [
                         'title' => 'F&B',
                         'route' => 'food-beverages.index',
-                        'icon'  => 'utensils',
+                        'icon' => 'utensils',
                         'module' => 'food_beverages',
                         'roles' => ['Administrator', 'Super Admin', 'Reservation', 'Manager', 'Marketing', 'Editor'],
                     ],
                     [
                         'title' => 'Hotels',
                         'route' => 'hotels.index',
-                        'icon'  => 'bed',
+                        'icon' => 'bed',
                         'module' => 'hotels',
                         'roles' => ['Administrator', 'Super Admin', 'Reservation', 'Manager', 'Marketing', 'Editor'],
                     ],
                     [
                         'title' => 'Transports',
                         'route' => 'transports.index',
-                        'icon'  => 'bus',
+                        'icon' => 'bus',
                         'module' => 'transports',
                         'roles' => ['Administrator', 'Super Admin', 'Reservation', 'Manager', 'Marketing', 'Editor'],
                     ],
                     [
                         'title' => 'Tourist Attractions',
                         'route' => 'tourist-attractions.index',
-                        'icon'  => 'landmark',
+                        'icon' => 'landmark',
                         'module' => 'tourist_attractions',
                     ],
                 ],
@@ -230,33 +229,33 @@ class SidebarComposer
             [
                 'title' => 'Company Settings',
                 'route' => 'company-settings.edit',
-                'icon'  => 'building',
+                'icon' => 'building',
                 'permission' => 'company_settings.manage',
             ],
             [
                 'title' => 'Currencies',
                 'route' => 'currencies.index',
-                'icon'  => 'coins',
+                'icon' => 'coins',
                 'module' => 'currencies',
                 'roles' => ['Administrator', 'Super Admin', 'Director'],
             ],
             [
                 'title' => 'System Admin',
                 'route' => '#',
-                'icon'  => 'shield-halved',
+                'icon' => 'shield-halved',
                 'roles' => ['Administrator', 'Super Admin'],
                 'children' => [
                     [
                         'title' => 'Modules',
                         'route' => 'services.index',
-                        'icon'  => 'cubes',
+                        'icon' => 'cubes',
                         'module' => 'service_manager',
                         'roles' => ['Administrator', 'Super Admin'],
                     ],
                     [
                         'title' => 'Service Map',
                         'route' => 'services.map',
-                        'icon'  => 'earth-asia',
+                        'icon' => 'earth-asia',
                         'module' => 'service_manager',
                         'permission' => 'services.map.view',
                         'roles' => ['Administrator', 'Super Admin'],
@@ -264,20 +263,20 @@ class SidebarComposer
                     [
                         'title' => 'Role & Permissions',
                         'route' => 'roles.index',
-                        'icon'  => 'user-shield',
+                        'icon' => 'user-shield',
                         'module' => 'role_manager',
                         'roles' => ['Administrator', 'Super Admin'],
                     ],
                     [
                         'title' => 'Access Matrix',
                         'route' => 'superadmin.access-matrix',
-                        'icon'  => 'table-cells',
+                        'icon' => 'table-cells',
                         'permission' => 'superadmin.access_matrix.view',
                     ],
                     [
                         'title' => 'User Manager',
                         'route' => 'users.index',
-                        'icon'  => 'user-gear',
+                        'icon' => 'user-gear',
                         'module' => 'user_manager',
                         'roles' => ['Administrator', 'Super Admin'],
                     ],
@@ -301,10 +300,12 @@ class SidebarComposer
         foreach ($items as $item) {
             if (($item['type'] ?? null) === 'separator') {
                 $accessible[] = $item;
+
                 continue;
             }
             if (($item['type'] ?? null) === 'label') {
                 $accessible[] = $item;
+
                 continue;
             }
 
@@ -341,7 +342,6 @@ class SidebarComposer
                 continue;
             }
 
-
             if (! empty($item['children']) && is_array($item['children'])) {
                 $item['children'] = $this->filterMenuItems($item['children'], $user, $enabledModules);
 
@@ -366,7 +366,7 @@ class SidebarComposer
      * Static role constraints are only enforced for menu items that are explicitly role-locked
      * or for standalone role-only entries with no permission/module signal.
      *
-     * @param array<string, mixed> $item
+     * @param  array<string, mixed>  $item
      */
     private function shouldEnforceRoleConstraint(array $item): bool
     {
@@ -421,6 +421,7 @@ class SidebarComposer
             $last = end($normalized);
             if (($last['type'] ?? null) === 'separator' || ($last['type'] ?? null) === 'label') {
                 array_pop($normalized);
+
                 continue;
             }
             break;
@@ -430,6 +431,7 @@ class SidebarComposer
             $first = $normalized[0];
             if (($first['type'] ?? null) === 'separator') {
                 array_shift($normalized);
+
                 continue;
             }
             break;
@@ -439,8 +441,8 @@ class SidebarComposer
     }
 
     /**
-     * @param mixed $user
-     * @param array<string, bool> $enabledModules
+     * @param  mixed  $user
+     * @param  array<string, bool>  $enabledModules
      * @return array{visible: bool, count: int}
      */
     private function buildInquiryDeadlineReminderNotification($user, array $enabledModules): array
@@ -485,8 +487,8 @@ class SidebarComposer
     }
 
     /**
-     * @param mixed $user
-     * @param array<string, bool> $enabledModules
+     * @param  mixed  $user
+     * @param  array<string, bool>  $enabledModules
      * @return array{visible: bool, count: int}
      */
     private function buildQuotationFollowUpNotification($user, array $enabledModules): array
@@ -526,10 +528,10 @@ class SidebarComposer
     private function cleanHtmlEntities(string $value): string
     {
         $value = trim($value);
-        
+
         // First, decode HTML entities once
         $cleaned = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        
+
         // Remove excessive ampersand encoding (common issue with &amp;amp;...)
         // Keep doing this while we find excessive encoding
         while (strpos($cleaned, '&amp;amp;') !== false || strpos($cleaned, '&#38;') !== false) {
@@ -540,13 +542,13 @@ class SidebarComposer
                 break;
             }
         }
-        
+
         return trim($cleaned);
     }
 
     /**
-     * @param mixed $user
-     * @param array<string, bool> $enabledModules
+     * @param  mixed  $user
+     * @param  array<string, bool>  $enabledModules
      * @return array{visible: bool, count: int}
      */
     private function buildEditorManualItemNotification($user, array $enabledModules): array
@@ -583,4 +585,85 @@ class SidebarComposer
         ];
     }
 
+    /**
+     * @param  mixed  $user
+     * @param  array<string, bool>  $enabledModules
+     * @return array{visible: bool, count: int}
+     */
+    private function buildInquiryAssignmentNotification($user, array $enabledModules): array
+    {
+        $empty = [
+            'visible' => false,
+            'count' => 0,
+        ];
+
+        if (! $user || ! SchemaInspector::hasTable('notifications')) {
+            return $empty;
+        }
+
+        if (! ($enabledModules['inquiries'] ?? false)) {
+            return $empty;
+        }
+
+        if (! $user->can('module.inquiries.access')) {
+            return $empty;
+        }
+
+        $count = Cache::remember(
+            "sidebar:inquiry_assignment_notification:{$user->id}",
+            now()->addSeconds(20),
+            fn (): int => (int) NotificationModel::query()
+                ->where('notifiable_id', (int) $user->id)
+                ->where('notifiable_type', get_class($user))
+                ->where('type', 'App\Notifications\InquiryAssignedNotification')
+                ->where('read_at', null)
+                ->count()
+        );
+
+        return [
+            'visible' => true,
+            'count' => max(0, (int) $count),
+        ];
+    }
+
+    /**
+     * @param  mixed  $user
+     * @param  array<string, bool>  $enabledModules
+     * @return array{visible: bool, count: int}
+     */
+    private function buildItineraryAssignmentNotification($user, array $enabledModules): array
+    {
+        $empty = [
+            'visible' => false,
+            'count' => 0,
+        ];
+
+        if (! $user || ! SchemaInspector::hasTable('notifications')) {
+            return $empty;
+        }
+
+        if (! ($enabledModules['itineraries'] ?? false)) {
+            return $empty;
+        }
+
+        if (! $user->can('module.itineraries.access')) {
+            return $empty;
+        }
+
+        $count = Cache::remember(
+            "sidebar:itinerary_assignment_notification:{$user->id}",
+            now()->addSeconds(20),
+            fn (): int => (int) NotificationModel::query()
+                ->where('notifiable_id', (int) $user->id)
+                ->where('notifiable_type', get_class($user))
+                ->where('type', 'App\Notifications\ItineraryAssignedNotification')
+                ->where('read_at', null)
+                ->count()
+        );
+
+        return [
+            'visible' => true,
+            'count' => max(0, (int) $count),
+        ];
+    }
 }

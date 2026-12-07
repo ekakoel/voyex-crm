@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Concerns\ManagesServiceCancellationPolicy;
+use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
 use App\Models\Hotel;
-use App\Models\HotelPrice;
-use App\Models\HotelRoom;
 use App\Models\RoomView;
 use App\Support\ImageThumbnailGenerator;
 use App\Support\LocationResolver;
@@ -21,8 +19,8 @@ use Illuminate\Validation\ValidationException;
 
 class HotelController extends Controller
 {
-    use NormalizesDisplayCurrencyToIdr;
     use ManagesServiceCancellationPolicy;
+    use NormalizesDisplayCurrencyToIdr;
 
     public function index(Request $request)
     {
@@ -254,6 +252,7 @@ class HotelController extends Controller
                     $room = $existingRooms->get($roomId);
                     $room->update($roomData);
                     $processedIds[] = $roomId;
+
                     continue;
                 }
 
@@ -355,7 +354,7 @@ class HotelController extends Controller
             $isActive = ! $hotel->trashed() && $rawStatus === 'active';
             $city = trim((string) ($hotel->city ?? ''));
             $province = trim((string) ($hotel->province ?? ''));
-            $locationLabel = trim($city . ($city !== '' && $province !== '' ? ', ' : '') . $province);
+            $locationLabel = trim($city.($city !== '' && $province !== '' ? ', ' : '').$province);
             $destinationLabel = trim((string) ($hotel->destination?->province ?? ($hotel->destination?->name ?? '-')));
 
             return [
@@ -373,11 +372,11 @@ class HotelController extends Controller
                 'edit_url' => route('hotels.edit', $hotel),
                 'toggle_url' => route('hotels.toggle-status', $hotel->id),
                 'can_manage_activation' => $canManageActivationActions,
-                'toggle_modal_name_desktop' => 'hotels-index-toggle-desktop-' . $hotel->id,
-                'toggle_modal_name_mobile' => 'hotels-index-toggle-mobile-' . $hotel->id,
+                'toggle_modal_name_desktop' => 'hotels-index-toggle-desktop-'.$hotel->id,
+                'toggle_modal_name_mobile' => 'hotels-index-toggle-mobile-'.$hotel->id,
                 'toggle_title' => $isActive
-                    ? ui_phrase('Deactivate') . ' ' . ui_phrase('Hotel')
-                    : ui_phrase('Activate') . ' ' . ui_phrase('Hotel'),
+                    ? ui_phrase('Deactivate').' '.ui_phrase('Hotel')
+                    : ui_phrase('Activate').' '.ui_phrase('Hotel'),
                 'toggle_message' => $isActive
                     ? ui_phrase('confirm deactivate')
                     : ui_phrase('confirm activate'),
@@ -569,7 +568,7 @@ class HotelController extends Controller
     private function generateHotelCode(): string
     {
         do {
-            $code = 'HTL-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
+            $code = 'HTL-'.now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (Hotel::query()->where('code', $code)->exists());
 
         return $code;
@@ -628,8 +627,8 @@ class HotelController extends Controller
         }
         if (! Str::startsWith($path, ['hotels/cover/', 'hotels/covers/'])) {
             if (! Str::contains($path, '/')) {
-                $coverCandidate = 'hotels/cover/' . $path;
-                $coversCandidate = 'hotels/covers/' . $path;
+                $coverCandidate = 'hotels/cover/'.$path;
+                $coversCandidate = 'hotels/covers/'.$path;
                 $path = Storage::disk('public')->exists($coverCandidate)
                     ? $coverCandidate
                     : (Storage::disk('public')->exists($coversCandidate) ? $coversCandidate : $coverCandidate);
@@ -681,6 +680,7 @@ class HotelController extends Controller
                 'status' => $roomStatus === 'inactive' ? 'inactive' : 'active',
             ];
         }
+
         return $payload;
     }
 
@@ -690,12 +690,14 @@ class HotelController extends Controller
         if ($uploaded) {
             $originalPath = $uploaded->store('hotels/rooms', 'public');
             $processedPath = ImageThumbnailGenerator::processAndGenerate('public', $originalPath, 3, 2, 360, 240) ?? $originalPath;
+
             return $processedPath;
         }
 
         $existing = trim((string) ($row['existing_cover'] ?? ''));
         if ($existing !== '') {
             $normalized = $this->normalizeRoomCoverPath($existing);
+
             return $normalized;
         }
 
@@ -765,7 +767,7 @@ class HotelController extends Controller
         }
         if (! Str::startsWith($path, 'hotels/rooms/')) {
             if (! Str::contains($path, '/')) {
-                $path = 'hotels/rooms/' . $path;
+                $path = 'hotels/rooms/'.$path;
             }
         }
 
@@ -788,7 +790,7 @@ class HotelController extends Controller
         $payload = [];
         foreach ($rows as $index => $row) {
             $roomsId = (int) ($row['rooms_id'] ?? 0);
-            if ($roomsId <= 0 || ($allowedRoomIds !== [] && !in_array($roomsId, $allowedRoomIds, true))) {
+            if ($roomsId <= 0 || ($allowedRoomIds !== [] && ! in_array($roomsId, $allowedRoomIds, true))) {
                 continue;
             }
 
@@ -822,6 +824,7 @@ class HotelController extends Controller
                 'author' => auth()->id(),
             ];
         }
+
         return $payload;
     }
 
@@ -855,5 +858,4 @@ class HotelController extends Controller
 
         return $base + $value;
     }
-
 }

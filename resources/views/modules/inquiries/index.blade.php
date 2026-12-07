@@ -9,21 +9,27 @@
 @section('content')
     <div class="space-y-6 module-page module-page--inquiries" data-service-filter-page data-page-spinner="off">
         <div class="module-grid-main" data-service-filter-results>
-            <div class="app-card p-3">
-                <div class="flex flex-wrap items-center gap-2">
-                    @foreach ($inquiryTabs as $tab)
-                        <a href="{{ $tab['url'] }}"
-                            class="{{ $tab['is_active'] ? 'bg-blue-800 text-white border-blue-900' : 'bg-white text-gray-700 border-gray-300 dark:bg-gray-900 dark:text-gray-400 dark:border-gray-600' }} inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:border-blue-800 dark:hover:text-white">
-                            <span>{{ $tab['label'] }}</span>
-                            <span
-                                class="{{ $tab['is_active'] ? 'bg-blue-800/40 text-white' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300' }} rounded-full px-2 py-0.5 text-[11px] font-semibold">{{ $tab['count'] }}</span>
-                        </a>
-                    @endforeach
-                </div>
+            <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                @foreach (collect($statsCards ?? [])->take(4) as $stat)
+                    <x-ui.metric-card :title="(string) ($stat['label'] ?? '-')" :value="(string) ($stat['value'] ?? 0)" />
+                @endforeach
             </div>
+
             <div class="app-card p-4">
                 @include('modules.inquiries.partials.index-filters')
             </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                @foreach ($inquiryTabs as $tab)
+                    <a href="{{ $tab['url'] }}"
+                        class="{{ $tab['is_active'] ? 'bg-blue-800 text-white border-blue-900' : 'bg-white text-gray-700 border-gray-300 dark:bg-gray-900 dark:text-gray-400 dark:border-gray-600' }} inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:border-blue-800 dark:hover:text-white">
+                        <span>{{ $tab['label'] }}</span>
+                        <span
+                            class="{{ $tab['is_active'] ? 'bg-blue-800/40 text-white' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300' }} rounded-full px-2 py-0.5 text-[11px] font-semibold">{{ $tab['count'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+
             <div class="hidden overflow-hidden md:block">
                 <div class="app-card overflow-x-auto">
                     <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
@@ -128,6 +134,37 @@
                                                     <span>{{ ui_phrase('Generate Quotation') }}</span>
                                                 </a>
                                             @endif
+                                            @if ($inquiry->trashed() && auth()->user()?->can('restore', $inquiry))
+                                                <div class="my-1 border-t border-gray-200 dark:border-gray-700"></div>
+                                                <x-ui.confirm-action
+                                                    :action="route('inquiries.toggle-status', $inquiry)"
+                                                    method="PATCH"
+                                                    :modal-name="'inquiries-index-restore-' . $inquiry->id"
+                                                    :title="ui_phrase('Activate Inquiry')"
+                                                    :message="ui_phrase('Are you sure you want to activate this inquiry?')"
+                                                    :notice-message="__('confirm.notification_after_action')"
+                                                    :confirm-label="ui_phrase('Activate')"
+                                                    :trigger-label="ui_phrase('Activate')"
+                                                    :trigger-icon="ui_phrase('fa-solid fa-rotate-right')"
+                                                    :trigger-class="'text-green-600 hover:text-green-700 dark:text-green-400'"
+                                                    confirm-class="btn-primary-sm"
+                                                />
+                                            @elseif (! $inquiry->trashed() && auth()->user()?->can('delete', $inquiry))
+                                                <div class="my-1 border-t border-gray-200 dark:border-gray-700"></div>
+                                                <x-ui.confirm-action
+                                                    :action="route('inquiries.toggle-status', $inquiry)"
+                                                    method="PATCH"
+                                                    :modal-name="'inquiries-index-toggle-' . $inquiry->id"
+                                                    :title="ui_phrase('Deactivate Inquiry')"
+                                                    :message="ui_phrase('Are you sure you want to deactivate this inquiry?')"
+                                                    :notice-message="__('confirm.notification_after_action')"
+                                                    :confirm-label="ui_phrase('Deactivate')"
+                                                    :trigger-label="ui_phrase('Deactivate')"
+                                                    :trigger-icon="ui_phrase('fa-solid fa-trash')"
+                                                    :trigger-class="'text-rose-600 hover:text-rose-700 dark:text-rose-400'"
+                                                    confirm-class="btn-primary-sm"
+                                                />
+                                            @endif
                                         </x-ui.table-action-dropdown>
                                     </td>
                                 </tr>
@@ -144,6 +181,7 @@
                     </table>
                 </div>
             </div>
+
             <div class="md:hidden space-y-3">
                 @forelse ($inquiryRows as $row)
                     @php($inquiry = $row['inquiry'])
@@ -175,6 +213,37 @@
                                         <i class="fa-solid fa-file-invoice-dollar w-4 text-gray-500 dark:text-gray-400"></i>
                                         <span>{{ ui_phrase('Generate Quotation') }}</span>
                                     </a>
+                                @endif
+                                @if ($inquiry->trashed() && auth()->user()?->can('restore', $inquiry))
+                                    <div class="my-1 border-t border-gray-200 dark:border-gray-700"></div>
+                                    <x-ui.confirm-action
+                                        :action="route('inquiries.toggle-status', $inquiry)"
+                                        method="PATCH"
+                                        :modal-name="'inquiries-index-restore-mobile-' . $inquiry->id"
+                                        :title="ui_phrase('Activate Inquiry')"
+                                        :message="ui_phrase('Are you sure you want to activate this inquiry?')"
+                                        :notice-message="__('confirm.notification_after_action')"
+                                        :confirm-label="ui_phrase('Activate')"
+                                        :trigger-label="ui_phrase('Activate')"
+                                        :trigger-icon="ui_phrase('fa-solid fa-rotate-right')"
+                                        :trigger-class="'text-green-600 hover:text-green-700 dark:text-green-400'"
+                                        confirm-class="btn-primary-sm"
+                                    />
+                                @elseif (! $inquiry->trashed() && auth()->user()?->can('delete', $inquiry))
+                                    <div class="my-1 border-t border-gray-200 dark:border-gray-700"></div>
+                                    <x-ui.confirm-action
+                                        :action="route('inquiries.toggle-status', $inquiry)"
+                                        method="PATCH"
+                                        :modal-name="'inquiries-index-toggle-mobile-' . $inquiry->id"
+                                        :title="ui_phrase('Deactivate Inquiry')"
+                                        :message="ui_phrase('Are you sure you want to deactivate this inquiry?')"
+                                        :notice-message="__('confirm.notification_after_action')"
+                                        :confirm-label="ui_phrase('Deactivate')"
+                                        :trigger-label="ui_phrase('Deactivate')"
+                                        :trigger-icon="ui_phrase('fa-solid fa-trash')"
+                                        :trigger-class="'text-rose-600 hover:text-rose-700 dark:text-rose-400'"
+                                        confirm-class="btn-primary-sm"
+                                    />
                                 @endif
                             </x-ui.table-action-dropdown>
                         </div>
@@ -221,7 +290,8 @@
                     <x-module-empty-state :title="ui_phrase('No :entity available.', ['entity' => ui_phrase('Inquiries')])" :message="ui_phrase('Try changing filter criteria or add a new inquiry.')" />
                 @endforelse
             </div>
+
+            <div>{{ $inquiries->links() }}</div>
         </div>
-        <div>{{ $inquiries->links() }}</div>
     </div>
 @endsection

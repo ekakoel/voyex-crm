@@ -18,4 +18,3 @@ trait NormalizesDisplayCurrencyToIdr
         return $amount * $displayToIdrRate;
     }
 }
-

@@ -7,11 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 class BookingItemVoucher extends Model
 {
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_GENERATED = 'generated';
+
     public const STATUS_SENT_TO_VENDOR = 'sent_to_vendor';
+
     public const STATUS_CONFIRMED_BY_VENDOR = 'confirmed_by_vendor';
+
     public const STATUS_REISSUED = 'reissued';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_USED = 'used';
 
     protected $fillable = [

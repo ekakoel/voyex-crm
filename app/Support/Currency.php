@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 class Currency
 {
     private const CACHE_KEY = 'currencies:all_meta:v1';
+
     private const CACHE_TTL_SECONDS = 300;
 
     public static function flushCache(): void
@@ -70,6 +71,7 @@ class Currency
     public static function convert(float $amount, string $from, ?string $to = null): float
     {
         $target = $to ?: static::current();
+
         return $amount * static::rate($from, $target);
     }
 
@@ -92,10 +94,10 @@ class Currency
         $decimals = 0;
 
         if ($target === 'USD') {
-            return trim((string) $symbol) . number_format($value, $decimals, '.', ',');
+            return trim((string) $symbol).number_format($value, $decimals, '.', ',');
         }
 
-        return $symbol . ' ' . number_format($value, $decimals, ',', '.');
+        return $symbol.' '.number_format($value, $decimals, ',', '.');
     }
 
     public static function activeOptions(): Collection

@@ -160,7 +160,7 @@ class CancellationPolicyService
             $room = HotelRoom::query()->with('hotel:id,name')->find($serviceableId);
             $hotelId = (int) ($room?->hotel?->id ?? 0);
             if ($hotelId > 0) {
-                $serviceableType = (new Hotel())->getMorphClass();
+                $serviceableType = (new Hotel)->getMorphClass();
                 $serviceableId = $hotelId;
             }
         }
@@ -168,4 +168,3 @@ class CancellationPolicyService
         return [$serviceableType, $serviceableId];
     }
 }
-

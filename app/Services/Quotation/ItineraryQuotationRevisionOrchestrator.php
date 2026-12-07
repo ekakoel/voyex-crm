@@ -17,8 +17,7 @@ class ItineraryQuotationRevisionOrchestrator
         private readonly ItineraryQuotationService $itineraryQuotationService,
         private readonly QuotationValidationService $quotationValidationService,
         private readonly QuotationWorkflowService $quotationWorkflowService
-    ) {
-    }
+    ) {}
 
     /**
      * Create a new itinerary revision from a quotation-linked itinerary.
@@ -109,6 +108,7 @@ class ItineraryQuotationRevisionOrchestrator
                         'itinerary_item_type' => $generated['itinerary_item_type'] ?? $matched->itinerary_item_type,
                     ]);
                     $matched->save();
+
                     continue;
                 }
 
@@ -238,6 +238,7 @@ class ItineraryQuotationRevisionOrchestrator
     private function signatureFromGeneratedItem(array $item): string
     {
         $meta = is_array($item['serviceable_meta'] ?? null) ? $item['serviceable_meta'] : [];
+
         return implode('|', [
             (string) ($item['serviceable_type'] ?? ''),
             (string) ($item['serviceable_id'] ?? ''),
@@ -252,6 +253,7 @@ class ItineraryQuotationRevisionOrchestrator
     private function signatureFromQuotationItem(QuotationItem $item): string
     {
         $meta = is_array($item->serviceable_meta ?? null) ? $item->serviceable_meta : [];
+
         return implode('|', [
             (string) ($item->serviceable_type ?? ''),
             (string) ($item->serviceable_id ?? ''),

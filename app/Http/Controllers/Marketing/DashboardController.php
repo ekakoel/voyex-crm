@@ -50,7 +50,7 @@ class DashboardController extends Controller
                 ->whereYear('bookings.travel_date', $now->year)
                 ->sum('quotations.final_amount')
             : 0;
-        
+
         // KPI: My Conversion Rate
         $kpis['conversion_rate'] = ($canBookings && $canInquiries && $totalInquiries > 0)
             ? round(($totalBookings / $totalInquiries) * 100, 1)

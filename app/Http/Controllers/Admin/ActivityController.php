@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Concerns\ManagesServiceCancellationPolicy;
+use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\ActivityType;
@@ -20,8 +20,8 @@ use Illuminate\Validation\ValidationException;
 
 class ActivityController extends Controller
 {
-    use NormalizesDisplayCurrencyToIdr;
     use ManagesServiceCancellationPolicy;
+    use NormalizesDisplayCurrencyToIdr;
 
     public function index(Request $request)
     {
@@ -117,6 +117,7 @@ class ActivityController extends Controller
             ->get(['id', 'name', 'is_active']);
 
         $cancellationPolicyRules = [];
+
         return view('modules.activities.create', compact('vendors', 'destinations', 'activityTypes', 'cancellationPolicyRules'));
     }
 
@@ -147,6 +148,7 @@ class ActivityController extends Controller
         }
 
         $cancellationPolicyRules = $this->resolveCancellationPolicyRules($activity);
+
         return view('modules.activities.edit', compact('activity', 'vendors', 'destinations', 'activityTypes', 'cancellationPolicyRules'));
     }
 
@@ -358,6 +360,7 @@ class ActivityController extends Controller
             ->when($search !== '', function ($query) use ($search): void {
                 if (mb_strlen($search) < 3) {
                     $query->whereRaw('1 = 0');
+
                     return;
                 }
 
@@ -395,7 +398,7 @@ class ActivityController extends Controller
                     'name' => (string) ($activity->name ?? '-'),
                     'vendor_name' => trim((string) ($activity->vendor?->name ?? '')) !== '' ? (string) $activity->vendor->name : '-',
                     'type_label' => $typeLabel !== '' ? $typeLabel : '-',
-                    'duration_label' => ((int) ($activity->duration_minutes ?? 0)) . ' min',
+                    'duration_label' => ((int) ($activity->duration_minutes ?? 0)).' min',
                     'is_active' => $isActive,
                     'status' => $isActive ? 'active' : 'inactive',
                     'needs_data_attention' => count($galleryImages) === 0 || ! $hasDestination || ! $hasActivityType,
@@ -494,6 +497,7 @@ class ActivityController extends Controller
                 $existing->is_active = true;
                 $existing->save();
             }
+
             return $existing;
         }
 
@@ -504,7 +508,7 @@ class ActivityController extends Controller
         $slug = $baseSlug;
         $counter = 2;
         while (ActivityType::query()->where('slug', $slug)->exists()) {
-            $slug = $baseSlug . '-' . $counter;
+            $slug = $baseSlug.'-'.$counter;
             $counter++;
         }
 
@@ -546,6 +550,7 @@ class ActivityController extends Controller
             $processedPath = ImageThumbnailGenerator::processAndGenerate('public', $originalPath, 3, 2, 360, 240) ?? $originalPath;
             $stored[] = $processedPath;
         }
+
         return $stored;
     }
 

@@ -50,4 +50,3 @@ class ServiceItemValidation extends Model
         return $this->belongsTo(User::class, 'validator_id');
     }
 }
-

@@ -28,4 +28,3 @@ return new class extends Migration
         DB::statement('ALTER TABLE transports MODIFY publish_rate DECIMAL(15,2) NULL');
     }
 };
-

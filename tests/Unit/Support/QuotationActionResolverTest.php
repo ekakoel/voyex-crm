@@ -361,7 +361,7 @@ class QuotationActionResolverTest extends TestCase
     private function quotation(array $attributes): Quotation
     {
         DB::table('quotations')->insert(array_merge([
-            'quotation_number' => 'QT-' . uniqid(),
+            'quotation_number' => 'QT-'.uniqid(),
             'status' => 'draft',
             'validation_status' => null,
             'approval_status' => null,

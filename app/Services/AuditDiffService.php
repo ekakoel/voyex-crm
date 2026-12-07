@@ -24,7 +24,7 @@ class AuditDiffService
     }
 
     /**
-     * @param array<int, array{field:string,label:string,from:mixed,to:mixed}> $changes
+     * @param  array<int, array{field:string,label:string,from:mixed,to:mixed}>  $changes
      */
     private function walk(array &$changes, mixed $before, mixed $after, string $path = ''): void
     {
@@ -34,6 +34,7 @@ class AuditDiffService
                 $nextPath = $path === '' ? (string) $key : "{$path}.{$key}";
                 $this->walk($changes, $before[$key] ?? null, $after[$key] ?? null, $nextPath);
             }
+
             return;
         }
 
@@ -43,6 +44,7 @@ class AuditDiffService
                 $nextPath = $path === '' ? (string) $i : "{$path}.{$i}";
                 $this->walk($changes, $before[$i] ?? null, $after[$i] ?? null, $nextPath);
             }
+
             return;
         }
 
@@ -84,6 +86,7 @@ class AuditDiffService
             if (method_exists($value, 'toArray')) {
                 return $this->normalizeValue($value->toArray());
             }
+
             return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
         if (is_array($value)) {
@@ -92,6 +95,7 @@ class AuditDiffService
             foreach ($value as $key => $item) {
                 $normalized[$isAssoc ? (string) $key : (int) $key] = $this->normalizeValue($item);
             }
+
             return $normalized;
         }
         if (is_float($value)) {
@@ -112,7 +116,8 @@ class AuditDiffService
         $label = [];
         foreach ($segments as $segment) {
             if (is_numeric($segment)) {
-                $label[] = '#' . ((int) $segment + 1);
+                $label[] = '#'.((int) $segment + 1);
+
                 continue;
             }
             $label[] = ucwords(str_replace('_', ' ', $segment));
@@ -121,4 +126,3 @@ class AuditDiffService
         return implode(' > ', $label);
     }
 }
-

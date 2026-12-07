@@ -1,42 +1,57 @@
-﻿<?php
+<?php
+
 $base = getcwd();
-$enPath = $base . '/lang/en/ui_core.php';
-$hantPath = $base . '/lang/zh_Hant/ui_core.php';
-$hansPath = $base . '/lang/zh_Hans/ui_core.php';
+$enPath = $base.'/lang/en/ui_core.php';
+$hantPath = $base.'/lang/zh_Hant/ui_core.php';
+$hansPath = $base.'/lang/zh_Hans/ui_core.php';
 $en = include $enPath;
 $hant = include $hantPath;
 $hans = include $hansPath;
 
-function isEnglishLike(string $v): bool {
+function isEnglishLike(string $v): bool
+{
     return preg_match('/[A-Za-z]/', $v) === 1;
 }
 
-function buildTermMap(array $locale): array {
+function buildTermMap(array $locale): array
+{
     $map = [];
     foreach ($locale as $k => $v) {
-        if (!is_string($v) || $v === '') continue;
-        if (isEnglishLike($v)) continue;
+        if (! is_string($v) || $v === '') {
+            continue;
+        }
+        if (isEnglishLike($v)) {
+            continue;
+        }
         $map[$k] = $v;
     }
+
     return $map;
 }
 
-function patchLocale(array $en, array $locale): array {
+function patchLocale(array $en, array $locale): array
+{
     $termMap = buildTermMap($locale);
     $patched = $locale;
     $changes = 0;
 
     foreach ($locale as $k => $v) {
-        if (!is_string($v) || $v === '' || !isEnglishLike($v)) continue;
+        if (! is_string($v) || $v === '' || ! isEnglishLike($v)) {
+            continue;
+        }
         $enVal = $en[$k] ?? null;
-        if (!is_string($enVal) || $enVal !== $v) continue;
+        if (! is_string($enVal) || $enVal !== $v) {
+            continue;
+        }
 
         $candidate = null;
 
         // common_xxx -> xxx
         if (strpos($k, 'common_') === 0) {
             $base = substr($k, 7);
-            if (isset($termMap[$base])) $candidate = $termMap[$base];
+            if (isset($termMap[$base])) {
+                $candidate = $termMap[$base];
+            }
         }
 
         // entities_xxx -> xxx/plural variants
@@ -44,7 +59,10 @@ function patchLocale(array $en, array $locale): array {
             $base = substr($k, 9);
             $variants = [$base, rtrim($base, 's')];
             foreach ($variants as $vk) {
-                if (isset($termMap[$vk])) { $candidate = $termMap[$vk]; break; }
+                if (isset($termMap[$vk])) {
+                    $candidate = $termMap[$vk];
+                    break;
+                }
             }
         }
 
@@ -53,7 +71,10 @@ function patchLocale(array $en, array $locale): array {
             $base = $m[1];
             $variants = [$base, rtrim($base, 's')];
             foreach ($variants as $vk) {
-                if (isset($termMap[$vk])) { $candidate = $termMap[$vk]; break; }
+                if (isset($termMap[$vk])) {
+                    $candidate = $termMap[$vk];
+                    break;
+                }
             }
         }
 
@@ -73,8 +94,12 @@ function patchLocale(array $en, array $locale): array {
                 'itinerary_map' => 'itinerary_map',
             ];
             $tk = $tailToKey[$tail] ?? null;
-            if ($tk && isset($termMap[$tk])) $candidate = $termMap[$tk];
-            if ($candidate === null && $tk && isset($termMap['common_' . $tk])) $candidate = $termMap['common_' . $tk];
+            if ($tk && isset($termMap[$tk])) {
+                $candidate = $termMap[$tk];
+            }
+            if ($candidate === null && $tk && isset($termMap['common_'.$tk])) {
+                $candidate = $termMap['common_'.$tk];
+            }
         }
 
         if ($candidate !== null && $candidate !== $v) {
@@ -86,25 +111,27 @@ function patchLocale(array $en, array $locale): array {
     return [$patched, $changes];
 }
 
-function exportArray(array $arr): string {
+function exportArray(array $arr): string
+{
     $out = "<?php\n\nreturn [\n";
     foreach ($arr as $k => $v) {
-        $ks = str_replace(["\\", "'"], ["\\\\", "\\'"], (string)$k);
+        $ks = str_replace(['\\', "'"], ['\\\\', "\\'"], (string) $k);
         if (is_string($v)) {
-            $vs = str_replace(["\\", "'"], ["\\\\", "\\'"], $v);
+            $vs = str_replace(['\\', "'"], ['\\\\', "\\'"], $v);
             $out .= "    '{$ks}' => '{$vs}',\n";
         } elseif (is_int($v) || is_float($v)) {
             $out .= "    '{$ks}' => {$v},\n";
         } elseif (is_bool($v)) {
-            $out .= "    '{$ks}' => " . ($v ? 'true' : 'false') . ",\n";
+            $out .= "    '{$ks}' => ".($v ? 'true' : 'false').",\n";
         } elseif ($v === null) {
             $out .= "    '{$ks}' => null,\n";
         } else {
-            $json = json_encode($v, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+            $json = json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             $out .= "    '{$ks}' => {$json},\n";
         }
     }
     $out .= "];\n";
+
     return $out;
 }
 

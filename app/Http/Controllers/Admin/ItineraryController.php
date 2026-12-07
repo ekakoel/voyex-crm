@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Concerns\HandlesActivityTimelineAjax;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
+use App\Models\ActivityLog;
 use App\Models\ActivityType;
 use App\Models\Airport;
-use App\Models\ActivityLog;
 use App\Models\Destination;
 use App\Models\FoodBeverage;
 use App\Models\Hotel;
@@ -18,17 +18,19 @@ use App\Models\Itinerary;
 use App\Models\Quotation;
 use App\Models\TouristAttraction;
 use App\Models\TransportUnit;
+use App\Models\Vendor;
 use App\Services\ActivityAuditLogger;
 use App\Services\ItineraryHotelSummaryService;
-use App\Services\QuotationItinerarySyncService;
 use App\Services\Quotation\ItineraryQuotationRevisionOrchestrator;
-use App\Models\Vendor;
+use App\Services\QuotationItinerarySyncService;
 use App\Support\ImageThumbnailGenerator;
+use App\Support\SchemaInspector;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -39,7 +41,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use App\Support\SchemaInspector;
 
 class ItineraryController extends Controller
 {
@@ -52,8 +53,7 @@ class ItineraryController extends Controller
         private readonly ItineraryHotelSummaryService $itineraryHotelSummaryService,
         private readonly QuotationItinerarySyncService $quotationItinerarySyncService,
         private readonly ItineraryQuotationRevisionOrchestrator $itineraryQuotationRevisionOrchestrator
-    ) {
-    }
+    ) {}
 
     public function index(Request $request)
     {
@@ -62,12 +62,14 @@ class ItineraryController extends Controller
             'title' => ['nullable', 'string', 'max:255'],
             'destination_id' => ['nullable', 'integer', 'min:1'],
             'duration' => ['nullable', 'integer', 'min:1', 'max:30'],
+            'status' => ['nullable', Rule::in(Itinerary::STATUS_OPTIONS)],
             'per_page' => ['nullable', Rule::in(array_map('strval', $perPageOptions))],
         ]);
 
         $titleKeyword = trim((string) ($validated['title'] ?? ''));
         $destinationId = (int) ($validated['destination_id'] ?? 0);
         $duration = (int) ($validated['duration'] ?? 0);
+        $statusFilter = (string) ($validated['status'] ?? '');
         $perPage = (int) ($validated['per_page'] ?? 10);
         $perPage = in_array($perPage, $perPageOptions, true) ? $perPage : 10;
 
@@ -107,6 +109,7 @@ class ItineraryController extends Controller
         $query->when($destinationId > 0, function ($q) use ($destinationId): void {
             if (Schema::hasColumn('itineraries', 'destination_id')) {
                 $q->where('destination_id', $destinationId);
+
                 return;
             }
 
@@ -121,9 +124,15 @@ class ItineraryController extends Controller
         $query->when($duration > 0, function ($q) use ($duration): void {
             $q->where('duration_days', $duration);
         });
+        $query->when($statusFilter !== '', function ($q) use ($statusFilter): void {
+            $q->where('status', $statusFilter);
+        });
+
+        // Build stats cards for KPI
+        $statsCards = $this->buildItineraryStatsCards(clone $query);
 
         $orderedQuery = $query
-            ->orderBy('itineraries.title')
+            ->orderByDesc('itineraries.updated_at')
             ->orderByDesc('itineraries.id');
 
         if ($titleKeyword !== '') {
@@ -143,6 +152,7 @@ class ItineraryController extends Controller
                 $filtered = $allCandidates
                     ->filter(function (Itinerary $itinerary) use ($titleKeyword): bool {
                         $titleText = $this->buildItineraryIndexTitleText($itinerary);
+
                         return stripos($titleText, $titleKeyword) !== false;
                     })
                     ->values();
@@ -175,7 +185,7 @@ class ItineraryController extends Controller
 
         $itineraryLogs = ActivityLog::query()
             ->with('user:id,name')
-            ->where('subject_type', (new Itinerary())->getMorphClass())
+            ->where('subject_type', (new Itinerary)->getMorphClass())
             ->latest('id')
             ->limit(10)
             ->get();
@@ -186,8 +196,57 @@ class ItineraryController extends Controller
             'destinations',
             'itineraryLogs',
             'itineraryRows',
-            'perPageOptions'
+            'perPageOptions',
+            'statsCards',
+            'statusFilter'
         ));
+    }
+
+    private function buildItineraryStatsCards(Builder $query): array
+    {
+        $total = (clone $query)->count();
+        $draftCount = (clone $query)->where('status', Itinerary::STATUS_DRAFT)->count();
+        $inReviewCount = (clone $query)->where('status', Itinerary::STATUS_IN_REVIEW)->count();
+        $approvedCount = (clone $query)->where('status', Itinerary::STATUS_APPROVED)->count();
+        $publishedCount = (clone $query)->where('status', Itinerary::STATUS_PUBLISHED)->count();
+        $quotationCount = (clone $query)->where('status', Itinerary::STATUS_QUOTATION_GENERATED)->count();
+        $convertedCount = (clone $query)->where('status', Itinerary::STATUS_CONVERTED)->count();
+        $archivedCount = (clone $query)->where('status', Itinerary::STATUS_ARCHIVED)->count();
+
+        return [
+            [
+                'label' => ui_phrase('Total Itineraries'),
+                'value' => (string) $total,
+            ],
+            [
+                'label' => ui_phrase('Draft'),
+                'value' => (string) $draftCount,
+            ],
+            [
+                'label' => ui_phrase('In Review'),
+                'value' => (string) $inReviewCount,
+            ],
+            [
+                'label' => ui_phrase('Approved'),
+                'value' => (string) $approvedCount,
+            ],
+            [
+                'label' => ui_phrase('Published'),
+                'value' => (string) $publishedCount,
+            ],
+            [
+                'label' => ui_phrase('Quotation Generated'),
+                'value' => (string) $quotationCount,
+            ],
+            [
+                'label' => ui_phrase('Converted'),
+                'value' => (string) $convertedCount,
+            ],
+            [
+                'label' => ui_phrase('Archived'),
+                'value' => (string) $archivedCount,
+            ],
+        ];
     }
 
     private function buildItineraryIndexTitleText(Itinerary $itinerary): string
@@ -207,6 +266,7 @@ class ItineraryController extends Controller
             if ($isSelfBooked) {
                 return trim((string) ($point->start_hotel_area ?? ''));
             }
+
             return trim((string) ($point->startHotel?->name ?? ''));
         };
 
@@ -225,6 +285,7 @@ class ItineraryController extends Controller
             if ($isSelfBooked) {
                 return trim((string) ($point->end_hotel_area ?? ''));
             }
+
             return trim((string) ($point->endHotel?->name ?? ''));
         };
 
@@ -265,8 +326,8 @@ class ItineraryController extends Controller
         $endPointLabel = $endPointLabel !== '' ? $endPointLabel : '-';
 
         return trim((string) ($itinerary->title ?? ''))
-            . ' | Start: ' . $startPointLabel
-            . ' - End: ' . $endPointLabel;
+            .' | Start: '.$startPointLabel
+            .' - End: '.$endPointLabel;
     }
 
     private function buildItineraryIndexRows($itineraries): array
@@ -283,8 +344,8 @@ class ItineraryController extends Controller
                 'row_number' => $firstItem + $index,
                 'title_with_highlight' => $this->buildItineraryIndexTitleText($itinerary),
                 'creator_display_name' => $itinerary->creator?->displayNameFor($currentUser, ui_phrase('system')) ?: '-',
-                'duration_label' => (int) ($itinerary->duration_days ?? 0) . 'D'
-                    . ((int) ($itinerary->duration_nights ?? 0) > 0 ? '/' . (int) $itinerary->duration_nights . 'N' : ''),
+                'duration_label' => (int) ($itinerary->duration_days ?? 0).'D'
+                    .((int) ($itinerary->duration_nights ?? 0) > 0 ? '/'.(int) $itinerary->duration_nights.'N' : ''),
                 'destination_label' => $itinerary->destination?->name ?? ($itinerary->destination ?? '-'),
                 'quotation_count' => $quotationCount,
                 'quotation_links' => $this->buildItineraryQuotationLinks($itinerary),
@@ -316,7 +377,7 @@ class ItineraryController extends Controller
                 $fallbackNumber = trim((string) ($quotation->quotation_number ?? ''));
                 $displayNumber = $orderNumber !== ''
                     ? $orderNumber
-                    : ($fallbackNumber !== '' ? $fallbackNumber : '#' . (int) $quotation->id);
+                    : ($fallbackNumber !== '' ? $fallbackNumber : '#'.(int) $quotation->id);
 
                 return [
                     'display_number' => $displayNumber,
@@ -474,7 +535,7 @@ class ItineraryController extends Controller
                     return null;
                 }
 
-                $transportName = trim($brandName . ' ' . $unitName);
+                $transportName = trim($brandName.' '.$unitName);
                 if ($transportName === '') {
                     $transportName = '-';
                 }
@@ -485,7 +546,7 @@ class ItineraryController extends Controller
                 ];
             })
             ->filter(fn ($row) => is_array($row) && filled($row['transport_name'] ?? null))
-            ->unique(fn ($row) => strtolower((string) ($row['transport_name'] ?? '')) . '|' . (int) ($row['day'] ?? 0))
+            ->unique(fn ($row) => strtolower((string) ($row['transport_name'] ?? '')).'|'.(int) ($row['day'] ?? 0))
             ->sortBy(fn ($row) => [(int) ($row['day'] ?? 0), strtolower((string) ($row['transport_name'] ?? ''))])
             ->values();
     }
@@ -499,7 +560,7 @@ class ItineraryController extends Controller
 
         $vendor = trim((string) $vendorName);
 
-        return $vendor !== '' ? $name . ' | ' . $vendor : $name;
+        return $vendor !== '' ? $name.' | '.$vendor : $name;
     }
 
     private function resolveItineraryMealLabel(?string $mealType, ?string $mealPeriod = null): ?string
@@ -734,99 +795,99 @@ class ItineraryController extends Controller
 
     public function store(Request $request)
     {
-        $transportTable = (new TransportUnit())->getTable();
+        $transportTable = (new TransportUnit)->getTable();
         try {
             $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'destination' => ['required', 'string', 'max:255'],
-            'arrival_transport_id' => ['nullable', 'integer', 'exists:transports,id'],
-            'departure_transport_id' => ['nullable', 'integer', 'exists:transports,id'],
-            'inquiry_id' => ['nullable', 'integer', 'exists:inquiries,id'],
-            'duration_days' => ['required', 'integer', 'min:1', 'max:7'],
-            'duration_nights' => ['required', 'integer', 'min:0', 'max:6', 'lte:duration_days'],
-            'description' => ['nullable', 'string'],
-            'itinerary_include' => ['nullable', 'string'],
-            'itinerary_exclude' => ['nullable', 'string'],
-            'term_conditions' => ['nullable', 'string'],
-            'tour_highlights' => ['nullable', 'string'],
-            'daily_start_point_types' => ['nullable', 'array'],
-            'daily_start_point_types.*' => ['nullable', 'string', Rule::in(['', 'previous_day_end', 'hotel', 'airport'])],
-            'daily_start_point_items' => ['nullable', 'array'],
-            'daily_start_point_areas' => ['nullable', 'array'],
-            'daily_start_point_areas.*' => ['nullable', 'string', 'max:150'],
-            'daily_start_point_room_ids' => ['nullable', 'array'],
-            'daily_start_point_room_ids.*' => ['nullable', 'integer'],
-            'daily_start_point_room_counts' => ['nullable', 'array'],
-            'daily_start_point_room_counts.*' => ['nullable', 'integer', 'min:1'],
-            'daily_start_hotel_booking_modes' => ['nullable', 'array'],
-            'daily_start_hotel_booking_modes.*' => ['nullable', 'string', 'in:arranged,self'],
-            'day_start_times' => ['nullable', 'array'],
-            'day_start_times.*' => ['nullable', 'date_format:H:i'],
-            'break_start_times' => ['nullable', 'array'],
-            'break_start_times.*' => ['nullable', 'date_format:H:i'],
-            'break_end_times' => ['nullable', 'array'],
-            'break_end_times.*' => ['nullable', 'date_format:H:i'],
-            'day_start_travel_minutes' => ['nullable', 'array'],
-            'day_start_travel_minutes.*' => ['nullable', 'integer', 'min:0'],
-            'daily_end_point_types' => ['nullable', 'array'],
-            'daily_end_point_types.*' => ['nullable', 'string', Rule::in(['', 'hotel', 'airport'])],
-            'daily_end_point_items' => ['nullable', 'array'],
-            'daily_end_point_areas' => ['nullable', 'array'],
-            'daily_end_point_areas.*' => ['nullable', 'string', 'max:150'],
-            'daily_end_point_room_ids' => ['nullable', 'array'],
-            'daily_end_point_room_ids.*' => ['nullable', 'integer'],
-            'daily_end_point_room_counts' => ['nullable', 'array'],
-            'daily_end_point_room_counts.*' => ['nullable', 'integer', 'min:1'],
-            'daily_end_hotel_booking_modes' => ['nullable', 'array'],
-            'daily_end_hotel_booking_modes.*' => ['nullable', 'string', 'in:arranged,self'],
-            'daily_main_experience_types' => ['nullable', 'array'],
-            'daily_main_experience_types.*' => ['nullable', 'string', 'in:attraction,activity,fnb'],
-            'daily_main_experience_items' => ['nullable', 'array'],
-            'daily_main_experience_items.*' => ['nullable', 'integer', 'min:1'],
-            'hotel_stays' => ['nullable', 'array'],
-            'hotel_stays.*.hotel_id' => ['required', 'integer', 'exists:hotels,id'],
-            'hotel_stays.*.day_number' => ['required', 'integer', 'min:1'],
-            'hotel_stays.*.night_count' => ['required', 'integer', 'min:1'],
-            'hotel_stays.*.room_count' => ['required', 'integer', 'min:1'],
-            'itinerary_items' => ['nullable', 'array'],
-            'itinerary_items.*.tourist_attraction_id' => ['required', 'integer', 'distinct', 'exists:tourist_attractions,id'],
-            'itinerary_items.*.day_number' => ['required', 'integer', 'min:1'],
-            'itinerary_items.*.start_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_items.*.end_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
-            'itinerary_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
-            'itinerary_activity_items' => ['nullable', 'array'],
-            'itinerary_activity_items.*.activity_id' => ['required', 'integer', 'exists:activities,id'],
-            'itinerary_activity_items.*.day_number' => ['required', 'integer', 'min:1'],
-            'itinerary_activity_items.*.pax' => ['nullable', 'integer', 'min:1'],
-            'itinerary_activity_items.*.pax_adult' => ['nullable', 'integer', 'min:0'],
-            'itinerary_activity_items.*.pax_child' => ['nullable', 'integer', 'min:0'],
-            'itinerary_activity_items.*.start_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_activity_items.*.end_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_activity_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
-            'itinerary_activity_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
-            'itinerary_island_transfer_items' => ['nullable', 'array'],
-            'itinerary_island_transfer_items.*.island_transfer_id' => ['required', 'integer', 'exists:island_transfers,id'],
-            'itinerary_island_transfer_items.*.day_number' => ['required', 'integer', 'min:1'],
-            'itinerary_island_transfer_items.*.pax' => ['nullable', 'integer', 'min:1'],
-            'itinerary_island_transfer_items.*.start_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_island_transfer_items.*.end_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_island_transfer_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
-            'itinerary_island_transfer_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
-            'itinerary_food_beverage_items' => ['nullable', 'array'],
-            'itinerary_food_beverage_items.*.food_beverage_id' => ['required', 'integer', 'exists:food_beverages,id'],
-            'itinerary_food_beverage_items.*.day_number' => ['required', 'integer', 'min:1'],
-            'itinerary_food_beverage_items.*.pax' => ['nullable', 'integer', 'min:1'],
-            'itinerary_food_beverage_items.*.pax_adult' => ['nullable', 'integer', 'min:0'],
-            'itinerary_food_beverage_items.*.pax_child' => ['nullable', 'integer', 'min:0'],
-            'itinerary_food_beverage_items.*.start_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_food_beverage_items.*.end_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_food_beverage_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
-            'itinerary_food_beverage_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
-            'daily_transport_units' => ['nullable', 'array'],
-            'daily_transport_units.*.day_number' => ['required', 'integer', 'min:1'],
-            'daily_transport_units.*.transport_unit_id' => ['nullable', 'integer', "exists:{$transportTable},id"],
-            'day_points_payload' => ['nullable', 'string'],
+                'title' => ['required', 'string', 'max:255'],
+                'destination' => ['required', 'string', 'max:255'],
+                'arrival_transport_id' => ['nullable', 'integer', 'exists:transports,id'],
+                'departure_transport_id' => ['nullable', 'integer', 'exists:transports,id'],
+                'inquiry_id' => ['nullable', 'integer', 'exists:inquiries,id'],
+                'duration_days' => ['required', 'integer', 'min:1', 'max:7'],
+                'duration_nights' => ['required', 'integer', 'min:0', 'max:6', 'lte:duration_days'],
+                'description' => ['nullable', 'string'],
+                'itinerary_include' => ['nullable', 'string'],
+                'itinerary_exclude' => ['nullable', 'string'],
+                'term_conditions' => ['nullable', 'string'],
+                'tour_highlights' => ['nullable', 'string'],
+                'daily_start_point_types' => ['nullable', 'array'],
+                'daily_start_point_types.*' => ['nullable', 'string', Rule::in(['', 'previous_day_end', 'hotel', 'airport'])],
+                'daily_start_point_items' => ['nullable', 'array'],
+                'daily_start_point_areas' => ['nullable', 'array'],
+                'daily_start_point_areas.*' => ['nullable', 'string', 'max:150'],
+                'daily_start_point_room_ids' => ['nullable', 'array'],
+                'daily_start_point_room_ids.*' => ['nullable', 'integer'],
+                'daily_start_point_room_counts' => ['nullable', 'array'],
+                'daily_start_point_room_counts.*' => ['nullable', 'integer', 'min:1'],
+                'daily_start_hotel_booking_modes' => ['nullable', 'array'],
+                'daily_start_hotel_booking_modes.*' => ['nullable', 'string', 'in:arranged,self'],
+                'day_start_times' => ['nullable', 'array'],
+                'day_start_times.*' => ['nullable', 'date_format:H:i'],
+                'break_start_times' => ['nullable', 'array'],
+                'break_start_times.*' => ['nullable', 'date_format:H:i'],
+                'break_end_times' => ['nullable', 'array'],
+                'break_end_times.*' => ['nullable', 'date_format:H:i'],
+                'day_start_travel_minutes' => ['nullable', 'array'],
+                'day_start_travel_minutes.*' => ['nullable', 'integer', 'min:0'],
+                'daily_end_point_types' => ['nullable', 'array'],
+                'daily_end_point_types.*' => ['nullable', 'string', Rule::in(['', 'hotel', 'airport'])],
+                'daily_end_point_items' => ['nullable', 'array'],
+                'daily_end_point_areas' => ['nullable', 'array'],
+                'daily_end_point_areas.*' => ['nullable', 'string', 'max:150'],
+                'daily_end_point_room_ids' => ['nullable', 'array'],
+                'daily_end_point_room_ids.*' => ['nullable', 'integer'],
+                'daily_end_point_room_counts' => ['nullable', 'array'],
+                'daily_end_point_room_counts.*' => ['nullable', 'integer', 'min:1'],
+                'daily_end_hotel_booking_modes' => ['nullable', 'array'],
+                'daily_end_hotel_booking_modes.*' => ['nullable', 'string', 'in:arranged,self'],
+                'daily_main_experience_types' => ['nullable', 'array'],
+                'daily_main_experience_types.*' => ['nullable', 'string', 'in:attraction,activity,fnb'],
+                'daily_main_experience_items' => ['nullable', 'array'],
+                'daily_main_experience_items.*' => ['nullable', 'integer', 'min:1'],
+                'hotel_stays' => ['nullable', 'array'],
+                'hotel_stays.*.hotel_id' => ['required', 'integer', 'exists:hotels,id'],
+                'hotel_stays.*.day_number' => ['required', 'integer', 'min:1'],
+                'hotel_stays.*.night_count' => ['required', 'integer', 'min:1'],
+                'hotel_stays.*.room_count' => ['required', 'integer', 'min:1'],
+                'itinerary_items' => ['nullable', 'array'],
+                'itinerary_items.*.tourist_attraction_id' => ['required', 'integer', 'distinct', 'exists:tourist_attractions,id'],
+                'itinerary_items.*.day_number' => ['required', 'integer', 'min:1'],
+                'itinerary_items.*.start_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_items.*.end_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
+                'itinerary_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
+                'itinerary_activity_items' => ['nullable', 'array'],
+                'itinerary_activity_items.*.activity_id' => ['required', 'integer', 'exists:activities,id'],
+                'itinerary_activity_items.*.day_number' => ['required', 'integer', 'min:1'],
+                'itinerary_activity_items.*.pax' => ['nullable', 'integer', 'min:1'],
+                'itinerary_activity_items.*.pax_adult' => ['nullable', 'integer', 'min:0'],
+                'itinerary_activity_items.*.pax_child' => ['nullable', 'integer', 'min:0'],
+                'itinerary_activity_items.*.start_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_activity_items.*.end_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_activity_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
+                'itinerary_activity_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
+                'itinerary_island_transfer_items' => ['nullable', 'array'],
+                'itinerary_island_transfer_items.*.island_transfer_id' => ['required', 'integer', 'exists:island_transfers,id'],
+                'itinerary_island_transfer_items.*.day_number' => ['required', 'integer', 'min:1'],
+                'itinerary_island_transfer_items.*.pax' => ['nullable', 'integer', 'min:1'],
+                'itinerary_island_transfer_items.*.start_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_island_transfer_items.*.end_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_island_transfer_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
+                'itinerary_island_transfer_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
+                'itinerary_food_beverage_items' => ['nullable', 'array'],
+                'itinerary_food_beverage_items.*.food_beverage_id' => ['required', 'integer', 'exists:food_beverages,id'],
+                'itinerary_food_beverage_items.*.day_number' => ['required', 'integer', 'min:1'],
+                'itinerary_food_beverage_items.*.pax' => ['nullable', 'integer', 'min:1'],
+                'itinerary_food_beverage_items.*.pax_adult' => ['nullable', 'integer', 'min:0'],
+                'itinerary_food_beverage_items.*.pax_child' => ['nullable', 'integer', 'min:0'],
+                'itinerary_food_beverage_items.*.start_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_food_beverage_items.*.end_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_food_beverage_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
+                'itinerary_food_beverage_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
+                'daily_transport_units' => ['nullable', 'array'],
+                'daily_transport_units.*.day_number' => ['required', 'integer', 'min:1'],
+                'daily_transport_units.*.transport_unit_id' => ['nullable', 'integer', "exists:{$transportTable},id"],
+                'day_points_payload' => ['nullable', 'string'],
             ]);
         } catch (ValidationException $exception) {
             throw $exception;
@@ -948,7 +1009,14 @@ class ItineraryController extends Controller
         $this->syncHotelStays($itinerary, $hotelStays);
         $this->syncDailyTransportUnits($itinerary, $transportUnitsByDay);
         $this->syncInquiryReference($itinerary, $requestedInquiryId > 0 ? $requestedInquiryId : null);
+        $this->syncInquiryProcessedStatus($requestedInquiryId > 0 ? $requestedInquiryId : null);
         $this->activityAuditLogger->logCreated($itinerary, $this->buildItineraryAuditSnapshot($itinerary), 'Itinerary');
+
+        // Send assignment notification to creator
+        $creator = \App\Models\User::find($itinerary->created_by);
+        if ($creator) {
+            $creator->notify(new \App\Notifications\ItineraryAssignedNotification($itinerary, 'assigned'));
+        }
 
         return redirect()->route('itineraries.show', $itinerary)->with('success', ui_phrase('Itinerary created successfully.'));
     }
@@ -1022,116 +1090,116 @@ class ItineraryController extends Controller
                 }
 
                 $activityRows = $itinerary->itineraryActivities
-                ->map(fn ($item) => [
-                    'itinerary_id' => $newItinerary->id,
-                    'activity_id' => (int) $item->activity_id,
-                    'day_number' => (int) $item->day_number,
-                    'pax' => $item->pax !== null ? (int) $item->pax : null,
-                    'pax_adult' => $item->pax_adult !== null ? (int) $item->pax_adult : null,
-                    'pax_child' => $item->pax_child !== null ? (int) $item->pax_child : null,
-                    'start_time' => $item->start_time,
-                    'end_time' => $item->end_time,
-                    'travel_minutes_to_next' => $item->travel_minutes_to_next !== null ? (int) $item->travel_minutes_to_next : null,
-                    'visit_order' => (int) ($item->visit_order ?? 1),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ])
-                ->values()
-                ->all();
+                    ->map(fn ($item) => [
+                        'itinerary_id' => $newItinerary->id,
+                        'activity_id' => (int) $item->activity_id,
+                        'day_number' => (int) $item->day_number,
+                        'pax' => $item->pax !== null ? (int) $item->pax : null,
+                        'pax_adult' => $item->pax_adult !== null ? (int) $item->pax_adult : null,
+                        'pax_child' => $item->pax_child !== null ? (int) $item->pax_child : null,
+                        'start_time' => $item->start_time,
+                        'end_time' => $item->end_time,
+                        'travel_minutes_to_next' => $item->travel_minutes_to_next !== null ? (int) $item->travel_minutes_to_next : null,
+                        'visit_order' => (int) ($item->visit_order ?? 1),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ])
+                    ->values()
+                    ->all();
 
                 if ($activityRows !== []) {
                     $newItinerary->itineraryActivities()->insert($activityRows);
                 }
 
                 $islandTransferRows = $itinerary->itineraryIslandTransfers
-                ->map(fn ($item) => [
-                    'itinerary_id' => $newItinerary->id,
-                    'island_transfer_id' => (int) $item->island_transfer_id,
-                    'day_number' => (int) $item->day_number,
-                    'pax' => $item->pax !== null ? (int) $item->pax : null,
-                    'start_time' => $item->start_time,
-                    'end_time' => $item->end_time,
-                    'travel_minutes_to_next' => $item->travel_minutes_to_next !== null ? (int) $item->travel_minutes_to_next : null,
-                    'visit_order' => (int) ($item->visit_order ?? 1),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ])
-                ->values()
-                ->all();
+                    ->map(fn ($item) => [
+                        'itinerary_id' => $newItinerary->id,
+                        'island_transfer_id' => (int) $item->island_transfer_id,
+                        'day_number' => (int) $item->day_number,
+                        'pax' => $item->pax !== null ? (int) $item->pax : null,
+                        'start_time' => $item->start_time,
+                        'end_time' => $item->end_time,
+                        'travel_minutes_to_next' => $item->travel_minutes_to_next !== null ? (int) $item->travel_minutes_to_next : null,
+                        'visit_order' => (int) ($item->visit_order ?? 1),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ])
+                    ->values()
+                    ->all();
 
                 if ($islandTransferRows !== []) {
                     $newItinerary->itineraryIslandTransfers()->insert($islandTransferRows);
                 }
 
                 $foodRows = $itinerary->itineraryFoodBeverages
-                ->map(fn ($item) => [
-                    'itinerary_id' => $newItinerary->id,
-                    'food_beverage_id' => (int) $item->food_beverage_id,
-                    'day_number' => (int) $item->day_number,
-                    'pax' => $item->pax !== null ? (int) $item->pax : null,
-                    'pax_adult' => $item->pax_adult !== null ? (int) $item->pax_adult : null,
-                    'pax_child' => $item->pax_child !== null ? (int) $item->pax_child : null,
-                    'start_time' => $item->start_time,
-                    'end_time' => $item->end_time,
-                    'meal_type' => $item->meal_type,
-                    'travel_minutes_to_next' => $item->travel_minutes_to_next !== null ? (int) $item->travel_minutes_to_next : null,
-                    'visit_order' => (int) ($item->visit_order ?? 1),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ])
-                ->values()
-                ->all();
+                    ->map(fn ($item) => [
+                        'itinerary_id' => $newItinerary->id,
+                        'food_beverage_id' => (int) $item->food_beverage_id,
+                        'day_number' => (int) $item->day_number,
+                        'pax' => $item->pax !== null ? (int) $item->pax : null,
+                        'pax_adult' => $item->pax_adult !== null ? (int) $item->pax_adult : null,
+                        'pax_child' => $item->pax_child !== null ? (int) $item->pax_child : null,
+                        'start_time' => $item->start_time,
+                        'end_time' => $item->end_time,
+                        'meal_type' => $item->meal_type,
+                        'travel_minutes_to_next' => $item->travel_minutes_to_next !== null ? (int) $item->travel_minutes_to_next : null,
+                        'visit_order' => (int) ($item->visit_order ?? 1),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ])
+                    ->values()
+                    ->all();
 
                 if ($foodRows !== []) {
                     $newItinerary->itineraryFoodBeverages()->insert($foodRows);
                 }
 
                 $dayPointRows = $itinerary->dayPoints
-                ->map(fn ($point) => [
-                    'itinerary_id' => $newItinerary->id,
-                    'day_number' => (int) $point->day_number,
-                    'day_start_time' => $point->day_start_time,
-                    'break_start_time' => $point->break_start_time,
-                    'break_end_time' => $point->break_end_time,
-                    'day_start_travel_minutes' => (int) ($point->day_start_travel_minutes ?? 0),
-                    'day_include' => $point->day_include,
-                    'day_exclude' => $point->day_exclude,
-                    'main_experience_type' => $point->main_experience_type,
-                    'main_tourist_attraction_id' => $point->main_tourist_attraction_id,
-                    'main_activity_id' => $point->main_activity_id,
-                    'main_food_beverage_id' => $point->main_food_beverage_id,
-                    'start_point_type' => $point->start_point_type,
-                    'start_airport_id' => $point->start_airport_id,
-                    'start_hotel_id' => $point->start_hotel_id,
-                    'start_hotel_room_id' => $point->start_hotel_room_id,
-                    'start_hotel_booking_mode' => $point->start_hotel_booking_mode,
-                    'start_hotel_area' => $point->start_hotel_area,
-                    'end_point_type' => $point->end_point_type,
-                    'end_airport_id' => $point->end_airport_id,
-                    'end_hotel_id' => $point->end_hotel_id,
-                    'end_hotel_room_id' => $point->end_hotel_room_id,
-                    'end_hotel_booking_mode' => $point->end_hotel_booking_mode,
-                    'end_hotel_area' => $point->end_hotel_area,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ])
-                ->values()
-                ->all();
+                    ->map(fn ($point) => [
+                        'itinerary_id' => $newItinerary->id,
+                        'day_number' => (int) $point->day_number,
+                        'day_start_time' => $point->day_start_time,
+                        'break_start_time' => $point->break_start_time,
+                        'break_end_time' => $point->break_end_time,
+                        'day_start_travel_minutes' => (int) ($point->day_start_travel_minutes ?? 0),
+                        'day_include' => $point->day_include,
+                        'day_exclude' => $point->day_exclude,
+                        'main_experience_type' => $point->main_experience_type,
+                        'main_tourist_attraction_id' => $point->main_tourist_attraction_id,
+                        'main_activity_id' => $point->main_activity_id,
+                        'main_food_beverage_id' => $point->main_food_beverage_id,
+                        'start_point_type' => $point->start_point_type,
+                        'start_airport_id' => $point->start_airport_id,
+                        'start_hotel_id' => $point->start_hotel_id,
+                        'start_hotel_room_id' => $point->start_hotel_room_id,
+                        'start_hotel_booking_mode' => $point->start_hotel_booking_mode,
+                        'start_hotel_area' => $point->start_hotel_area,
+                        'end_point_type' => $point->end_point_type,
+                        'end_airport_id' => $point->end_airport_id,
+                        'end_hotel_id' => $point->end_hotel_id,
+                        'end_hotel_room_id' => $point->end_hotel_room_id,
+                        'end_hotel_booking_mode' => $point->end_hotel_booking_mode,
+                        'end_hotel_area' => $point->end_hotel_area,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ])
+                    ->values()
+                    ->all();
 
                 if ($dayPointRows !== []) {
                     $newItinerary->dayPoints()->insert($dayPointRows);
                 }
 
                 $transportRows = $itinerary->itineraryTransportUnits
-                ->map(fn ($item) => [
-                    'itinerary_id' => $newItinerary->id,
-                    'transport_unit_id' => (int) $item->transport_unit_id,
-                    'day_number' => (int) $item->day_number,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ])
-                ->values()
-                ->all();
+                    ->map(fn ($item) => [
+                        'itinerary_id' => $newItinerary->id,
+                        'transport_unit_id' => (int) $item->transport_unit_id,
+                        'day_number' => (int) $item->day_number,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ])
+                    ->values()
+                    ->all();
 
                 if ($transportRows !== []) {
                     $newItinerary->itineraryTransportUnits()->insert($transportRows);
@@ -1182,6 +1250,7 @@ class ItineraryController extends Controller
                     'source_itinerary_title' => (string) ($itinerary->title ?? ''),
                 ],
             ]);
+
             return redirect()
                 ->route('itineraries.edit', $duplicated)
                 ->with('success', ui_phrase('Itinerary duplicated successfully.'));
@@ -1356,6 +1425,61 @@ class ItineraryController extends Controller
         ]);
     }
 
+    public function assignmentNotifications(Request $request)
+    {
+        $user = $request->user();
+        if (! $user) {
+            return response()->json([
+                'enabled' => false,
+                'count' => 0,
+                'notifications' => [],
+            ], 401);
+        }
+
+        if (! $user->can('module.itineraries.access')) {
+            return response()->json([
+                'enabled' => false,
+                'count' => 0,
+                'notifications' => [],
+            ]);
+        }
+
+        $notifications = \App\Models\Notification::query()
+            ->where('notifiable_id', (int) $user->id)
+            ->where('notifiable_type', get_class($user))
+            ->where('type', 'App\Notifications\ItineraryAssignedNotification')
+            ->where('read_at', null)
+            ->latest('id')
+            ->limit(5)
+            ->get()
+            ->map(function ($notification) {
+                $data = $notification->data ?? [];
+
+                return [
+                    'id' => $notification->id,
+                    'type' => $data['type'] ?? '',
+                    'title' => $data['title'] ?? '',
+                    'message' => $data['message'] ?? '',
+                    'itinerary_id' => $data['itinerary_id'] ?? 0,
+                    'itinerary_title' => $data['itinerary_title'] ?? '',
+                    'itinerary_duration' => $data['itinerary_duration'] ?? '',
+                    'destination' => $data['destination'] ?? '',
+                    'status' => $data['status'] ?? '',
+                    'action' => $data['action'] ?? '',
+                    'url' => $data['url'] ?? '',
+                    'icon' => $data['icon'] ?? '',
+                    'color' => $data['color'] ?? '',
+                    'created_at' => $notification->created_at?->toIso8601String(),
+                ];
+            });
+
+        return response()->json([
+            'enabled' => true,
+            'count' => $notifications->count(),
+            'notifications' => $notifications,
+        ]);
+    }
+
     public function manualItemValidationQueue(Request $request)
     {
         $user = $request->user();
@@ -1514,20 +1638,20 @@ class ItineraryController extends Controller
             ->whereRaw('LOWER(name) = ?', [mb_strtolower($attractionName)])
             ->where('is_active', true)
             ->where(function ($query) use ($regionName) {
-                $query->where('city', 'like', '%' . $regionName . '%')
-                    ->orWhere('province', 'like', '%' . $regionName . '%')
-                    ->orWhere('location', 'like', '%' . $regionName . '%');
+                $query->where('city', 'like', '%'.$regionName.'%')
+                    ->orWhere('province', 'like', '%'.$regionName.'%')
+                    ->orWhere('location', 'like', '%'.$regionName.'%');
             });
         if ($destinationName !== '') {
             $existing->where(function ($query) use ($destinationName) {
                 $query->whereHas('destination', function ($destinationQuery) use ($destinationName) {
-                    $destinationQuery->where('name', 'like', '%' . $destinationName . '%')
-                        ->orWhere('city', 'like', '%' . $destinationName . '%')
-                        ->orWhere('province', 'like', '%' . $destinationName . '%');
+                    $destinationQuery->where('name', 'like', '%'.$destinationName.'%')
+                        ->orWhere('city', 'like', '%'.$destinationName.'%')
+                        ->orWhere('province', 'like', '%'.$destinationName.'%');
                 })
-                    ->orWhere('city', 'like', '%' . $destinationName . '%')
-                    ->orWhere('province', 'like', '%' . $destinationName . '%')
-                    ->orWhere('location', 'like', '%' . $destinationName . '%');
+                    ->orWhere('city', 'like', '%'.$destinationName.'%')
+                    ->orWhere('province', 'like', '%'.$destinationName.'%')
+                    ->orWhere('location', 'like', '%'.$destinationName.'%');
             });
         }
         $existing = $existing
@@ -1731,465 +1855,474 @@ class ItineraryController extends Controller
         $this->pdfImageDataUriCache = [];
 
         try {
-        $itinerary->load([
-            'touristAttractions:id,name,location,latitude,longitude,description,gallery_images',
-            'itineraryActivities.activity:id,vendor_id,name,activity_type,duration_minutes,adult_publish_rate,child_publish_rate,notes,includes,excludes,gallery_images',
-            'itineraryActivities.activity.vendor:id,name,location,city,province,latitude,longitude',
-            'itineraryIslandTransfers.islandTransfer:id,vendor_id,name,transfer_type,departure_point_name,departure_latitude,departure_longitude,arrival_point_name,arrival_latitude,arrival_longitude,route_geojson,duration_minutes,notes,gallery_images',
-            'itineraryIslandTransfers.islandTransfer.vendor:id,name,location,city,province,latitude,longitude',
-            'itineraryFoodBeverages.foodBeverage:id,vendor_id,name,service_type,duration_minutes,adult_publish_rate,child_publish_rate,publish_rate,meal_period,notes,menu_highlights,gallery_images',
-            'itineraryFoodBeverages.foodBeverage.vendor:id,name,location,city,province,latitude,longitude',
-            'itineraryTransportUnits.transportUnit:id,name,brand_model,seat_capacity,luggage_capacity,air_conditioned,with_driver,images',
-            'itineraryTransportUnits.transportUnit.transport:id,name,transport_type',
-            'dayPoints',
-            'dayPoints.startAirport:id,name,location,city,province,cover',
-            'dayPoints.startHotel:id,name,address,city,province',
-            'dayPoints.startHotelRoom:id,hotels_id,rooms,view,cover',
-            'dayPoints.endAirport:id,name,location,city,province,cover',
-            'dayPoints.endHotel:id,name,address,city,province',
-            'dayPoints.endHotelRoom:id,hotels_id,rooms,view,cover',
-        ]);
+            $itinerary->load([
+                'touristAttractions:id,name,location,latitude,longitude,description,gallery_images',
+                'itineraryActivities.activity:id,vendor_id,name,activity_type,duration_minutes,adult_publish_rate,child_publish_rate,notes,includes,excludes,gallery_images',
+                'itineraryActivities.activity.vendor:id,name,location,city,province,latitude,longitude',
+                'itineraryIslandTransfers.islandTransfer:id,vendor_id,name,transfer_type,departure_point_name,departure_latitude,departure_longitude,arrival_point_name,arrival_latitude,arrival_longitude,route_geojson,duration_minutes,notes,gallery_images',
+                'itineraryIslandTransfers.islandTransfer.vendor:id,name,location,city,province,latitude,longitude',
+                'itineraryFoodBeverages.foodBeverage:id,vendor_id,name,service_type,duration_minutes,adult_publish_rate,child_publish_rate,publish_rate,meal_period,notes,menu_highlights,gallery_images',
+                'itineraryFoodBeverages.foodBeverage.vendor:id,name,location,city,province,latitude,longitude',
+                'itineraryTransportUnits.transportUnit:id,name,brand_model,seat_capacity,luggage_capacity,air_conditioned,with_driver,images',
+                'itineraryTransportUnits.transportUnit.transport:id,name,transport_type',
+                'dayPoints',
+                'dayPoints.startAirport:id,name,location,city,province,cover',
+                'dayPoints.startHotel:id,name,address,city,province',
+                'dayPoints.startHotelRoom:id,hotels_id,rooms,view,cover',
+                'dayPoints.endAirport:id,name,location,city,province,cover',
+                'dayPoints.endHotel:id,name,address,city,province',
+                'dayPoints.endHotelRoom:id,hotels_id,rooms,view,cover',
+            ]);
 
-        $scheduleByDay = [];
-        $dayPointByDay = $itinerary->dayPoints->keyBy(fn ($point) => (int) $point->day_number);
-        $transportUnitsByDay = $itinerary->itineraryTransportUnits->groupBy(fn ($item) => (int) $item->day_number);
-        $toMinutes = static function (?string $time): ?int {
-            $value = substr((string) $time, 0, 5);
-            if (!preg_match('/^\d{2}:\d{2}$/', $value)) {
-                return null;
-            }
-            return ((int) substr($value, 0, 2) * 60) + (int) substr($value, 3, 2);
-        };
-        $fromMinutes = static function (?int $minutes): ?string {
-            if (!is_int($minutes)) {
-                return null;
-            }
-            $normalized = max(0, $minutes);
-            $hours = (int) floor($normalized / 60);
-            $mins = $normalized % 60;
-            return str_pad((string) $hours, 2, '0', STR_PAD_LEFT) . ':' . str_pad((string) $mins, 2, '0', STR_PAD_LEFT);
-        };
-        $notSetLabel = ui_phrase('Not set');
-        $unknownLabel = ui_phrase('Unknown');
-        $airportLabel = ui_phrase('Airport');
-        $hotelLabel = ui_phrase('Hotel');
-        $selfBookedHotelLabel = ui_phrase('Self-booked hotel');
-        $resolvePoint = function ($dayPoint, string $scope, array $previousEnd = []) use ($notSetLabel, $unknownLabel, $airportLabel, $hotelLabel, $selfBookedHotelLabel): array {
-            if ($previousEnd === []) {
-                $previousEnd = ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null];
-            }
-            if (!$dayPoint) {
-                return $scope === 'start'
-                    ? array_merge($previousEnd, ['label' => $previousEnd['label'] ?? ($previousEnd['name'] ?? $notSetLabel)])
-                    : ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null];
-            }
-            if ($scope === 'start') {
-                $type = (string) ($dayPoint->start_point_type ?? '');
-                if ($type === 'previous_day_end') {
-                    return $previousEnd;
+            $scheduleByDay = [];
+            $dayPointByDay = $itinerary->dayPoints->keyBy(fn ($point) => (int) $point->day_number);
+            $transportUnitsByDay = $itinerary->itineraryTransportUnits->groupBy(fn ($item) => (int) $item->day_number);
+            $toMinutes = static function (?string $time): ?int {
+                $value = substr((string) $time, 0, 5);
+                if (! preg_match('/^\d{2}:\d{2}$/', $value)) {
+                    return null;
                 }
+
+                return ((int) substr($value, 0, 2) * 60) + (int) substr($value, 3, 2);
+            };
+            $fromMinutes = static function (?int $minutes): ?string {
+                if (! is_int($minutes)) {
+                    return null;
+                }
+                $normalized = max(0, $minutes);
+                $hours = (int) floor($normalized / 60);
+                $mins = $normalized % 60;
+
+                return str_pad((string) $hours, 2, '0', STR_PAD_LEFT).':'.str_pad((string) $mins, 2, '0', STR_PAD_LEFT);
+            };
+            $notSetLabel = ui_phrase('Not set');
+            $unknownLabel = ui_phrase('Unknown');
+            $airportLabel = ui_phrase('Airport');
+            $hotelLabel = ui_phrase('Hotel');
+            $selfBookedHotelLabel = ui_phrase('Self-booked hotel');
+            $resolvePoint = function ($dayPoint, string $scope, array $previousEnd = []) use ($notSetLabel, $unknownLabel, $airportLabel, $hotelLabel, $selfBookedHotelLabel): array {
+                if ($previousEnd === []) {
+                    $previousEnd = ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null];
+                }
+                if (! $dayPoint) {
+                    return $scope === 'start'
+                        ? array_merge($previousEnd, ['label' => $previousEnd['label'] ?? ($previousEnd['name'] ?? $notSetLabel)])
+                        : ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null];
+                }
+                if ($scope === 'start') {
+                    $type = (string) ($dayPoint->start_point_type ?? '');
+                    if ($type === 'previous_day_end') {
+                        return $previousEnd;
+                    }
+                    if ($type === 'airport') {
+                        return [
+                            'name' => (string) ($dayPoint->startAirport?->name ?? $notSetLabel),
+                            'location' => (string) ($dayPoint->startAirport?->location ?? '-'),
+                            'type' => $airportLabel,
+                            'label' => (string) ($dayPoint->startAirport?->name ?? $notSetLabel),
+                            'thumbnail_data_uri' => $this->resolveAirportCoverDataUri($dayPoint->startAirport?->cover),
+                        ];
+                    }
+                    if ($type === 'hotel') {
+                        $startBookingMode = strtolower(trim((string) ($dayPoint->start_hotel_booking_mode ?? 'arranged')));
+                        $isSelfBookedStartHotel = in_array($startBookingMode, ['self', 'self-booked', 'self_booked'], true);
+                        $startArea = trim((string) ($dayPoint->start_hotel_area ?? ''));
+                        if ($isSelfBookedStartHotel && $startArea !== '') {
+                            $label = $selfBookedHotelLabel.' - '.$startArea;
+
+                            return [
+                                'name' => $label,
+                                'location' => $startArea,
+                                'type' => $hotelLabel,
+                                'label' => $label,
+                                'thumbnail_data_uri' => null,
+                            ];
+                        }
+                        $hotelName = (string) ($dayPoint->startHotel?->name ?? $notSetLabel);
+                        $roomName = (string) ($dayPoint->startHotelRoom?->rooms ?? '');
+                        $label = $roomName !== ''
+                            ? ($hotelName.' - '.$roomName)
+                            : $hotelName;
+
+                        return [
+                            'name' => $label,
+                            'location' => (string) ($dayPoint->startHotel?->address ?? '-'),
+                            'type' => $hotelLabel,
+                            'label' => $label,
+                            'thumbnail_data_uri' => $this->resolveHotelRoomCoverDataUri($dayPoint->startHotelRoom?->cover),
+                        ];
+                    }
+
+                    return ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null];
+                }
+
+                $type = (string) ($dayPoint->end_point_type ?? '');
                 if ($type === 'airport') {
                     return [
-                        'name' => (string) ($dayPoint->startAirport?->name ?? $notSetLabel),
-                        'location' => (string) ($dayPoint->startAirport?->location ?? '-'),
+                        'name' => (string) ($dayPoint->endAirport?->name ?? $notSetLabel),
+                        'location' => (string) ($dayPoint->endAirport?->location ?? '-'),
                         'type' => $airportLabel,
-                        'label' => (string) ($dayPoint->startAirport?->name ?? $notSetLabel),
-                        'thumbnail_data_uri' => $this->resolveAirportCoverDataUri($dayPoint->startAirport?->cover),
+                        'label' => (string) ($dayPoint->endAirport?->name ?? $notSetLabel),
+                        'thumbnail_data_uri' => $this->resolveAirportCoverDataUri($dayPoint->endAirport?->cover),
                     ];
                 }
                 if ($type === 'hotel') {
-                    $startBookingMode = strtolower(trim((string) ($dayPoint->start_hotel_booking_mode ?? 'arranged')));
-                    $isSelfBookedStartHotel = in_array($startBookingMode, ['self', 'self-booked', 'self_booked'], true);
-                    $startArea = trim((string) ($dayPoint->start_hotel_area ?? ''));
-                    if ($isSelfBookedStartHotel && $startArea !== '') {
-                        $label = $selfBookedHotelLabel . ' - ' . $startArea;
+                    $endBookingMode = strtolower(trim((string) ($dayPoint->end_hotel_booking_mode ?? 'arranged')));
+                    $isSelfBookedEndHotel = in_array($endBookingMode, ['self', 'self-booked', 'self_booked'], true);
+                    $endArea = trim((string) ($dayPoint->end_hotel_area ?? ''));
+                    if ($isSelfBookedEndHotel && $endArea !== '') {
+                        $label = $selfBookedHotelLabel.' - '.$endArea;
+
                         return [
                             'name' => $label,
-                            'location' => $startArea,
+                            'location' => $endArea,
                             'type' => $hotelLabel,
                             'label' => $label,
                             'thumbnail_data_uri' => null,
                         ];
                     }
-                    $hotelName = (string) ($dayPoint->startHotel?->name ?? $notSetLabel);
-                    $roomName = (string) ($dayPoint->startHotelRoom?->rooms ?? '');
+                    $hotelName = (string) ($dayPoint->endHotel?->name ?? $notSetLabel);
+                    $roomName = (string) ($dayPoint->endHotelRoom?->rooms ?? '');
                     $label = $roomName !== ''
-                        ? ($hotelName . ' - ' . $roomName)
+                        ? ($hotelName.' - '.$roomName)
                         : $hotelName;
+
                     return [
                         'name' => $label,
-                        'location' => (string) ($dayPoint->startHotel?->address ?? '-'),
+                        'location' => (string) ($dayPoint->endHotel?->address ?? '-'),
                         'type' => $hotelLabel,
                         'label' => $label,
-                        'thumbnail_data_uri' => $this->resolveHotelRoomCoverDataUri($dayPoint->startHotelRoom?->cover),
+                        'thumbnail_data_uri' => $this->resolveHotelRoomCoverDataUri($dayPoint->endHotelRoom?->cover),
                     ];
                 }
+
                 return ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null];
-            }
-
-            $type = (string) ($dayPoint->end_point_type ?? '');
-            if ($type === 'airport') {
-                return [
-                    'name' => (string) ($dayPoint->endAirport?->name ?? $notSetLabel),
-                    'location' => (string) ($dayPoint->endAirport?->location ?? '-'),
-                    'type' => $airportLabel,
-                    'label' => (string) ($dayPoint->endAirport?->name ?? $notSetLabel),
-                    'thumbnail_data_uri' => $this->resolveAirportCoverDataUri($dayPoint->endAirport?->cover),
-                ];
-            }
-            if ($type === 'hotel') {
-                $endBookingMode = strtolower(trim((string) ($dayPoint->end_hotel_booking_mode ?? 'arranged')));
-                $isSelfBookedEndHotel = in_array($endBookingMode, ['self', 'self-booked', 'self_booked'], true);
-                $endArea = trim((string) ($dayPoint->end_hotel_area ?? ''));
-                if ($isSelfBookedEndHotel && $endArea !== '') {
-                    $label = $selfBookedHotelLabel . ' - ' . $endArea;
-                    return [
-                        'name' => $label,
-                        'location' => $endArea,
-                        'type' => $hotelLabel,
-                        'label' => $label,
-                        'thumbnail_data_uri' => null,
-                    ];
+            };
+            $previousEndPoint = ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null];
+            for ($day = 1; $day <= (int) $itinerary->duration_days; $day++) {
+                $dayPoint = $dayPointByDay[$day] ?? null;
+                $mainExperienceType = (string) ($dayPoint?->main_experience_type ?? '');
+                if (! in_array($mainExperienceType, ['attraction', 'activity', 'fnb'], true)) {
+                    $mainExperienceType = '';
                 }
-                $hotelName = (string) ($dayPoint->endHotel?->name ?? $notSetLabel);
-                $roomName = (string) ($dayPoint->endHotelRoom?->rooms ?? '');
-                $label = $roomName !== ''
-                    ? ($hotelName . ' - ' . $roomName)
-                    : $hotelName;
-                return [
-                    'name' => $label,
-                    'location' => (string) ($dayPoint->endHotel?->address ?? '-'),
-                    'type' => $hotelLabel,
-                    'label' => $label,
-                    'thumbnail_data_uri' => $this->resolveHotelRoomCoverDataUri($dayPoint->endHotelRoom?->cover),
-                ];
-            }
-            return ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null];
-        };
-        $previousEndPoint = ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null];
-        for ($day = 1; $day <= (int) $itinerary->duration_days; $day++) {
-            $dayPoint = $dayPointByDay[$day] ?? null;
-            $mainExperienceType = (string) ($dayPoint?->main_experience_type ?? '');
-            if (! in_array($mainExperienceType, ['attraction', 'activity', 'fnb'], true)) {
-                $mainExperienceType = '';
-            }
-            $mainExperienceId = $mainExperienceType === 'attraction'
-                ? (int) ($dayPoint?->main_tourist_attraction_id ?? 0)
-                : ($mainExperienceType === 'activity'
-                    ? (int) ($dayPoint?->main_activity_id ?? 0)
-                    : ($mainExperienceType === 'fnb'
-                        ? (int) ($dayPoint?->main_food_beverage_id ?? 0)
-                        : 0));
+                $mainExperienceId = $mainExperienceType === 'attraction'
+                    ? (int) ($dayPoint?->main_tourist_attraction_id ?? 0)
+                    : ($mainExperienceType === 'activity'
+                        ? (int) ($dayPoint?->main_activity_id ?? 0)
+                        : ($mainExperienceType === 'fnb'
+                            ? (int) ($dayPoint?->main_food_beverage_id ?? 0)
+                            : 0));
 
-            $attractions = $itinerary->touristAttractions
-                ->filter(fn ($attraction) => (int) ($attraction->pivot->day_number ?? 0) === $day)
-                ->map(function ($attraction) {
-                    return [
-                        'type' => 'Attraction',
-                        'source_type' => 'attraction',
-                        'source_id' => (int) $attraction->id,
-                        'name' => (string) $attraction->name,
-                        'location' => (string) ($attraction->location ?? '-'),
-                        'description' => (string) ($attraction->description ?? '-'),
-                        'thumbnail_data_uri' => $this->resolveGalleryImageDataUri($attraction->gallery_images ?? []),
+                $attractions = $itinerary->touristAttractions
+                    ->filter(fn ($attraction) => (int) ($attraction->pivot->day_number ?? 0) === $day)
+                    ->map(function ($attraction) {
+                        return [
+                            'type' => 'Attraction',
+                            'source_type' => 'attraction',
+                            'source_id' => (int) $attraction->id,
+                            'name' => (string) $attraction->name,
+                            'location' => (string) ($attraction->location ?? '-'),
+                            'description' => (string) ($attraction->description ?? '-'),
+                            'thumbnail_data_uri' => $this->resolveGalleryImageDataUri($attraction->gallery_images ?? []),
+                            'pax' => null,
+                            'start_time' => $attraction->pivot->start_time ? substr((string) $attraction->pivot->start_time, 0, 5) : '--:--',
+                            'end_time' => $attraction->pivot->end_time ? substr((string) $attraction->pivot->end_time, 0, 5) : '--:--',
+                            'travel_minutes_to_next' => $attraction->pivot->travel_minutes_to_next,
+                            'visit_order' => (int) ($attraction->pivot->visit_order ?? 999999),
+                        ];
+                    });
+
+                $activities = $itinerary->itineraryActivities
+                    ->filter(fn ($item) => (int) ($item->day_number ?? 0) === $day)
+                    ->map(function ($item) {
+                        return [
+                            'type' => 'Activity',
+                            'source_type' => 'activity',
+                            'source_id' => (int) ($item->activity_id ?? 0),
+                            'name' => (string) ($item->activity->name ?? '-'),
+                            'vendor_name' => (string) ($item->activity->vendor->name ?? ''),
+                            'location' => (string) ($item->activity->vendor->location ?? '-'),
+                            'description' => (string) ($item->activity->notes ?? '-'),
+                            'includes' => (string) ($item->activity->includes ?? ''),
+                            'excludes' => (string) ($item->activity->excludes ?? ''),
+                            'thumbnail_data_uri' => $this->resolveGalleryImageDataUri($item->activity->gallery_images ?? []),
+                            'pax' => (int) ($item->pax ?? 0),
+                            'pax_adult' => (int) ($item->pax_adult ?? $item->pax ?? 0),
+                            'pax_child' => (int) ($item->pax_child ?? 0),
+                            'start_time' => $item->start_time ? substr((string) $item->start_time, 0, 5) : '--:--',
+                            'end_time' => $item->end_time ? substr((string) $item->end_time, 0, 5) : '--:--',
+                            'travel_minutes_to_next' => $item->travel_minutes_to_next,
+                            'visit_order' => (int) ($item->visit_order ?? 999999),
+                        ];
+                    });
+
+                $islandTransfers = $itinerary->itineraryIslandTransfers
+                    ->filter(fn ($item) => (int) ($item->day_number ?? 0) === $day)
+                    ->map(function ($item) {
+                        $transfer = $item->islandTransfer;
+
+                        return [
+                            'type' => 'Island Transfer',
+                            'source_type' => 'transfer',
+                            'source_id' => (int) ($item->island_transfer_id ?? 0),
+                            'name' => (string) ($transfer->name ?? '-'),
+                            'vendor_name' => (string) ($transfer->vendor->name ?? ''),
+                            'location' => trim((string) (($transfer->departure_point_name ?? '-').' -> '.($transfer->arrival_point_name ?? '-'))),
+                            'description' => (string) ($transfer->notes ?? '-'),
+                            'thumbnail_data_uri' => $this->resolveGalleryImageDataUri($transfer->gallery_images ?? []),
+                            'pax' => (int) ($item->pax ?? 0),
+                            'start_time' => $item->start_time ? substr((string) $item->start_time, 0, 5) : '--:--',
+                            'end_time' => $item->end_time ? substr((string) $item->end_time, 0, 5) : '--:--',
+                            'travel_minutes_to_next' => $item->travel_minutes_to_next,
+                            'visit_order' => (int) ($item->visit_order ?? 999999),
+                        ];
+                    });
+
+                $foodBeverages = $itinerary->itineraryFoodBeverages
+                    ->filter(fn ($item) => (int) ($item->day_number ?? 0) === $day)
+                    ->map(function ($item) {
+                        return [
+                            'type' => 'F&B',
+                            'source_type' => 'fnb',
+                            'source_id' => (int) ($item->food_beverage_id ?? 0),
+                            'name' => (string) ($item->foodBeverage->name ?? '-'),
+                            'vendor_name' => (string) ($item->foodBeverage->vendor->name ?? '-'),
+                            'menu_highlights' => (string) ($item->foodBeverage->menu_highlights ?? ''),
+                            'location' => (string) ($item->foodBeverage->vendor->location ?? '-'),
+                            'description' => (string) ($item->foodBeverage->notes ?? $item->foodBeverage->menu_highlights ?? '-'),
+                            'thumbnail_data_uri' => $this->resolveGalleryImageDataUri($item->foodBeverage->gallery_images ?? []),
+                            'publish_rate' => (float) ($item->foodBeverage->adult_publish_rate ?? $item->foodBeverage->publish_rate ?? 0),
+                            'currency' => 'IDR',
+                            'pax' => (int) ($item->pax ?? 0),
+                            'start_time' => $item->start_time ? substr((string) $item->start_time, 0, 5) : '--:--',
+                            'end_time' => $item->end_time ? substr((string) $item->end_time, 0, 5) : '--:--',
+                            'travel_minutes_to_next' => $item->travel_minutes_to_next,
+                            'visit_order' => (int) ($item->visit_order ?? 999999),
+                        ];
+                    });
+
+                $items = collect()
+                    ->merge($attractions->values()->all())
+                    ->merge($activities->values()->all())
+                    ->merge($islandTransfers->values()->all())
+                    ->merge($foodBeverages->values()->all())
+                    ->sortBy('visit_order')
+                    ->values()
+                    ->map(function (array $item) use ($mainExperienceType, $mainExperienceId) {
+                        $item['is_main_experience'] = $mainExperienceType !== ''
+                            && $mainExperienceId > 0
+                            && (string) ($item['source_type'] ?? '') === $mainExperienceType
+                            && (int) ($item['source_id'] ?? 0) === $mainExperienceId;
+
+                        return $item;
+                    });
+                $startPoint = $resolvePoint($dayPoint, 'start', $previousEndPoint);
+                $endPoint = $resolvePoint($dayPoint, 'end', ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null]);
+                $startTime = $dayPoint && ! empty($dayPoint->day_start_time)
+                    ? substr((string) $dayPoint->day_start_time, 0, 5)
+                    : ($items->pluck('start_time')->filter(fn ($time) => $time !== '--:--')->first() ?? '--:--');
+                $startTravelMinutes = $dayPoint && $dayPoint->day_start_travel_minutes !== null
+                    ? max(0, (int) $dayPoint->day_start_travel_minutes)
+                    : null;
+                $lastItem = $items->last();
+                $lastEndBaseMinutes = $lastItem ? $toMinutes($lastItem['end_time'] ?? null) : null;
+                $lastTravelToEnd = $lastItem ? max(0, (int) ($lastItem['travel_minutes_to_next'] ?? 0)) : 0;
+                $startBaseMinutes = $toMinutes($startTime !== '--:--' ? $startTime : null);
+                $endTime = $lastEndBaseMinutes !== null
+                    ? ($fromMinutes($lastEndBaseMinutes + $lastTravelToEnd) ?? '--:--')
+                    : ($startBaseMinutes !== null
+                        ? ($fromMinutes($startBaseMinutes + max(0, (int) ($startTravelMinutes ?? 0))) ?? '--:--')
+                        : '--:--');
+                $breakStartTime = $dayPoint && ! empty($dayPoint->break_start_time)
+                    ? substr((string) $dayPoint->break_start_time, 0, 5)
+                    : null;
+                $breakEndTime = $dayPoint && ! empty($dayPoint->break_end_time)
+                    ? substr((string) $dayPoint->break_end_time, 0, 5)
+                    : null;
+                $dayTransportItems = $transportUnitsByDay->get($day, collect());
+                $dayTransports = $dayTransportItems
+                    ->map(function ($transportItem) {
+                        $dayTransportUnit = $transportItem?->transportUnit;
+                        $transportMaster = $dayTransportUnit?->transport;
+
+                        return [
+                            'assigned' => (bool) $dayTransportUnit,
+                            'unit_name' => (string) ($dayTransportUnit?->name ?? '-'),
+                            'brand_model' => (string) ($dayTransportUnit?->brand_model ?? '-'),
+                            'seat_capacity' => $dayTransportUnit?->seat_capacity !== null ? (int) $dayTransportUnit->seat_capacity : null,
+                            'luggage_capacity' => $dayTransportUnit?->luggage_capacity !== null ? (int) $dayTransportUnit->luggage_capacity : null,
+                            'currency' => 'IDR',
+                            'with_driver' => (bool) ($dayTransportUnit?->with_driver ?? false),
+                            'air_conditioned' => (bool) ($dayTransportUnit?->air_conditioned ?? false),
+                            'transport_name' => (string) ($transportMaster?->name ?? '-'),
+                            'transport_type' => (string) ($transportMaster?->transport_type ?? '-'),
+                            'provider_name' => '-',
+                            'location' => '-',
+                            'city' => '-',
+                            'province' => '-',
+                            'thumbnail_data_uri' => $dayTransportUnit
+                                ? $this->resolveGalleryImageDataUri($dayTransportUnit->images ?? [])
+                                : null,
+                        ];
+                    })
+                    ->values()
+                    ->all();
+                $timelineItems = collect([
+                    [
+                        'type' => 'Start Point',
+                        'name' => $startPoint['name'],
+                        'location' => $startPoint['location'],
+                        'description' => '-',
+                        'thumbnail_data_uri' => $startPoint['thumbnail_data_uri'] ?? null,
                         'pax' => null,
-                        'start_time' => $attraction->pivot->start_time ? substr((string) $attraction->pivot->start_time, 0, 5) : '--:--',
-                        'end_time' => $attraction->pivot->end_time ? substr((string) $attraction->pivot->end_time, 0, 5) : '--:--',
-                        'travel_minutes_to_next' => $attraction->pivot->travel_minutes_to_next,
-                        'visit_order' => (int) ($attraction->pivot->visit_order ?? 999999),
-                    ];
-                });
-
-            $activities = $itinerary->itineraryActivities
-                ->filter(fn ($item) => (int) ($item->day_number ?? 0) === $day)
-                ->map(function ($item) {
-                    return [
-                        'type' => 'Activity',
-                        'source_type' => 'activity',
-                        'source_id' => (int) ($item->activity_id ?? 0),
-                        'name' => (string) ($item->activity->name ?? '-'),
-                        'vendor_name' => (string) ($item->activity->vendor->name ?? ''),
-                        'location' => (string) ($item->activity->vendor->location ?? '-'),
-                        'description' => (string) ($item->activity->notes ?? '-'),
-                        'includes' => (string) ($item->activity->includes ?? ''),
-                        'excludes' => (string) ($item->activity->excludes ?? ''),
-                        'thumbnail_data_uri' => $this->resolveGalleryImageDataUri($item->activity->gallery_images ?? []),
-                        'pax' => (int) ($item->pax ?? 0),
-                        'pax_adult' => (int) ($item->pax_adult ?? $item->pax ?? 0),
-                        'pax_child' => (int) ($item->pax_child ?? 0),
-                        'start_time' => $item->start_time ? substr((string) $item->start_time, 0, 5) : '--:--',
-                        'end_time' => $item->end_time ? substr((string) $item->end_time, 0, 5) : '--:--',
-                        'travel_minutes_to_next' => $item->travel_minutes_to_next,
-                        'visit_order' => (int) ($item->visit_order ?? 999999),
-                    ];
-                });
-
-            $islandTransfers = $itinerary->itineraryIslandTransfers
-                ->filter(fn ($item) => (int) ($item->day_number ?? 0) === $day)
-                ->map(function ($item) {
-                    $transfer = $item->islandTransfer;
-                    return [
-                        'type' => 'Island Transfer',
-                        'source_type' => 'transfer',
-                        'source_id' => (int) ($item->island_transfer_id ?? 0),
-                        'name' => (string) ($transfer->name ?? '-'),
-                        'vendor_name' => (string) ($transfer->vendor->name ?? ''),
-                        'location' => trim((string) (($transfer->departure_point_name ?? '-') . ' -> ' . ($transfer->arrival_point_name ?? '-'))),
-                        'description' => (string) ($transfer->notes ?? '-'),
-                        'thumbnail_data_uri' => $this->resolveGalleryImageDataUri($transfer->gallery_images ?? []),
-                        'pax' => (int) ($item->pax ?? 0),
-                        'start_time' => $item->start_time ? substr((string) $item->start_time, 0, 5) : '--:--',
-                        'end_time' => $item->end_time ? substr((string) $item->end_time, 0, 5) : '--:--',
-                        'travel_minutes_to_next' => $item->travel_minutes_to_next,
-                        'visit_order' => (int) ($item->visit_order ?? 999999),
-                    ];
-                });
-
-            $foodBeverages = $itinerary->itineraryFoodBeverages
-                ->filter(fn ($item) => (int) ($item->day_number ?? 0) === $day)
-                ->map(function ($item) {
-                    return [
-                        'type' => 'F&B',
-                        'source_type' => 'fnb',
-                        'source_id' => (int) ($item->food_beverage_id ?? 0),
-                        'name' => (string) ($item->foodBeverage->name ?? '-'),
-                        'vendor_name' => (string) ($item->foodBeverage->vendor->name ?? '-'),
-                        'menu_highlights' => (string) ($item->foodBeverage->menu_highlights ?? ''),
-                        'location' => (string) ($item->foodBeverage->vendor->location ?? '-'),
-                        'description' => (string) ($item->foodBeverage->notes ?? $item->foodBeverage->menu_highlights ?? '-'),
-                        'thumbnail_data_uri' => $this->resolveGalleryImageDataUri($item->foodBeverage->gallery_images ?? []),
-                        'publish_rate' => (float) ($item->foodBeverage->adult_publish_rate ?? $item->foodBeverage->publish_rate ?? 0),
-                        'currency' => 'IDR',
-                        'pax' => (int) ($item->pax ?? 0),
-                        'start_time' => $item->start_time ? substr((string) $item->start_time, 0, 5) : '--:--',
-                        'end_time' => $item->end_time ? substr((string) $item->end_time, 0, 5) : '--:--',
-                        'travel_minutes_to_next' => $item->travel_minutes_to_next,
-                        'visit_order' => (int) ($item->visit_order ?? 999999),
-                    ];
-                });
-
-            $items = collect()
-                ->merge($attractions->values()->all())
-                ->merge($activities->values()->all())
-                ->merge($islandTransfers->values()->all())
-                ->merge($foodBeverages->values()->all())
-                ->sortBy('visit_order')
-                ->values()
-                ->map(function (array $item) use ($mainExperienceType, $mainExperienceId) {
-                    $item['is_main_experience'] = $mainExperienceType !== ''
-                        && $mainExperienceId > 0
-                        && (string) ($item['source_type'] ?? '') === $mainExperienceType
-                        && (int) ($item['source_id'] ?? 0) === $mainExperienceId;
-
-                    return $item;
-                });
-            $startPoint = $resolvePoint($dayPoint, 'start', $previousEndPoint);
-            $endPoint = $resolvePoint($dayPoint, 'end', ['name' => $notSetLabel, 'location' => '-', 'type' => $unknownLabel, 'label' => $notSetLabel, 'thumbnail_data_uri' => null]);
-            $startTime = $dayPoint && !empty($dayPoint->day_start_time)
-                ? substr((string) $dayPoint->day_start_time, 0, 5)
-                : ($items->pluck('start_time')->filter(fn ($time) => $time !== '--:--')->first() ?? '--:--');
-            $startTravelMinutes = $dayPoint && $dayPoint->day_start_travel_minutes !== null
-                ? max(0, (int) $dayPoint->day_start_travel_minutes)
-                : null;
-            $lastItem = $items->last();
-            $lastEndBaseMinutes = $lastItem ? $toMinutes($lastItem['end_time'] ?? null) : null;
-            $lastTravelToEnd = $lastItem ? max(0, (int) ($lastItem['travel_minutes_to_next'] ?? 0)) : 0;
-            $startBaseMinutes = $toMinutes($startTime !== '--:--' ? $startTime : null);
-            $endTime = $lastEndBaseMinutes !== null
-                ? ($fromMinutes($lastEndBaseMinutes + $lastTravelToEnd) ?? '--:--')
-                : ($startBaseMinutes !== null
-                    ? ($fromMinutes($startBaseMinutes + max(0, (int) ($startTravelMinutes ?? 0))) ?? '--:--')
-                    : '--:--');
-            $breakStartTime = $dayPoint && ! empty($dayPoint->break_start_time)
-                ? substr((string) $dayPoint->break_start_time, 0, 5)
-                : null;
-            $breakEndTime = $dayPoint && ! empty($dayPoint->break_end_time)
-                ? substr((string) $dayPoint->break_end_time, 0, 5)
-                : null;
-            $dayTransportItems = $transportUnitsByDay->get($day, collect());
-            $dayTransports = $dayTransportItems
-                ->map(function ($transportItem) {
-                    $dayTransportUnit = $transportItem?->transportUnit;
-                    $transportMaster = $dayTransportUnit?->transport;
-
-                    return [
-                        'assigned' => (bool) $dayTransportUnit,
-                        'unit_name' => (string) ($dayTransportUnit?->name ?? '-'),
-                        'brand_model' => (string) ($dayTransportUnit?->brand_model ?? '-'),
-                        'seat_capacity' => $dayTransportUnit?->seat_capacity !== null ? (int) $dayTransportUnit->seat_capacity : null,
-                        'luggage_capacity' => $dayTransportUnit?->luggage_capacity !== null ? (int) $dayTransportUnit->luggage_capacity : null,
-                        'currency' => 'IDR',
-                        'with_driver' => (bool) ($dayTransportUnit?->with_driver ?? false),
-                        'air_conditioned' => (bool) ($dayTransportUnit?->air_conditioned ?? false),
-                        'transport_name' => (string) ($transportMaster?->name ?? '-'),
-                        'transport_type' => (string) ($transportMaster?->transport_type ?? '-'),
-                        'provider_name' => '-',
-                        'location' => '-',
-                        'city' => '-',
-                        'province' => '-',
-                        'thumbnail_data_uri' => $dayTransportUnit
-                            ? $this->resolveGalleryImageDataUri($dayTransportUnit->images ?? [])
-                            : null,
-                    ];
-                })
-                ->values()
-                ->all();
-            $timelineItems = collect([
-                [
-                    'type' => 'Start Point',
-                    'name' => $startPoint['name'],
-                    'location' => $startPoint['location'],
+                        'start_time' => $startTime,
+                        'end_time' => null,
+                        'travel_minutes_to_next' => $startTravelMinutes,
+                        'visit_order' => 0,
+                        'point_role' => 'start',
+                        'point_type_label' => $startPoint['type'] ?? $unknownLabel,
+                        'is_main_experience' => false,
+                    ],
+                ])->merge($items)->push([
+                    'type' => 'End Point',
+                    'name' => $endPoint['name'],
+                    'location' => $endPoint['location'],
                     'description' => '-',
-                    'thumbnail_data_uri' => $startPoint['thumbnail_data_uri'] ?? null,
+                    'thumbnail_data_uri' => $endPoint['thumbnail_data_uri'] ?? null,
                     'pax' => null,
-                    'start_time' => $startTime,
-                    'end_time' => null,
-                    'travel_minutes_to_next' => $startTravelMinutes,
-                    'visit_order' => 0,
-                    'point_role' => 'start',
-                    'point_type_label' => $startPoint['type'] ?? $unknownLabel,
+                    'start_time' => null,
+                    'end_time' => $endTime,
+                    'travel_minutes_to_next' => null,
+                    'visit_order' => 9999999,
+                    'point_role' => 'end',
+                    'point_type_label' => $endPoint['type'] ?? $unknownLabel,
                     'is_main_experience' => false,
-                ],
-            ])->merge($items)->push([
-                'type' => 'End Point',
-                'name' => $endPoint['name'],
-                'location' => $endPoint['location'],
-                'description' => '-',
-                'thumbnail_data_uri' => $endPoint['thumbnail_data_uri'] ?? null,
-                'pax' => null,
-                'start_time' => null,
-                'end_time' => $endTime,
-                'travel_minutes_to_next' => null,
-                'visit_order' => 9999999,
-                'point_role' => 'end',
-                'point_type_label' => $endPoint['type'] ?? $unknownLabel,
-                'is_main_experience' => false,
-            ])->values();
+                ])->values();
 
-            $breakInsertAfterIndex = null;
-            if (filled($breakStartTime) && filled($breakEndTime)) {
-                $breakStartMinutes = $toMinutes($breakStartTime);
-                if ($breakStartMinutes !== null) {
-                    foreach ($timelineItems as $index => $timelineItem) {
-                        if (($timelineItem['point_role'] ?? '') === 'end') {
-                            continue;
-                        }
-                        $itemEndMinutes = $toMinutes($timelineItem['end_time'] ?? null);
-                        if ($itemEndMinutes === null || $itemEndMinutes > $breakStartMinutes) {
-                            continue;
-                        }
-                        $breakInsertAfterIndex = (int) $index;
-                        $nextItem = $timelineItems->get($index + 1);
-                        $nextStartMinutes = $toMinutes($nextItem['start_time'] ?? null);
-                        if ($nextStartMinutes === null || $breakStartMinutes <= $nextStartMinutes) {
-                            break;
+                $breakInsertAfterIndex = null;
+                if (filled($breakStartTime) && filled($breakEndTime)) {
+                    $breakStartMinutes = $toMinutes($breakStartTime);
+                    if ($breakStartMinutes !== null) {
+                        foreach ($timelineItems as $index => $timelineItem) {
+                            if (($timelineItem['point_role'] ?? '') === 'end') {
+                                continue;
+                            }
+                            $itemEndMinutes = $toMinutes($timelineItem['end_time'] ?? null);
+                            if ($itemEndMinutes === null || $itemEndMinutes > $breakStartMinutes) {
+                                continue;
+                            }
+                            $breakInsertAfterIndex = (int) $index;
+                            $nextItem = $timelineItems->get($index + 1);
+                            $nextStartMinutes = $toMinutes($nextItem['start_time'] ?? null);
+                            if ($nextStartMinutes === null || $breakStartMinutes <= $nextStartMinutes) {
+                                break;
+                            }
                         }
                     }
+                    if ($breakInsertAfterIndex === null && $timelineItems->count() > 1) {
+                        $breakInsertAfterIndex = max(0, $timelineItems->count() - 2);
+                    }
                 }
-                if ($breakInsertAfterIndex === null && $timelineItems->count() > 1) {
-                    $breakInsertAfterIndex = max(0, $timelineItems->count() - 2);
+
+                $pdfRows = collect();
+                foreach ($timelineItems as $index => $timelineItem) {
+                    $pdfRows->push([
+                        'row_type' => 'item',
+                        'item' => $timelineItem,
+                    ]);
+
+                    if ($breakInsertAfterIndex !== null && $index === $breakInsertAfterIndex) {
+                        $pdfRows->push([
+                            'row_type' => 'break',
+                            'break_start_time' => $breakStartTime,
+                            'break_end_time' => $breakEndTime,
+                        ]);
+                    }
+
+                    $isEndPoint = ($timelineItem['point_role'] ?? '') === 'end';
+                    $travelMinutes = $timelineItem['travel_minutes_to_next'] ?? null;
+                    $nextItem = $timelineItems->get($index + 1);
+                    if (! $isEndPoint && $nextItem !== null && $travelMinutes !== null && $travelMinutes !== '') {
+                        $pdfRows->push([
+                            'row_type' => 'connector',
+                            'minutes' => max(0, (int) $travelMinutes),
+                            'to_name' => (string) ($nextItem['name'] ?? '-'),
+                        ]);
+                    }
                 }
+
+                $scheduleByDay[] = [
+                    'day' => $day,
+                    'start_time' => $startTime,
+                    'end_time' => $endTime,
+                    'break_start_time' => $breakStartTime,
+                    'break_end_time' => $breakEndTime,
+                    'start_travel_minutes' => $startTravelMinutes,
+                    'start_point_type_label' => $startPoint['label'] ?? ($startPoint['type'] ?? $unknownLabel),
+                    'end_point_type_label' => $endPoint['label'] ?? ($endPoint['type'] ?? $unknownLabel),
+                    'transport_units' => $dayTransports,
+                    'items' => $timelineItems,
+                    'pdf_rows' => $pdfRows->values(),
+                ];
+                $previousEndPoint = $endPoint;
             }
 
-            $pdfRows = collect();
-            foreach ($timelineItems as $index => $timelineItem) {
-                $pdfRows->push([
-                    'row_type' => 'item',
-                    'item' => $timelineItem,
-                ]);
+            $durationDays = max(0, (int) ($itinerary->duration_days ?? 0));
+            $durationNights = max(0, (int) ($itinerary->duration_nights ?? 0));
+            $pdfMeta = [
+                'title' => trim((string) ($itinerary->title ?? '')) !== '' ? (string) $itinerary->title : ui_phrase('Untitled Itinerary'),
+                'order_number' => trim((string) ($itinerary->order_number ?? '')),
+                'destination' => trim((string) ($itinerary->destination ?? '')) !== '' ? (string) $itinerary->destination : '-',
+                'duration' => $durationDays > 0
+                    ? trim($durationDays.' '.ui_phrase('days').($durationNights > 0 ? ' / '.$durationNights.' '.ui_phrase('nights') : ''))
+                    : '-',
+                'generated_at' => \App\Support\DateTimeDisplay::datetime(now()),
+                'total_days' => count($scheduleByDay),
+                'total_schedule_items' => collect($scheduleByDay)->sum(function (array $day): int {
+                    $rows = $day['pdf_rows'] ?? collect();
+                    if (! $rows instanceof Collection) {
+                        $rows = collect($rows);
+                    }
 
-                if ($breakInsertAfterIndex !== null && $index === $breakInsertAfterIndex) {
-                    $pdfRows->push([
-                        'row_type' => 'break',
-                        'break_start_time' => $breakStartTime,
-                        'break_end_time' => $breakEndTime,
-                    ]);
-                }
-
-                $isEndPoint = ($timelineItem['point_role'] ?? '') === 'end';
-                $travelMinutes = $timelineItem['travel_minutes_to_next'] ?? null;
-                $nextItem = $timelineItems->get($index + 1);
-                if (! $isEndPoint && $nextItem !== null && $travelMinutes !== null && $travelMinutes !== '') {
-                    $pdfRows->push([
-                        'row_type' => 'connector',
-                        'minutes' => max(0, (int) $travelMinutes),
-                        'to_name' => (string) ($nextItem['name'] ?? '-'),
-                    ]);
-                }
-            }
-
-            $scheduleByDay[] = [
-                'day' => $day,
-                'start_time' => $startTime,
-                'end_time' => $endTime,
-                'break_start_time' => $breakStartTime,
-                'break_end_time' => $breakEndTime,
-                'start_travel_minutes' => $startTravelMinutes,
-                'start_point_type_label' => $startPoint['label'] ?? ($startPoint['type'] ?? $unknownLabel),
-                'end_point_type_label' => $endPoint['label'] ?? ($endPoint['type'] ?? $unknownLabel),
-                'transport_units' => $dayTransports,
-                'items' => $timelineItems,
-                'pdf_rows' => $pdfRows->values(),
+                    return $rows->filter(fn (array $row): bool => ($row['row_type'] ?? 'item') === 'item')->count();
+                }),
+                'total_transport_units' => collect($scheduleByDay)->sum(fn (array $day): int => count($day['transport_units'] ?? [])),
             ];
-            $previousEndPoint = $endPoint;
-        }
 
-        $durationDays = max(0, (int) ($itinerary->duration_days ?? 0));
-        $durationNights = max(0, (int) ($itinerary->duration_nights ?? 0));
-        $pdfMeta = [
-            'title' => trim((string) ($itinerary->title ?? '')) !== '' ? (string) $itinerary->title : ui_phrase('Untitled Itinerary'),
-            'order_number' => trim((string) ($itinerary->order_number ?? '')),
-            'destination' => trim((string) ($itinerary->destination ?? '')) !== '' ? (string) $itinerary->destination : '-',
-            'duration' => $durationDays > 0
-                ? trim($durationDays . ' ' . ui_phrase('days') . ($durationNights > 0 ? ' / ' . $durationNights . ' ' . ui_phrase('nights') : ''))
-                : '-',
-            'generated_at' => \App\Support\DateTimeDisplay::datetime(now()),
-            'total_days' => count($scheduleByDay),
-            'total_schedule_items' => collect($scheduleByDay)->sum(function (array $day): int {
-                $rows = $day['pdf_rows'] ?? collect();
-                if (! $rows instanceof Collection) {
-                    $rows = collect($rows);
-                }
+            $overviewHtml = \App\Support\SafeRichText::sanitize((string) ($itinerary->description ?? ''));
+            $tourHighlightsHtml = \App\Support\SafeRichText::sanitize((string) ($itinerary->tour_highlights ?? ''));
+            $itineraryIncludeHtml = \App\Support\SafeRichText::sanitize((string) ($itinerary->itinerary_include ?? ''));
+            $itineraryExcludeHtml = \App\Support\SafeRichText::sanitize((string) ($itinerary->itinerary_exclude ?? ''));
+            $itineraryTermConditionsHtml = \App\Support\SafeRichText::sanitize((string) ($itinerary->term_conditions ?? ''));
 
-                return $rows->filter(fn (array $row): bool => ($row['row_type'] ?? 'item') === 'item')->count();
-            }),
-            'total_transport_units' => collect($scheduleByDay)->sum(fn (array $day): int => count($day['transport_units'] ?? [])),
-        ];
+            $pdf = Pdf::loadView('pdf.itinerary', [
+                'itinerary' => $itinerary,
+                'scheduleByDay' => $scheduleByDay,
+                'pdfMeta' => $pdfMeta,
+                'overviewHtml' => $overviewHtml,
+                'tourHighlightsHtml' => $tourHighlightsHtml,
+                'itineraryIncludeHtml' => $itineraryIncludeHtml,
+                'itineraryExcludeHtml' => $itineraryExcludeHtml,
+                'itineraryTermConditionsHtml' => $itineraryTermConditionsHtml,
+                'companyName' => (string) config('app.name', 'Voyex CRM'),
+                'companyTagline' => ui_phrase((string) env('COMPANY_TAGLINE', 'Travel Itinerary & Experience Planner')),
+                'companyLogoDataUri' => $this->resolveCompanyLogoDataUri(),
+                'pdfFontFamilyCss' => $pdfFontConfig['family_css'],
+                'pdfFontFaceCss' => $pdfFontConfig['font_face_css'],
+                'pdfLocale' => $pdfLocale,
+            ])->setPaper('a4', 'portrait');
+            if (($pdfFontConfig['default_font'] ?? '') !== '') {
+                $pdf->setOption(['defaultFont' => $pdfFontConfig['default_font']]);
+            }
+            $this->registerPdfFonts($pdf, $pdfFontConfig);
 
-        $overviewHtml = \App\Support\SafeRichText::sanitize((string) ($itinerary->description ?? ''));
-        $tourHighlightsHtml = \App\Support\SafeRichText::sanitize((string) ($itinerary->tour_highlights ?? ''));
-        $itineraryIncludeHtml = \App\Support\SafeRichText::sanitize((string) ($itinerary->itinerary_include ?? ''));
-        $itineraryExcludeHtml = \App\Support\SafeRichText::sanitize((string) ($itinerary->itinerary_exclude ?? ''));
-        $itineraryTermConditionsHtml = \App\Support\SafeRichText::sanitize((string) ($itinerary->term_conditions ?? ''));
+            $filename = 'itinerary-'.Str::slug($itinerary->title ?: 'untitled').'.pdf';
+            $mode = strtolower((string) $request->query('mode', 'download'));
+            if ($mode === 'stream') {
+                return $pdf->stream($filename);
+            }
 
-        $pdf = Pdf::loadView('pdf.itinerary', [
-            'itinerary' => $itinerary,
-            'scheduleByDay' => $scheduleByDay,
-            'pdfMeta' => $pdfMeta,
-            'overviewHtml' => $overviewHtml,
-            'tourHighlightsHtml' => $tourHighlightsHtml,
-            'itineraryIncludeHtml' => $itineraryIncludeHtml,
-            'itineraryExcludeHtml' => $itineraryExcludeHtml,
-            'itineraryTermConditionsHtml' => $itineraryTermConditionsHtml,
-            'companyName' => (string) config('app.name', 'Voyex CRM'),
-            'companyTagline' => ui_phrase((string) env('COMPANY_TAGLINE', 'Travel Itinerary & Experience Planner')),
-            'companyLogoDataUri' => $this->resolveCompanyLogoDataUri(),
-            'pdfFontFamilyCss' => $pdfFontConfig['family_css'],
-            'pdfFontFaceCss' => $pdfFontConfig['font_face_css'],
-            'pdfLocale' => $pdfLocale,
-        ])->setPaper('a4', 'portrait');
-        if (($pdfFontConfig['default_font'] ?? '') !== '') {
-            $pdf->setOption(['defaultFont' => $pdfFontConfig['default_font']]);
-        }
-        $this->registerPdfFonts($pdf, $pdfFontConfig);
-
-        $filename = 'itinerary-' . Str::slug($itinerary->title ?: 'untitled') . '.pdf';
-        $mode = strtolower((string) $request->query('mode', 'download'));
-        if ($mode === 'stream') {
-            return $pdf->stream($filename);
-        }
-
-        return $pdf->download($filename);
+            return $pdf->download($filename);
         } finally {
             app()->setLocale($previousLocale);
         }
@@ -2243,8 +2376,8 @@ class ItineraryController extends Controller
 
         $candidates = [$rawPath];
         if (! Str::contains($rawPath, '/')) {
-            $candidates[] = 'airports/covers/' . $rawPath;
-            $candidates[] = 'airports/cover/' . $rawPath;
+            $candidates[] = 'airports/covers/'.$rawPath;
+            $candidates[] = 'airports/cover/'.$rawPath;
         }
 
         foreach (array_values(array_unique($candidates)) as $candidate) {
@@ -2288,7 +2421,7 @@ class ItineraryController extends Controller
 
         $candidates = [$rawPath];
         if (! Str::contains($rawPath, '/')) {
-            $candidates[] = 'hotels/rooms/' . $rawPath;
+            $candidates[] = 'hotels/rooms/'.$rawPath;
         }
 
         foreach (array_values(array_unique($candidates)) as $candidate) {
@@ -2343,7 +2476,7 @@ class ItineraryController extends Controller
             default => 'application/octet-stream',
         };
 
-        $this->pdfImageDataUriCache[$path] = 'data:' . $mime . ';base64,' . base64_encode($binary);
+        $this->pdfImageDataUriCache[$path] = 'data:'.$mime.';base64,'.base64_encode($binary);
 
         return $this->pdfImageDataUriCache[$path];
     }
@@ -2370,7 +2503,7 @@ class ItineraryController extends Controller
                 default => 'image/png',
             };
 
-            return 'data:' . $mime . ';base64,' . base64_encode($binary);
+            return 'data:'.$mime.';base64,'.base64_encode($binary);
         }
 
         $name = (string) config('app.name', 'VOYEX');
@@ -2385,7 +2518,7 @@ class ItineraryController extends Controller
 </svg>
 SVG;
 
-        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
     private function normalizePdfLocale(string $locale): string
@@ -2507,7 +2640,7 @@ SVG;
 
         foreach ($fileNames as $fileName) {
             foreach ($basePaths as $basePath) {
-                $fullPath = rtrim($basePath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $fileName;
+                $fullPath = rtrim($basePath, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.$fileName;
                 if (File::exists($fullPath)) {
                     return $fullPath;
                 }
@@ -2521,10 +2654,10 @@ SVG;
     {
         $normalized = str_replace('\\', '/', $path);
         if (preg_match('/^[A-Za-z]:\//', $normalized) === 1) {
-            return 'file://' . $normalized;
+            return 'file://'.$normalized;
         }
 
-        return 'file://' . $normalized;
+        return 'file://'.$normalized;
     }
 
     public function update(Request $request, Itinerary $itinerary)
@@ -2535,100 +2668,100 @@ SVG;
                 ->withInput()
                 ->with('error', ui_phrase('Itinerary cannot be updated because related quotation is completed.'));
         }
-        $transportTable = (new TransportUnit())->getTable();
+        $transportTable = (new TransportUnit)->getTable();
         try {
             $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'destination' => ['required', 'string', 'max:255'],
-            'arrival_transport_id' => ['nullable', 'integer', 'exists:transports,id'],
-            'departure_transport_id' => ['nullable', 'integer', 'exists:transports,id'],
-            'inquiry_id' => ['nullable', 'integer', 'exists:inquiries,id'],
-            'duration_days' => ['required', 'integer', 'min:1', 'max:7'],
-            'duration_nights' => ['required', 'integer', 'min:0', 'max:6', 'lte:duration_days'],
-            'description' => ['nullable', 'string'],
-            'itinerary_include' => ['nullable', 'string'],
-            'itinerary_exclude' => ['nullable', 'string'],
-            'term_conditions' => ['nullable', 'string'],
-            'tour_highlights' => ['nullable', 'string'],
-            'is_active' => ['nullable', 'boolean'],
-            'daily_start_point_types' => ['nullable', 'array'],
-            'daily_start_point_types.*' => ['nullable', 'string', Rule::in(['', 'previous_day_end', 'hotel', 'airport'])],
-            'daily_start_point_items' => ['nullable', 'array'],
-            'daily_start_point_areas' => ['nullable', 'array'],
-            'daily_start_point_areas.*' => ['nullable', 'string', 'max:150'],
-            'daily_start_point_room_ids' => ['nullable', 'array'],
-            'daily_start_point_room_ids.*' => ['nullable', 'integer'],
-            'daily_start_point_room_counts' => ['nullable', 'array'],
-            'daily_start_point_room_counts.*' => ['nullable', 'integer', 'min:1'],
-            'daily_start_hotel_booking_modes' => ['nullable', 'array'],
-            'daily_start_hotel_booking_modes.*' => ['nullable', 'string', 'in:arranged,self'],
-            'day_start_times' => ['nullable', 'array'],
-            'day_start_times.*' => ['nullable', 'date_format:H:i'],
-            'break_start_times' => ['nullable', 'array'],
-            'break_start_times.*' => ['nullable', 'date_format:H:i'],
-            'break_end_times' => ['nullable', 'array'],
-            'break_end_times.*' => ['nullable', 'date_format:H:i'],
-            'day_start_travel_minutes' => ['nullable', 'array'],
-            'day_start_travel_minutes.*' => ['nullable', 'integer', 'min:0'],
-            'daily_end_point_types' => ['nullable', 'array'],
-            'daily_end_point_types.*' => ['nullable', 'string', Rule::in(['', 'hotel', 'airport'])],
-            'daily_end_point_items' => ['nullable', 'array'],
-            'daily_end_point_areas' => ['nullable', 'array'],
-            'daily_end_point_areas.*' => ['nullable', 'string', 'max:150'],
-            'daily_end_point_room_ids' => ['nullable', 'array'],
-            'daily_end_point_room_ids.*' => ['nullable', 'integer'],
-            'daily_end_point_room_counts' => ['nullable', 'array'],
-            'daily_end_point_room_counts.*' => ['nullable', 'integer', 'min:1'],
-            'daily_end_hotel_booking_modes' => ['nullable', 'array'],
-            'daily_end_hotel_booking_modes.*' => ['nullable', 'string', 'in:arranged,self'],
-            'daily_main_experience_types' => ['nullable', 'array'],
-            'daily_main_experience_types.*' => ['nullable', 'string', 'in:attraction,activity,fnb'],
-            'daily_main_experience_items' => ['nullable', 'array'],
-            'daily_main_experience_items.*' => ['nullable', 'integer', 'min:1'],
-            'hotel_stays' => ['nullable', 'array'],
-            'hotel_stays.*.hotel_id' => ['required', 'integer', 'exists:hotels,id'],
-            'hotel_stays.*.day_number' => ['required', 'integer', 'min:1'],
-            'hotel_stays.*.night_count' => ['required', 'integer', 'min:1'],
-            'hotel_stays.*.room_count' => ['required', 'integer', 'min:1'],
-            'itinerary_items' => ['nullable', 'array'],
-            'itinerary_items.*.tourist_attraction_id' => ['required', 'integer', 'distinct', 'exists:tourist_attractions,id'],
-            'itinerary_items.*.day_number' => ['required', 'integer', 'min:1'],
-            'itinerary_items.*.start_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_items.*.end_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
-            'itinerary_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
-            'itinerary_activity_items' => ['nullable', 'array'],
-            'itinerary_activity_items.*.activity_id' => ['required', 'integer', 'exists:activities,id'],
-            'itinerary_activity_items.*.day_number' => ['required', 'integer', 'min:1'],
-            'itinerary_activity_items.*.pax' => ['nullable', 'integer', 'min:1'],
-            'itinerary_activity_items.*.pax_adult' => ['nullable', 'integer', 'min:0'],
-            'itinerary_activity_items.*.pax_child' => ['nullable', 'integer', 'min:0'],
-            'itinerary_activity_items.*.start_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_activity_items.*.end_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_activity_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
-            'itinerary_activity_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
-            'itinerary_island_transfer_items' => ['nullable', 'array'],
-            'itinerary_island_transfer_items.*.island_transfer_id' => ['required', 'integer', 'exists:island_transfers,id'],
-            'itinerary_island_transfer_items.*.day_number' => ['required', 'integer', 'min:1'],
-            'itinerary_island_transfer_items.*.pax' => ['nullable', 'integer', 'min:1'],
-            'itinerary_island_transfer_items.*.start_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_island_transfer_items.*.end_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_island_transfer_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
-            'itinerary_island_transfer_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
-            'itinerary_food_beverage_items' => ['nullable', 'array'],
-            'itinerary_food_beverage_items.*.food_beverage_id' => ['required', 'integer', 'exists:food_beverages,id'],
-            'itinerary_food_beverage_items.*.day_number' => ['required', 'integer', 'min:1'],
-            'itinerary_food_beverage_items.*.pax' => ['nullable', 'integer', 'min:1'],
-            'itinerary_food_beverage_items.*.pax_adult' => ['nullable', 'integer', 'min:0'],
-            'itinerary_food_beverage_items.*.pax_child' => ['nullable', 'integer', 'min:0'],
-            'itinerary_food_beverage_items.*.start_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_food_beverage_items.*.end_time' => ['nullable', 'date_format:H:i'],
-            'itinerary_food_beverage_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
-            'itinerary_food_beverage_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
-            'daily_transport_units' => ['nullable', 'array'],
-            'daily_transport_units.*.day_number' => ['required', 'integer', 'min:1'],
-            'daily_transport_units.*.transport_unit_id' => ['nullable', 'integer', "exists:{$transportTable},id"],
-            'day_points_payload' => ['nullable', 'string'],
+                'title' => ['required', 'string', 'max:255'],
+                'destination' => ['required', 'string', 'max:255'],
+                'arrival_transport_id' => ['nullable', 'integer', 'exists:transports,id'],
+                'departure_transport_id' => ['nullable', 'integer', 'exists:transports,id'],
+                'inquiry_id' => ['nullable', 'integer', 'exists:inquiries,id'],
+                'duration_days' => ['required', 'integer', 'min:1', 'max:7'],
+                'duration_nights' => ['required', 'integer', 'min:0', 'max:6', 'lte:duration_days'],
+                'description' => ['nullable', 'string'],
+                'itinerary_include' => ['nullable', 'string'],
+                'itinerary_exclude' => ['nullable', 'string'],
+                'term_conditions' => ['nullable', 'string'],
+                'tour_highlights' => ['nullable', 'string'],
+                'is_active' => ['nullable', 'boolean'],
+                'daily_start_point_types' => ['nullable', 'array'],
+                'daily_start_point_types.*' => ['nullable', 'string', Rule::in(['', 'previous_day_end', 'hotel', 'airport'])],
+                'daily_start_point_items' => ['nullable', 'array'],
+                'daily_start_point_areas' => ['nullable', 'array'],
+                'daily_start_point_areas.*' => ['nullable', 'string', 'max:150'],
+                'daily_start_point_room_ids' => ['nullable', 'array'],
+                'daily_start_point_room_ids.*' => ['nullable', 'integer'],
+                'daily_start_point_room_counts' => ['nullable', 'array'],
+                'daily_start_point_room_counts.*' => ['nullable', 'integer', 'min:1'],
+                'daily_start_hotel_booking_modes' => ['nullable', 'array'],
+                'daily_start_hotel_booking_modes.*' => ['nullable', 'string', 'in:arranged,self'],
+                'day_start_times' => ['nullable', 'array'],
+                'day_start_times.*' => ['nullable', 'date_format:H:i'],
+                'break_start_times' => ['nullable', 'array'],
+                'break_start_times.*' => ['nullable', 'date_format:H:i'],
+                'break_end_times' => ['nullable', 'array'],
+                'break_end_times.*' => ['nullable', 'date_format:H:i'],
+                'day_start_travel_minutes' => ['nullable', 'array'],
+                'day_start_travel_minutes.*' => ['nullable', 'integer', 'min:0'],
+                'daily_end_point_types' => ['nullable', 'array'],
+                'daily_end_point_types.*' => ['nullable', 'string', Rule::in(['', 'hotel', 'airport'])],
+                'daily_end_point_items' => ['nullable', 'array'],
+                'daily_end_point_areas' => ['nullable', 'array'],
+                'daily_end_point_areas.*' => ['nullable', 'string', 'max:150'],
+                'daily_end_point_room_ids' => ['nullable', 'array'],
+                'daily_end_point_room_ids.*' => ['nullable', 'integer'],
+                'daily_end_point_room_counts' => ['nullable', 'array'],
+                'daily_end_point_room_counts.*' => ['nullable', 'integer', 'min:1'],
+                'daily_end_hotel_booking_modes' => ['nullable', 'array'],
+                'daily_end_hotel_booking_modes.*' => ['nullable', 'string', 'in:arranged,self'],
+                'daily_main_experience_types' => ['nullable', 'array'],
+                'daily_main_experience_types.*' => ['nullable', 'string', 'in:attraction,activity,fnb'],
+                'daily_main_experience_items' => ['nullable', 'array'],
+                'daily_main_experience_items.*' => ['nullable', 'integer', 'min:1'],
+                'hotel_stays' => ['nullable', 'array'],
+                'hotel_stays.*.hotel_id' => ['required', 'integer', 'exists:hotels,id'],
+                'hotel_stays.*.day_number' => ['required', 'integer', 'min:1'],
+                'hotel_stays.*.night_count' => ['required', 'integer', 'min:1'],
+                'hotel_stays.*.room_count' => ['required', 'integer', 'min:1'],
+                'itinerary_items' => ['nullable', 'array'],
+                'itinerary_items.*.tourist_attraction_id' => ['required', 'integer', 'distinct', 'exists:tourist_attractions,id'],
+                'itinerary_items.*.day_number' => ['required', 'integer', 'min:1'],
+                'itinerary_items.*.start_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_items.*.end_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
+                'itinerary_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
+                'itinerary_activity_items' => ['nullable', 'array'],
+                'itinerary_activity_items.*.activity_id' => ['required', 'integer', 'exists:activities,id'],
+                'itinerary_activity_items.*.day_number' => ['required', 'integer', 'min:1'],
+                'itinerary_activity_items.*.pax' => ['nullable', 'integer', 'min:1'],
+                'itinerary_activity_items.*.pax_adult' => ['nullable', 'integer', 'min:0'],
+                'itinerary_activity_items.*.pax_child' => ['nullable', 'integer', 'min:0'],
+                'itinerary_activity_items.*.start_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_activity_items.*.end_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_activity_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
+                'itinerary_activity_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
+                'itinerary_island_transfer_items' => ['nullable', 'array'],
+                'itinerary_island_transfer_items.*.island_transfer_id' => ['required', 'integer', 'exists:island_transfers,id'],
+                'itinerary_island_transfer_items.*.day_number' => ['required', 'integer', 'min:1'],
+                'itinerary_island_transfer_items.*.pax' => ['nullable', 'integer', 'min:1'],
+                'itinerary_island_transfer_items.*.start_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_island_transfer_items.*.end_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_island_transfer_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
+                'itinerary_island_transfer_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
+                'itinerary_food_beverage_items' => ['nullable', 'array'],
+                'itinerary_food_beverage_items.*.food_beverage_id' => ['required', 'integer', 'exists:food_beverages,id'],
+                'itinerary_food_beverage_items.*.day_number' => ['required', 'integer', 'min:1'],
+                'itinerary_food_beverage_items.*.pax' => ['nullable', 'integer', 'min:1'],
+                'itinerary_food_beverage_items.*.pax_adult' => ['nullable', 'integer', 'min:0'],
+                'itinerary_food_beverage_items.*.pax_child' => ['nullable', 'integer', 'min:0'],
+                'itinerary_food_beverage_items.*.start_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_food_beverage_items.*.end_time' => ['nullable', 'date_format:H:i'],
+                'itinerary_food_beverage_items.*.travel_minutes_to_next' => ['nullable', 'integer', 'min:0'],
+                'itinerary_food_beverage_items.*.visit_order' => ['nullable', 'integer', 'min:1'],
+                'daily_transport_units' => ['nullable', 'array'],
+                'daily_transport_units.*.day_number' => ['required', 'integer', 'min:1'],
+                'daily_transport_units.*.transport_unit_id' => ['nullable', 'integer', "exists:{$transportTable},id"],
+                'day_points_payload' => ['nullable', 'string'],
             ]);
         } catch (ValidationException $exception) {
             throw $exception;
@@ -2782,6 +2915,7 @@ SVG;
                 $this->syncHotelStays($itinerary, $hotelStays);
                 $this->syncDailyTransportUnits($itinerary, $transportUnitsByDay);
                 $this->syncInquiryReference($itinerary, $requestedInquiryId > 0 ? $requestedInquiryId : null);
+                $this->syncInquiryProcessedStatus($requestedInquiryId > 0 ? $requestedInquiryId : null);
                 $itinerary->refresh();
                 $this->activityAuditLogger->logUpdated($itinerary, $beforeAudit, $this->buildItineraryAuditSnapshot($itinerary), 'Itinerary');
 
@@ -2810,6 +2944,7 @@ SVG;
                         );
                         $quotationSynced = true;
                         $revisionSyncApplied = true;
+
                         return;
                     }
                 }
@@ -2918,6 +3053,132 @@ SVG;
         return redirect()
             ->route('itineraries.index')
             ->with('success', ui_phrase('Itinerary deactivated successfully.'));
+    }
+
+    public function publish(Request $request, Itinerary $itinerary)
+    {
+        if (! auth()->user()?->can('publish', $itinerary)) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('error', ui_phrase('You do not have permission to publish this itinerary.'));
+        }
+
+        if (! $itinerary->canBePublished()) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('error', ui_phrase('This itinerary cannot be published in its current status.'));
+        }
+
+        $itinerary->publish();
+
+        return redirect()
+            ->route('itineraries.show', $itinerary)
+            ->with('success', ui_phrase('Itinerary published successfully.'));
+    }
+
+    public function unpublish(Request $request, Itinerary $itinerary)
+    {
+        if (! auth()->user()?->can('unpublish', $itinerary)) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('error', ui_phrase('You do not have permission to unpublish this itinerary.'));
+        }
+
+        if (! $itinerary->isPublished()) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('error', ui_phrase('This itinerary is not published.'));
+        }
+
+        $itinerary->unpublish();
+
+        return redirect()
+            ->route('itineraries.show', $itinerary)
+            ->with('success', ui_phrase('Itinerary unpublished successfully.'));
+    }
+
+    public function approve(Request $request, Itinerary $itinerary)
+    {
+        if (! auth()->user()?->can('approve', $itinerary)) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('error', ui_phrase('You do not have permission to approve this itinerary.'));
+        }
+
+        if ($itinerary->status !== Itinerary::STATUS_IN_REVIEW) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('error', ui_phrase('Only itineraries in review can be approved.'));
+        }
+
+        $itinerary->transitionTo(Itinerary::STATUS_APPROVED, auth()->user());
+
+        return redirect()
+            ->route('itineraries.show', $itinerary)
+            ->with('success', ui_phrase('Itinerary approved successfully.'));
+    }
+
+    public function requestReview(Request $request, Itinerary $itinerary)
+    {
+        if (! auth()->user()?->can('requestReview', $itinerary)) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('error', ui_phrase('You do not have permission to request review for this itinerary.'));
+        }
+
+        if ($itinerary->status !== Itinerary::STATUS_DRAFT) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('error', ui_phrase('Only draft itineraries can be submitted for review.'));
+        }
+
+        $itinerary->transitionTo(Itinerary::STATUS_IN_REVIEW, auth()->user());
+
+        return redirect()
+            ->route('itineraries.show', $itinerary)
+            ->with('success', ui_phrase('Review requested successfully.'));
+    }
+
+    public function archive(Request $request, Itinerary $itinerary)
+    {
+        if (! auth()->user()?->can('archive', $itinerary)) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('error', ui_phrase('You do not have permission to archive this itinerary.'));
+        }
+
+        if ($itinerary->status === Itinerary::STATUS_ARCHIVED) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('info', ui_phrase('Itinerary is already archived.'));
+        }
+
+        $itinerary->transitionTo(Itinerary::STATUS_ARCHIVED, auth()->user());
+
+        return redirect()
+            ->route('itineraries.show', $itinerary)
+            ->with('success', ui_phrase('Itinerary archived successfully.'));
+    }
+
+    public function restore(Request $request, Itinerary $itinerary)
+    {
+        if (! auth()->user()?->can('restore', $itinerary)) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('error', ui_phrase('You do not have permission to restore this itinerary.'));
+        }
+
+        if ($itinerary->status !== Itinerary::STATUS_ARCHIVED) {
+            return redirect()
+                ->route('itineraries.show', $itinerary)
+                ->with('info', ui_phrase('Itinerary is not archived.'));
+        }
+
+        $itinerary->transitionTo(Itinerary::STATUS_DRAFT, auth()->user());
+
+        return redirect()
+            ->route('itineraries.show', $itinerary)
+            ->with('success', ui_phrase('Itinerary restored to draft successfully.'));
     }
 
     private function canDeactivateItinerary(Itinerary $itinerary): bool
@@ -3083,12 +3344,13 @@ SVG;
             return 'Failed to update itinerary: some required fields are invalid. Please review highlighted fields and try again.';
         }
 
-        return 'Failed to update itinerary: ' . ($rawMessage !== '' ? $rawMessage : 'Unknown error.');
+        return 'Failed to update itinerary: '.($rawMessage !== '' ? $rawMessage : 'Unknown error.');
     }
 
     private function isItineraryLockedByQuotation(Itinerary $itinerary): bool
     {
         $itinerary->loadMissing('quotations:id,itinerary_id,status');
+
         return $itinerary->quotations->contains(
             fn ($quotation) => Quotation::normalizeStatus((string) ($quotation->status ?? '')) === Quotation::STATUS_COMPLETED
         );
@@ -3103,8 +3365,19 @@ SVG;
         if (! $inquiry || $inquiry->isFinal()) {
             return;
         }
-        if (($inquiry->status ?? '') === 'new_request') {
-            $inquiry->update(['status' => 'quotation_in_progress']);
+
+        $earlyStatuses = [
+            'new_request',
+            'need_customer_data',
+            'registered',
+            'assigned',
+            'contacted',
+            'waiting_customer',
+            'qualified',
+        ];
+
+        if (in_array((string) ($inquiry->status ?? ''), $earlyStatuses, true)) {
+            $inquiry->update(['status' => 'itinerary_in_progress']);
         }
     }
 
@@ -3205,6 +3478,7 @@ SVG;
 
         return array_map(function (array $item): array {
             unset($item['_row_order']);
+
             return $item;
         }, $normalized);
     }
@@ -3924,7 +4198,7 @@ SVG;
             if ($transportUnitId <= 0) {
                 continue;
             }
-            $key = $day . '-' . $transportUnitId;
+            $key = $day.'-'.$transportUnitId;
             if (isset($seen[$key])) {
                 continue;
             }
@@ -4034,6 +4308,7 @@ SVG;
                     if ($dayComparison !== 0) {
                         return $dayComparison;
                     }
+
                     return ($left['visit_order'] ?? 0) <=> ($right['visit_order'] ?? 0);
                 })
                 ->values()
@@ -4060,6 +4335,7 @@ SVG;
                     if ($visitComparison !== 0) {
                         return $visitComparison;
                     }
+
                     return ($left['activity_id'] ?? 0) <=> ($right['activity_id'] ?? 0);
                 })
                 ->values()
@@ -4084,6 +4360,7 @@ SVG;
                     if ($visitComparison !== 0) {
                         return $visitComparison;
                     }
+
                     return ($left['island_transfer_id'] ?? 0) <=> ($right['island_transfer_id'] ?? 0);
                 })
                 ->values()
@@ -4111,6 +4388,7 @@ SVG;
                     if ($visitComparison !== 0) {
                         return $visitComparison;
                     }
+
                     return ($left['food_beverage_id'] ?? 0) <=> ($right['food_beverage_id'] ?? 0);
                 })
                 ->values()
@@ -4155,6 +4433,7 @@ SVG;
     private function calculateTimeFromDuration(string $startTime, int $durationMinutes): string
     {
         $start = Carbon::createFromFormat('H:i', $startTime);
+
         return $start->addMinutes(max(1, $durationMinutes))->format('H:i');
     }
 
@@ -4235,9 +4514,9 @@ SVG;
             ->where('name', '!=', '')
             ->when($keyword !== '', function ($query) use ($keyword): void {
                 $query->where(function ($inner) use ($keyword): void {
-                    $inner->where('name', 'like', '%' . $keyword . '%')
-                        ->orWhere('city', 'like', '%' . $keyword . '%')
-                        ->orWhere('province', 'like', '%' . $keyword . '%');
+                    $inner->where('name', 'like', '%'.$keyword.'%')
+                        ->orWhere('city', 'like', '%'.$keyword.'%')
+                        ->orWhere('province', 'like', '%'.$keyword.'%');
                 });
             })
             ->orderBy('name')
@@ -4268,7 +4547,7 @@ SVG;
     private function buildDuplicatedTitle(string $title): string
     {
         $baseTitle = trim($title) !== '' ? trim($title) : 'Untitled Itinerary';
-        $candidate = $baseTitle . ' (Copy)';
+        $candidate = $baseTitle.' (Copy)';
 
         if (! Itinerary::query()->where('title', $candidate)->exists()) {
             return $candidate;
@@ -4461,33 +4740,33 @@ SVG;
 
         if ($keyword !== '') {
             $query->where(function ($builder) use ($keyword) {
-                $builder->where('name', 'like', '%' . $keyword . '%')
+                $builder->where('name', 'like', '%'.$keyword.'%')
                     ->orWhereHas('vendor', function ($vendorQuery) use ($keyword) {
-                        $vendorQuery->where('name', 'like', '%' . $keyword . '%')
-                            ->orWhere('city', 'like', '%' . $keyword . '%')
-                            ->orWhere('province', 'like', '%' . $keyword . '%');
-                });
+                        $vendorQuery->where('name', 'like', '%'.$keyword.'%')
+                            ->orWhere('city', 'like', '%'.$keyword.'%')
+                            ->orWhere('province', 'like', '%'.$keyword.'%');
+                    });
             });
         }
         if ($destination !== '') {
             $query->whereHas('vendor', function ($vendorQuery) use ($destination) {
                 $vendorQuery->where(function ($nested) use ($destination) {
-                    $nested->where('city', 'like', '%' . $destination . '%')
-                        ->orWhere('province', 'like', '%' . $destination . '%')
-                        ->orWhere('location', 'like', '%' . $destination . '%')
+                    $nested->where('city', 'like', '%'.$destination.'%')
+                        ->orWhere('province', 'like', '%'.$destination.'%')
+                        ->orWhere('location', 'like', '%'.$destination.'%')
                         ->orWhereHas('destination', function ($destinationQuery) use ($destination) {
-                            $destinationQuery->where('name', 'like', '%' . $destination . '%')
-                                ->orWhere('city', 'like', '%' . $destination . '%')
-                                ->orWhere('province', 'like', '%' . $destination . '%');
+                            $destinationQuery->where('name', 'like', '%'.$destination.'%')
+                                ->orWhere('city', 'like', '%'.$destination.'%')
+                                ->orWhere('province', 'like', '%'.$destination.'%');
                         });
                 });
             });
         }
         if ($region !== '') {
             $query->whereHas('vendor', function ($vendorQuery) use ($region) {
-                $vendorQuery->where('city', 'like', '%' . $region . '%')
-                    ->orWhere('province', 'like', '%' . $region . '%')
-                    ->orWhere('location', 'like', '%' . $region . '%');
+                $vendorQuery->where('city', 'like', '%'.$region.'%')
+                    ->orWhere('province', 'like', '%'.$region.'%')
+                    ->orWhere('location', 'like', '%'.$region.'%');
             });
         }
 
@@ -4514,30 +4793,30 @@ SVG;
 
         if ($keyword !== '') {
             $query->where(function ($builder) use ($keyword) {
-                $builder->where('name', 'like', '%' . $keyword . '%')
-                    ->orWhere('city', 'like', '%' . $keyword . '%')
-                    ->orWhere('province', 'like', '%' . $keyword . '%')
-                    ->orWhere('location', 'like', '%' . $keyword . '%')
-                    ->orWhere('source', 'like', '%' . $keyword . '%');
+                $builder->where('name', 'like', '%'.$keyword.'%')
+                    ->orWhere('city', 'like', '%'.$keyword.'%')
+                    ->orWhere('province', 'like', '%'.$keyword.'%')
+                    ->orWhere('location', 'like', '%'.$keyword.'%')
+                    ->orWhere('source', 'like', '%'.$keyword.'%');
             });
         }
         if ($destination !== '') {
             $query->where(function ($builder) use ($destination) {
-                $builder->where('city', 'like', '%' . $destination . '%')
-                    ->orWhere('province', 'like', '%' . $destination . '%')
-                    ->orWhere('location', 'like', '%' . $destination . '%')
+                $builder->where('city', 'like', '%'.$destination.'%')
+                    ->orWhere('province', 'like', '%'.$destination.'%')
+                    ->orWhere('location', 'like', '%'.$destination.'%')
                     ->orWhereHas('destination', function ($destinationQuery) use ($destination) {
-                        $destinationQuery->where('name', 'like', '%' . $destination . '%')
-                            ->orWhere('city', 'like', '%' . $destination . '%')
-                            ->orWhere('province', 'like', '%' . $destination . '%');
+                        $destinationQuery->where('name', 'like', '%'.$destination.'%')
+                            ->orWhere('city', 'like', '%'.$destination.'%')
+                            ->orWhere('province', 'like', '%'.$destination.'%');
                     });
             });
         }
         if ($region !== '') {
             $query->where(function ($builder) use ($region) {
-                $builder->where('city', 'like', '%' . $region . '%')
-                    ->orWhere('province', 'like', '%' . $region . '%')
-                    ->orWhere('location', 'like', '%' . $region . '%');
+                $builder->where('city', 'like', '%'.$region.'%')
+                    ->orWhere('province', 'like', '%'.$region.'%')
+                    ->orWhere('location', 'like', '%'.$region.'%');
             });
         }
 
@@ -4568,40 +4847,40 @@ SVG;
 
         if ($keyword !== '') {
             $query->where(function ($builder) use ($keyword) {
-                $builder->where('name', 'like', '%' . $keyword . '%')
+                $builder->where('name', 'like', '%'.$keyword.'%')
                     ->orWhereHas('vendor', function ($vendorQuery) use ($keyword) {
-                        $vendorQuery->where('name', 'like', '%' . $keyword . '%')
-                            ->orWhere('city', 'like', '%' . $keyword . '%')
-                            ->orWhere('province', 'like', '%' . $keyword . '%');
+                        $vendorQuery->where('name', 'like', '%'.$keyword.'%')
+                            ->orWhere('city', 'like', '%'.$keyword.'%')
+                            ->orWhere('province', 'like', '%'.$keyword.'%');
                     });
             });
         }
         if ($destination !== '') {
             $query->whereHas('vendor', function ($vendorQuery) use ($destination) {
                 $vendorQuery->where(function ($nested) use ($destination) {
-                    $nested->where('city', 'like', '%' . $destination . '%')
-                        ->orWhere('province', 'like', '%' . $destination . '%')
-                        ->orWhere('location', 'like', '%' . $destination . '%')
+                    $nested->where('city', 'like', '%'.$destination.'%')
+                        ->orWhere('province', 'like', '%'.$destination.'%')
+                        ->orWhere('location', 'like', '%'.$destination.'%')
                         ->orWhereHas('destination', function ($destinationQuery) use ($destination) {
-                            $destinationQuery->where('name', 'like', '%' . $destination . '%')
-                                ->orWhere('city', 'like', '%' . $destination . '%')
-                                ->orWhere('province', 'like', '%' . $destination . '%');
+                            $destinationQuery->where('name', 'like', '%'.$destination.'%')
+                                ->orWhere('city', 'like', '%'.$destination.'%')
+                                ->orWhere('province', 'like', '%'.$destination.'%');
                         });
                 });
             });
         }
         if ($region !== '') {
             $query->whereHas('vendor', function ($vendorQuery) use ($region) {
-                $vendorQuery->where('city', 'like', '%' . $region . '%')
-                    ->orWhere('province', 'like', '%' . $region . '%')
-                    ->orWhere('location', 'like', '%' . $region . '%');
+                $vendorQuery->where('city', 'like', '%'.$region.'%')
+                    ->orWhere('province', 'like', '%'.$region.'%')
+                    ->orWhere('location', 'like', '%'.$region.'%');
             });
         }
         if (in_array($mealSlot, FoodBeverage::mealPeriodKeys(), true)) {
             $mealSlotLabel = FoodBeverage::mealPeriodLabel($mealSlot) ?? $mealSlot;
             $query->where(function ($builder) use ($mealSlot, $mealSlotLabel) {
-                $builder->where('meal_period', 'like', '%' . $mealSlotLabel . '%')
-                    ->orWhere('meal_period', 'like', '%' . $mealSlot . '%');
+                $builder->where('meal_period', 'like', '%'.$mealSlotLabel.'%')
+                    ->orWhere('meal_period', 'like', '%'.$mealSlot.'%');
             });
         }
 
@@ -4628,7 +4907,7 @@ SVG;
         $destinationName = trim((string) ($attraction->destination?->name ?? '')) !== ''
             ? trim((string) $attraction->destination?->name)
             : '-';
-        $label = trim((string) $attraction->name) . ', ' . $region . ', ' . $destinationName;
+        $label = trim((string) $attraction->name).', '.$region.', '.$destinationName;
 
         return [
             'id' => (int) $attraction->id,
@@ -4656,7 +4935,7 @@ SVG;
         $province = trim((string) ($activity->vendor?->province ?? ''));
         $region = $city !== '' ? $city : ($province !== '' ? $province : '-');
         $safeVendorName = $vendorName !== '' ? $vendorName : '-';
-        $label = trim((string) $activity->name) . ', ' . $region . ', ' . $safeVendorName;
+        $label = trim((string) $activity->name).', '.$region.', '.$safeVendorName;
 
         return [
             'id' => (int) $activity->id,
@@ -4683,7 +4962,7 @@ SVG;
         $province = trim((string) ($foodBeverage->vendor?->province ?? ''));
         $region = $city !== '' ? $city : ($province !== '' ? $province : '-');
         $safeVendorName = $vendorName !== '' ? $vendorName : '-';
-        $label = trim((string) $foodBeverage->name) . ', ' . $region . ', ' . $safeVendorName;
+        $label = trim((string) $foodBeverage->name).', '.$region.', '.$safeVendorName;
 
         return [
             'id' => (int) $foodBeverage->id,
@@ -4729,7 +5008,7 @@ SVG;
         $slug = $baseSlug;
         $counter = 2;
         while (ActivityType::query()->where('slug', $slug)->exists()) {
-            $slug = $baseSlug . '-' . $counter;
+            $slug = $baseSlug.'-'.$counter;
             $counter++;
         }
 
@@ -4825,5 +5104,4 @@ SVG;
                     ->orWhereRaw("JSON_EXTRACT(properties, '$.validated_at') IS NULL");
             });
     }
-
 }

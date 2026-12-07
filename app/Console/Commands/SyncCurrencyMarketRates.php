@@ -20,7 +20,7 @@ class SyncCurrencyMarketRates extends Command
             (int) ($result['updated'] ?? 0),
             (int) ($result['skipped'] ?? 0),
             isset($result['fetched_at']) && $result['fetched_at']
-                ? ', Synced At: ' . $result['fetched_at']->toDateTimeString()
+                ? ', Synced At: '.$result['fetched_at']->toDateTimeString()
                 : ''
         ));
 

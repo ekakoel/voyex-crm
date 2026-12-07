@@ -30,9 +30,7 @@ class InquiryFollowUpReminder extends Notification
     public function __construct(
         private readonly InquiryFollowUp $followUp,
         private readonly string $label
-    )
-    {
-    }
+    ) {}
 
     public function via($notifiable): array
     {

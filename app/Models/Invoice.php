@@ -35,6 +35,7 @@ class Invoice extends Model
     ];
 
     public const FINAL_STATUS = 'paid';
+
     protected $fillable = [
         'invoice_number',
         'booking_id',
@@ -148,5 +149,3 @@ class Invoice extends Model
         return in_array($status, ['issued', 'partially_paid'], true);
     }
 }
-
-

@@ -40,7 +40,7 @@ class ItineraryQuotationService
                 continue;
             }
             $day = (int) ($transportItem->day_number ?? 0);
-            $label = 'Transport: ' . $unit->name;
+            $label = 'Transport: '.$unit->name;
             $contractRate = (float) ($unit->contract_rate ?? 0);
             $publishRate = (float) ($unit->publish_rate ?? 0);
             if ($contractRate <= 0 && $publishRate > 0) {
@@ -53,7 +53,7 @@ class ItineraryQuotationService
                 $markupType = 'fixed';
             }
             $item = $this->makeItem(
-                $this->dayPrefix($day) . $label,
+                $this->dayPrefix($day).$label,
                 1,
                 $publishRate,
                 0,
@@ -89,7 +89,7 @@ class ItineraryQuotationService
                 $contractRate = $price;
             }
             $item = $this->makeItem(
-                $this->dayPrefix($day) . 'Attraction: ' . $attraction->name,
+                $this->dayPrefix($day).'Attraction: '.$attraction->name,
                 1,
                 $price,
                 0,
@@ -156,7 +156,7 @@ class ItineraryQuotationService
                     $adultContract = $adultPublish;
                 }
                 $adultItem = $this->makeItem(
-                    $this->dayPrefix($day) . $activityDescription,
+                    $this->dayPrefix($day).$activityDescription,
                     $adultQty,
                     $adultPublish,
                     0,
@@ -192,7 +192,7 @@ class ItineraryQuotationService
                     $childContract = $childPublish;
                 }
                 $childItem = $this->makeItem(
-                    $this->dayPrefix($day) . $activityDescription,
+                    $this->dayPrefix($day).$activityDescription,
                     $childQty,
                     $childPublish,
                     0,
@@ -235,7 +235,7 @@ class ItineraryQuotationService
                 $contractRate = $price;
             }
             $item = $this->makeItem(
-                $this->dayPrefix($day) . 'Island Transfer: ' . $transfer->name,
+                $this->dayPrefix($day).'Island Transfer: '.$transfer->name,
                 $qty,
                 $price,
                 0,
@@ -304,7 +304,7 @@ class ItineraryQuotationService
                 $adultContract = $adultPublish;
             }
             $adultItem = $this->makeItem(
-                $this->dayPrefix($day) . $foodDescription,
+                $this->dayPrefix($day).$foodDescription,
                 $totalQty,
                 $adultPublish,
                 0,
@@ -341,12 +341,12 @@ class ItineraryQuotationService
             }
             $day = (int) ($dayPoint->day_number ?? 0);
             $hotelName = $dayPoint->endHotel?->name ?: 'Hotel';
-            $label = 'Hotel: ' . $hotelName;
+            $label = 'Hotel: '.$hotelName;
             if ($room->rooms) {
-                $label .= ' - ' . $room->rooms;
+                $label .= ' - '.$room->rooms;
             }
             if ($room->view) {
-                $label .= ' (' . $room->view . ')';
+                $label .= ' ('.$room->view.')';
             }
             $endHotelBookingMode = (string) ($dayPoint->end_hotel_booking_mode ?? 'arranged');
             $isSelfBookedHotel = $endHotelBookingMode === 'self';
@@ -411,6 +411,7 @@ class ItineraryQuotationService
                     $hotelPrice = $hotelPrices
                         ->filter(function ($price) use ($room): bool {
                             $priceRoomId = (int) ($price->rooms_id ?? 0);
+
                             return $priceRoomId === 0 || $priceRoomId === (int) $room->id;
                         })
                         ->sortByDesc(function ($price) {
@@ -438,7 +439,7 @@ class ItineraryQuotationService
 
             $qty = 1;
             $item = $this->makeItem(
-                $this->dayPrefix($day) . $label,
+                $this->dayPrefix($day).$label,
                 $qty,
                 $publishRate,
                 0,
@@ -534,6 +535,7 @@ class ItineraryQuotationService
 
         if ($itineraryItemType === 'hotel_day_end') {
             $meta = is_array($item['serviceable_meta'] ?? null) ? $item['serviceable_meta'] : [];
+
             return (string) ($meta['end_hotel_booking_mode'] ?? '') !== 'self';
         }
 
@@ -542,7 +544,7 @@ class ItineraryQuotationService
 
     private function dayPrefix(int $day): string
     {
-        return $day > 0 ? 'Day ' . $day . ' - ' : '';
+        return $day > 0 ? 'Day '.$day.' - ' : '';
     }
 
     private function formatDescriptionWithVendor(string $serviceType, string $serviceName, ?string $vendorName = null): string
@@ -552,10 +554,10 @@ class ItineraryQuotationService
         $cleanVendor = trim((string) $vendorName);
 
         if ($cleanVendor !== '') {
-            $cleanName .= ' - ' . $cleanVendor;
+            $cleanName .= ' - '.$cleanVendor;
         }
 
-        return $cleanType . ': ' . $cleanName;
+        return $cleanType.': '.$cleanName;
     }
 
     private function resolveRegionLabel(?string ...$parts): string
@@ -583,8 +585,7 @@ class ItineraryQuotationService
         ?int $dayNumber = null,
         ?array $serviceableMeta = null,
         ?string $itineraryItemType = null
-    ): array
-    {
+    ): array {
         $item = [
             'description' => trim($description),
             'qty' => max(1, $qty),
@@ -617,6 +618,7 @@ class ItineraryQuotationService
             return null;
         }
         $raw = (string) $value;
+
         return strlen($raw) >= 5 ? substr($raw, 0, 5) : $raw;
     }
 
@@ -625,12 +627,14 @@ class ItineraryQuotationService
         if ($value === null || $value === '') {
             return null;
         }
+
         return (int) $value;
     }
 
     private function normalizeMealField($value): ?string
     {
         $normalized = trim((string) $value);
+
         return $normalized !== '' ? $normalized : null;
     }
 

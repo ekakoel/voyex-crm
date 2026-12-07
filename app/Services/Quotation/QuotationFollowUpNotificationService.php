@@ -5,7 +5,6 @@ namespace App\Services\Quotation;
 use App\Models\Quotation;
 use App\Models\QuotationFollowUpNotification;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
 
 class QuotationFollowUpNotificationService

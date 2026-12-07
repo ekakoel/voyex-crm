@@ -14,9 +14,7 @@ use Throwable;
 
 class BookingAdjustmentController extends Controller
 {
-    public function __construct(private readonly AdjustmentService $adjustmentService)
-    {
-    }
+    public function __construct(private readonly AdjustmentService $adjustmentService) {}
 
     public function index(Request $request, Booking $booking)
     {

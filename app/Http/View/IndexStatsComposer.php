@@ -45,12 +45,13 @@ class IndexStatsComposer
 
         if (! $modelClass || ! class_exists($modelClass)) {
             $view->with('statsCards', []);
+
             return;
         }
 
-        $model = new $modelClass();
+        $model = new $modelClass;
         $table = method_exists($model, 'getTable') ? $model->getTable() : null;
-        $cacheKey = 'index_stats:' . $module . ':v2';
+        $cacheKey = 'index_stats:'.$module.':v2';
 
         $cards = Cache::remember($cacheKey, now()->addSeconds(120), function () use ($module, $table, $modelClass): array {
             $cards = [];
@@ -64,7 +65,7 @@ class IndexStatsComposer
 
                 foreach ($priorityOptions as $priority) {
                     $cards[] = [
-                        'key' => 'priority_' . $priority,
+                        'key' => 'priority_'.$priority,
                         'label' => (string) $priority,
                         'value' => (int) ($counts[$priority] ?? 0),
                         'caption' => 'priority',
@@ -159,7 +160,7 @@ class IndexStatsComposer
 
     private function hasStatusOptions(string $modelClass): bool
     {
-        return defined($modelClass . '::STATUS_OPTIONS');
+        return defined($modelClass.'::STATUS_OPTIONS');
     }
 
     private function toneForStatus(string $status): string

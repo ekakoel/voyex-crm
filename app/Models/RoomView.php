@@ -17,6 +17,3 @@ class RoomView extends Model
         return $this->hasMany(HotelRoom::class, 'room_view_id');
     }
 }
-
-
-

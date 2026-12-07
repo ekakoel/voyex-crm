@@ -40,14 +40,14 @@ class ItineraryQuotationServiceTest extends TestCase
         $itineraryActivity->setRelation('activity', $activity);
 
         $itinerary = new Itinerary(['duration_days' => 2]);
-        $itinerary->setRelation('touristAttractions', new Collection());
+        $itinerary->setRelation('touristAttractions', new Collection);
         $itinerary->setRelation('itineraryActivities', new Collection([$itineraryActivity]));
-        $itinerary->setRelation('itineraryIslandTransfers', new Collection());
-        $itinerary->setRelation('itineraryFoodBeverages', new Collection());
-        $itinerary->setRelation('itineraryTransportUnits', new Collection());
-        $itinerary->setRelation('dayPoints', new Collection());
+        $itinerary->setRelation('itineraryIslandTransfers', new Collection);
+        $itinerary->setRelation('itineraryFoodBeverages', new Collection);
+        $itinerary->setRelation('itineraryTransportUnits', new Collection);
+        $itinerary->setRelation('dayPoints', new Collection);
 
-        $items = (new ItineraryQuotationService())->buildItems($itinerary);
+        $items = (new ItineraryQuotationService)->buildItems($itinerary);
 
         $this->assertCount(1, $items);
         $this->assertSame('Day 2 - Activity: Manual Snorkeling Stop', $items[0]['description']);
@@ -82,14 +82,14 @@ class ItineraryQuotationServiceTest extends TestCase
         $itineraryActivity->setRelation('activity', $activity);
 
         $itinerary = new Itinerary(['duration_days' => 1]);
-        $itinerary->setRelation('touristAttractions', new Collection());
+        $itinerary->setRelation('touristAttractions', new Collection);
         $itinerary->setRelation('itineraryActivities', new Collection([$itineraryActivity]));
-        $itinerary->setRelation('itineraryIslandTransfers', new Collection());
-        $itinerary->setRelation('itineraryFoodBeverages', new Collection());
-        $itinerary->setRelation('itineraryTransportUnits', new Collection());
-        $itinerary->setRelation('dayPoints', new Collection());
+        $itinerary->setRelation('itineraryIslandTransfers', new Collection);
+        $itinerary->setRelation('itineraryFoodBeverages', new Collection);
+        $itinerary->setRelation('itineraryTransportUnits', new Collection);
+        $itinerary->setRelation('dayPoints', new Collection);
 
-        $items = (new ItineraryQuotationService())->buildItems($itinerary);
+        $items = (new ItineraryQuotationService)->buildItems($itinerary);
 
         $this->assertCount(2, $items);
         $this->assertSame('adult', $items[0]['serviceable_meta']['pax_type'] ?? null);

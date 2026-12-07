@@ -17,8 +17,7 @@ class BookingFromQuotationService
 {
     public function __construct(
         private readonly QuotationWorkflowService $workflowService
-    ) {
-    }
+    ) {}
 
     public function createFromApprovedQuotation(Quotation $quotation, array $payload = [], ?int $actorId = null): Booking
     {
@@ -71,7 +70,7 @@ class BookingFromQuotationService
 
     private function createBooking(Quotation $quotation, array $payload): Booking
     {
-        $booking = new Booking();
+        $booking = new Booking;
         $booking->forceFill($this->filterColumns('bookings', [
             'booking_number' => $payload['booking_number'] ?? $this->generateBookingNumber(),
             'quotation_id' => $quotation->id,
@@ -104,7 +103,7 @@ class BookingFromQuotationService
         $unitPrice = max(0, (float) ($quotationItem->unit_price ?? 0));
         $vendorId = (int) ($quotationItem->serviceable?->vendor_id ?? 0);
 
-        $bookingItem = new BookingItem();
+        $bookingItem = new BookingItem;
         $bookingItem->forceFill($this->filterColumns('booking_items', [
             'booking_id' => $booking->id,
             'quotation_item_id' => $quotationItem->id,
@@ -136,11 +135,11 @@ class BookingFromQuotationService
 
     private function generateBookingNumber(): string
     {
-        $prefix = 'BKG-' . now()->format('ymd');
+        $prefix = 'BKG-'.now()->format('ymd');
         $sequence = 1;
 
         do {
-            $number = $prefix . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+            $number = $prefix.'-'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
             $sequence++;
         } while (Booking::query()->where('booking_number', $number)->exists());
 

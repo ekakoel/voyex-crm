@@ -42,10 +42,10 @@ class QuotationRevisionLockStep5Test extends TestCase
         ];
 
         foreach ($lockedStatuses as $status) {
-            $quotation = new Quotation();
+            $quotation = new Quotation;
             $quotation->status = $status;
 
-            $this->assertTrue($quotation->isLockedForDirectEdit(), 'Failed asserting locked status: ' . $status);
+            $this->assertTrue($quotation->isLockedForDirectEdit(), 'Failed asserting locked status: '.$status);
         }
     }
 }

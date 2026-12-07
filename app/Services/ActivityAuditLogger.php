@@ -9,8 +9,7 @@ class ActivityAuditLogger
 {
     public function __construct(
         private readonly AuditDiffService $auditDiffService
-    ) {
-    }
+    ) {}
 
     public function logCreated(Model $subject, array $after, ?string $module = null): void
     {
@@ -29,7 +28,7 @@ class ActivityAuditLogger
     }
 
     /**
-     * @param array<int, array{field:string,label:string,from:mixed,to:mixed}> $changes
+     * @param  array<int, array{field:string,label:string,from:mixed,to:mixed}>  $changes
      */
     private function write(string $action, Model $subject, array $changes, ?string $module = null): void
     {

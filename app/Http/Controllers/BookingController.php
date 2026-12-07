@@ -2,32 +2,33 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Booking;
-use App\Models\QuotationItem;
-use App\Models\Quotation;
-use App\Models\BookingItem;
-use App\Models\ServiceCancellationPolicy;
-use App\Models\Activity;
-use App\Models\FoodBeverage;
-use App\Models\IslandTransfer;
-use App\Models\TransportUnit;
-use App\Models\HotelRoom;
-use App\Models\Hotel;
 use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
-use App\Support\Concerns\ResolvesInquiryHandler;
-use App\Support\CompanySettingsCache;
-use App\Services\BookingSnapshotService;
-use App\Services\BookingVoucherService;
-use App\Services\BookingAdjustmentService;
-use App\Services\CancellationPolicyService;
-use App\Services\InvoiceService;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
+use App\Models\Activity;
+use App\Models\Booking;
+use App\Models\BookingItem;
+use App\Models\FoodBeverage;
+use App\Models\Hotel;
+use App\Models\HotelRoom;
+use App\Models\Inquiry;
+use App\Models\IslandTransfer;
+use App\Models\Quotation;
+use App\Models\QuotationItem;
+use App\Models\ServiceCancellationPolicy;
+use App\Models\TransportUnit;
+use App\Services\BookingAdjustmentService;
+use App\Services\BookingSnapshotService;
+use App\Services\BookingVoucherService;
+use App\Services\CancellationPolicyService;
+use App\Services\InvoiceService;
+use App\Services\Quotation\QuotationWorkflowService;
+use App\Support\CompanySettingsCache;
+use App\Support\Concerns\ResolvesInquiryHandler;
 use App\Support\Workflow\QuotationStatusNormalizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -42,10 +43,9 @@ class BookingController extends Controller
         private readonly BookingVoucherService $voucherService,
         private readonly BookingAdjustmentService $bookingAdjustmentService,
         private readonly BookingSnapshotService $bookingSnapshotService,
-        private readonly CancellationPolicyService $cancellationPolicyService
-    )
-    {
-    }
+        private readonly CancellationPolicyService $cancellationPolicyService,
+        private readonly QuotationWorkflowService $quotationWorkflowService
+    ) {}
 
     /**
      * Display a listing of the resource.
@@ -183,7 +183,17 @@ class BookingController extends Controller
         $booking = DB::transaction(function () use ($validated, $quotation): Booking {
             $booking = Booking::query()->create($validated);
             $this->syncBookingItemsFromQuotation($booking, $quotation);
-            $booking->quotation?->update(['status' => Quotation::STATUS_CONVERTED_TO_BOOKING]);
+
+            $actorId = (int) (auth()->id() ?? 0) ?: null;
+            $this->quotationWorkflowService->transition(
+                $quotation->fresh(),
+                Quotation::STATUS_CONVERTED_TO_BOOKING,
+                $actorId,
+                'booking_created',
+                ['booking_id' => (int) $booking->id]
+            );
+            $this->syncLifecycleAfterBooking($quotation->fresh());
+
             $this->invoiceService->generateForBooking($booking);
 
             return $booking;
@@ -192,6 +202,19 @@ class BookingController extends Controller
         return redirect()
             ->route('bookings.edit', $booking)
             ->with('success', ui_phrase('Booking created successfully.'));
+    }
+
+    private function syncLifecycleAfterBooking(Quotation $quotation): void
+    {
+        $inquiryId = (int) ($quotation->inquiry_id ?? 0);
+        if ($inquiryId > 0) {
+            Inquiry::query()
+                ->whereKey($inquiryId)
+                ->update(['status' => Inquiry::FINAL_STATUS]);
+        }
+
+        $quotation->loadMissing('itinerary');
+        $quotation->itinerary?->syncLifecycleStatus();
     }
 
     /**
@@ -587,17 +610,24 @@ class BookingController extends Controller
         }
 
         $bookingItem->loadMissing('quotationItem');
-        if ($bookingItem->quotationItem && $bookingItem->quotationItem->isHotelService() && ! $bookingItem->quotationItem->hotelConfirmationNumber()) {
-            return redirect()->route('bookings.show', $booking)
-                ->with('error', ui_phrase('Hotel Confirmation Number is required before confirming this hotel service.'));
-        }
+        $isHotelService = $bookingItem->quotationItem && $bookingItem->quotationItem->isHotelService();
 
-        $bookingItem->update([
+        $validated = $request->validate([
+            'hotel_confirmation_number' => $isHotelService ? ['required', 'string', 'max:255'] : ['nullable', 'string', 'max:255'],
+        ]);
+
+        $updateData = [
             'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CONFIRMED,
             'vendor_confirmed_at' => now(),
             'vendor_confirmed_by' => auth()->id(),
             'vendor_unavailable_reason' => null,
-        ]);
+        ];
+
+        if ($isHotelService) {
+            $updateData['hotel_confirmation_number'] = trim((string) ($validated['hotel_confirmation_number'] ?? ''));
+        }
+
+        $bookingItem->update($updateData);
         $booking->logActivity('operation.item_vendor_confirmed', $booking, [
             'booking_item_id' => $bookingItem->id,
             'description' => $bookingItem->description,
@@ -615,6 +645,7 @@ class BookingController extends Controller
             }
         } catch (\Throwable $exception) {
             report($exception);
+
             return redirect()->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Vendor confirmation was saved, but voucher or proforma invoice generation needs attention.'));
         }
@@ -1155,7 +1186,7 @@ class BookingController extends Controller
             $room = HotelRoom::query()->with('hotel:id,name')->find($serviceableId);
             $hotelId = (int) ($room?->hotel?->id ?? 0);
             if ($hotelId > 0) {
-                $serviceableType = (new Hotel())->getMorphClass();
+                $serviceableType = (new Hotel)->getMorphClass();
                 $serviceableId = $hotelId;
                 $policyName = trim((string) ($room?->hotel?->name ?? $policyName));
             }
@@ -1388,7 +1419,7 @@ class BookingController extends Controller
     private function generateBookingNumber(): string
     {
         do {
-            $number = 'BK-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
+            $number = 'BK-'.now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (Booking::query()->where('booking_number', $number)->exists());
 
         return $number;
@@ -1472,11 +1503,11 @@ class BookingController extends Controller
             if ($targetType === HotelRoom::class || class_basename($targetType) === 'HotelRoom') {
                 $hotelId = (int) ($quotationItem->serviceable?->hotel?->id ?? 0);
                 if ($hotelId > 0) {
-                    $targetType = (new Hotel())->getMorphClass();
+                    $targetType = (new Hotel)->getMorphClass();
                     $targetId = $hotelId;
                 }
             }
-            $policyTargets[$targetType . '#' . $targetId] = ['type' => $targetType, 'id' => $targetId];
+            $policyTargets[$targetType.'#'.$targetId] = ['type' => $targetType, 'id' => $targetId];
         }
 
         if ($policyTargets === []) {
@@ -1498,10 +1529,10 @@ class BookingController extends Controller
             })
             ->latest('id')
             ->get()
-            ->unique(fn ($policy) => (string) ($policy->serviceable_type ?? '') . '#' . (int) ($policy->serviceable_id ?? 0));
+            ->unique(fn ($policy) => (string) ($policy->serviceable_type ?? '').'#'.(int) ($policy->serviceable_id ?? 0));
 
         foreach ($fallbackPolicies as $policy) {
-            $mapKey = (string) ($policy->serviceable_type ?? '') . '#' . (int) ($policy->serviceable_id ?? 0);
+            $mapKey = (string) ($policy->serviceable_type ?? '').'#'.(int) ($policy->serviceable_id ?? 0);
             $map[$mapKey] = $policy->rules
                 ->map(fn ($rule) => [
                     'min_days_before' => $rule->min_days_before,
@@ -1526,7 +1557,7 @@ class BookingController extends Controller
                 $unitPrice = $this->displayCurrencyToIdr($unitPriceDisplay);
 
                 return [
-                    'quotation_item_id' => !empty($item['quotation_item_id']) ? (int) $item['quotation_item_id'] : null,
+                    'quotation_item_id' => ! empty($item['quotation_item_id']) ? (int) $item['quotation_item_id'] : null,
                     'description' => trim((string) ($item['description'] ?? '')),
                     'qty' => $qty,
                     'unit_price' => $unitPrice,
@@ -1538,8 +1569,8 @@ class BookingController extends Controller
                     'cancelled_at' => null,
                     'cancellation_policy_snapshot' => null,
                     'serviceable_type' => $item['serviceable_type'] ?? null,
-                    'serviceable_id' => !empty($item['serviceable_id']) ? (int) $item['serviceable_id'] : null,
-                    'day_number' => !empty($item['day_number']) ? (int) $item['day_number'] : null,
+                    'serviceable_id' => ! empty($item['serviceable_id']) ? (int) $item['serviceable_id'] : null,
+                    'day_number' => ! empty($item['day_number']) ? (int) $item['day_number'] : null,
                     'serviceable_meta' => is_array($item['serviceable_meta'] ?? null) ? $item['serviceable_meta'] : null,
                 ];
             })
@@ -1900,7 +1931,7 @@ class BookingController extends Controller
                             ->orWhereHas('inquiry.customer', function ($c) use ($term) {
                                 $c->where('name', 'like', "%{$term}%");
                             });
-                        });
+                    });
             });
         });
 
@@ -1932,9 +1963,9 @@ class BookingController extends Controller
 
             $q->whereHas('quotation', function ($quotationQ) use ($term) {
                 $quotationQ
-                    ->where('quotation_number', 'like', '%' . $term . '%')
-                    ->orWhere('order_number', 'like', '%' . $term . '%')
-                    ->orWhereHas('inquiry.customer', fn ($customerQ) => $customerQ->where('name', 'like', '%' . $term . '%'));
+                    ->where('quotation_number', 'like', '%'.$term.'%')
+                    ->orWhere('order_number', 'like', '%'.$term.'%')
+                    ->orWhereHas('inquiry.customer', fn ($customerQ) => $customerQ->where('name', 'like', '%'.$term.'%'));
             });
         });
         $query->when(request('order_number'), function ($q) {
@@ -1943,7 +1974,7 @@ class BookingController extends Controller
                 return;
             }
 
-            $q->whereHas('quotation', fn ($quotationQ) => $quotationQ->where('order_number', 'like', '%' . $term . '%'));
+            $q->whereHas('quotation', fn ($quotationQ) => $quotationQ->where('order_number', 'like', '%'.$term.'%'));
         });
         $query->when(request('travel_from'), fn ($q) => $q->whereDate('travel_date', '>=', request('travel_from')));
         $query->when(request('travel_to'), fn ($q) => $q->whereDate('travel_date', '<=', request('travel_to')));

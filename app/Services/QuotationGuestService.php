@@ -86,7 +86,7 @@ class QuotationGuestService
 
         $response = response()->file($disk->path($path), [
             'Content-Type' => $mimeType,
-            'Content-Disposition' => 'inline; filename="' . basename($path) . '"',
+            'Content-Disposition' => 'inline; filename="'.basename($path).'"',
             'X-Content-Type-Options' => 'nosniff',
         ]);
 
@@ -129,9 +129,9 @@ class QuotationGuestService
             throw new \InvalidArgumentException('The identity document is required.');
         }
 
-        $directory = 'quotation-guests/' . (int) $quotation->id;
+        $directory = 'quotation-guests/'.(int) $quotation->id;
         $extension = strtolower((string) $file->extension());
-        $filename = Str::uuid()->toString() . ($extension !== '' ? '.' . $extension : '');
+        $filename = Str::uuid()->toString().($extension !== '' ? '.'.$extension : '');
 
         $path = $file->storeAs($directory, $filename, 'local');
 

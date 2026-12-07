@@ -467,10 +467,18 @@
                                             <div class="flex flex-wrap justify-end gap-2">
                                                 @can('bookings.operation.vendor_confirm')
                                                     @if ($dispatchVendorStatus !== \App\Models\BookingItem::VENDOR_CONFIRMATION_CONFIRMED)
-                                                        <form method="POST" action="{{ route('bookings.items.vendor-confirm', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
-                                                            @csrf
-                                                            <button type="submit" class="btn-outline-sm">{{ ui_phrase('Confirm Vendor') }}</button>
-                                                        </form>
+                                                        @if ($dispatchItem->serviceable_type === 'HotelRoom')
+                                                            <form method="POST" action="{{ route('bookings.items.vendor-confirm', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="flex items-center gap-2">
+                                                                @csrf
+                                                                <input type="text" name="hotel_confirmation_number" class="app-input w-auto" placeholder="{{ ui_phrase('Hotel Confirmation Number') }}" value="{{ (string) ($dispatchItem->hotel_confirmation_number ?? '') }}" required>
+                                                                <button type="submit" class="btn-outline-sm">{{ ui_phrase('Confirm Vendor') }}</button>
+                                                            </form>
+                                                        @else
+                                                            <form method="POST" action="{{ route('bookings.items.vendor-confirm', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
+                                                                @csrf
+                                                                <button type="submit" class="btn-outline-sm">{{ ui_phrase('Confirm Vendor') }}</button>
+                                                            </form>
+                                                        @endif
                                                     @endif
                                                     @if ($dispatchVendorStatus !== \App\Models\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE)
                                                         <form method="POST" action="{{ route('bookings.items.vendor-not-available', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="flex items-center gap-2">
@@ -874,7 +882,18 @@
                                                             <button type="submit" class="btn-secondary-sm">{{ ui_phrase('Generate Voucher') }}</button>
                                                         </form>
                                                     @else
-                                                        <span class="text-xs text-amber-600 dark:text-amber-300">{{ ui_phrase('Voucher is blocked until vendor is confirmed.') }}</span>
+                                                        @if ($item->serviceable_type === 'HotelRoom')
+                                                            <form method="POST" action="{{ route('bookings.items.vendor-confirm', ['booking' => $booking, 'bookingItem' => $item]) }}" class="flex items-center gap-2">
+                                                                @csrf
+                                                                <input type="text" name="hotel_confirmation_number" class="app-input w-auto" placeholder="{{ ui_phrase('Hotel Confirmation Number') }}" value="{{ (string) ($item->hotel_confirmation_number ?? '') }}" required>
+                                                                <button type="submit" class="btn-outline-sm">{{ ui_phrase('Confirm Vendor') }}</button>
+                                                            </form>
+                                                        @else
+                                                            <form method="POST" action="{{ route('bookings.items.vendor-confirm', ['booking' => $booking, 'bookingItem' => $item]) }}">
+                                                                @csrf
+                                                                <button type="submit" class="btn-outline-sm">{{ ui_phrase('Confirm Vendor') }}</button>
+                                                            </form>
+                                                        @endif
                                                     @endif
                                                 @else
                                                     <span class="text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage booking service from Edit Booking page.') }}</span>

@@ -9,9 +9,7 @@ use Throwable;
 
 class BookingSettlementController extends Controller
 {
-    public function __construct(private readonly SettlementService $settlementService)
-    {
-    }
+    public function __construct(private readonly SettlementService $settlementService) {}
 
     public function show(Booking $booking)
     {

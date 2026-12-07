@@ -2,43 +2,52 @@
 
 namespace App\Models;
 
-use App\Models\Booking;
-use App\Models\ActivityLog;
 use App\Models\Concerns\HasAudit;
-use App\Models\Inquiry;
-use App\Models\QuotationApproval;
-use App\Models\QuotationCustomerResponse;
-use App\Models\QuotationFollowUp;
-use App\Models\QuotationFollowUpNotification;
-use App\Models\QuotationItem;
-use App\Models\User;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Quotation extends Model
 {
-    use SoftDeletes;
     use HasAudit, LogsActivity;
+    use SoftDeletes;
 
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_NEED_VALIDATION = 'need_validation';
+
     public const STATUS_PENDING_VALIDATION = 'pending_validation';
+
     public const STATUS_VALIDATED = 'validated';
+
     public const STATUS_READY_TO_SEND = 'ready_to_send';
+
     public const STATUS_SENT = 'sent';
+
     public const STATUS_REVISION_REQUESTED = 'revision_requested';
+
     public const STATUS_UNDER_REVISION = 'under_revision';
+
     public const STATUS_NEED_REVALIDATION = 'need_revalidation';
+
     public const STATUS_PENDING_REVALIDATION = 'pending_revalidation';
+
     public const STATUS_CUSTOMER_APPROVED = 'customer_approved';
+
     public const STATUS_APPROVED = 'approved';
+
     public const STATUS_CONVERTED_TO_BOOKING = 'converted_to_booking';
+
     public const STATUS_BOOKING_CREATED = 'booking_created';
+
     public const STATUS_IN_OPERATION = 'in_operation';
+
     public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_REJECTED = 'rejected';
+
     public const STATUS_LOST = 'lost';
 
     public const STATUS_OPTIONS = [
@@ -57,6 +66,7 @@ class Quotation extends Model
         self::STATUS_CANCELLED,
         self::STATUS_LOST,
     ];
+
     public const VALIDATION_STATUS_OPTIONS = [
         'pending',
         'partial',
@@ -64,7 +74,9 @@ class Quotation extends Model
     ];
 
     public const FINAL_STATUS = self::STATUS_CONVERTED_TO_BOOKING;
+
     public const LEGACY_FINAL_STATUS = self::STATUS_BOOKING_CREATED;
+
     public const LEGACY_STATUS_OPTIONS = [
         self::STATUS_PENDING_VALIDATION,
         self::STATUS_VALIDATED,
@@ -72,6 +84,7 @@ class Quotation extends Model
         self::STATUS_CUSTOMER_APPROVED,
         self::STATUS_BOOKING_CREATED,
     ];
+
     public const LEGACY_STATUS_MAP = [
         self::STATUS_PENDING_VALIDATION => self::STATUS_NEED_VALIDATION,
         self::STATUS_PENDING_REVALIDATION => self::STATUS_NEED_REVALIDATION,
@@ -82,6 +95,7 @@ class Quotation extends Model
         'valid' => self::STATUS_READY_TO_SEND,
         'final' => self::STATUS_COMPLETED,
     ];
+
     protected $fillable = [
         'quotation_number',
         'order_number',
@@ -120,7 +134,7 @@ class Quotation extends Model
         'auto_status_locked',
         'sent_count',
     ];
-    
+
     protected $casts = [
         'validity_date' => 'date',
         'service_date' => 'date',
@@ -146,7 +160,6 @@ class Quotation extends Model
         'follow_up_count' => 'integer',
         'sent_count' => 'integer',
     ];
-
 
     public function inquiry()
     {
@@ -272,5 +285,4 @@ class Quotation extends Model
     {
         return $this->hasMany(self::class, 'revision_of_id');
     }
-
 }

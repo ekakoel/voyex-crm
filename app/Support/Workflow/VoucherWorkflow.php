@@ -68,4 +68,3 @@ class VoucherWorkflow
         return $palette[$status] ?? 'slate';
     }
 }
-

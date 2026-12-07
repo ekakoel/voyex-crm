@@ -3,18 +3,16 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasAudit;
+use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\ActivityLog;
-use App\Traits\LogsActivity;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 
 class Inquiry extends Model
 {
+    use HasAudit, HasFactory, LogsActivity;
     use SoftDeletes;
-    use HasFactory, HasAudit, LogsActivity;
 
     public const STATUS_OPTIONS = [
         'new_request',
@@ -37,6 +35,15 @@ class Inquiry extends Model
     ];
 
     public const FINAL_STATUS = 'converted_to_booking';
+
+    public const TERMINAL_STATUSES = [
+        self::FINAL_STATUS,
+        'lost',
+        'cancelled',
+        'expired',
+        'unqualified',
+    ];
+
     protected $fillable = [
         'inquiry_number',
         'customer_id',
@@ -49,13 +56,19 @@ class Inquiry extends Model
         'notes',
         'reminder_enabled',
     ];
+
     protected $casts = [
         'deadline' => 'date',
     ];
 
     public function quotation()
     {
-        return $this->hasOne(Quotation::class)->withTrashed();
+        return $this->hasOne(Quotation::class);
+    }
+
+    public function activeQuotation()
+    {
+        return $this->hasOne(Quotation::class)->whereNull('deleted_at');
     }
 
     public function quotations()
@@ -104,20 +117,20 @@ class Inquiry extends Model
 
     public function isFinal(): bool
     {
-        return $this->status === self::FINAL_STATUS;
+        return in_array((string) $this->status, self::TERMINAL_STATUSES, true);
     }
 
     public function hasLinkedQuotation(): bool
     {
-        if ($this->relationLoaded('quotation')) {
-            return (bool) $this->quotation;
+        if ($this->relationLoaded('activeQuotation')) {
+            return (bool) $this->activeQuotation;
         }
 
         if ($this->relationLoaded('quotations')) {
-            return $this->quotations->isNotEmpty();
+            return $this->quotations->where('deleted_at', null)->isNotEmpty();
         }
 
-        return $this->quotation()->exists();
+        return $this->activeQuotation()->exists();
     }
 
     protected static function boot()
@@ -187,9 +200,10 @@ class Inquiry extends Model
         $letters = '';
         while ($number > 0) {
             $mod = ($number - 1) % 26;
-            $letters = chr(65 + $mod) . $letters;
+            $letters = chr(65 + $mod).$letters;
             $number = intdiv($number - 1, 26);
         }
+
         return $letters;
     }
 }

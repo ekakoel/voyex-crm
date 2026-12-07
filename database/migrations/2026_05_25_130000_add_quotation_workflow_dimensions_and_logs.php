@@ -402,7 +402,7 @@ return new class extends Migration
                             continue;
                         }
 
-                        $update[$column] = DB::raw("COALESCE({$column}, " . DB::getPdo()->quote((string) $value) . ')');
+                        $update[$column] = DB::raw("COALESCE({$column}, ".DB::getPdo()->quote((string) $value).')');
                     }
 
                     if (Schema::hasColumn('quotations', 'handled_by')) {

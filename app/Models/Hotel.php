@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\ActivityLog;
 use App\Models\Concerns\HasAudit;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Hotel extends Model
 {
-    use HasAudit, SoftDeletes, LogsActivity;
+    use HasAudit, LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'destination_id',
@@ -88,6 +87,3 @@ class Hotel extends Model
         return $this->morphMany(ActivityLog::class, 'subject');
     }
 }
-
-
-

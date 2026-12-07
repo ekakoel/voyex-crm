@@ -142,4 +142,3 @@ class CompanySettingController extends Controller
         }
     }
 }
-

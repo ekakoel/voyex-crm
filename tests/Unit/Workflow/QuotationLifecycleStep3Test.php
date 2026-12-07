@@ -32,7 +32,7 @@ class QuotationLifecycleStep3Test extends TestCase
 
     public function test_customer_approved_is_locked_for_direct_edit(): void
     {
-        $quotation = new Quotation();
+        $quotation = new Quotation;
         $quotation->status = Quotation::STATUS_CUSTOMER_APPROVED;
 
         $this->assertTrue($quotation->isLockedForDirectEdit());

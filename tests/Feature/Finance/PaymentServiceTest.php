@@ -142,7 +142,7 @@ class PaymentServiceTest extends TestCase
             'amount' => $amount,
             'currency_code' => 'IDR',
             'method' => 'bank_transfer',
-            'reference_number' => 'REF-' . mt_rand(1000, 9999),
+            'reference_number' => 'REF-'.mt_rand(1000, 9999),
             'status' => $status,
             'notes' => 'test',
         ];
@@ -164,7 +164,7 @@ class PaymentServiceTest extends TestCase
         $customerId = DB::table('customers')->insertGetId([
             'name' => 'QA Customer',
             'company_name' => null,
-            'code' => 'QAC-' . Str::uuid()->toString(),
+            'code' => 'QAC-'.Str::uuid()->toString(),
             'email' => null,
             'phone' => null,
             'address' => null,
@@ -175,7 +175,7 @@ class PaymentServiceTest extends TestCase
         ]);
 
         $inquiryId = DB::table('inquiries')->insertGetId([
-            'inquiry_number' => 'INQ-QA-' . mt_rand(100000, 999999),
+            'inquiry_number' => 'INQ-QA-'.mt_rand(100000, 999999),
             'customer_id' => $customerId,
             'source' => 'web',
             'status' => 'registered',
@@ -189,7 +189,7 @@ class PaymentServiceTest extends TestCase
         ]);
 
         $quotationId = DB::table('quotations')->insertGetId([
-            'quotation_number' => 'QTN-QA-' . mt_rand(100000, 999999),
+            'quotation_number' => 'QTN-QA-'.mt_rand(100000, 999999),
             'inquiry_id' => $inquiryId,
             'status' => 'accepted',
             'validity_date' => $now->copy()->addDays(7)->toDateString(),
@@ -202,7 +202,7 @@ class PaymentServiceTest extends TestCase
         ]);
 
         $bookingId = DB::table('bookings')->insertGetId([
-            'booking_number' => 'BKG-QA-' . mt_rand(100000, 999999),
+            'booking_number' => 'BKG-QA-'.mt_rand(100000, 999999),
             'quotation_id' => $quotationId,
             'travel_date' => $now->copy()->addDays(30)->toDateString(),
             'status' => 'confirmed',
@@ -211,7 +211,7 @@ class PaymentServiceTest extends TestCase
         ]);
 
         $invoiceId = DB::table('invoices')->insertGetId([
-            'invoice_number' => 'INV-QA-' . mt_rand(100000, 999999),
+            'invoice_number' => 'INV-QA-'.mt_rand(100000, 999999),
             'booking_id' => $bookingId,
             'invoice_type' => 'full_payment',
             'invoice_date' => $now->toDateString(),

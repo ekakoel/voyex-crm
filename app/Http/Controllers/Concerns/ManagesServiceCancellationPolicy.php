@@ -98,4 +98,3 @@ trait ManagesServiceCancellationPolicy
         return $normalized;
     }
 }
-

@@ -20,10 +20,10 @@ return new class extends Migration
         });
 
         DB::statement(
-            "UPDATE inquiry_followups
+            'UPDATE inquiry_followups
             INNER JOIN inquiries ON inquiries.id = inquiry_followups.inquiry_id
             SET inquiry_followups.created_by = inquiries.assigned_to
-            WHERE inquiry_followups.created_by IS NULL"
+            WHERE inquiry_followups.created_by IS NULL'
         );
     }
 

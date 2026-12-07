@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 class SendInquiryFollowupReminders extends Command
 {
     protected $signature = 'inquiries:send-followup-reminders {--date=}';
+
     protected $description = 'Send inquiry follow-up reminder emails on due date only';
 
     public function handle(): int
@@ -42,6 +43,7 @@ class SendInquiryFollowupReminders extends Command
         }
 
         $this->info("Reminders sent: {$sent}");
+
         return Command::SUCCESS;
     }
 }

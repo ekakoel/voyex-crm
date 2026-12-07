@@ -79,4 +79,3 @@ class QuotationItemWorkflow
         return $palette[$status] ?? 'slate';
     }
 }
-

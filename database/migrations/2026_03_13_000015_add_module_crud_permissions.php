@@ -40,6 +40,7 @@ return new class extends Migration
         $permissionIds = DB::table($permissionTable)
             ->whereIn('name', $modules->flatMap(function ($module) {
                 $moduleKey = $module->key;
+
                 return [
                     "module.{$moduleKey}.access",
                     "module.{$moduleKey}.create",

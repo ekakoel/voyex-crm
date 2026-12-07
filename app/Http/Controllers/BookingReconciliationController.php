@@ -6,7 +6,6 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Services\BookingAdjustmentService;
 use App\Services\CancellationPolicyService;
-use App\Support\Workflow\BookingWorkflow;
 use Illuminate\Http\Request;
 
 class BookingReconciliationController extends Controller
@@ -14,8 +13,7 @@ class BookingReconciliationController extends Controller
     public function __construct(
         private readonly BookingAdjustmentService $bookingAdjustmentService,
         private readonly CancellationPolicyService $cancellationPolicyService
-    ) {
-    }
+    ) {}
 
     public function show(Booking $booking)
     {
@@ -130,14 +128,16 @@ class BookingReconciliationController extends Controller
         }
 
         $from = (string) ($booking->status ?? '');
-        $target = BookingWorkflow::canTransition($from, 'reconciliation')
-            ? 'reconciliation'
-            : (in_array($from, ['service_completed', 'reconciliation'], true) ? 'reconciliation' : 'service_completed');
+        if ($from !== 'service_completed') {
+            return redirect()
+                ->route('bookings.reconciliation.show', $booking)
+                ->with('error', ui_phrase('Reconciliation can only be finalized after booking service is completed.'));
+        }
 
-        $booking->update(['status' => $target]);
+        $booking->update(['status' => 'reconciliation']);
         $booking->logActivity('reconciliation.finalized', $booking, [
             'from_status' => $from,
-            'to_status' => $target,
+            'to_status' => 'reconciliation',
             'finalized_by' => auth()->id(),
         ]);
 
@@ -151,4 +151,3 @@ class BookingReconciliationController extends Controller
         return in_array((string) ($booking->status ?? ''), ['reconciliation', 'completed_settled', 'closed', 'cancelled'], true);
     }
 }
-

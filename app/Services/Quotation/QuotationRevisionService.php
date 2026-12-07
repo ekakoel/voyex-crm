@@ -18,8 +18,7 @@ class QuotationRevisionService
     public function __construct(
         private readonly QuotationValidationService $validationService,
         private readonly QuotationWorkflowService $workflowService
-    ) {
-    }
+    ) {}
 
     public function createRevisionFromQuotation(Quotation $quotation, array $payload = [], ?int $actorId = null): Quotation
     {
@@ -54,7 +53,7 @@ class QuotationRevisionService
         int $revisionNumber,
         ?int $actorId
     ): Quotation {
-        $revision = new Quotation();
+        $revision = new Quotation;
         $revision->forceFill($this->filterQuotationColumns([
             'quotation_number' => $this->buildRevisionQuotationNumber((string) ($source->quotation_number ?? ''), $revisionNumber),
             'order_number' => $payload['order_number'] ?? $source->order_number,
@@ -93,7 +92,7 @@ class QuotationRevisionService
     {
         $requiresValidation = (bool) ($sourceItem->is_validation_required ?? false);
         $isValidated = (bool) ($sourceItem->is_validated ?? false);
-        $item = new QuotationItem();
+        $item = new QuotationItem;
         $item->forceFill($this->filterQuotationItemColumns([
             'quotation_id' => $revision->id,
             'serviceable_id' => $sourceItem->serviceable_id,
@@ -209,13 +208,13 @@ class QuotationRevisionService
 
     private function buildRevisionQuotationNumber(string $baseQuotationNumber, int $revisionNumber): string
     {
-        $baseQuotationNumber = trim($baseQuotationNumber) ?: 'QTN-' . now()->format('ymdHis');
+        $baseQuotationNumber = trim($baseQuotationNumber) ?: 'QTN-'.now()->format('ymdHis');
         $rootNumber = preg_replace('/-R\d+$/', '', $baseQuotationNumber) ?: $baseQuotationNumber;
-        $candidate = $rootNumber . '-R' . $revisionNumber;
+        $candidate = $rootNumber.'-R'.$revisionNumber;
 
         while (Quotation::query()->where('quotation_number', $candidate)->exists()) {
             $revisionNumber++;
-            $candidate = $rootNumber . '-R' . $revisionNumber;
+            $candidate = $rootNumber.'-R'.$revisionNumber;
         }
 
         return $candidate;

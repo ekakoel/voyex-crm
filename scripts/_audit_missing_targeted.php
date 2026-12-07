@@ -1,4 +1,5 @@
-﻿<?php
+<?php
+
 $en = include 'lang/en/ui_core.php';
 $zhs = include 'lang/zh_Hans/ui_core.php';
 $zht = include 'lang/zh_Hant/ui_core.php';
@@ -14,7 +15,9 @@ foreach ($en as $k => $v) {
         || $lk === 'search'
         || $lk === 'action'
         || str_contains($lk, 'browse and manage data');
-    if (! $wanted) continue;
+    if (! $wanted) {
+        continue;
+    }
     if (! array_key_exists($k, $zhs) || ! array_key_exists($k, $zht)) {
         echo $k, PHP_EOL;
     }

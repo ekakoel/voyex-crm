@@ -13,8 +13,7 @@ class QuotationWorkflowService
 {
     public function __construct(
         private readonly QuotationStatusService $quotationStatusService
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, array<int, string>>

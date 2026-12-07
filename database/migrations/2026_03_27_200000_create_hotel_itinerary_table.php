@@ -56,6 +56,7 @@ return new class extends Migration
 
                 if ($isContinuation) {
                     $activeStay['night_count']++;
+
                     continue;
                 }
 

@@ -14,8 +14,8 @@ use App\Policies\InquiryPolicy;
 use App\Policies\ItineraryPolicy;
 use App\Policies\QuotationGuestPolicy;
 use App\Policies\QuotationPolicy;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
 {

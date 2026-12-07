@@ -3,13 +3,13 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasAudit;
-use App\Models\IslandTransfer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Destination extends Model
 {
     use HasAudit, SoftDeletes;
+
     protected $fillable = [
         'code',
         'name',
@@ -64,10 +64,4 @@ class Destination extends Model
             'id'
         );
     }
-
 }
-
-
-
-
-

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Inquiry;
 use App\Models\Quotation;
+use App\Support\Workflow\InquiryWorkflow;
 use Illuminate\Console\Command;
 
 class ResyncInquiryStatusFromQuotations extends Command
@@ -12,7 +13,7 @@ class ResyncInquiryStatusFromQuotations extends Command
                             {--dry-run : Preview changes without updating data}
                             {--chunk=200 : Chunk size for processing inquiries}';
 
-    protected $description = 'Resync inquiry status from linked quotation lifecycle (converted/quotation_in_progress).';
+    protected $description = 'Resync inquiry status from linked quotation lifecycle.';
 
     public function handle(): int
     {
@@ -36,14 +37,19 @@ class ResyncInquiryStatusFromQuotations extends Command
                 foreach ($inquiries as $inquiry) {
                     $processed++;
 
+                    if ($inquiry->isFinal()) {
+                        continue;
+                    }
+
                     $targetStatus = $this->resolveTargetStatus((int) $inquiry->id);
-                    if ((string) ($inquiry->status ?? '') === $targetStatus) {
+                    if ($targetStatus === null || (string) ($inquiry->status ?? '') === $targetStatus) {
                         continue;
                     }
 
                     $updated++;
                     if ($dryRun) {
                         $this->line("INQ #{$inquiry->id}: {$inquiry->status} -> {$targetStatus}");
+
                         continue;
                     }
 
@@ -63,19 +69,22 @@ class ResyncInquiryStatusFromQuotations extends Command
         return Command::SUCCESS;
     }
 
-    private function resolveTargetStatus(int $inquiryId): string
+    private function resolveTargetStatus(int $inquiryId): ?string
     {
-        $hasFinalQuotation = Quotation::query()
+        $quotationStatuses = Quotation::query()
             ->whereNull('deleted_at')
-            ->where('status', Quotation::FINAL_STATUS)
             ->where(function ($query) use ($inquiryId): void {
                 $query->where('inquiry_id', $inquiryId)
                     ->orWhereHas('itinerary', function ($itineraryQuery) use ($inquiryId): void {
-                        $itineraryQuery->where('inquiry_id', $inquiryId);
+                        $itineraryQuery->where('inquiry_id', $inquiryId)
+                            ->orWhereHas('inquiryReferences', function ($inquiryQuery) use ($inquiryId): void {
+                                $inquiryQuery->where('inquiries.id', $inquiryId);
+                            });
                     });
             })
-            ->exists();
+            ->pluck('status')
+            ->all();
 
-        return $hasFinalQuotation ? Inquiry::FINAL_STATUS : 'quotation_in_progress';
+        return InquiryWorkflow::inquiryStatusFromQuotationStatuses($quotationStatuses);
     }
 }

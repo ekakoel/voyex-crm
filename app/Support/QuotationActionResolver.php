@@ -77,17 +77,20 @@ class QuotationActionResolver
 
         if ($user && ! $this->canUpdate($quotation, $user)) {
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
+
             return $this->sorted($actions);
         }
 
         if (in_array($logicalStatus, ['completed'], true)) {
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
+
             return $this->sorted($actions);
         }
 
         if (in_array($logicalStatus, ['cancelled', 'lost', 'rejected'], true)) {
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
             $this->addStandard($actions, $quotation, 'duplicate_or_create_new_quotation', 'quotations.create', 'GET', 'secondary');
+
             return $this->sorted($actions);
         }
 

@@ -30,7 +30,7 @@ return new class extends Migration
     {
         Schema::table('invoices', function (Blueprint $table) {
             $table->dropColumn('paid_amount');
-            // Reverting status column change is complex, 
+            // Reverting status column change is complex,
             // but for downgrade we can try to map them back.
             // This assumes doctrine/dbal is installed.
             $table->enum('status', ['issued', 'paid', 'void'])->default('issued')->change();

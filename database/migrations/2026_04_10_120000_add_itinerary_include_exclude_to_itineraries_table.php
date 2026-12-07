@@ -38,10 +38,10 @@ return new class extends Migration
                         $dayExclude = trim((string) ($point->day_exclude ?? ''));
 
                         if ($day > 0 && $dayInclude !== '') {
-                            $includeLines[] = 'Day ' . $day . ': ' . $dayInclude;
+                            $includeLines[] = 'Day '.$day.': '.$dayInclude;
                         }
                         if ($day > 0 && $dayExclude !== '') {
-                            $excludeLines[] = 'Day ' . $day . ': ' . $dayExclude;
+                            $excludeLines[] = 'Day '.$day.': '.$dayExclude;
                         }
                     }
 
@@ -80,4 +80,3 @@ return new class extends Migration
         });
     }
 };
-

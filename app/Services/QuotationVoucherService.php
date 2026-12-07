@@ -404,13 +404,15 @@ class QuotationVoucherService
     private function buildTempPath(string $voucherNumber, int $quotationId): string
     {
         $safeNumber = preg_replace('/[^A-Za-z0-9\-_]/', '-', $voucherNumber) ?: 'voucher';
-        return 'vouchers/quotations/' . $quotationId . '/.temp_' . $safeNumber . '.pdf';
+
+        return 'vouchers/quotations/'.$quotationId.'/.temp_'.$safeNumber.'.pdf';
     }
 
     private function buildPath(string $voucherNumber, int $quotationId): string
     {
         $safeNumber = preg_replace('/[^A-Za-z0-9\-_]/', '-', $voucherNumber) ?: 'voucher';
-        return 'vouchers/quotations/' . $quotationId . '/' . $safeNumber . '.pdf';
+
+        return 'vouchers/quotations/'.$quotationId.'/'.$safeNumber.'.pdf';
     }
 
     public function assertApproved(Quotation $quotation): void
@@ -489,7 +491,7 @@ class QuotationVoucherService
             }
             $providerType = 'Hotel';
             $providerId = $hotelId > 0 ? $hotelId : null;
-            $providerKey = $hotelId > 0 ? 'hotel:' . $hotelId : '';
+            $providerKey = $hotelId > 0 ? 'hotel:'.$hotelId : '';
             $name = trim((string) ($hotel?->name ?? $meta['hotel_name'] ?? ''));
             $address = $this->joinLocation([
                 $hotel?->address,
@@ -504,7 +506,7 @@ class QuotationVoucherService
         } elseif ($serviceable instanceof TouristAttraction) {
             $providerType = 'TouristAttraction';
             $providerId = (int) $serviceable->id;
-            $providerKey = 'attraction:' . (int) $serviceable->id;
+            $providerKey = 'attraction:'.(int) $serviceable->id;
             $name = trim((string) ($serviceable->name ?? $meta['vendor_name'] ?? ''));
             $address = $this->joinLocation([
                 $serviceable->address,
@@ -528,7 +530,7 @@ class QuotationVoucherService
 
             if ($vendor) {
                 $providerId = (int) $vendor->id;
-                $providerKey = 'vendor:' . (int) $vendor->id;
+                $providerKey = 'vendor:'.(int) $vendor->id;
                 $name = trim((string) ($vendor->name ?? ''));
                 $address = $this->joinLocation([
                     $vendor->address ?: $vendor->location,
@@ -544,7 +546,7 @@ class QuotationVoucherService
             }
 
             if ($providerKey === '' && $metaVendorId > 0) {
-                $providerKey = 'vendor-ref:' . $metaVendorId;
+                $providerKey = 'vendor-ref:'.$metaVendorId;
                 $providerId = $metaVendorId;
             }
         }
@@ -554,10 +556,10 @@ class QuotationVoucherService
             $name = $metaVendorName;
         }
         if ($providerKey === '' && $name !== '') {
-            $providerKey = 'provider-name:' . substr(Str::slug($name), 0, 100) . ':' . substr(sha1($name), 0, 8);
+            $providerKey = 'provider-name:'.substr(Str::slug($name), 0, 100).':'.substr(sha1($name), 0, 8);
         }
         if ($providerKey === '') {
-            $providerKey = 'item:' . (int) $item->id;
+            $providerKey = 'item:'.(int) $item->id;
         }
 
         $contact = $this->joinContact([$phone, $email, $website]);
@@ -622,13 +624,13 @@ class QuotationVoucherService
             $details[] = $this->detailRow(ui_phrase('Duration'), $this->minutesLabel((int) ($serviceable->duration_minutes ?? 0)));
         } elseif ($serviceable instanceof TransportUnit) {
             $details[] = $this->detailRow(ui_phrase('Vehicle'), $serviceable->name);
-            $details[] = $this->detailRow(ui_phrase('Capacity'), $serviceable->seat_capacity ? $serviceable->seat_capacity . ' ' . ui_phrase('seats') : null);
+            $details[] = $this->detailRow(ui_phrase('Capacity'), $serviceable->seat_capacity ? $serviceable->seat_capacity.' '.ui_phrase('seats') : null);
             $details[] = $this->detailRow(ui_phrase('Driver'), $serviceable->with_driver ? ui_phrase('Included') : null);
         } elseif ($serviceable instanceof HotelRoom) {
             $details[] = $this->detailRow(ui_phrase('Room'), $serviceable->rooms);
             $details[] = $this->detailRow(ui_phrase('View'), $serviceable->view);
             $details[] = $this->detailRow(ui_phrase('Capacity'), $this->joinText([
-                $serviceable->capacity_adult ? $serviceable->capacity_adult . ' ' . ui_phrase('adults') : null,
+                $serviceable->capacity_adult ? $serviceable->capacity_adult.' '.ui_phrase('adults') : null,
             ]));
             $details[] = $this->detailRow(ui_phrase('Include'), $this->plainText($serviceable->include));
         } elseif ($serviceable instanceof TouristAttraction) {
@@ -674,7 +676,7 @@ class QuotationVoucherService
         $orderNumber = trim((string) (($quotation->order_number ?? '') ?: ($quotation->quotation_number ?? '')));
 
         if ($orderNumber !== '' && $customerLabel !== '') {
-            return $orderNumber . ' - ' . $customerLabel;
+            return $orderNumber.' - '.$customerLabel;
         }
 
         return $orderNumber !== '' ? $orderNumber : ($customerLabel !== '' ? $customerLabel : '-');
@@ -731,7 +733,7 @@ class QuotationVoucherService
 
             $names[] = $name === ''
                 ? $mandarinName
-                : ($mandarinName !== '' ? $name . ' (' . $mandarinName . ')' : $name);
+                : ($mandarinName !== '' ? $name.' ('.$mandarinName.')' : $name);
         }
 
         return implode(', ', $names);
@@ -762,12 +764,12 @@ class QuotationVoucherService
                 'updated_at' => now(),
             ]);
 
-        return 'VCH-' . $dateKey . '-' . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return 'VCH-'.$dateKey.'-'.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 
     private function buildConfirmationCode(string $voucherNumber, Quotation $quotation): string
     {
-        return strtoupper(substr(hash('sha1', $voucherNumber . '|' . (int) $quotation->id), 0, 10));
+        return strtoupper(substr(hash('sha1', $voucherNumber.'|'.(int) $quotation->id), 0, 10));
     }
 
     /**
@@ -892,9 +894,9 @@ class QuotationVoucherService
             $hours = intdiv($minutes, 60);
             $remaining = $minutes % 60;
 
-            return trim($hours . ' ' . ui_phrase('hour(s)') . ($remaining > 0 ? ' ' . $remaining . ' ' . ui_phrase('minute(s)') : ''));
+            return trim($hours.' '.ui_phrase('hour(s)').($remaining > 0 ? ' '.$remaining.' '.ui_phrase('minute(s)') : ''));
         }
 
-        return $minutes . ' ' . ui_phrase('minute(s)');
+        return $minutes.' '.ui_phrase('minute(s)');
     }
 }

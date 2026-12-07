@@ -75,7 +75,6 @@ class ItineraryDayPoint extends Model
         return $this->belongsTo(HotelRoom::class, 'end_hotel_room_id');
     }
 
-
     public function mainTouristAttraction()
     {
         return $this->belongsTo(TouristAttraction::class, 'main_tourist_attraction_id');

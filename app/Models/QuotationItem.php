@@ -3,21 +3,31 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\User;
 
 class QuotationItem extends Model
 {
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_VALIDATED = 'validated';
+
     public const STATUS_VENDOR_PENDING = 'vendor_pending';
+
     public const STATUS_VENDOR_CONFIRMED = 'vendor_confirmed';
+
     public const STATUS_VOUCHER_GENERATED = 'voucher_generated';
+
     public const STATUS_USED = 'used';
+
     public const STATUS_CANCELLED_FREE = 'cancelled_free';
+
     public const STATUS_CANCELLED_WITH_CHARGE = 'cancelled_with_charge';
+
     public const STATUS_NOT_AVAILABLE = 'not_available';
+
     public const STATUS_REPLACED = 'replaced';
+
     public const STATUS_ADDED_AFTER_APPROVAL = 'added_after_approval';
+
     public const META_HOTEL_CONFIRMATION_NUMBER = 'hotel_confirmation_number';
 
     protected $fillable = [

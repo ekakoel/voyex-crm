@@ -10,8 +10,7 @@ class QuotationWorkflowPresenter
 {
     public function __construct(
         private readonly QuotationWorkflowService $workflowService
-    ) {
-    }
+    ) {}
 
     public function currentStageLabel(Quotation $quotation): string
     {

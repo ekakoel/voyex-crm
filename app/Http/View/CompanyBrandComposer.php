@@ -31,20 +31,20 @@ class CompanyBrandComposer
                 $companyTagline = $this->cleanHtmlEntities((string) ($settings->tagline ?? '')) ?: $companyTagline;
                 $companyFooterNote = $this->cleanHtmlEntities((string) ($settings->footer_note ?? ''));
 
-                $version = !empty($settings->updated_at) ? $settings->updated_at->timestamp : null;
+                $version = ! empty($settings->updated_at) ? $settings->updated_at->timestamp : null;
                 $logoPath = (string) ($settings->logo_path ?? '');
                 $faviconPath = (string) ($settings->favicon_path ?? '');
                 if ($logoPath !== '') {
                     $companyLogoUrl = ImageThumbnailGenerator::resolvePublicUrl($logoPath)
                         ?? ImageThumbnailGenerator::resolveOriginalPublicUrl($logoPath);
                     if ($companyLogoUrl !== null && $version) {
-                        $companyLogoUrl .= '?v=' . $version;
+                        $companyLogoUrl .= '?v='.$version;
                     }
                 }
                 if ($faviconPath !== '') {
                     $companyFaviconUrl = ImageThumbnailGenerator::resolveOriginalPublicUrl($faviconPath);
                     if ($companyFaviconUrl !== null && $version) {
-                        $companyFaviconUrl .= '?v=' . $version;
+                        $companyFaviconUrl .= '?v='.$version;
                     }
                     $companyFaviconMime = $this->resolveFaviconMime($faviconPath);
                 }
@@ -77,10 +77,10 @@ class CompanyBrandComposer
     private function cleanHtmlEntities(string $value): string
     {
         $value = trim($value);
-        
+
         // First, decode HTML entities once
         $cleaned = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        
+
         // Remove excessive ampersand encoding (common issue with &amp;amp;...)
         // Keep doing this while we find excessive encoding
         while (strpos($cleaned, '&amp;amp;') !== false || strpos($cleaned, '&#38;') !== false) {
@@ -91,7 +91,7 @@ class CompanyBrandComposer
                 break;
             }
         }
-        
+
         return trim($cleaned);
     }
 
@@ -108,6 +108,7 @@ class CompanyBrandComposer
     private function resolveFaviconMime(string $faviconPath): string
     {
         $ext = strtolower((string) pathinfo($faviconPath, PATHINFO_EXTENSION));
+
         return match ($ext) {
             'png' => 'image/png',
             'ico' => 'image/x-icon',

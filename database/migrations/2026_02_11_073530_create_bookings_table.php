@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('booking_number')->unique();
             $table->foreignId('quotation_id')->constrained()->cascadeOnDelete();
             $table->date('travel_date');
-            $table->enum('status', ['confirmed','completed','cancelled'])->default('confirmed');
+            $table->enum('status', ['confirmed', 'completed', 'cancelled'])->default('confirmed');
             $table->text('notes')->nullable();
             $table->timestamps();
         });

@@ -8,11 +8,9 @@ use Illuminate\Support\Facades\Cache;
 class CompanySettingsCache
 {
     private const CACHE_KEY = 'company_settings:view_data:v2';
+
     private const CACHE_TTL_SECONDS = 300;
 
-    /**
-     * @return \App\Models\CompanySetting|null
-     */
     public static function get(): ?CompanySetting
     {
         if (! SchemaInspector::hasTable('company_settings')) {

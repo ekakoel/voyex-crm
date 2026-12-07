@@ -19,4 +19,3 @@ class PaymentLifecycleActionRequest extends FormRequest
         ];
     }
 }
-

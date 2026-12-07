@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('inquiry_number')->unique();
             $table->foreignId('customer_id')->constrained();
             $table->string('source')->nullable();
-            $table->enum('status', ['new','follow_up','quoted','converted','closed'])->default('new');
+            $table->enum('status', ['new', 'follow_up', 'quoted', 'converted', 'closed'])->default('new');
             $table->string('priority')->default('normal');
             $table->foreignId('assigned_to')->nullable()->constrained('users');
             $table->date('deadline')->nullable();

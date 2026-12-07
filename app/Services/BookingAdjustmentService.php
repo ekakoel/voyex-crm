@@ -9,9 +9,7 @@ use App\Models\QuotationItem;
 
 class BookingAdjustmentService
 {
-    public function __construct(private readonly AdjustmentService $adjustmentService)
-    {
-    }
+    public function __construct(private readonly AdjustmentService $adjustmentService) {}
 
     public function createCancellationFeeFromItem(BookingItem $bookingItem, float $feeAmount, ?string $reason = null): ?BookingAdjustment
     {
@@ -24,7 +22,7 @@ class BookingAdjustmentService
             return null;
         }
 
-        $autoKey = 'cancellation_fee:item:' . (int) $bookingItem->id;
+        $autoKey = 'cancellation_fee:item:'.(int) $bookingItem->id;
         $existing = $this->findDraftByAutoKey($booking, $autoKey);
         if ($existing) {
             return $existing;
@@ -34,7 +32,7 @@ class BookingAdjustmentService
             'booking_item_id' => $bookingItem->id,
             'adjustment_type' => 'cancellation_fee',
             'type' => 'cancellation_fee',
-            'title' => 'Cancellation Fee - ' . trim((string) ($bookingItem->description ?? 'Item')),
+            'title' => 'Cancellation Fee - '.trim((string) ($bookingItem->description ?? 'Item')),
             'description' => 'Auto-generated from service item cancellation with charge.',
             'reason' => trim((string) ($reason ?? '')) ?: 'Cancellation policy charge applied.',
             'amount_type' => 'fixed',
@@ -51,7 +49,7 @@ class BookingAdjustmentService
 
     public function createAddItemFromQuotationItem(Booking $booking, BookingItem $bookingItem, QuotationItem $quotationItem): ?BookingAdjustment
     {
-        $autoKey = 'add_item:booking_item:' . (int) $bookingItem->id;
+        $autoKey = 'add_item:booking_item:'.(int) $bookingItem->id;
         $existing = $this->findDraftByAutoKey($booking, $autoKey);
         if ($existing) {
             return $existing;
@@ -63,7 +61,7 @@ class BookingAdjustmentService
             'booking_item_id' => $bookingItem->id,
             'adjustment_type' => 'add_item',
             'type' => 'add_item',
-            'title' => 'Additional Item - ' . trim((string) ($bookingItem->description ?? 'Item')),
+            'title' => 'Additional Item - '.trim((string) ($bookingItem->description ?? 'Item')),
             'description' => 'Auto-generated for item added after quotation approval.',
             'reason' => 'Quotation item status is added_after_approval.',
             'amount_type' => 'fixed',
@@ -81,7 +79,7 @@ class BookingAdjustmentService
 
     public function createReplaceItem(Booking $booking, BookingItem $newBookingItem, QuotationItem $oldQuotationItem): ?BookingAdjustment
     {
-        $autoKey = 'replace_item:new_booking_item:' . (int) $newBookingItem->id . ':old_quotation_item:' . (int) $oldQuotationItem->id;
+        $autoKey = 'replace_item:new_booking_item:'.(int) $newBookingItem->id.':old_quotation_item:'.(int) $oldQuotationItem->id;
         $existing = $this->findDraftByAutoKey($booking, $autoKey);
         if ($existing) {
             return $existing;
@@ -91,9 +89,9 @@ class BookingAdjustmentService
             'booking_item_id' => $newBookingItem->id,
             'adjustment_type' => 'replace_item',
             'type' => 'replace_item',
-            'title' => 'Replacement Item - ' . trim((string) ($newBookingItem->description ?? 'Item')),
+            'title' => 'Replacement Item - '.trim((string) ($newBookingItem->description ?? 'Item')),
             'description' => 'Auto-generated for replacement item flow.',
-            'reason' => 'Old quotation item #' . (int) $oldQuotationItem->id . ' replaced by quotation item #' . (int) ($newBookingItem->quotation_item_id ?? 0) . '.',
+            'reason' => 'Old quotation item #'.(int) $oldQuotationItem->id.' replaced by quotation item #'.(int) ($newBookingItem->quotation_item_id ?? 0).'.',
             'amount_type' => 'fixed',
             'amount' => 0,
             'calculated_amount' => 0,
@@ -125,4 +123,3 @@ class BookingAdjustmentService
             ->first();
     }
 }
-

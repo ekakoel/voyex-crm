@@ -13,8 +13,7 @@ class QuotationCustomerResponseController extends Controller
 {
     public function __construct(
         private readonly QuotationCustomerResponseService $responseService
-    ) {
-    }
+    ) {}
 
     public function store(Request $request, Quotation $quotation)
     {
@@ -57,6 +56,6 @@ class QuotationCustomerResponseController extends Controller
             (int) $user->id
         );
 
-        return redirect()->back()->with('success', $handledCount . ' customer response(s) marked as handled for this revision.');
+        return redirect()->back()->with('success', $handledCount.' customer response(s) marked as handled for this revision.');
     }
 }

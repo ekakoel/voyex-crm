@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class ServiceCancellationPolicy extends Model
 {
     public const FEE_TYPE_FREE = 'free';
+
     public const FEE_TYPE_FIXED = 'fixed';
+
     public const FEE_TYPE_PERCENTAGE = 'percentage';
 
     protected $fillable = [

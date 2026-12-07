@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class QuotationGuest extends Model
 {
     public const GENDER_MALE = 'male';
+
     public const GENDER_FEMALE = 'female';
 
     public const GENDERS = [
@@ -16,6 +17,7 @@ class QuotationGuest extends Model
     ];
 
     public const GUEST_TYPE_ADULT = 'adult';
+
     public const GUEST_TYPE_CHILDREN = 'children';
 
     public const GUEST_TYPES = [
@@ -24,8 +26,11 @@ class QuotationGuest extends Model
     ];
 
     public const ID_TYPE_VISA = 'visa';
+
     public const ID_TYPE_PASSPORT = 'passport';
+
     public const ID_TYPE_ID_CARD = 'id_card';
+
     public const ID_TYPE_OTHER = 'other';
 
     public const ID_TYPES = [
@@ -65,6 +70,6 @@ class QuotationGuest extends Model
             return $mandarinName;
         }
 
-        return $mandarinName !== '' ? $name . ' (' . $mandarinName . ')' : $name;
+        return $mandarinName !== '' ? $name.' ('.$mandarinName.')' : $name;
     }
 }

@@ -12,8 +12,11 @@ use Spatie\Permission\Models\Role;
 class ModuleService
 {
     private const ENABLED_MAP_CACHE_KEY = 'modules:enabled_map:v1';
+
     private const MODULE_LIST_CACHE_KEY = 'modules:list_all:v1';
+
     private const BOOTSTRAP_CACHE_KEY = 'modules:bootstrap_defaults:v1';
+
     private const CACHE_TTL_SECONDS = 300;
 
     /**

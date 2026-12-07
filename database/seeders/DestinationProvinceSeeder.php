@@ -59,10 +59,10 @@ class DestinationProvinceSeeder extends Seeder
             Destination::query()->updateOrCreate(
                 ['province' => $province],
                 [
-                    'code' => 'DST-' . strtoupper(substr(sha1($province), 0, 8)),
+                    'code' => 'DST-'.strtoupper(substr(sha1($province), 0, 8)),
                     'name' => $province,
-                    'slug' => $slug !== '' ? $slug : Str::slug('destination-' . $province),
-                    'location' => $city . ', ' . $province,
+                    'slug' => $slug !== '' ? $slug : Str::slug('destination-'.$province),
+                    'location' => $city.', '.$province,
                     'city' => $city,
                     'country' => 'Indonesia',
                     'timezone' => $this->resolveTimezone($province),

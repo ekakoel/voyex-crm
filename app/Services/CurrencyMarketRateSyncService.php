@@ -52,6 +52,7 @@ class CurrencyMarketRateSyncService
             Log::warning('Currency market sync failed: connection/provider error.', [
                 'message' => $exception->getMessage(),
             ]);
+
             return ['updated' => 0, 'skipped' => $currencies->count(), 'fetched_at' => null];
         }
 
@@ -60,6 +61,7 @@ class CurrencyMarketRateSyncService
                 'status' => $response->status(),
                 'body' => $response->body(),
             ]);
+
             return ['updated' => 0, 'skipped' => $currencies->count(), 'fetched_at' => null];
         }
 
@@ -67,6 +69,7 @@ class CurrencyMarketRateSyncService
         $idrPerUsd = isset($rates['IDR']) ? (float) $rates['IDR'] : 0.0;
         if ($idrPerUsd <= 0) {
             Log::warning('Currency market sync failed: IDR rate missing from provider response.');
+
             return ['updated' => 0, 'skipped' => $currencies->count(), 'fetched_at' => null];
         }
 
@@ -79,6 +82,7 @@ class CurrencyMarketRateSyncService
             $marketRate = $this->computeIdrPerUnit($code, $rates, $idrPerUsd);
             if ($marketRate === null || $marketRate <= 0) {
                 $skipped++;
+
                 continue;
             }
 

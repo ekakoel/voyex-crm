@@ -61,12 +61,14 @@ class CustomerImportController extends Controller
         $headers = fgetcsv($handle);
         if (! $headers) {
             fclose($handle);
+
             return back()->with('error', ui_phrase('CSV is empty or has an invalid format.'));
         }
 
         $headers = array_map(fn ($h) => strtolower(trim($h)), $headers);
         if (! in_array('name', $headers, true)) {
             fclose($handle);
+
             return back()->with('error', ui_phrase('Required column not found: name'));
         }
 
@@ -137,6 +139,7 @@ class CustomerImportController extends Controller
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
+
             return redirect()->route('customers.import')->with('error', ui_phrase('Import failed. Please check the CSV data.'));
         } finally {
             Session::forget(self::SESSION_KEY);
@@ -187,7 +190,7 @@ class CustomerImportController extends Controller
         }
 
         do {
-            $code = 'CUST-IMP-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
+            $code = 'CUST-IMP-'.now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (Customer::query()->where('code', $code)->exists());
 
         return $code;
@@ -196,13 +199,14 @@ class CustomerImportController extends Controller
     private function normalizeType($value): string
     {
         $value = strtolower(trim((string) $value));
+
         return in_array($value, ['individual', 'company'], true) ? $value : 'individual';
     }
 
     private function nullableTrim($value): ?string
     {
         $trimmed = trim((string) $value);
+
         return $trimmed === '' ? null : $trimmed;
     }
 }
-

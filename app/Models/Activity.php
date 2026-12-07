@@ -14,6 +14,7 @@ class Activity extends Model
     use HasCancellationPolicy;
     use LogsActivity;
     use SoftDeletes;
+
     protected $fillable = [
         'vendor_id',
         'name',
@@ -68,8 +69,3 @@ class Activity extends Model
         return $this->belongsTo(ActivityType::class);
     }
 }
-
-
-
-
-

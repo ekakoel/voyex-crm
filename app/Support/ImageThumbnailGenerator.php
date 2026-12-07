@@ -2,14 +2,14 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ImageThumbnailGenerator
 {
     private static function buildPublicDiskUrl(string $path): string
     {
-        return '/storage/' . ltrim($path, '/');
+        return '/storage/'.ltrim($path, '/');
     }
 
     public static function normalizeStoredPath(?string $path, array $directories = [], string $disk = 'public'): ?string
@@ -39,7 +39,7 @@ class ImageThumbnailGenerator
                     continue;
                 }
 
-                $candidatePath = $candidate . '/' . $normalized;
+                $candidatePath = $candidate.'/'.$normalized;
                 if (Storage::disk($disk)->exists($candidatePath)) {
                     return $candidatePath;
                 }
@@ -104,6 +104,7 @@ class ImageThumbnailGenerator
                 if ($disk === 'public') {
                     return self::buildPublicDiskUrl($thumbnailPath);
                 }
+
                 return $storage->url($thumbnailPath);
             }
         }
@@ -134,6 +135,7 @@ class ImageThumbnailGenerator
         if (! extension_loaded('gd')) {
             // Fallback: keep thumbnail path available even when GD extension is not installed.
             $storage->copy($originalPath, $thumbnailPath);
+
             return $thumbnailPath;
         }
 
@@ -141,6 +143,7 @@ class ImageThumbnailGenerator
         $source = @imagecreatefromstring($binary);
         if (! $source) {
             $storage->copy($originalPath, $thumbnailPath);
+
             return $thumbnailPath;
         }
 
@@ -149,6 +152,7 @@ class ImageThumbnailGenerator
         if ($sourceWidth <= 0 || $sourceHeight <= 0) {
             imagedestroy($source);
             $storage->copy($originalPath, $thumbnailPath);
+
             return $thumbnailPath;
         }
 
@@ -171,6 +175,7 @@ class ImageThumbnailGenerator
         if (! $thumbnail) {
             imagedestroy($source);
             $storage->copy($originalPath, $thumbnailPath);
+
             return $thumbnailPath;
         }
 
@@ -196,6 +201,7 @@ class ImageThumbnailGenerator
 
         if ($thumbnailBinary === '') {
             $storage->copy($originalPath, $thumbnailPath);
+
             return $thumbnailPath;
         }
 
@@ -219,6 +225,7 @@ class ImageThumbnailGenerator
 
         if (! extension_loaded('gd')) {
             self::generate($disk, $originalPath, $thumbWidth, $thumbHeight);
+
             return $originalPath;
         }
 
@@ -226,6 +233,7 @@ class ImageThumbnailGenerator
         $source = @imagecreatefromstring($binary);
         if (! $source) {
             self::generate($disk, $originalPath, $thumbWidth, $thumbHeight);
+
             return $originalPath;
         }
 
@@ -234,6 +242,7 @@ class ImageThumbnailGenerator
         if ($sourceWidth <= 0 || $sourceHeight <= 0 || $ratioWidth <= 0 || $ratioHeight <= 0) {
             imagedestroy($source);
             self::generate($disk, $originalPath, $thumbWidth, $thumbHeight);
+
             return $originalPath;
         }
 
@@ -256,6 +265,7 @@ class ImageThumbnailGenerator
         if (! $cropped) {
             imagedestroy($source);
             self::generate($disk, $originalPath, $thumbWidth, $thumbHeight);
+
             return $originalPath;
         }
 
@@ -281,6 +291,7 @@ class ImageThumbnailGenerator
 
         if ($croppedBinary === '') {
             self::generate($disk, $originalPath, $thumbWidth, $thumbHeight);
+
             return $originalPath;
         }
 
@@ -292,6 +303,7 @@ class ImageThumbnailGenerator
         if (! $written || ! $storage->exists($processedPath)) {
             // Fail-safe: keep and use original file when processed write is not persisted.
             self::generate($disk, $originalPath, $thumbWidth, $thumbHeight);
+
             return $originalPath;
         }
 

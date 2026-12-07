@@ -296,7 +296,7 @@ trait CreatesQuotationGuestSchema
     {
         return User::query()->create([
             'name' => 'Guest Tester',
-            'email' => 'guest-' . uniqid() . '@example.test',
+            'email' => 'guest-'.uniqid().'@example.test',
             'password' => 'password',
         ]);
     }
@@ -322,14 +322,14 @@ trait CreatesQuotationGuestSchema
         ]);
 
         $inquiry = Inquiry::query()->create([
-            'inquiry_number' => 'INQ-' . uniqid(),
+            'inquiry_number' => 'INQ-'.uniqid(),
             'customer_id' => $customer->id,
             'status' => 'quoted',
         ]);
 
         $quotation = Quotation::query()->create(array_merge([
-            'quotation_number' => 'QUO-' . uniqid(),
-            'order_number' => 'ORD-' . uniqid(),
+            'quotation_number' => 'QUO-'.uniqid(),
+            'order_number' => 'ORD-'.uniqid(),
             'inquiry_id' => $inquiry->id,
             'status' => 'draft',
             'service_date' => '2026-12-10',
@@ -357,7 +357,7 @@ trait CreatesQuotationGuestSchema
             'contact' => '+62 812 3456 7890',
             'id_type' => QuotationGuest::ID_TYPE_PASSPORT,
             'id_number' => 'A12345678',
-            'id_document_path' => 'quotation-guests/' . $quotation->id . '/passport.jpg',
+            'id_document_path' => 'quotation-guests/'.$quotation->id.'/passport.jpg',
         ], $overrides));
     }
 }

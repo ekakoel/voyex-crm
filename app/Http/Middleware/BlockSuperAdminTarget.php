@@ -27,4 +27,3 @@ class BlockSuperAdminTarget
         return $next($request);
     }
 }
-

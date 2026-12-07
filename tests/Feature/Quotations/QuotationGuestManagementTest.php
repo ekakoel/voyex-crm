@@ -244,7 +244,7 @@ class QuotationGuestManagementTest extends TestCase
 
         $guest = QuotationGuest::query()->firstOrFail();
 
-        $this->assertStringStartsWith('quotation-guests/' . $quotation->id . '/', $guest->id_document_path);
+        $this->assertStringStartsWith('quotation-guests/'.$quotation->id.'/', $guest->id_document_path);
         $this->assertTrue(Storage::disk('local')->exists($guest->id_document_path));
         $this->assertFalse(Storage::disk('public')->exists($guest->id_document_path));
     }

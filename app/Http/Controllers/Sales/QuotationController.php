@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Sales;
 
-use PDF;
 use App\Http\Controllers\Concerns\HandlesActivityTimelineAjax;
+use App\Http\Controllers\Controller;
 use App\Models\Activity;
+use App\Models\ActivityLog;
+use App\Models\Customer;
+use App\Models\Destination;
 use App\Models\FoodBeverage;
-use App\Models\HotelRoom;
 use App\Models\HotelPrice;
+use App\Models\HotelRoom;
 use App\Models\Inquiry;
 use App\Models\IslandTransfer;
 use App\Models\Itinerary;
@@ -15,36 +18,34 @@ use App\Models\Quotation;
 use App\Models\QuotationCustomerResponse;
 use App\Models\QuotationFollowUp;
 use App\Models\QuotationItem;
-use App\Models\Customer;
-use App\Models\Destination;
 use App\Models\TouristAttraction;
 use App\Models\TransportUnit;
 use App\Models\User;
 use App\Services\ActivityAuditLogger;
-use App\Services\ItineraryQuotationService;
 use App\Services\InvoiceService;
+use App\Services\ItineraryQuotationService;
 use App\Services\ModuleService;
-use App\Services\QuotationValidationService;
-use App\Services\Quotation\QuotationFollowUpAutomationService;
 use App\Services\Quotation\ItineraryQuotationRevisionOrchestrator;
+use App\Services\Quotation\QuotationFollowUpAutomationService;
 use App\Services\Quotation\QuotationStatusService;
 use App\Services\Quotation\QuotationWorkflowService;
+use App\Services\QuotationValidationService;
+use App\Support\ImageThumbnailGenerator;
 use App\Support\QuotationActionResolver;
 use App\Support\SafeRichText;
-use App\Support\Workflow\QuotationWorkflow;
+use App\Support\Workflow\InquiryWorkflow;
 use App\Support\Workflow\QuotationStatusNormalizer;
-use App\Support\ImageThumbnailGenerator;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Models\ActivityLog;
+use App\Support\Workflow\QuotationWorkflow;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\File;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use PDF;
 
 class QuotationController extends Controller
 {
@@ -60,9 +61,7 @@ class QuotationController extends Controller
         private readonly QuotationFollowUpAutomationService $quotationFollowUpAutomationService,
         private readonly QuotationActionResolver $quotationActionResolver,
         private readonly QuotationStatusService $quotationStatusService
-    )
-    {
-    }
+    ) {}
 
     /**
      * Display a listing of the resource.
@@ -84,7 +83,7 @@ class QuotationController extends Controller
         $statsCards = $this->buildQuotationStatsCards(null, null, false);
         $quotationLogs = ActivityLog::query()
             ->with('user:id,name')
-            ->where('subject_type', (new Quotation())->getMorphClass())
+            ->where('subject_type', (new Quotation)->getMorphClass())
             ->latest('id')
             ->limit(10)
             ->get();
@@ -99,7 +98,7 @@ class QuotationController extends Controller
                 Quotation::STATUS_OPTIONS
             ),
             [
-            'quotationLogs' => $quotationLogs,
+                'quotationLogs' => $quotationLogs,
             ]
         ));
     }
@@ -124,7 +123,7 @@ class QuotationController extends Controller
         $this->applyQuotationStatusFilter($query, (string) request('status'));
         $quotationLogs = ActivityLog::query()
             ->with('user:id,name')
-            ->where('subject_type', (new Quotation())->getMorphClass())
+            ->where('subject_type', (new Quotation)->getMorphClass())
             ->latest('id')
             ->limit(10)
             ->get();
@@ -140,7 +139,7 @@ class QuotationController extends Controller
                 Quotation::STATUS_OPTIONS
             ),
             [
-            'quotationLogs' => $quotationLogs,
+                'quotationLogs' => $quotationLogs,
             ]
         ));
     }
@@ -318,6 +317,7 @@ class QuotationController extends Controller
         } catch (\Throwable $e) {
             DB::rollBack();
             report($e);
+
             return back()
                 ->withInput()
                 ->with('error', 'Failed to save quotation. Please check the data.');
@@ -395,9 +395,9 @@ class QuotationController extends Controller
         );
         $availableActions = $this->quotationActionResolver->availableActions($quotation, $request->user());
         $canManageQuotationGuests = $request->user()?->can('update', $quotation) ?? false;
+
         return view('modules.quotations.show', compact('quotation', 'validationProgress', 'canValidateQuotation', 'activities', 'kpiSummary', 'groupedItemsByDay', 'revisionHistory', 'followUpHistory', 'workflowOverview', 'availableActions', 'bookingsModuleEnabled', 'invoicesModuleEnabled', 'canManageQuotationGuests'));
     }
-
 
     /**
      * Show the form for editing the specified resource.
@@ -732,57 +732,56 @@ class QuotationController extends Controller
                     ->with('error', 'Use Start Revision before editing sent, approved, or locked quotation.');
             }
 
-            {
-                $quotation->loadMissing('items');
-                $beforeAudit = $this->buildQuotationAuditSnapshot($quotation);
+            $quotation->loadMissing('items');
+            $beforeAudit = $this->buildQuotationAuditSnapshot($quotation);
 
-                Quotation::withoutActivityLogging(function () use ($quotation, $inquiryId, $selectedItineraryId, $validated, $totals, $normalizedOrderNumber): void {
+            Quotation::withoutActivityLogging(function () use ($quotation, $inquiryId, $selectedItineraryId, $validated, $totals, $normalizedOrderNumber): void {
+                $quotation->update([
+                    'order_number' => $normalizedOrderNumber,
+                    'inquiry_id' => $inquiryId,
+                    'itinerary_id' => $selectedItineraryId,
+                    'service_date' => $validated['service_date'],
+                    'pax_adult' => (int) ($validated['pax_adult'] ?? 0),
+                    'pax_child' => (int) ($validated['pax_child'] ?? 0),
+                    'validity_date' => $validated['validity_date'],
+                    'sub_total' => $totals['sub_total'],
+                    'discount_type' => $validated['discount_type'] ?? null,
+                    'discount_value' => (float) ($validated['discount_value'] ?? 0),
+                    'final_amount' => $totals['final_amount'],
+                ]);
+            });
+            $quotation->items()->delete();
+            foreach ($computedItems as $item) {
+                $quotation->items()->create($item);
+            }
+            $this->syncInquiryItineraryReferenceFromQuotation($quotation);
+            $this->quotationValidationService->syncValidationRequirementsAndMasterRates($quotation);
+            $this->syncQuotationStatusWithValidationProgress($quotation, $isRevisionUpdate, (int) ($request->user()?->id ?? 0));
+            $skipApprovalWorkflow = $this->quotationUsesApprovalBypass($quotation);
+            if ($skipApprovalWorkflow) {
+                $quotation->approvals()->delete();
+                $this->applyPrivilegedCreatorApprovalStatus($quotation);
+            } elseif ($wasApprovedBeforeUpdate) {
+                $quotation->approvals()->delete();
+                Quotation::withoutActivityLogging(function () use ($quotation): void {
                     $quotation->update([
-                        'order_number' => $normalizedOrderNumber,
-                        'inquiry_id' => $inquiryId,
-                        'itinerary_id' => $selectedItineraryId,
-                        'service_date' => $validated['service_date'],
-                        'pax_adult' => (int) ($validated['pax_adult'] ?? 0),
-                        'pax_child' => (int) ($validated['pax_child'] ?? 0),
-                        'validity_date' => $validated['validity_date'],
-                        'sub_total' => $totals['sub_total'],
-                        'discount_type' => $validated['discount_type'] ?? null,
-                        'discount_value' => (float) ($validated['discount_value'] ?? 0),
-                        'final_amount' => $totals['final_amount'],
+                        'status' => Quotation::STATUS_NEED_VALIDATION,
+                        'approved_by' => null,
+                        'approved_at' => null,
+                        'approval_note' => null,
+                        'approval_note_by' => null,
                     ]);
                 });
-                $quotation->items()->delete();
-                foreach ($computedItems as $item) {
-                    $quotation->items()->create($item);
-                }
-                $this->syncInquiryItineraryReferenceFromQuotation($quotation);
-                $this->quotationValidationService->syncValidationRequirementsAndMasterRates($quotation);
-                $this->syncQuotationStatusWithValidationProgress($quotation, $isRevisionUpdate, (int) ($request->user()?->id ?? 0));
-                $skipApprovalWorkflow = $this->quotationUsesApprovalBypass($quotation);
-                if ($skipApprovalWorkflow) {
-                    $quotation->approvals()->delete();
-                    $this->applyPrivilegedCreatorApprovalStatus($quotation);
-                } elseif ($wasApprovedBeforeUpdate) {
-                    $quotation->approvals()->delete();
-                    Quotation::withoutActivityLogging(function () use ($quotation): void {
-                        $quotation->update([
-                            'status' => Quotation::STATUS_NEED_VALIDATION,
-                            'approved_by' => null,
-                            'approved_at' => null,
-                            'approval_note' => null,
-                            'approval_note_by' => null,
-                        ]);
-                    });
-                }
-                $this->syncLinkedLifecycleStatusesForQuotation($quotation, $previousItineraryId);
-                $quotation->load('items');
-                $this->activityAuditLogger->logUpdated($quotation, $beforeAudit, $this->buildQuotationAuditSnapshot($quotation), 'Quotation');
             }
+            $this->syncLinkedLifecycleStatusesForQuotation($quotation, $previousItineraryId);
+            $quotation->load('items');
+            $this->activityAuditLogger->logUpdated($quotation, $beforeAudit, $this->buildQuotationAuditSnapshot($quotation), 'Quotation');
 
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
             report($e);
+
             return back()
                 ->withInput()
                 ->with('error', 'Failed to save quotation. Please check the data.');
@@ -910,41 +909,41 @@ class QuotationController extends Controller
         $pdfFontConfig = $this->resolvePdfFontConfig($pdfLocale);
 
         try {
-        $this->autoFinalizeApprovedQuotationIfExpired($quotation);
-        $canPreviewQuotationPdf = in_array((string) ($quotation->validation_status ?? ''), ['valid', 'validated'], true)
-            || $quotation->isStatus(
-                Quotation::STATUS_VALIDATED,
-                'ready_to_send',
-                Quotation::STATUS_SENT,
-                Quotation::STATUS_CUSTOMER_APPROVED,
-                Quotation::FINAL_STATUS
-            );
-        if (! $canPreviewQuotationPdf) {
-            return redirect()
-                ->route('quotations.show', $quotation)
-                ->with('error', 'PDF hanya tersedia setelah quotation valid atau sudah dikirim.');
-        }
+            $this->autoFinalizeApprovedQuotationIfExpired($quotation);
+            $canPreviewQuotationPdf = in_array((string) ($quotation->validation_status ?? ''), ['valid', 'validated'], true)
+                || $quotation->isStatus(
+                    Quotation::STATUS_VALIDATED,
+                    'ready_to_send',
+                    Quotation::STATUS_SENT,
+                    Quotation::STATUS_CUSTOMER_APPROVED,
+                    Quotation::FINAL_STATUS
+                );
+            if (! $canPreviewQuotationPdf) {
+                return redirect()
+                    ->route('quotations.show', $quotation)
+                    ->with('error', 'PDF hanya tersedia setelah quotation valid atau sudah dikirim.');
+            }
 
-        $quotation->load(['inquiry.customer', 'itinerary', 'items']);
-        $this->applyQuotationServiceDescriptions($quotation);
-        $this->applyQuotationPdfItemPresentation($quotation);
-        $kpiSummary = $this->computeQuotationKpiSummary($quotation);
-        $groupedItemsByDay = $this->buildGroupedQuotationItemsByDay($quotation);
+            $quotation->load(['inquiry.customer', 'itinerary', 'items']);
+            $this->applyQuotationServiceDescriptions($quotation);
+            $this->applyQuotationPdfItemPresentation($quotation);
+            $kpiSummary = $this->computeQuotationKpiSummary($quotation);
+            $groupedItemsByDay = $this->buildGroupedQuotationItemsByDay($quotation);
 
-        $pdf = PDF::loadView('pdf.quotation', [
-            'quotation' => $quotation,
-            'kpiSummary' => $kpiSummary,
-            'groupedItemsByDay' => $groupedItemsByDay,
-            'pdfFontFamilyCss' => $pdfFontConfig['family_css'],
-            'pdfFontFaceCss' => $pdfFontConfig['font_face_css'],
-            'pdfLocale' => $pdfLocale,
-        ])->setPaper('a4', 'portrait');
-        if (($pdfFontConfig['default_font'] ?? '') !== '') {
-            $pdf->setOption(['defaultFont' => $pdfFontConfig['default_font']]);
-        }
-        $this->registerPdfFonts($pdf, $pdfFontConfig);
+            $pdf = PDF::loadView('pdf.quotation', [
+                'quotation' => $quotation,
+                'kpiSummary' => $kpiSummary,
+                'groupedItemsByDay' => $groupedItemsByDay,
+                'pdfFontFamilyCss' => $pdfFontConfig['family_css'],
+                'pdfFontFaceCss' => $pdfFontConfig['font_face_css'],
+                'pdfLocale' => $pdfLocale,
+            ])->setPaper('a4', 'portrait');
+            if (($pdfFontConfig['default_font'] ?? '') !== '') {
+                $pdf->setOption(['defaultFont' => $pdfFontConfig['default_font']]);
+            }
+            $this->registerPdfFonts($pdf, $pdfFontConfig);
 
-        return $pdf->stream('quotation-' . Str::slug((string) ($quotation->quotation_number ?: 'document')) . '.pdf');
+            return $pdf->stream('quotation-'.Str::slug((string) ($quotation->quotation_number ?: 'document')).'.pdf');
         } finally {
             app()->setLocale($previousLocale);
         }
@@ -1058,7 +1057,7 @@ class QuotationController extends Controller
             $hours = (int) floor($normalized / 60);
             $mins = $normalized % 60;
 
-            return str_pad((string) $hours, 2, '0', STR_PAD_LEFT) . ':' . str_pad((string) $mins, 2, '0', STR_PAD_LEFT);
+            return str_pad((string) $hours, 2, '0', STR_PAD_LEFT).':'.str_pad((string) $mins, 2, '0', STR_PAD_LEFT);
         };
         $resolvePoint = function ($dayPoint, string $scope, array $previousEnd = ['name' => 'Not set', 'location' => '-', 'type' => 'Unknown', 'thumbnail_data_uri' => null]): array {
             if (! $dayPoint) {
@@ -1084,7 +1083,7 @@ class QuotationController extends Controller
                     $hotelName = (string) ($dayPoint->startHotel?->name ?? 'Not set');
                     $roomName = (string) ($dayPoint->startHotelRoom?->rooms ?? '');
                     $label = $roomName !== ''
-                        ? ($hotelName . ' - ' . $roomName)
+                        ? ($hotelName.' - '.$roomName)
                         : $hotelName;
 
                     return [
@@ -1113,7 +1112,7 @@ class QuotationController extends Controller
                 $hotelName = (string) ($dayPoint->endHotel?->name ?? 'Not set');
                 $roomName = (string) ($dayPoint->endHotelRoom?->rooms ?? '');
                 $label = $roomName !== ''
-                    ? ($hotelName . ' - ' . $roomName)
+                    ? ($hotelName.' - '.$roomName)
                     : $hotelName;
 
                 return [
@@ -1219,12 +1218,13 @@ class QuotationController extends Controller
                 ->filter(fn ($item) => (int) ($item->day_number ?? 0) === $day)
                 ->map(function ($item) {
                     $transfer = $item->islandTransfer;
+
                     return [
                         'type' => 'Island Transfer',
                         'source_type' => 'transfer',
                         'source_id' => (int) ($item->island_transfer_id ?? 0),
                         'name' => (string) ($transfer->name ?? '-'),
-                        'location' => trim((string) (($transfer->departure_point_name ?? '-') . ' -> ' . ($transfer->arrival_point_name ?? '-'))),
+                        'location' => trim((string) (($transfer->departure_point_name ?? '-').' -> '.($transfer->arrival_point_name ?? '-'))),
                         'description' => (string) ($transfer->notes ?? '-'),
                         'thumbnail_data_uri' => $this->resolveGalleryImageDataUri($transfer->gallery_images ?? []),
                         'pax' => (int) ($item->pax ?? 0),
@@ -1403,8 +1403,8 @@ class QuotationController extends Controller
 
         $candidates = [$rawPath];
         if (! Str::contains($rawPath, '/')) {
-            $candidates[] = 'airports/covers/' . $rawPath;
-            $candidates[] = 'airports/cover/' . $rawPath;
+            $candidates[] = 'airports/covers/'.$rawPath;
+            $candidates[] = 'airports/cover/'.$rawPath;
         }
 
         foreach (array_values(array_unique($candidates)) as $candidate) {
@@ -1448,7 +1448,7 @@ class QuotationController extends Controller
 
         $candidates = [$rawPath];
         if (! Str::contains($rawPath, '/')) {
-            $candidates[] = 'hotels/rooms/' . $rawPath;
+            $candidates[] = 'hotels/rooms/'.$rawPath;
         }
 
         foreach (array_values(array_unique($candidates)) as $candidate) {
@@ -1495,7 +1495,7 @@ class QuotationController extends Controller
             default => 'application/octet-stream',
         };
 
-        return 'data:' . $mime . ';base64,' . base64_encode($binary);
+        return 'data:'.$mime.';base64,'.base64_encode($binary);
     }
 
     private function resolveCompanyLogoDataUri(): string
@@ -1520,7 +1520,7 @@ class QuotationController extends Controller
                 default => 'image/png',
             };
 
-            return 'data:' . $mime . ';base64,' . base64_encode($binary);
+            return 'data:'.$mime.';base64,'.base64_encode($binary);
         }
 
         $name = (string) config('app.name', 'VOYEX');
@@ -1535,7 +1535,7 @@ class QuotationController extends Controller
 </svg>
 SVG;
 
-        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
     private function normalizePdfLocale(string $locale): string
@@ -1657,7 +1657,7 @@ SVG;
 
         foreach ($fileNames as $fileName) {
             foreach ($basePaths as $basePath) {
-                $fullPath = rtrim($basePath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $fileName;
+                $fullPath = rtrim($basePath, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.$fileName;
                 if (File::exists($fullPath)) {
                     return $fullPath;
                 }
@@ -1671,16 +1671,16 @@ SVG;
     {
         $normalized = str_replace('\\', '/', $path);
         if (preg_match('/^[A-Za-z]:\//', $normalized) === 1) {
-            return 'file://' . $normalized;
+            return 'file://'.$normalized;
         }
 
-        return 'file://' . $normalized;
+        return 'file://'.$normalized;
     }
 
     private function generateQuotationNumber(): string
     {
         do {
-            $number = 'QT-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
+            $number = 'QT-'.now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (Quotation::query()->where('quotation_number', $number)->exists());
 
         return $number;
@@ -2275,14 +2275,14 @@ SVG;
                 $viewName = trim((string) ($room->view ?? ''));
                 $itemName = $hotelName;
                 if ($roomName !== '') {
-                    $itemName .= ' - ' . $roomName;
+                    $itemName .= ' - '.$roomName;
                 }
                 if ($viewName !== '') {
-                    $itemName .= ' (' . $viewName . ')';
+                    $itemName .= ' ('.$viewName.')';
                 }
                 $descriptionName = $hotelName;
                 if ($roomName !== '') {
-                    $descriptionName .= ' - ' . $roomName;
+                    $descriptionName .= ' - '.$roomName;
                 }
                 $city = $this->resolveCityLabel(trim((string) ($room->hotel?->city ?? '')));
 
@@ -2315,7 +2315,7 @@ SVG;
     }
 
     /**
-     * @param array<int, array<string, mixed>> $items
+     * @param  array<int, array<string, mixed>>  $items
      * @return array<int, array<string, mixed>>
      */
     private function sortServiceCatalogByLabel(array $items): array
@@ -2353,7 +2353,7 @@ SVG;
             $cleanName = $this->appendVendorToServiceName($cleanName, $cleanVendorName);
         }
 
-        return $cleanType . ': ' . $cleanName;
+        return $cleanType.': '.$cleanName;
     }
 
     private function formatFoodBeverageDescription(string $serviceName, string $paxType = '', ?string $vendorName = null, ?string $vendorRegion = null): string
@@ -2377,7 +2377,7 @@ SVG;
         $normalizedPaxType = strtolower(trim($paxType));
 
         if (in_array($normalizedPaxType, ['adult', 'child'], true)) {
-            $cleanName .= ' (' . strtoupper($normalizedPaxType) . ')';
+            $cleanName .= ' ('.strtoupper($normalizedPaxType).')';
         }
 
         $parts = [$cleanName];
@@ -2388,7 +2388,7 @@ SVG;
             $parts[] = $cleanVendorRegion;
         }
 
-        return trim($serviceType) . ': ' . implode(' - ', $parts);
+        return trim($serviceType).': '.implode(' - ', $parts);
     }
 
     /**
@@ -2552,11 +2552,11 @@ SVG;
         if ($cleanVendorName === '') {
             return $cleanName;
         }
-        if (preg_match('/\s-\s' . preg_quote($cleanVendorName, '/') . '$/i', $cleanName) === 1) {
+        if (preg_match('/\s-\s'.preg_quote($cleanVendorName, '/').'$/i', $cleanName) === 1) {
             return $cleanName;
         }
 
-        return $cleanName . ' - ' . $cleanVendorName;
+        return $cleanName.' - '.$cleanVendorName;
     }
 
     private function quotationServiceTypeLabel(?string $itineraryItemType, ?string $serviceableType = null): string
@@ -2783,7 +2783,7 @@ SVG;
     }
 
     /**
-     * @param mixed $value
+     * @param  mixed  $value
      * @return array<string, mixed>|null
      */
     private function normalizeServiceableMeta($value): ?array
@@ -3228,10 +3228,9 @@ SVG;
     }
 
     /**
-     * @param array<int, array<string, mixed>> $normalizedItems
-     * @param array<int, array<string, mixed>> $submittedItems
-     * @param array<int, array<string, mixed>> $validatedItemStateById
-     *
+     * @param  array<int, array<string, mixed>>  $normalizedItems
+     * @param  array<int, array<string, mixed>>  $submittedItems
+     * @param  array<int, array<string, mixed>>  $validatedItemStateById
      * @return array<int, array<string, mixed>>
      */
     private function applyValidatedItemStateCarryOver(array $normalizedItems, array $submittedItems, array $validatedItemStateById): array
@@ -3267,8 +3266,8 @@ SVG;
     }
 
     /**
-     * @param array<string, mixed> $item
-     * @param array<string, mixed> $sourceState
+     * @param  array<string, mixed>  $item
+     * @param  array<string, mixed>  $sourceState
      */
     private function isSameValidatedServiceItem(array $item, array $sourceState): bool
     {
@@ -3388,6 +3387,7 @@ SVG;
         if ($inquiryId <= 0) {
             $inquiryId = (int) ($itinerary->inquiry_id ?? 0);
         }
+
         return $inquiryId > 0 ? $inquiryId : null;
     }
 
@@ -3605,7 +3605,7 @@ SVG;
         $linkedResponse = $this->linkedRevisionCustomerResponse($revision);
         $latestLog = $this->latestRevisionWorkflowLog($revision);
 
-        $revision->setAttribute('revision_label', $revisionNumber <= 1 ? ui_phrase('Original') : ui_phrase('Revision') . ' ' . $revisionNumber);
+        $revision->setAttribute('revision_label', $revisionNumber <= 1 ? ui_phrase('Original') : ui_phrase('Revision').' '.$revisionNumber);
         $revision->setAttribute('revision_status_label', $this->revisionStatusLabel($status, (string) ($revision->validation_status ?? '')));
         $revision->setAttribute('revision_trigger_label', $this->revisionTriggerLabel($revision, $linkedResponse, $latestLog));
         $revision->setAttribute('revision_started_by_name', ui_user_name($revision->creator));
@@ -3796,11 +3796,11 @@ SVG;
         if (Schema::hasColumn('inquiries', 'status')) {
             if ($hasIncludedInquiry) {
                 $query->where(function (Builder $builder) use ($includeInquiryId): void {
-                    $builder->where('status', '!=', Inquiry::FINAL_STATUS)
+                    $builder->whereNotIn('status', Inquiry::TERMINAL_STATUSES)
                         ->orWhere('id', $includeInquiryId);
                 });
             } else {
-                $query->where('status', '!=', Inquiry::FINAL_STATUS);
+                $query->whereNotIn('status', Inquiry::TERMINAL_STATUSES);
             }
         }
 
@@ -3821,9 +3821,9 @@ SVG;
 
         $currentQuotationId = $currentQuotationId && $currentQuotationId > 0 ? $currentQuotationId : null;
         $query->whereDoesntHave('quotation', function (Builder $quotationQuery) use ($currentQuotationId): void {
-            if ($currentQuotationId) {
+            $quotationQuery->withTrashed()->when($currentQuotationId, function (Builder $quotationQuery) use ($currentQuotationId): void {
                 $quotationQuery->whereKeyNot($currentQuotationId);
-            }
+            });
         });
 
         return $query;
@@ -3845,7 +3845,7 @@ SVG;
             ]);
         }
 
-        if (Schema::hasColumn('inquiries', 'status') && (string) ($inquiry->status ?? '') === Inquiry::FINAL_STATUS) {
+        if (Schema::hasColumn('inquiries', 'status') && in_array((string) ($inquiry->status ?? ''), Inquiry::TERMINAL_STATUSES, true)) {
             throw ValidationException::withMessages([
                 'inquiry_id' => ui_phrase('Selected inquiry is final and cannot be used for quotation generation.'),
             ]);
@@ -3860,6 +3860,12 @@ SVG;
         if ($hasOtherQuotation) {
             throw ValidationException::withMessages([
                 'inquiry_id' => ui_phrase('Selected inquiry already has a quotation and cannot be used for another quotation.'),
+            ]);
+        }
+
+        if (Quotation::onlyTrashed()->where('inquiry_id', (int) $inquiry->id)->exists()) {
+            throw ValidationException::withMessages([
+                'inquiry_id' => ui_phrase('Selected inquiry has an inactive quotation. Restore it before generating a new quotation.'),
             ]);
         }
 
@@ -4140,8 +4146,12 @@ SVG;
             ->whereIn('id', $inquiryIds->all())
             ->get()
             ->each(function (Inquiry $inquiry): void {
+                if ($inquiry->isFinal()) {
+                    return;
+                }
+
                 $targetInquiryStatus = $this->resolveInquiryStatusFromLinkedQuotations((int) $inquiry->id);
-                if ((string) ($inquiry->status ?? '') === $targetInquiryStatus) {
+                if ($targetInquiryStatus === null || (string) ($inquiry->status ?? '') === $targetInquiryStatus) {
                     return;
                 }
 
@@ -4151,10 +4161,10 @@ SVG;
             });
     }
 
-    private function resolveInquiryStatusFromLinkedQuotations(int $inquiryId): string
+    private function resolveInquiryStatusFromLinkedQuotations(int $inquiryId): ?string
     {
         if ($inquiryId <= 0) {
-            return 'quotation_in_progress';
+            return null;
         }
 
         $linkedQuotationScope = function (Builder $query) use ($inquiryId): void {
@@ -4166,40 +4176,13 @@ SVG;
                 });
         };
 
-        $hasFinalQuotation = Quotation::query()
+        $quotationStatuses = Quotation::query()
             ->whereNull('deleted_at')
-            ->where('status', Quotation::FINAL_STATUS)
             ->where($linkedQuotationScope)
-            ->exists();
-        if ($hasFinalQuotation) {
-            return Inquiry::FINAL_STATUS;
-        }
+            ->pluck('status')
+            ->all();
 
-        $hasActiveQuotation = Quotation::query()
-            ->whereNull('deleted_at')
-            ->whereNotIn('status', [Quotation::STATUS_CANCELLED, Quotation::STATUS_LOST])
-            ->where($linkedQuotationScope)
-            ->exists();
-        if ($hasActiveQuotation) {
-            return 'quotation_in_progress';
-        }
-
-        $hasCancelledQuotation = Quotation::query()
-            ->whereNull('deleted_at')
-            ->where('status', Quotation::STATUS_CANCELLED)
-            ->where($linkedQuotationScope)
-            ->exists();
-        if ($hasCancelledQuotation) {
-            return 'cancelled';
-        }
-
-        $hasLostQuotation = Quotation::query()
-            ->whereNull('deleted_at')
-            ->where('status', Quotation::STATUS_LOST)
-            ->where($linkedQuotationScope)
-            ->exists();
-
-        return $hasLostQuotation ? 'lost' : 'quotation_in_progress';
+        return InquiryWorkflow::inquiryStatusFromQuotationStatuses($quotationStatuses);
     }
 
     private function syncInquiryStatusFromQuotation(Quotation $quotation, string $quotationStatus): void
@@ -4224,7 +4207,7 @@ SVG;
 
         Inquiry::query()
             ->where('id', $inquiryId)
-            ->whereNotIn('status', [Inquiry::FINAL_STATUS])
+            ->whereNotIn('status', Inquiry::TERMINAL_STATUSES)
             ->update(['status' => $targetInquiryStatus]);
     }
 
@@ -4543,6 +4526,7 @@ SVG;
         }
         if (mb_strlen($term) < 3) {
             $query->whereRaw('1 = 0');
+
             return;
         }
 
@@ -4742,7 +4726,7 @@ SVG;
                 ],
                 [
                     'label' => ui_phrase('Revision Number'),
-                    'value' => 'v' . (int) ($quotation->revision_number ?? 1),
+                    'value' => 'v'.(int) ($quotation->revision_number ?? 1),
                 ],
                 [
                     'label' => ui_phrase('Validity Date'),
@@ -5119,6 +5103,7 @@ SVG;
     {
         if ($this->quotationUsesApprovalBypass($quotation)) {
             $validationPassed = $this->quotationValidationService->canBeApproved($quotation);
+
             return [
                 'required_non_creator_approvals' => 0,
                 'non_creator_approval_count' => 0,
@@ -5192,7 +5177,7 @@ SVG;
         if ($remainingNonCreatorApprovals > 0) {
             $missing[] = $remainingNonCreatorApprovals === 1
                 ? '1 more non-creator approval'
-                : $remainingNonCreatorApprovals . ' more non-creator approvals';
+                : $remainingNonCreatorApprovals.' more non-creator approvals';
         }
 
         return [
@@ -5298,6 +5283,7 @@ SVG;
                     'approval_note_by' => null,
                     'approval_note_at' => null,
                 ]);
+
                 return;
             }
 
@@ -5354,5 +5340,4 @@ SVG;
             'items' => $items,
         ];
     }
-
 }

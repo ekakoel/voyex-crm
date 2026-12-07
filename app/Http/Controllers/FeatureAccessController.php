@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\FeatureAccess;
 use App\Http\Requests\StoreFeatureAccessRequest;
 use App\Http\Requests\UpdateFeatureAccessRequest;
+use App\Models\FeatureAccess;
 
 class FeatureAccessController extends Controller
 {

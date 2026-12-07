@@ -34,14 +34,14 @@ class OperationalCommercialGuardrailsTest extends TestCase
 
     public function test_paid_invoice_is_not_editable(): void
     {
-        $invoice = new Invoice();
+        $invoice = new Invoice;
         $invoice->status = 'paid';
         $this->assertFalse($invoice->isEditable());
     }
 
     public function test_locked_quotation_requires_revision_not_silent_edit(): void
     {
-        $quotation = new Quotation();
+        $quotation = new Quotation;
         $quotation->status = Quotation::STATUS_SENT;
         $this->assertTrue($quotation->isLockedForDirectEdit());
     }

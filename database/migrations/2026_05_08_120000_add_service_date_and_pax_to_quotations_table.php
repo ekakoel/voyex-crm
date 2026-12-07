@@ -9,13 +9,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('quotations', function (Blueprint $table): void {
-            if (!Schema::hasColumn('quotations', 'service_date')) {
+            if (! Schema::hasColumn('quotations', 'service_date')) {
                 $table->date('service_date')->nullable()->after('validity_date');
             }
-            if (!Schema::hasColumn('quotations', 'pax_adult')) {
+            if (! Schema::hasColumn('quotations', 'pax_adult')) {
                 $table->unsignedInteger('pax_adult')->default(0)->after('service_date');
             }
-            if (!Schema::hasColumn('quotations', 'pax_child')) {
+            if (! Schema::hasColumn('quotations', 'pax_child')) {
                 $table->unsignedInteger('pax_child')->default(0)->after('pax_adult');
             }
         });
@@ -40,4 +40,3 @@ return new class extends Migration
         });
     }
 };
-

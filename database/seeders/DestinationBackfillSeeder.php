@@ -27,11 +27,11 @@ class DestinationBackfillSeeder extends Seeder
                 return (int) $existing->id;
             }
 
-            $candidateCode = 'DST-' . strtoupper(substr(md5($slug), 0, 8));
+            $candidateCode = 'DST-'.strtoupper(substr(md5($slug), 0, 8));
             $code = $candidateCode;
             $counter = 1;
             while (DB::table('destinations')->where('code', $code)->exists()) {
-                $code = $candidateCode . '-' . $counter;
+                $code = $candidateCode.'-'.$counter;
                 $counter++;
             }
 

@@ -373,7 +373,7 @@ class QuotationWorkflowServicePhase5Test extends TestCase
     private function quotation(string $status, string $validationStatus): Quotation
     {
         DB::table('quotations')->insert([
-            'quotation_number' => 'QT-' . uniqid(),
+            'quotation_number' => 'QT-'.uniqid(),
             'status' => $status,
             'validation_status' => $validationStatus,
             'created_at' => now(),

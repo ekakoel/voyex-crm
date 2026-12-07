@@ -15,7 +15,7 @@
 @endphp
 
 <div class="module-form">
-    <div>
+    <div class="mb-4">
         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Customer:') }}</label>
         <input
             id="customer_label"
@@ -43,7 +43,7 @@
         </p>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-4">
         <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Source') }}</label>
             <select name="source" class="mt-1 app-input">
@@ -88,7 +88,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-1">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-1 mb-4">
         <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Priority') }}</label>
             <select name="priority" class="mt-1 app-input" required>

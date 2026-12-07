@@ -273,8 +273,8 @@ class AirportController extends Controller
 
         if (! Str::startsWith($path, ['airports/covers/', 'airports/cover/'])) {
             if (! Str::contains($path, '/')) {
-                $coversCandidate = 'airports/covers/' . $path;
-                $coverCandidate = 'airports/cover/' . $path;
+                $coversCandidate = 'airports/covers/'.$path;
+                $coverCandidate = 'airports/cover/'.$path;
                 $path = Storage::disk('public')->exists($coversCandidate)
                     ? $coversCandidate
                     : (Storage::disk('public')->exists($coverCandidate) ? $coverCandidate : $coversCandidate);
@@ -327,7 +327,7 @@ class AirportController extends Controller
             $isActive = ! $airport->trashed();
             $city = trim((string) ($airport->city ?? ''));
             $province = trim((string) ($airport->province ?? ''));
-            $locationLabel = trim($city . ($city !== '' && $province !== '' ? ', ' : '') . $province);
+            $locationLabel = trim($city.($city !== '' && $province !== '' ? ', ' : '').$province);
 
             return [
                 'airport' => $airport,
@@ -340,8 +340,8 @@ class AirportController extends Controller
                 'edit_url' => route('airports.edit', $airport),
                 'toggle_url' => route('airports.toggle-status', $airport->id),
                 'toggle_title' => $isActive
-                    ? ui_phrase('Deactivate') . ' ' . ui_phrase('Airport')
-                    : ui_phrase('Activate') . ' ' . ui_phrase('Airport'),
+                    ? ui_phrase('Deactivate').' '.ui_phrase('Airport')
+                    : ui_phrase('Activate').' '.ui_phrase('Airport'),
                 'toggle_message' => $isActive ? ui_phrase('confirm deactivate') : ui_phrase('confirm activate'),
                 'toggle_impact_items' => [
                     $isActive

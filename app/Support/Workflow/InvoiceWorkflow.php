@@ -67,4 +67,3 @@ class InvoiceWorkflow
         return $palette[$status] ?? 'slate';
     }
 }
-

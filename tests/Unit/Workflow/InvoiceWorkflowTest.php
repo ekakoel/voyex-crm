@@ -39,4 +39,3 @@ class InvoiceWorkflowTest extends TestCase
         $this->assertNotContains('draft', InvoiceWorkflow::lockedStatuses());
     }
 }
-

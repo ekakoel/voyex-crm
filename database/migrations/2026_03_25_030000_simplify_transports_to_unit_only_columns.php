@@ -73,4 +73,3 @@ return new class extends Migration
         // not supported intentionally: this migration is a hard simplification request
     }
 };
-

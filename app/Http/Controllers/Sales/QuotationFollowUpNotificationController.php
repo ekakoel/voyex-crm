@@ -13,8 +13,7 @@ class QuotationFollowUpNotificationController extends Controller
     public function __construct(
         private readonly QuotationFollowUpAutomationService $automationService,
         private readonly QuotationFollowUpNotificationService $notificationService
-    ) {
-    }
+    ) {}
 
     public function poll(Request $request)
     {

@@ -3,23 +3,35 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\User;
 
 class BookingItem extends Model
 {
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_BOOKED = 'booked';
+
     public const STATUS_USED = 'used';
+
     public const STATUS_NOT_USED = 'not_used';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const VENDOR_CONFIRMATION_PENDING = 'pending_vendor';
+
     public const VENDOR_CONFIRMATION_CONFIRMED = 'confirmed_by_vendor';
+
     public const VENDOR_CONFIRMATION_NOT_AVAILABLE = 'not_available';
+
     public const VENDOR_CONFIRMATION_REPLACED = 'replaced';
+
     public const VENDOR_CONFIRMATION_CANCELLED = 'cancelled';
+
     public const DISPATCH_PENDING = 'pending';
+
     public const DISPATCH_READY = 'ready';
+
     public const DISPATCH_COMPLETED = 'completed';
+
     public const DISPATCH_ISSUE = 'issue_reported';
 
     protected $fillable = [
@@ -56,6 +68,7 @@ class BookingItem extends Model
         'markup_type',
         'markup',
         'serviceable_meta',
+        'hotel_confirmation_number',
     ];
 
     protected $casts = [

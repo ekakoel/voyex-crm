@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\FeatureAccess;
 use App\Models\User;
+
 class FeatureAccessPolicy
 {
     /**

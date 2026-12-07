@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Concerns\ManagesServiceCancellationPolicy;
+use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
 use App\Models\FoodBeverage;
@@ -18,8 +18,8 @@ use Illuminate\Validation\ValidationException;
 
 class FoodBeverageController extends Controller
 {
-    use NormalizesDisplayCurrencyToIdr;
     use ManagesServiceCancellationPolicy;
+    use NormalizesDisplayCurrencyToIdr;
 
     public function index(Request $request)
     {
@@ -90,7 +90,7 @@ class FoodBeverageController extends Controller
                 $prefill = [
                     'destination_filter_id' => (int) ($copiedFrom->vendor?->destination_id ?? 0),
                     'vendor_id' => $copiedFrom->vendor_id,
-                    'name' => trim(((string) $copiedFrom->name) . ' (Copy)'),
+                    'name' => trim(((string) $copiedFrom->name).' (Copy)'),
                     'service_type' => $copiedFrom->service_type,
                     'duration_minutes' => $copiedFrom->duration_minutes,
                     'meal_period' => $copiedFrom->meal_period,
@@ -110,6 +110,7 @@ class FoodBeverageController extends Controller
         }
 
         $cancellationPolicyRules = [];
+
         return view('modules.food-beverages.create', compact('vendors', 'destinations', 'serviceTypes', 'standardServiceTypes', 'prefill', 'copiedFrom', 'cancellationPolicyRules'));
     }
 
@@ -138,6 +139,7 @@ class FoodBeverageController extends Controller
         }
 
         $cancellationPolicyRules = $this->resolveCancellationPolicyRules($foodBeverage);
+
         return view('modules.food-beverages.edit', compact('foodBeverage', 'vendors', 'destinations', 'serviceTypes', 'standardServiceTypes', 'cancellationPolicyRules'));
     }
 
@@ -363,7 +365,7 @@ class FoodBeverageController extends Controller
                     ? (string) $foodBeverage->vendor->name
                     : '-',
                 'service_type_label' => ucwords(str_replace('_', ' ', (string) ($foodBeverage->service_type ?? ''))),
-                'duration_label' => (int) ($foodBeverage->duration_minutes ?? 0) . ' min',
+                'duration_label' => (int) ($foodBeverage->duration_minutes ?? 0).' min',
                 'meal_sessions' => $this->resolveMealSessionBadges($foodBeverage->meal_period),
                 'needs_data_attention' => ! $hasGalleryImages || ! $hasDestination || ! $hasServiceName || ! $hasServiceType || ! $hasActivityType,
                 'adult_contract_rate' => (float) ($foodBeverage->adult_contract_rate ?? $foodBeverage->contract_rate ?? 0),
@@ -381,7 +383,7 @@ class FoodBeverageController extends Controller
                 'edit_url' => route('food-beverages.edit', $foodBeverage),
                 'copy_url' => route('food-beverages.create', ['copy' => $foodBeverage->id]),
                 'toggle_url' => route('food-beverages.toggle-status', $foodBeverage->id),
-                'toggle_title' => $isActive ? ui_phrase('Deactivate') . ' F&B' : ui_phrase('Activate') . ' F&B',
+                'toggle_title' => $isActive ? ui_phrase('Deactivate').' F&B' : ui_phrase('Activate').' F&B',
                 'toggle_message_desktop' => $isActive ? ui_phrase('confirm deactivate') : ui_phrase('confirm activate'),
                 'toggle_message_mobile' => $isActive ? ui_phrase('Deactivate this F&B service?') : ui_phrase('Activate this F&B service?'),
                 'toggle_label' => $isActive ? ui_phrase('Deactivate') : ui_phrase('Activate'),
@@ -410,7 +412,7 @@ class FoodBeverageController extends Controller
     private function formatMarkupDisplay(string $markupType, float $markup): string
     {
         if ($markupType === 'percent') {
-            return rtrim(rtrim(number_format($markup, 2, '.', ''), '0'), '.') . '%';
+            return rtrim(rtrim(number_format($markup, 2, '.', ''), '0'), '.').'%';
         }
 
         return Currency::format($markup, 'IDR');

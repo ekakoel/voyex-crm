@@ -7,7 +7,6 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class PaymentService
 {
@@ -189,7 +188,7 @@ class PaymentService
     public function generatePaymentNumber(): string
     {
         do {
-            $number = 'PAY-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
+            $number = 'PAY-'.now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (Payment::query()->where('payment_number', $number)->exists());
 
         return $number;

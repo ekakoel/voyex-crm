@@ -1,7 +1,8 @@
 <?php
-$enOld = include __DIR__ . '/../lang/en/ui_core.php';
-$hOld = include __DIR__ . '/../lang/zh_Hant/ui_core.php';
-$sOld = include __DIR__ . '/../lang/zh_Hans/ui_core.php';
+
+$enOld = include __DIR__.'/../lang/en/ui_core.php';
+$hOld = include __DIR__.'/../lang/zh_Hant/ui_core.php';
+$sOld = include __DIR__.'/../lang/zh_Hans/ui_core.php';
 
 $coreKey = static function (string $value): string {
     $key = trim($value);
@@ -15,6 +16,7 @@ $coreKey = static function (string $value): string {
     $key = str_replace('.', '_', $key);
     $key = preg_replace('/[^a-z0-9_]+/', '_', $key) ?? $key;
     $key = preg_replace('/_+/', '_', $key) ?? $key;
+
     return trim($key, '_');
 };
 
@@ -28,6 +30,7 @@ $makePhrase = static function (string $text, string $fallback): string {
     if ($phrase === '') {
         $phrase = trim(preg_replace('/[_\-]+/', ' ', $fallback) ?? $fallback);
     }
+
     return $phrase;
 };
 
@@ -53,16 +56,16 @@ ksort($newS, SORT_NATURAL | SORT_FLAG_CASE);
 ksort($legacy, SORT_NATURAL | SORT_FLAG_CASE);
 
 $write = static function (string $path, array $arr): void {
-    $content = "<?php\n\nreturn " . var_export($arr, true) . ";\n";
+    $content = "<?php\n\nreturn ".var_export($arr, true).";\n";
     file_put_contents($path, $content);
 };
 
-$write(__DIR__ . '/../lang/en/ui_core.php', $newEn);
-$write(__DIR__ . '/../lang/zh_Hant/ui_core.php', $newH);
-$write(__DIR__ . '/../lang/zh_Hans/ui_core.php', $newS);
-$write(__DIR__ . '/../config/ui_legacy_map.php', $legacy);
+$write(__DIR__.'/../lang/en/ui_core.php', $newEn);
+$write(__DIR__.'/../lang/zh_Hant/ui_core.php', $newH);
+$write(__DIR__.'/../lang/zh_Hans/ui_core.php', $newS);
+$write(__DIR__.'/../config/ui_legacy_map.php', $legacy);
 
-echo 'new_en=' . count($newEn) . PHP_EOL;
-echo 'new_zh_Hant=' . count($newH) . PHP_EOL;
-echo 'new_zh_Hans=' . count($newS) . PHP_EOL;
-echo 'legacy=' . count($legacy) . PHP_EOL;
+echo 'new_en='.count($newEn).PHP_EOL;
+echo 'new_zh_Hant='.count($newH).PHP_EOL;
+echo 'new_zh_Hans='.count($newS).PHP_EOL;
+echo 'legacy='.count($legacy).PHP_EOL;

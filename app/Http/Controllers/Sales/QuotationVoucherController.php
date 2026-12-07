@@ -18,8 +18,7 @@ class QuotationVoucherController extends Controller
     public function __construct(
         private readonly QuotationVoucherService $voucherService,
         private readonly QuotationVoucherPdfService $pdfService
-    ) {
-    }
+    ) {}
 
     public function generate(Request $request, Quotation $quotation, QuotationItem $item)
     {
@@ -89,6 +88,6 @@ class QuotationVoucherController extends Controller
         $company = CompanySetting::findOrFail(1);
         $voucher = $quotation->vouchers()->firstOrFail();
 
-        return view('pdf.quotation-voucher', compact('quotation', 'voucher','company'));
+        return view('pdf.quotation-voucher', compact('quotation', 'voucher', 'company'));
     }
 }

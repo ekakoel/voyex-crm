@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
 use App\Models\BookingItem;
 use App\Models\BookingItemVoucher;
-use App\Models\Activity;
 use App\Models\FoodBeverage;
 use App\Models\HotelRoom;
 use App\Models\IslandTransfer;
@@ -17,9 +17,7 @@ use PDF;
 
 class BookingItemVoucherController extends Controller
 {
-    public function __construct(private readonly BookingVoucherService $voucherService)
-    {
-    }
+    public function __construct(private readonly BookingVoucherService $voucherService) {}
 
     public function edit(BookingItem $bookingItem)
     {
@@ -147,7 +145,7 @@ class BookingItemVoucherController extends Controller
             'preview' => $preview,
         ])->setPaper('a4', 'portrait');
 
-        return $pdf->stream($voucher->voucher_number . '.pdf');
+        return $pdf->stream($voucher->voucher_number.'.pdf');
     }
 
     private function buildVoucherPreviewData(BookingItem $bookingItem, BookingItemVoucher $voucher): array
@@ -162,7 +160,7 @@ class BookingItemVoucherController extends Controller
         $customerName = trim((string) ($customerModel?->name ?? ''));
         $agentName = trim((string) ($customerModel?->company_name ?? ''));
         $customerOrAgentName = $agentName !== '' ? $agentName : $customerName;
-        $tourName = trim($orderNumber . ' - ' . $customerOrAgentName);
+        $tourName = trim($orderNumber.' - '.$customerOrAgentName);
         if ($tourName === '-' || $tourName === '') {
             $tourName = trim((string) ($voucher->tour_name ?? '-'));
         }

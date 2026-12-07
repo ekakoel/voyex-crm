@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 class TouristAttraction extends Model
 {
     use HasAudit, HasCancellationPolicy, LogsActivity, SoftDeletes;
+
     protected $fillable = [
         'name',
         'ideal_visit_minutes',
@@ -116,7 +117,7 @@ class TouristAttraction extends Model
 
         // Legacy compatibility: filename-only may exist in root or tourist-attractions/.
         $storage = Storage::disk('public');
-        $prefixed = 'tourist-attractions/' . $normalized;
+        $prefixed = 'tourist-attractions/'.$normalized;
         if ($storage->exists($prefixed)) {
             return $prefixed;
         }
@@ -138,4 +139,3 @@ class TouristAttraction extends Model
         return $this->belongsTo(Destination::class);
     }
 }
-

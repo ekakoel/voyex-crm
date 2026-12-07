@@ -22,4 +22,3 @@ class UpdateQuotationValidationItemContactRequest extends FormRequest
         ];
     }
 }
-

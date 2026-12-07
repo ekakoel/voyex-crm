@@ -10,9 +10,7 @@ use App\Services\QuotationGuestService;
 
 class QuotationGuestController extends Controller
 {
-    public function __construct(private QuotationGuestService $guestService)
-    {
-    }
+    public function __construct(private QuotationGuestService $guestService) {}
 
     public function store(GuestRequest $request, Quotation $quotation)
     {

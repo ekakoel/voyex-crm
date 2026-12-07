@@ -27,4 +27,3 @@ return new class extends Migration
         Schema::dropIfExists('itinerary_island_transfers');
     }
 };
-

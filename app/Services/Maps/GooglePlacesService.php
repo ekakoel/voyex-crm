@@ -78,7 +78,7 @@ class GooglePlacesService
                 $requestBody['pageToken'] = $nextPageToken;
             }
 
-            $response = $this->client($fieldMask)->post($this->baseUrl . '/places:searchText', $requestBody);
+            $response = $this->client($fieldMask)->post($this->baseUrl.'/places:searchText', $requestBody);
             if (! $response->successful()) {
                 $message = (string) ($response->json('error.message') ?? $response->body());
                 throw new RuntimeException(

@@ -61,5 +61,3 @@ class TransportUnit extends Model
         return $this->belongsTo(Vendor::class);
     }
 }
-
-

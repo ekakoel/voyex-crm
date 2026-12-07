@@ -12,8 +12,7 @@ class QuotationFollowUpController extends Controller
 {
     public function __construct(
         private readonly QuotationFollowUpService $followUpService
-    ) {
-    }
+    ) {}
 
     public function store(Request $request, Quotation $quotation)
     {

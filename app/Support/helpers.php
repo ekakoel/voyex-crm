@@ -130,6 +130,7 @@ if (! function_exists('ui_user_name')) {
 
         if (is_object($user)) {
             $name = trim((string) ($user->name ?? ''));
+
             return $name !== '' ? $name : $fallbackText;
         }
 

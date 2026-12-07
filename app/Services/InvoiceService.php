@@ -151,12 +151,14 @@ class InvoiceService
             ->sum(fn ($item) => (float) ($item->total ?? 0));
 
         $approvedAdjustments = $booking->adjustments
-            ->filter(fn ($adj) => in_array((string) ($adj->status ?? ''), ['approved', 'applied'], true));
+            ->filter(fn ($adj) => in_array((string) ($adj->status ?? ''), ['approved', 'applied'], true))
+            ->filter(fn ($adj) => empty($adj->generated_invoice_id));
 
         $sumByType = function (array $types) use ($approvedAdjustments): float {
             return (float) $approvedAdjustments
                 ->filter(function ($adj) use ($types) {
                     $type = (string) ($adj->type ?: $adj->adjustment_type);
+
                     return in_array($type, $types, true);
                 })
                 ->sum(fn ($adj) => (float) ($adj->calculated_amount ?? $adj->amount ?? 0));
@@ -227,7 +229,7 @@ class InvoiceService
     private function generateInvoiceNumber(): string
     {
         do {
-            $number = 'INV-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
+            $number = 'INV-'.now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (Invoice::query()->where('invoice_number', $number)->exists());
 
         return $number;
@@ -236,12 +238,12 @@ class InvoiceService
     private function buildFinalBreakdownNote(array $breakdown): string
     {
         return 'Final invoice reconciliation breakdown: '
-            . 'used=' . (float) Arr::get($breakdown, 'used_items_total', 0)
-            . ', add=' . (float) Arr::get($breakdown, 'added_items_amount', 0)
-            . ', cancel_fee=' . (float) Arr::get($breakdown, 'cancellation_fee_amount', 0)
-            . ', extra=' . (float) Arr::get($breakdown, 'extra_charge_amount', 0)
-            . ', discount=' . (float) Arr::get($breakdown, 'discount_amount', 0)
-            . ', refund=' . (float) Arr::get($breakdown, 'refund_amount', 0)
-            . ', total=' . (float) Arr::get($breakdown, 'total', 0);
+            .'used='.(float) Arr::get($breakdown, 'used_items_total', 0)
+            .', add='.(float) Arr::get($breakdown, 'added_items_amount', 0)
+            .', cancel_fee='.(float) Arr::get($breakdown, 'cancellation_fee_amount', 0)
+            .', extra='.(float) Arr::get($breakdown, 'extra_charge_amount', 0)
+            .', discount='.(float) Arr::get($breakdown, 'discount_amount', 0)
+            .', refund='.(float) Arr::get($breakdown, 'refund_amount', 0)
+            .', total='.(float) Arr::get($breakdown, 'total', 0);
     }
 }

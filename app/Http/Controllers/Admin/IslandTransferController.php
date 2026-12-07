@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Concerns\ManagesServiceCancellationPolicy;
+use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Controllers\Controller;
 use App\Models\IslandTransfer;
 use App\Models\Vendor;
@@ -17,8 +17,8 @@ use Illuminate\Validation\ValidationException;
 
 class IslandTransferController extends Controller
 {
-    use NormalizesDisplayCurrencyToIdr;
     use ManagesServiceCancellationPolicy;
+    use NormalizesDisplayCurrencyToIdr;
 
     public function index(Request $request)
     {
@@ -107,6 +107,7 @@ class IslandTransferController extends Controller
             ->get(['id', 'name', 'city', 'province']);
 
         $cancellationPolicyRules = [];
+
         return view('modules.island-transfers.create', compact('vendors', 'cancellationPolicyRules'));
     }
 
@@ -138,6 +139,7 @@ class IslandTransferController extends Controller
             ->get(['id', 'name', 'city', 'province']);
 
         $cancellationPolicyRules = $this->resolveCancellationPolicyRules($islandTransfer);
+
         return view('modules.island-transfers.edit', compact('islandTransfer', 'vendors', 'cancellationPolicyRules'));
     }
 
@@ -324,8 +326,8 @@ class IslandTransferController extends Controller
                 'vendor_name' => trim((string) ($transfer->vendor?->name ?? '')) !== ''
                     ? (string) $transfer->vendor->name
                     : '-',
-                'vendor_location' => trim((string) ($vendorCity . ($vendorProvince !== '' ? ', ' . $vendorProvince : ''))) !== ''
-                    ? trim((string) ($vendorCity . ($vendorProvince !== '' ? ', ' . $vendorProvince : '')))
+                'vendor_location' => trim((string) ($vendorCity.($vendorProvince !== '' ? ', '.$vendorProvince : ''))) !== ''
+                    ? trim((string) ($vendorCity.($vendorProvince !== '' ? ', '.$vendorProvince : '')))
                     : '-',
                 'duration_label' => ui_phrase('transfers duration short', [
                     'minutes' => (int) ($transfer->duration_minutes ?? 0),
@@ -339,8 +341,8 @@ class IslandTransferController extends Controller
                 'duplicate_url' => route('island-transfers.duplicate', $transfer->id),
                 'toggle_url' => route('island-transfers.toggle-status', $transfer->id),
                 'toggle_title' => $isActive
-                    ? ui_phrase('transfers deactivate') . ' ' . ui_phrase('Island Transfer')
-                    : ui_phrase('transfers activate') . ' ' . ui_phrase('Island Transfer'),
+                    ? ui_phrase('transfers deactivate').' '.ui_phrase('Island Transfer')
+                    : ui_phrase('transfers activate').' '.ui_phrase('Island Transfer'),
                 'toggle_message' => $isActive
                     ? ui_phrase('transfers confirm deactivate')
                     : ui_phrase('transfers confirm activate'),
@@ -404,6 +406,7 @@ class IslandTransferController extends Controller
         }
 
         $float = (float) $value;
+
         return is_finite($float) ? $float : null;
     }
 
@@ -628,7 +631,7 @@ class IslandTransferController extends Controller
                     $extension = 'jpg';
                 }
 
-                $newPath = $directory . '/' . Str::uuid() . '.' . $extension;
+                $newPath = $directory.'/'.Str::uuid().'.'.$extension;
                 $disk->put($newPath, $contents);
 
                 $processedPath = ImageThumbnailGenerator::processAndGenerate('public', $newPath, 3, 2, 360, 240) ?? $newPath;
@@ -644,7 +647,7 @@ class IslandTransferController extends Controller
     private function buildDuplicatedName(string $name): string
     {
         $baseName = trim($name) !== '' ? trim($name) : 'Island Transfer';
-        $candidate = $baseName . ' (Copy)';
+        $candidate = $baseName.' (Copy)';
 
         if (! IslandTransfer::withTrashed()->where('name', $candidate)->exists()) {
             return $candidate;

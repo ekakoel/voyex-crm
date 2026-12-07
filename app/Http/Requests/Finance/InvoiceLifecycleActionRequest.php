@@ -18,4 +18,3 @@ class InvoiceLifecycleActionRequest extends FormRequest
         ];
     }
 }
-

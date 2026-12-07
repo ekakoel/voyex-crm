@@ -39,6 +39,3 @@ class CompanySetting extends Model
         'longitude' => 'float',
     ];
 }
-
-
-

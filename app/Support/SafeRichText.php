@@ -26,7 +26,8 @@ class SafeRichText
             if (preg_match('/^(javascript:|data:|vbscript:)/i', $url)) {
                 return '<a href="#">';
             }
-            return '<a href="' . e($url) . '" target="_blank" rel="noopener noreferrer nofollow">';
+
+            return '<a href="'.e($url).'" target="_blank" rel="noopener noreferrer nofollow">';
         }, $value) ?? $value;
 
         return trim($value);
@@ -35,6 +36,7 @@ class SafeRichText
     public static function plainText(?string $html): string
     {
         $safe = static::sanitize($html);
+
         return trim(html_entity_decode(strip_tags($safe), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
@@ -43,4 +45,3 @@ class SafeRichText
         return Str::limit(static::plainText($html), $limit);
     }
 }
-

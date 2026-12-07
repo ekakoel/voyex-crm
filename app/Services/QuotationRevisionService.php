@@ -18,8 +18,7 @@ class QuotationRevisionService
     public function __construct(
         private readonly ActivityAuditLogger $activityAuditLogger,
         private readonly QuotationValidationService $quotationValidationService
-    ) {
-    }
+    ) {}
 
     public function createRevisionFromQuotation(Quotation $quotation, array $payload = []): Quotation
     {
@@ -171,14 +170,14 @@ class QuotationRevisionService
     {
         $baseQuotationNumber = trim($baseQuotationNumber);
         if ($baseQuotationNumber === '') {
-            $baseQuotationNumber = 'QTN-' . now()->format('ymdHis');
+            $baseQuotationNumber = 'QTN-'.now()->format('ymdHis');
         }
 
         $rootNumber = preg_replace('/-R\d+$/', '', $baseQuotationNumber) ?: $baseQuotationNumber;
-        $candidate = $rootNumber . '-R' . $revisionNumber;
+        $candidate = $rootNumber.'-R'.$revisionNumber;
         while (Quotation::query()->where('quotation_number', $candidate)->exists()) {
             $revisionNumber++;
-            $candidate = $rootNumber . '-R' . $revisionNumber;
+            $candidate = $rootNumber.'-R'.$revisionNumber;
         }
 
         return $candidate;

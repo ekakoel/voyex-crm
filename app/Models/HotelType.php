@@ -16,6 +16,3 @@ class HotelType extends Model
         return $this->belongsTo(Hotel::class, 'hotels_id');
     }
 }
-
-
-

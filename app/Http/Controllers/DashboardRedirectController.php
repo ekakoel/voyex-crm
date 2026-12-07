@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\RedirectResponse;
 
 class DashboardRedirectController extends Controller
 {
@@ -13,9 +13,6 @@ class DashboardRedirectController extends Controller
      *
      * This method checks the user's role and redirects them
      * to the appropriate dashboard.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
      */
     public function __invoke(Request $request): RedirectResponse
     {

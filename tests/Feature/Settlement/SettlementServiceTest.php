@@ -87,7 +87,7 @@ class SettlementServiceTest extends TestCase
         $customerId = DB::table('customers')->insertGetId([
             'name' => 'Settlement QA Customer',
             'company_name' => null,
-            'code' => 'STL-' . Str::uuid()->toString(),
+            'code' => 'STL-'.Str::uuid()->toString(),
             'email' => null,
             'phone' => null,
             'address' => null,
@@ -98,7 +98,7 @@ class SettlementServiceTest extends TestCase
         ]);
 
         $inquiryId = DB::table('inquiries')->insertGetId([
-            'inquiry_number' => 'INQ-STL-' . mt_rand(100000, 999999),
+            'inquiry_number' => 'INQ-STL-'.mt_rand(100000, 999999),
             'customer_id' => $customerId,
             'source' => 'web',
             'status' => 'registered',
@@ -112,7 +112,7 @@ class SettlementServiceTest extends TestCase
         ]);
 
         $quotationId = DB::table('quotations')->insertGetId([
-            'quotation_number' => 'QTN-STL-' . mt_rand(100000, 999999),
+            'quotation_number' => 'QTN-STL-'.mt_rand(100000, 999999),
             'inquiry_id' => $inquiryId,
             'status' => 'accepted',
             'validity_date' => $now->copy()->addDays(7)->toDateString(),
@@ -125,7 +125,7 @@ class SettlementServiceTest extends TestCase
         ]);
 
         $bookingId = DB::table('bookings')->insertGetId([
-            'booking_number' => 'BKG-STL-' . mt_rand(100000, 999999),
+            'booking_number' => 'BKG-STL-'.mt_rand(100000, 999999),
             'quotation_id' => $quotationId,
             'travel_date' => $now->copy()->addDays(5)->toDateString(),
             'status' => $bookingStatus,
@@ -134,7 +134,7 @@ class SettlementServiceTest extends TestCase
         ]);
 
         $invoiceId = DB::table('invoices')->insertGetId([
-            'invoice_number' => 'INV-STL-' . mt_rand(100000, 999999),
+            'invoice_number' => 'INV-STL-'.mt_rand(100000, 999999),
             'booking_id' => $bookingId,
             'invoice_type' => 'full_payment',
             'invoice_date' => $now->toDateString(),
@@ -156,13 +156,13 @@ class SettlementServiceTest extends TestCase
         if ($confirmedPaid > 0) {
             DB::table('payments')->insert([
                 'invoice_id' => $invoiceId,
-                'payment_number' => 'PAY-STL-' . mt_rand(100000, 999999),
+                'payment_number' => 'PAY-STL-'.mt_rand(100000, 999999),
                 'payment_type' => 'full_payment',
                 'payment_date' => $now->toDateString(),
                 'amount' => $confirmedPaid,
                 'currency_code' => 'IDR',
                 'method' => 'bank_transfer',
-                'reference_number' => 'REF-STL-' . mt_rand(1000, 9999),
+                'reference_number' => 'REF-STL-'.mt_rand(1000, 9999),
                 'status' => 'confirmed',
                 'notes' => null,
                 'confirmed_by' => $actorId,
@@ -176,13 +176,13 @@ class SettlementServiceTest extends TestCase
         if ($withPendingPayment) {
             DB::table('payments')->insert([
                 'invoice_id' => $invoiceId,
-                'payment_number' => 'PAY-STL-P-' . mt_rand(100000, 999999),
+                'payment_number' => 'PAY-STL-P-'.mt_rand(100000, 999999),
                 'payment_type' => 'additional_payment',
                 'payment_date' => $now->toDateString(),
                 'amount' => 50,
                 'currency_code' => 'IDR',
                 'method' => 'bank_transfer',
-                'reference_number' => 'REF-STL-P-' . mt_rand(1000, 9999),
+                'reference_number' => 'REF-STL-P-'.mt_rand(1000, 9999),
                 'status' => 'pending',
                 'notes' => null,
                 'created_by' => $actorId,
@@ -194,7 +194,7 @@ class SettlementServiceTest extends TestCase
         if ($withPendingAdjustment) {
             DB::table('booking_adjustments')->insert([
                 'booking_id' => $bookingId,
-                'adjustment_number' => 'ADJ-STL-' . mt_rand(100000, 999999),
+                'adjustment_number' => 'ADJ-STL-'.mt_rand(100000, 999999),
                 'adjustment_type' => 'manual_adjustment',
                 'status' => 'pending_approval',
                 'title' => 'Pending adjustment',

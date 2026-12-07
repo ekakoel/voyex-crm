@@ -16,6 +16,7 @@
             && auth()->user()?->can('module.itineraries.access')
             && ! $itinerary->trashed();
     @endphp
+
     @if (! $itinerary->trashed())
         <x-ui.confirm-action
             :action="route('itineraries.duplicate', $itinerary)"
@@ -38,24 +39,138 @@
             confirm-class="btn-primary-sm"
         />
     @endif
+
     @if ($canGenerateQuotation)
         <a href="{{ route('quotations.create', ['itinerary_id' => $itinerary->id]) }}" class="btn-primary">
             <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
             <span>{{ ui_phrase('Generate Quotation') }}</span>
         </a>
     @endif
+
     @if ($canPreviewItineraryPdf)
         <a href="{{ route('itineraries.pdf', [$itinerary, 'mode' => 'stream']) }}" target="_blank" rel="noopener" class="btn-secondary">
             <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
             <span>{{ ui_phrase('Preview / Download PDF') }}</span>
         </a>
     @endif
+
     @can('update', $itinerary)
         <a href="{{ route('itineraries.edit', $itinerary) }}" class="btn-secondary">
             <i class="fa-solid fa-pen" aria-hidden="true"></i>
             <span>{{ ui_phrase('Edit') }}</span>
         </a>
     @endcan
+
+    @if (! $itinerary->trashed() && ! $itinerary->isFinal())
+        @can('requestReview', $itinerary)
+            @if ($itinerary->status === \App\Models\Itinerary::STATUS_DRAFT)
+                <x-ui.confirm-action
+                    :action="route('itineraries.request-review', $itinerary)"
+                    method="PATCH"
+                    :modal-name="'itinerary-request-review-' . $itinerary->id"
+                    :title="ui_phrase('Request Review')"
+                    :message="ui_phrase('Submit this itinerary for review?')"
+                    :notice-message="__('confirm.notification_after_action')"
+                    :confirm-label="ui_phrase('Request Review')"
+                    :trigger-label="ui_phrase('Request Review')"
+                    trigger-icon="fa-solid fa-paper-plane"
+                    trigger-class="btn-secondary"
+                    confirm-class="btn-primary-sm"
+                />
+            @endif
+        @endcan
+
+        @can('approve', $itinerary)
+            @if ($itinerary->status === \App\Models\Itinerary::STATUS_IN_REVIEW)
+                <x-ui.confirm-action
+                    :action="route('itineraries.approve', $itinerary)"
+                    method="PATCH"
+                    :modal-name="'itinerary-approve-' . $itinerary->id"
+                    :title="ui_phrase('Approve Itinerary')"
+                    :message="ui_phrase('Approve this itinerary for publishing?')"
+                    :notice-message="__('confirm.notification_after_action')"
+                    :confirm-label="ui_phrase('Approve')"
+                    :trigger-label="ui_phrase('Approve')"
+                    trigger-icon="fa-solid fa-check-circle"
+                    trigger-class="btn-success"
+                    confirm-class="btn-primary-sm"
+                />
+            @endif
+        @endcan
+
+        @can('publish', $itinerary)
+            @if ($itinerary->canBePublished() && ! $itinerary->isPublished())
+                <x-ui.confirm-action
+                    :action="route('itineraries.publish', $itinerary)"
+                    method="PATCH"
+                    :modal-name="'itinerary-publish-' . $itinerary->id"
+                    :title="ui_phrase('Publish Itinerary')"
+                    :message="ui_phrase('Publish this itinerary to make it available for quotation generation?')"
+                    :notice-message="__('confirm.notification_after_action')"
+                    :confirm-label="ui_phrase('Publish')"
+                    :trigger-label="ui_phrase('Publish')"
+                    trigger-icon="fa-solid fa-globe"
+                    trigger-class="btn-primary"
+                    confirm-class="btn-primary-sm"
+                />
+            @endif
+        @endcan
+
+        @can('unpublish', $itinerary)
+            @if ($itinerary->isPublished())
+                <x-ui.confirm-action
+                    :action="route('itineraries.unpublish', $itinerary)"
+                    method="PATCH"
+                    :modal-name="'itinerary-unpublish-' . $itinerary->id"
+                    :title="ui_phrase('Unpublish Itinerary')"
+                    :message="ui_phrase('Unpublish this itinerary? It will no longer be available for new quotations.')"
+                    :notice-message="__('confirm.notification_after_action')"
+                    :confirm-label="ui_phrase('Unpublish')"
+                    :trigger-label="ui_phrase('Unpublish')"
+                    trigger-icon="fa-solid fa-eye-slash"
+                    trigger-class="btn-outline"
+                    confirm-class="btn-primary-sm"
+                />
+            @endif
+        @endcan
+
+        @can('archive', $itinerary)
+            @if ($itinerary->status !== \App\Models\Itinerary::STATUS_ARCHIVED)
+                <x-ui.confirm-action
+                    :action="route('itineraries.archive', $itinerary)"
+                    method="PATCH"
+                    :modal-name="'itinerary-archive-' . $itinerary->id"
+                    :title="ui_phrase('Archive Itinerary')"
+                    :message="ui_phrase('Archive this itinerary? It will be moved to archived and hidden from active views.')"
+                    :notice-message="__('confirm.notification_after_action')"
+                    :confirm-label="ui_phrase('Archive')"
+                    :trigger-label="ui_phrase('Archive')"
+                    trigger-icon="fa-solid fa-box-archive"
+                    trigger-class="btn-outline"
+                    confirm-class="btn-primary-sm"
+                />
+            @endif
+        @endcan
+
+        @can('restore', $itinerary)
+            @if ($itinerary->status === \App\Models\Itinerary::STATUS_ARCHIVED)
+                <x-ui.confirm-action
+                    :action="route('itineraries.restore', $itinerary)"
+                    method="PATCH"
+                    :modal-name="'itinerary-restore-' . $itinerary->id"
+                    :title="ui_phrase('Restore Itinerary')"
+                    :message="ui_phrase('Restore this archived itinerary to draft status?')"
+                    :notice-message="__('confirm.notification_after_action')"
+                    :confirm-label="ui_phrase('Restore')"
+                    :trigger-label="ui_phrase('Restore')"
+                    trigger-icon="fa-solid fa-rotate-left"
+                    trigger-class="btn-secondary"
+                    confirm-class="btn-primary-sm"
+                />
+            @endif
+        @endcan
+    @endif
+
     <a href="{{ route('itineraries.index') }}" class="btn-ghost" data-page-back-action>
         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
         <span>{{ ui_phrase('Back') }}</span>

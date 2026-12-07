@@ -69,14 +69,9 @@ class Transport extends Model
     public static function generateUniqueCode(): string
     {
         do {
-            $code = 'TRN-' . now()->format('ymd') . '-' . Str::upper(Str::random(4));
+            $code = 'TRN-'.now()->format('ymd').'-'.Str::upper(Str::random(4));
         } while (self::withTrashed()->where('code', $code)->exists());
 
         return $code;
     }
 }
-
-
-
-
-

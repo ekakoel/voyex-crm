@@ -90,8 +90,7 @@ class TouristAttractionGoogleSyncService
 
     public function __construct(
         private readonly GooglePlacesService $googlePlacesService
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, mixed>
@@ -166,6 +165,7 @@ class TouristAttractionGoogleSyncService
             $mapped = $this->mapPlaceToPayload($destination, $row);
             if ($mapped === null) {
                 $summary['invalid']++;
+
                 continue;
             }
 
@@ -178,6 +178,7 @@ class TouristAttractionGoogleSyncService
                     'latitude' => $mapped['latitude'],
                     'longitude' => $mapped['longitude'],
                 ];
+
                 continue;
             }
 
@@ -197,7 +198,7 @@ class TouristAttractionGoogleSyncService
         ]);
         $locationContext = implode(', ', $parts);
 
-        return 'tourist attractions in ' . ($locationContext !== '' ? $locationContext : (string) $destination->name);
+        return 'tourist attractions in '.($locationContext !== '' ? $locationContext : (string) $destination->name);
     }
 
     /**
@@ -217,7 +218,7 @@ class TouristAttractionGoogleSyncService
         if ($customQuery !== '') {
             $query = $customQuery;
             if (is_string($islandLabel) && $islandLabel !== '') {
-                $query .= ' in ' . $islandLabel . ', Indonesia';
+                $query .= ' in '.$islandLabel.', Indonesia';
             }
 
             return [trim($query)];
@@ -251,7 +252,7 @@ class TouristAttractionGoogleSyncService
         }
 
         if ($queries === []) {
-            $queries[] = 'tourist attractions in ' . $locationContext;
+            $queries[] = 'tourist attractions in '.$locationContext;
         }
 
         return array_values(array_unique($queries));

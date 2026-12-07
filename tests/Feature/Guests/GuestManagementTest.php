@@ -53,7 +53,7 @@ class GuestManagementTest extends TestCase
 
     public function test_guests_navigation_appears_directly_below_agents_and_respects_module_access(): void
     {
-        $composer = new SidebarComposer();
+        $composer = new SidebarComposer;
         $reflection = new ReflectionClass($composer);
 
         $getMenuItems = $reflection->getMethod('getMenuItems');
@@ -121,7 +121,7 @@ class GuestManagementTest extends TestCase
 
         $this->assertSame($quotation->id, (int) $guest->quotation_id);
         $this->assertSame('John Smith', $guest->guest_name);
-        $this->assertStringStartsWith('quotation-guests/' . $quotation->id . '/', $guest->id_document_path);
+        $this->assertStringStartsWith('quotation-guests/'.$quotation->id.'/', $guest->id_document_path);
         $this->assertTrue(Storage::disk('local')->exists($guest->id_document_path));
         $this->assertFalse(Storage::disk('public')->exists($guest->id_document_path));
     }

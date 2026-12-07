@@ -21,6 +21,7 @@ class CustomerService
     public function create($data)
     {
         $data['created_by'] = auth()->id();
+
         return $this->repo->store($data);
     }
 }

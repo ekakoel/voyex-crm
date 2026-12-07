@@ -13,8 +13,7 @@ class ReservationDraftDeadlineReminder extends Notification
 
     public function __construct(
         private readonly Inquiry $inquiry
-    ) {
-    }
+    ) {}
 
     public function via($notifiable): array
     {
@@ -38,4 +37,3 @@ class ReservationDraftDeadlineReminder extends Notification
             ]);
     }
 }
-

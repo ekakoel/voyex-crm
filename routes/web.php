@@ -1,50 +1,50 @@
 <?php
 
-use App\Http\Controllers\Administrator\DashboardController as AdministratorDashboardController;
-// ...existing code...
 use App\Http\Controllers\Admin\ActivityController as AdminActivityController;
+// ...existing code...
 use App\Http\Controllers\Admin\AirportController as AdminAirportController;
 use App\Http\Controllers\Admin\CurrencyController as AdminCurrencyController;
 use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
 use App\Http\Controllers\Admin\FoodBeverageController as AdminFoodBeverageController;
 use App\Http\Controllers\Admin\HotelController as AdminHotelController;
 use App\Http\Controllers\Admin\IslandTransferController as AdminIslandTransferController;
-use App\Http\Controllers\Admin\TransportController as AdminTransportController;
+use App\Http\Controllers\Admin\ItineraryController as AdminItineraryController;
+use App\Http\Controllers\Admin\LocationResolverController as AdminLocationResolverController;
 use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\ServiceMapController as AdminServiceMapController;
-use App\Http\Controllers\Admin\ItineraryController as AdminItineraryController;
-use App\Http\Controllers\Admin\LocationResolverController as AdminLocationResolverController;
 use App\Http\Controllers\Admin\TouristAttractionController as AdminTouristAttractionController;
+use App\Http\Controllers\Admin\TransportController as AdminTransportController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VendorController as AdminVendorController;
-use App\Http\Controllers\DashboardRedirectController;
-use App\Http\Controllers\CurrencyController;
-use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\Director\DashboardController as DirectorDashboardController;
-use App\Http\Controllers\Editor\DashboardController as EditorDashboardController;
-use App\Http\Controllers\Director\CompanySettingController as DirectorCompanySettingController;
-use App\Http\Controllers\Finance\DashboardController as FinanceDashboardController;
-use App\Http\Controllers\Finance\InvoiceController as FinanceInvoiceController;
-use App\Http\Controllers\Finance\PaymentController as FinancePaymentController;
+use App\Http\Controllers\Administrator\DashboardController as AdministratorDashboardController;
 use App\Http\Controllers\BookingAdjustmentController;
 use App\Http\Controllers\BookingReconciliationController;
 use App\Http\Controllers\BookingSettlementController;
+use App\Http\Controllers\CurrencyController;
+use App\Http\Controllers\DashboardRedirectController;
+use App\Http\Controllers\Director\CompanySettingController as DirectorCompanySettingController;
+use App\Http\Controllers\Director\DashboardController as DirectorDashboardController;
+use App\Http\Controllers\Editor\DashboardController as EditorDashboardController;
+use App\Http\Controllers\Finance\DashboardController as FinanceDashboardController;
+use App\Http\Controllers\Finance\InvoiceController as FinanceInvoiceController;
+use App\Http\Controllers\Finance\PaymentController as FinancePaymentController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Manager\DashboardController as ManagerDashboardController;
 use App\Http\Controllers\Marketing\DashboardController as MarketingDashboardController;
-use App\Http\Controllers\Reservation\DashboardController as ReservationDashboardController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
-use App\Http\Controllers\SuperAdmin\AccessMatrixController as SuperAdminAccessMatrixController;
+use App\Http\Controllers\Reservation\DashboardController as ReservationDashboardController;
 use App\Http\Controllers\Sales\CustomerImportController as SalesCustomerImportController;
 use App\Http\Controllers\Sales\GuestController as SalesGuestController;
 use App\Http\Controllers\Sales\InquiryController as SalesInquiryController;
+use App\Http\Controllers\Sales\QuotationController as SalesQuotationController;
 use App\Http\Controllers\Sales\QuotationCustomerResponseController as SalesQuotationCustomerResponseController;
 use App\Http\Controllers\Sales\QuotationFollowUpController as SalesQuotationFollowUpController;
-use App\Http\Controllers\Sales\QuotationGuestController as SalesQuotationGuestController;
 use App\Http\Controllers\Sales\QuotationFollowUpNotificationController as SalesQuotationFollowUpNotificationController;
+use App\Http\Controllers\Sales\QuotationGuestController as SalesQuotationGuestController;
 use App\Http\Controllers\Sales\QuotationValidationController as SalesQuotationValidationController;
-use App\Http\Controllers\Sales\QuotationController as SalesQuotationController;
+use App\Http\Controllers\SuperAdmin\AccessMatrixController as SuperAdminAccessMatrixController;
+use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -71,7 +71,7 @@ if (app()->environment('local') && config('app.debug')) {
             return 'User not found';
         }
 
-        $composer = new \App\Http\View\SidebarComposer();
+        $composer = new \App\Http\View\SidebarComposer;
 
         // Get the filtered menu using reflection
         $reflection = new ReflectionClass($composer);
@@ -83,18 +83,18 @@ if (app()->environment('local') && config('app.debug')) {
         $items = $getMenuItems->invoke($composer);
         $filtered = $filterMenuItems->invoke($composer, $items, $user);
 
-        $html = "<h2>User: " . $user->name . " | Roles: " . $user->getRoleNames()->join(', ') . "</h2>";
+        $html = '<h2>User: '.$user->name.' | Roles: '.$user->getRoleNames()->join(', ').'</h2>';
 
-        $html .= "<h3>Filtered Menu Items (" . count($filtered) . " items):</h3>";
+        $html .= '<h3>Filtered Menu Items ('.count($filtered).' items):</h3>';
         $html .= "<table border='1' cellpadding='10'><tr><th>Title</th><th>Route</th><th>Route Exists</th></tr>";
 
         foreach ($filtered as $item) {
-            $routeExists = \Route::has($item['route']);
+            $routeExists = Route::has($item['route']);
             $routeStatus = $routeExists ? "<span style='color:green;font-weight:bold'>YES</span>" : "<span style='color:red;font-weight:bold'>NO</span>";
-            $html .= "<tr><td>" . $item['title'] . "</td><td>" . $item['route'] . "</td><td>" . $routeStatus . "</td></tr>";
+            $html .= '<tr><td>'.$item['title'].'</td><td>'.$item['route'].'</td><td>'.$routeStatus.'</td></tr>';
         }
 
-        $html .= "</table>";
+        $html .= '</table>';
 
         return $html;
     })->middleware(['auth', 'role:Super Admin']);
@@ -203,6 +203,20 @@ Route::middleware('auth')->group(function () {
             'permission:module.inquiries.access',
             'module.permission:inquiries',
         ])->except(['destroy']);
+    Route::patch('inquiries/{inquiry}/status', [SalesInquiryController::class, 'updateStatus'])
+        ->name('inquiries.update-status')
+        ->middleware([
+            'module:inquiries',
+            'permission:module.inquiries.update',
+            'module.permission:inquiries',
+        ]);
+    Route::patch('inquiries/{inquiry}/toggle-status', [SalesInquiryController::class, 'toggleStatus'])
+        ->name('inquiries.toggle-status')
+        ->middleware([
+            'module:inquiries',
+            'permission:module.inquiries.delete',
+            'module.permission:inquiries',
+        ]);
     Route::get('quotations/my', [SalesQuotationController::class, 'myQuotations'])
         ->name('quotations.my')
         ->middleware([
@@ -483,6 +497,25 @@ Route::middleware('auth')->group(function () {
             'permission:module.inquiries.access',
             'module.permission:inquiries',
         ]);
+    Route::get('inquiries/assignment-notifications/poll', [SalesInquiryController::class, 'assignmentNotifications'])
+        ->name('inquiries.assignment-notifications.poll')
+        ->middleware([
+            'module:inquiries',
+            'permission:module.inquiries.access',
+            'module.permission:inquiries',
+        ]);
+    Route::get('itineraries/assignment-notifications/poll', [AdminItineraryController::class, 'assignmentNotifications'])
+        ->name('itineraries.assignment-notifications.poll')
+        ->middleware([
+            'module:itineraries',
+            'permission:module.itineraries.access',
+            'module.permission:itineraries',
+        ]);
+    Route::post('notifications/read', [App\Http\Controllers\NotificationController::class, 'read'])
+        ->name('notifications.read')
+        ->middleware([
+            'auth',
+        ]);
     Route::get('itineraries/manual-item-validation-queue', [AdminItineraryController::class, 'manualItemValidationQueue'])
         ->name('itineraries.manual-item-validation-queue')
         ->middleware([
@@ -612,6 +645,48 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:itineraries',
                 'permission:module.itineraries.access',
+                'module.permission:itineraries',
+            ]);
+        Route::patch('itineraries/{itinerary}/publish', [AdminItineraryController::class, 'publish'])
+            ->name('itineraries.publish')
+            ->middleware([
+                'module:itineraries',
+                'permission:module.itineraries.update',
+                'module.permission:itineraries',
+            ]);
+        Route::patch('itineraries/{itinerary}/unpublish', [AdminItineraryController::class, 'unpublish'])
+            ->name('itineraries.unpublish')
+            ->middleware([
+                'module:itineraries',
+                'permission:module.itineraries.update',
+                'module.permission:itineraries',
+            ]);
+        Route::patch('itineraries/{itinerary}/approve', [AdminItineraryController::class, 'approve'])
+            ->name('itineraries.approve')
+            ->middleware([
+                'module:itineraries',
+                'permission:module.itineraries.update',
+                'module.permission:itineraries',
+            ]);
+        Route::patch('itineraries/{itinerary}/request-review', [AdminItineraryController::class, 'requestReview'])
+            ->name('itineraries.request-review')
+            ->middleware([
+                'module:itineraries',
+                'permission:module.itineraries.update',
+                'module.permission:itineraries',
+            ]);
+        Route::patch('itineraries/{itinerary}/archive', [AdminItineraryController::class, 'archive'])
+            ->name('itineraries.archive')
+            ->middleware([
+                'module:itineraries',
+                'permission:module.itineraries.delete',
+                'module.permission:itineraries',
+            ]);
+        Route::patch('itineraries/{itinerary}/restore', [AdminItineraryController::class, 'restore'])
+            ->name('itineraries.restore')
+            ->middleware([
+                'module:itineraries',
+                'permission:module.itineraries.delete',
                 'module.permission:itineraries',
             ]);
         Route::resource('tourist-attractions', AdminTouristAttractionController::class)
@@ -809,13 +884,13 @@ Route::middleware('auth')->group(function () {
                 'permission:module.island_transfers.access',
                 'module.permission:island_transfers',
             ]);
-    Route::post('activities/{activity}/gallery-images/remove', [AdminActivityController::class, 'removeGalleryImage'])
-        ->name('activities.gallery-images.remove')
-        ->middleware([
-            'module:activities',
-            'permission:module.activities.access',
-            'module.permission:activities',
-        ]);
+        Route::post('activities/{activity}/gallery-images/remove', [AdminActivityController::class, 'removeGalleryImage'])
+            ->name('activities.gallery-images.remove')
+            ->middleware([
+                'module:activities',
+                'permission:module.activities.access',
+                'module.permission:activities',
+            ]);
         Route::resource('food-beverages', AdminFoodBeverageController::class)
             ->except(['show'])
             ->middleware([
@@ -830,13 +905,13 @@ Route::middleware('auth')->group(function () {
                 'permission:module.food_beverages.access',
                 'module.permission:food_beverages',
             ]);
-    Route::post('food-beverages/{food_beverage}/gallery-images/remove', [AdminFoodBeverageController::class, 'removeGalleryImage'])
-        ->name('food-beverages.gallery-images.remove')
-        ->middleware([
-            'module:food_beverages',
-            'permission:module.food_beverages.access',
-            'module.permission:food_beverages',
-        ]);
+        Route::post('food-beverages/{food_beverage}/gallery-images/remove', [AdminFoodBeverageController::class, 'removeGalleryImage'])
+            ->name('food-beverages.gallery-images.remove')
+            ->middleware([
+                'module:food_beverages',
+                'permission:module.food_beverages.access',
+                'module.permission:food_beverages',
+            ]);
 
     });
 
@@ -1319,6 +1394,5 @@ Route::middleware('auth')->group(function () {
             ->middleware(['permission:dashboard.editor.view']);
     });
 });
-
 
 require __DIR__.'/auth.php';

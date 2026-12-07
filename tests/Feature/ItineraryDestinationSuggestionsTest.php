@@ -100,8 +100,8 @@ class ItineraryDestinationSuggestionsTest extends TestCase
                 'code' => sprintf('DST%03d', $index),
                 'name' => sprintf('Destination %03d', $index),
                 'slug' => sprintf('destination-%03d', $index),
-                'city' => 'City ' . $index,
-                'province' => 'Province ' . $index,
+                'city' => 'City '.$index,
+                'province' => 'Province '.$index,
                 'country' => 'Indonesia',
                 'is_active' => $index % 2 === 0,
             ]);

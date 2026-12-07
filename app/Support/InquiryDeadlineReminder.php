@@ -41,6 +41,7 @@ class InquiryDeadlineReminder
             ->where(function (Builder $query) use ($user, $hasHandledBy, $hasAssignedTo): void {
                 if (! $hasHandledBy && ! $hasAssignedTo) {
                     $query->whereRaw('1 = 0');
+
                     return;
                 }
                 if ($hasHandledBy) {
@@ -72,6 +73,6 @@ class InquiryDeadlineReminder
             return 'H-?';
         }
 
-        return $days <= 0 ? 'H-0' : 'H-' . $days;
+        return $days <= 0 ? 'H-0' : 'H-'.$days;
     }
 }

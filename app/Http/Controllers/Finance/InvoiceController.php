@@ -15,8 +15,7 @@ class InvoiceController extends Controller
 {
     public function __construct(
         private readonly InvoiceService $invoiceService
-    ) {
-    }
+    ) {}
 
     public function index(Request $request)
     {
@@ -42,7 +41,7 @@ class InvoiceController extends Controller
                                     ->orWhereHas('inquiry.customer', function ($customer) use ($term) {
                                         $customer->where('name', 'like', "%{$term}%");
                                     });
-                                });
+                            });
                     });
             });
         });
@@ -97,6 +96,7 @@ class InvoiceController extends Controller
     public function show(Invoice $invoice)
     {
         $invoice->load(['booking.quotation.inquiry.customer', 'generatedBy', 'payments.creator', 'payments.confirmer', 'payments.rejector']);
+
         return view('modules.invoices.show', compact('invoice'));
     }
 

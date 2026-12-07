@@ -32,17 +32,19 @@ class SendReservationDraftDeadlineReminder extends Command
 
         if ($reservationUsers->isEmpty()) {
             $this->info('No reservation users found. Skipped.');
+
             return Command::SUCCESS;
         }
 
         $inquiries = Inquiry::query()
-            ->where('status', 'pending_confirmation')
+            ->where('status', 'new_request')
             ->whereDate('deadline', $targetDeadlineDate)
             ->with(['customer:id,name'])
             ->get(['id', 'inquiry_number', 'customer_id', 'status', 'priority', 'deadline']);
 
         if ($inquiries->isEmpty()) {
             $this->info("No draft inquiries found for deadline {$targetDeadlineDate}. Skipped.");
+
             return Command::SUCCESS;
         }
 

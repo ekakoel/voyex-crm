@@ -23,8 +23,7 @@ class QuotationCustomerResponseService
     public function __construct(
         private readonly QuotationWorkflowService $workflowService,
         private readonly QuotationFollowUpNotificationService $notificationService
-    ) {
-    }
+    ) {}
 
     public function canRecord(Quotation $quotation): bool
     {
@@ -180,6 +179,7 @@ class QuotationCustomerResponseService
                 now(),
                 (int) ($response->handled_by ?? 0) ?: null
             );
+
             return;
         }
 

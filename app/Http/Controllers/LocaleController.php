@@ -12,7 +12,7 @@ class LocaleController extends Controller
         $supportedLocales = array_keys((array) config('app.supported_locales', []));
 
         $validated = $request->validate([
-            'locale' => ['required', 'string', 'in:' . implode(',', $supportedLocales)],
+            'locale' => ['required', 'string', 'in:'.implode(',', $supportedLocales)],
         ]);
 
         $request->session()->put('locale', (string) $validated['locale']);
@@ -20,4 +20,3 @@ class LocaleController extends Controller
         return back();
     }
 }
-

@@ -9,9 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class AdjustmentService
 {
-    public function __construct(private readonly InvoiceService $invoiceService)
-    {
-    }
+    public function __construct(private readonly InvoiceService $invoiceService) {}
 
     public function createDraft(Booking $booking, array $payload, int $actorId): BookingAdjustment
     {
@@ -199,14 +197,14 @@ class AdjustmentService
 
         $amounts = $this->invoiceService->computeAmounts($amount, 0, 0, 0);
         $invoice = Invoice::query()->create(array_merge($amounts, [
-            'invoice_number' => 'INV-ADJ-' . now()->format('Ymd') . '-' . random_int(1000, 9999),
+            'invoice_number' => 'INV-ADJ-'.now()->format('Ymd').'-'.random_int(1000, 9999),
             'booking_id' => $booking->id,
             'invoice_type' => $type,
             'invoice_date' => now()->toDateString(),
             'due_date' => now()->addDays(7)->toDateString(),
             'status' => 'draft',
             'generated_by' => $actorId ?: null,
-            'notes' => trim((string) $adjustment->title) . ' | ' . trim((string) ($adjustment->reason ?? '')),
+            'notes' => trim((string) $adjustment->title).' | '.trim((string) ($adjustment->reason ?? '')),
         ]));
 
         $booking->logActivity('adjustment.invoice_generated', $booking, [
@@ -222,7 +220,7 @@ class AdjustmentService
     public function generateAdjustmentNumber(): string
     {
         do {
-            $number = 'ADJ-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
+            $number = 'ADJ-'.now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (BookingAdjustment::query()->where('adjustment_number', $number)->exists());
 
         return $number;

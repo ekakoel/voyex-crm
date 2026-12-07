@@ -13,9 +13,7 @@ use Illuminate\Validation\Rule;
 
 class GuestController extends Controller
 {
-    public function __construct(private QuotationGuestService $guestService)
-    {
-    }
+    public function __construct(private QuotationGuestService $guestService) {}
 
     public function index(Request $request)
     {
@@ -65,8 +63,8 @@ class GuestController extends Controller
         $summary = (clone $filteredQuery)
             ->selectRaw(
                 'COUNT(*) as total, COUNT(DISTINCT quotation_id) as quotation_total, '
-                . 'SUM(CASE WHEN guest_type = ? THEN 1 ELSE 0 END) as adult_total, '
-                . 'SUM(CASE WHEN guest_type = ? THEN 1 ELSE 0 END) as children_total',
+                .'SUM(CASE WHEN guest_type = ? THEN 1 ELSE 0 END) as adult_total, '
+                .'SUM(CASE WHEN guest_type = ? THEN 1 ELSE 0 END) as children_total',
                 [QuotationGuest::GUEST_TYPE_ADULT, QuotationGuest::GUEST_TYPE_CHILDREN]
             )
             ->first();

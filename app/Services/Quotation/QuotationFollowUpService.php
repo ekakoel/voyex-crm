@@ -21,8 +21,7 @@ class QuotationFollowUpService
 
     public function __construct(
         private readonly QuotationFollowUpNotificationService $notificationService
-    ) {
-    }
+    ) {}
 
     public function canRecord(Quotation $quotation): bool
     {
