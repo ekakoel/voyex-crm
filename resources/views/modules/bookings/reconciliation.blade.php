@@ -26,12 +26,12 @@
 
         $items = $booking->items ?? collect();
         $totalItems = (int) $items->count();
-        $usedItems = (int) $items->where('status', \\App\\Models\\BookingItem::STATUS_USED)->count();
-        $cancelledItems = (int) $items->where('status', \\App\\Models\\BookingItem::STATUS_CANCELLED)->count();
+        $usedItems = (int) $items->where('status', \App\Models\BookingItem::STATUS_USED)->count();
+        $cancelledItems = (int) $items->where('status', \App\Models\BookingItem::STATUS_CANCELLED)->count();
         $adjustmentTotal = (float) $booking->adjustments->sum(fn ($adj) => (float) ($adj->calculated_amount ?? $adj->amount ?? 0));
         $cancellationTotal = (float) $items->sum(fn ($item) => (float) ($item->cancellation_fee ?? 0));
         $usedItemsTotal = (float) $items
-            ->where('status', \\App\\Models\\BookingItem::STATUS_USED)
+            ->where('status', \App\Models\BookingItem::STATUS_USED)
             ->sum(fn ($item) => (float) (($item->unit_price ?? 0) * ($item->qty ?? 0)));
         $addedItemsTotal = (float) $booking->adjustments
             ->where('type', 'add_item')
@@ -41,9 +41,9 @@
             ->sum(fn ($adj) => (float) ($adj->calculated_amount ?? $adj->amount ?? 0));
         $finalPreviewTotal = $usedItemsTotal + $cancellationTotal + $addedItemsTotal + $adjustmentTotal - abs($discountRefundTotal);
         $invoiceStatus = (string) ($booking->invoices->sortByDesc('id')->first()?->status ?? '-');
-        $displayCurrency = (string) ($currentCurrency ?? \\App\\Support\\Currency::current() ?? 'IDR');
-        $adjustmentTotalLabel = \\App\\Support\\Currency::format($adjustmentTotal, $displayCurrency);
-        $finalPreviewTotalLabel = \\App\\Support\\Currency::format($finalPreviewTotal, $displayCurrency);
+        $displayCurrency = (string) ($currentCurrency ?? \App\Support\Currency::current() ?? 'IDR');
+        $adjustmentTotalLabel = \App\Support\Currency::format($adjustmentTotal, $displayCurrency);
+        $finalPreviewTotalLabel = \App\Support\Currency::format($finalPreviewTotal, $displayCurrency);
     @endphp
 
     <div class="space-y-5 module-page module-page--bookings min-w-0">
