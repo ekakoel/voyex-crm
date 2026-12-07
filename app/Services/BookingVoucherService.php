@@ -104,6 +104,7 @@ class BookingVoucherService
             'vendor_location' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->location ?? '') : '',
             'vendor_phone' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->contact_phone ?? '') : '',
             'vendor_email' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->contact_email ?? '') : '',
+            ...($includeOperationalStatus ? ['booking_item_status' => (string) ($bookingItem->status ?? '')] : []),
             'booking_log' => [
                 'vendor_provider_item_name' => (string) ($bookingItem->latestBookingLog?->vendor_provider_item_name ?? ''),
                 'contact_channel' => (string) ($bookingItem->latestBookingLog?->contact_channel ?? ''),
@@ -115,10 +116,6 @@ class BookingVoucherService
                 'pax_child' => (int) ($bookingItem->latestBookingLog?->pax_child ?? 0),
             ],
         ];
-
-        if ($includeOperationalStatus) {
-            $payload['booking_item_status'] = (string) ($bookingItem->status ?? '');
-        }
 
         return hash('sha256', json_encode($payload));
     }
