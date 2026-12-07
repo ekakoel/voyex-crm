@@ -251,7 +251,13 @@
                                             (R{{ (int) $item->voucher->revision_number }})
                                         @endif
                                     </span>
-                                    @if (($sourceUpdatedMap[$item->id] ?? false) === true)
+                                    @if (
+                                        ($sourceUpdatedMap[$item->id] ?? false) === true
+                                        && ! in_array((string) ($item->voucher->status ?? ''), [
+                                            \App\Models\BookingItemVoucher::STATUS_USED,
+                                            \App\Models\BookingItemVoucher::STATUS_CANCELLED,
+                                        ], true)
+                                    )
                                         <span class="text-xs text-amber-700 dark:text-amber-300">{{ ui_phrase('Source updated. Please reissue voucher.') }}</span>
                                         <form action="{{ route('booking-items.voucher.reissue', $item) }}" method="POST" class="inline">
                                             @csrf
