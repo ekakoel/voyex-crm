@@ -70,7 +70,7 @@ class BookingVoucherService
         return $voucher;
     }
 
-    public function computeSourceHash(BookingItem $bookingItem): string
+    public function computeSourceHash(BookingItem $bookingItem, bool $includeOperationalStatus = false): string
     {
         $bookingItem->loadMissing([
             'booking.quotation.inquiry.customer',
@@ -104,7 +104,6 @@ class BookingVoucherService
             'vendor_location' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->location ?? '') : '',
             'vendor_phone' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->contact_phone ?? '') : '',
             'vendor_email' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->contact_email ?? '') : '',
-            'booking_item_status' => (string) ($bookingItem->status ?? ''),
             'booking_log' => [
                 'vendor_provider_item_name' => (string) ($bookingItem->latestBookingLog?->vendor_provider_item_name ?? ''),
                 'contact_channel' => (string) ($bookingItem->latestBookingLog?->contact_channel ?? ''),
@@ -117,6 +116,10 @@ class BookingVoucherService
             ],
         ];
 
+        if ($includeOperationalStatus) {
+            $payload['booking_item_status'] = (string) ($bookingItem->status ?? '');
+        }
+
         return hash('sha256', json_encode($payload));
     }
 
@@ -127,7 +130,12 @@ class BookingVoucherService
             return false;
         }
 
-        return $voucher->source_hash !== $this->computeSourceHash($bookingItem);
+        if ($voucher->source_hash === $this->computeSourceHash($bookingItem)) {
+            return false;
+        }
+
+        // Preserve existing voucher hashes that included operational status.
+        return $voucher->source_hash !== $this->computeSourceHash($bookingItem, true);
     }
 
     public function draftPayloadFromItem(BookingItem $bookingItem): array
