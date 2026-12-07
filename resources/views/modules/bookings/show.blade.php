@@ -428,8 +428,14 @@
                 @endcan
 
                 @can('bookings.operation.dispatch')
-                <div class="module-card p-6 mb-5">
-                    <h3 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Service Dispatch Checklist') }}</h3>
+                <div class="module-card p-5 mb-5">
+                    <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Service Dispatch Checklist') }}</h3>
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Review service readiness, vendor confirmation, and assigned operation team.') }}</p>
+                        </div>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">{{ $booking->items->count() }} {{ ui_phrase('Service Item(s)') }}</span>
+                    </div>
                     <div class="overflow-x-auto">
                         <table class="app-table w-full text-sm">
                             <thead>
@@ -445,77 +451,151 @@
                             <tbody>
                                 @forelse($booking->items as $dispatchIndex => $dispatchItem)
                                     @php
-                                        $dispatchVendorStatus = (string) ($dispatchItem->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING);
+                                        $dispatchVendorStatus = (string) ($dispatchItem->vendor_confirmation_status ?? \\App\\Models\\BookingItem::VENDOR_CONFIRMATION_PENDING);
                                         $dispatchStatus = (string) ($dispatchItem->dispatch_status ?? 'pending');
                                         $dispatchAssigned = trim(implode(' | ', array_filter([
                                             trim((string) ($dispatchItem->assigned_driver_name ?? '')),
                                             trim((string) ($dispatchItem->assigned_guide_name ?? '')),
                                         ])));
+                                        $dispatchModalName = 'booking-dispatch-item-' . $dispatchItem->id;
                                     @endphp
                                     <tr>
-                                        <td class="px-3 py-2">{{ $dispatchIndex + 1 }}</td>
-                                        <td class="px-3 py-2">{{ $dispatchItem->description }}</td>
-                                        <td class="px-3 py-2">
-                                            <x-ui.status-badge :status="$dispatchVendorStatus" size="xs" />
-                                            @if ($dispatchVendorStatus === \App\Models\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE && !empty($dispatchItem->vendor_unavailable_reason))
-                                                <p class="mt-1 text-xs text-rose-600">{{ $dispatchItem->vendor_unavailable_reason }}</p>
+                                        <td class="px-3 py-3 align-top">{{ $dispatchIndex + 1 }}</td>
+                                        <td class="px-3 py-3 align-top">
+                                            <p class="font-medium text-gray-800 dark:text-gray-100">{{ $dispatchItem->description }}</p>
+                                            @if ($dispatchItem->service_date)
+                                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ optional($dispatchItem->service_date)->format('d M Y') }}</p>
+                                            @endif
+                                            @if ($dispatchVendorStatus === \\App\\Models\\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE && filled($dispatchItem->vendor_unavailable_reason))
+                                                <p class="mt-1 max-w-xs text-xs text-rose-600 dark:text-rose-400">{{ $dispatchItem->vendor_unavailable_reason }}</p>
                                             @endif
                                         </td>
-                                        <td class="px-3 py-2">{{ ui_phrase($dispatchStatus) }}</td>
-                                        <td class="px-3 py-2">{{ $dispatchAssigned !== '' ? $dispatchAssigned : '-' }}</td>
-                                        <td class="px-3 py-2 text-right">
-                                            <div class="flex flex-wrap justify-end gap-2">
-                                                @can('bookings.operation.vendor_confirm')
-                                                    @if ($dispatchVendorStatus !== \App\Models\BookingItem::VENDOR_CONFIRMATION_CONFIRMED)
-                                                        @if ($dispatchItem->serviceable_type === 'HotelRoom')
-                                                            <form method="POST" action="{{ route('bookings.items.vendor-confirm', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="flex items-center gap-2">
-                                                                @csrf
-                                                                <input type="text" name="hotel_confirmation_number" class="app-input w-auto" placeholder="{{ ui_phrase('Hotel Confirmation Number') }}" value="{{ (string) ($dispatchItem->hotel_confirmation_number ?? '') }}" required>
-                                                                <button type="submit" class="btn-outline-sm">{{ ui_phrase('Confirm Vendor') }}</button>
-                                                            </form>
-                                                        @else
-                                                            <form method="POST" action="{{ route('bookings.items.vendor-confirm', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
-                                                                @csrf
-                                                                <button type="submit" class="btn-outline-sm">{{ ui_phrase('Confirm Vendor') }}</button>
-                                                            </form>
+                                        <td class="px-3 py-3 align-top">
+                                            <x-ui.status-badge :status="$dispatchVendorStatus" size="xs" />
+                                        </td>
+                                        <td class="px-3 py-3 align-top">
+                                            <x-ui.status-badge :status="$dispatchStatus" size="xs" />
+                                        </td>
+                                        <td class="px-3 py-3 align-top">
+                                            <span class="text-sm text-gray-700 dark:text-gray-300">{{ $dispatchAssigned !== '' ? $dispatchAssigned : '-' }}</span>
+                                        </td>
+                                        <td class="px-3 py-3 text-right align-top">
+                                            <button
+                                                type="button"
+                                                class="btn-outline-sm whitespace-nowrap"
+                                                x-data
+                                                x-on:click.prevent="$dispatch('open-modal', '{{ $dispatchModalName }}')"
+                                            >
+                                                {{ ui_phrase('Manage Dispatch') }}
+                                            </button>
+
+                                            <x-modal :name="$dispatchModalName" maxWidth="3xl">
+                                                <div class="border-b border-gray-200 px-5 py-4 dark:border-gray-700">
+                                                    <div class="flex items-start justify-between gap-4">
+                                                        <div>
+                                                            <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ ui_phrase('Manage Service Dispatch') }}</h3>
+                                                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ $dispatchItem->description }}</p>
+                                                        </div>
+                                                        <button type="button" class="btn-ghost px-2 py-1 text-xs" x-on:click.prevent="$dispatch('close-modal', '{{ $dispatchModalName }}')">{{ ui_phrase('Close') }}</button>
+                                                    </div>
+                                                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                                                        <span class="text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Vendor Confirmation') }}</span>
+                                                        <x-ui.status-badge :status="$dispatchVendorStatus" size="xs" />
+                                                        <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Dispatch Status') }}</span>
+                                                        <x-ui.status-badge :status="$dispatchStatus" size="xs" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="space-y-5 p-5">
+                                                    @can('bookings.operation.vendor_confirm')
+                                                        @if (!in_array($dispatchVendorStatus, [\\App\\Models\\BookingItem::VENDOR_CONFIRMATION_CONFIRMED, \\App\\Models\\BookingItem::VENDOR_CONFIRMATION_CANCELLED], true))
+                                                            <section class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                                                                <h4 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Vendor Confirmation') }}</h4>
+                                                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                                                    <form method="POST" action="{{ route('bookings.items.vendor-confirm', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="space-y-2">
+                                                                        @csrf
+                                                                        @if ($dispatchItem->serviceable_type === 'HotelRoom')
+                                                                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel Confirmation Number') }}</label>
+                                                                            <input type="text" name="hotel_confirmation_number" class="app-input w-full" placeholder="{{ ui_phrase('Hotel Confirmation Number') }}" value="{{ (string) ($dispatchItem->hotel_confirmation_number ?? '') }}" required>
+                                                                        @endif
+                                                                        <button type="submit" class="btn-primary w-full">{{ ui_phrase('Confirm Vendor') }}</button>
+                                                                    </form>
+                                                                    @if ($dispatchVendorStatus !== \\App\\Models\\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE)
+                                                                        <form method="POST" action="{{ route('bookings.items.vendor-not-available', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="space-y-2">
+                                                                            @csrf
+                                                                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Vendor not available reason') }}</label>
+                                                                            <input type="text" name="vendor_unavailable_reason" class="app-input w-full" placeholder="{{ ui_phrase('Vendor not available reason') }}" required>
+                                                                            <button type="submit" class="btn-danger w-full">{{ ui_phrase('Not Available') }}</button>
+                                                                        </form>
+                                                                    @endif
+                                                                </div>
+                                                            </section>
                                                         @endif
+                                                    @endcan
+
+                                                    <section class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                                                        <h4 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Dispatch Progress') }}</h4>
+                                                        <div class="flex flex-wrap gap-2">
+                                                            <form method="POST" action="{{ route('bookings.items.dispatch.ready', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
+                                                                @csrf
+                                                                <button type="submit" class="btn-outline-sm">{{ ui_phrase('Mark Item Ready') }}</button>
+                                                            </form>
+                                                            <form method="POST" action="{{ route('bookings.items.dispatch.complete', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
+                                                                @csrf
+                                                                <button type="submit" class="btn-outline-sm">{{ ui_phrase('Mark Item Completed') }}</button>
+                                                            </form>
+                                                        </div>
+                                                    </section>
+
+                                                    @if (auth()->user()->can('bookings.operation.assign_driver') || auth()->user()->can('bookings.operation.assign_guide'))
+                                                        <section class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                                                            <h4 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Assignment & Notes') }}</h4>
+                                                            <form method="POST" action="{{ route('bookings.items.dispatch.update', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="space-y-3">
+                                                                @csrf
+                                                                @method('PATCH')
+                                                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                                                    @can('bookings.operation.assign_driver')
+                                                                        <div>
+                                                                            <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Driver Name') }}</label>
+                                                                            <input type="text" name="assigned_driver_name" class="app-input w-full" placeholder="{{ ui_phrase('Driver Name') }}" value="{{ (string) ($dispatchItem->assigned_driver_name ?? '') }}">
+                                                                        </div>
+                                                                        <div>
+                                                                            <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Driver Phone') }}</label>
+                                                                            <input type="text" name="assigned_driver_phone" class="app-input w-full" placeholder="{{ ui_phrase('Driver Phone') }}" value="{{ (string) ($dispatchItem->assigned_driver_phone ?? '') }}">
+                                                                        </div>
+                                                                    @endcan
+                                                                    @can('bookings.operation.assign_guide')
+                                                                        <div>
+                                                                            <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Guide Name') }}</label>
+                                                                            <input type="text" name="assigned_guide_name" class="app-input w-full" placeholder="{{ ui_phrase('Guide Name') }}" value="{{ (string) ($dispatchItem->assigned_guide_name ?? '') }}">
+                                                                        </div>
+                                                                        <div>
+                                                                            <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Guide Phone') }}</label>
+                                                                            <input type="text" name="assigned_guide_phone" class="app-input w-full" placeholder="{{ ui_phrase('Guide Phone') }}" value="{{ (string) ($dispatchItem->assigned_guide_phone ?? '') }}">
+                                                                        </div>
+                                                                    @endcan
+                                                                </div>
+                                                                <div>
+                                                                    <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Operation notes') }}</label>
+                                                                    <textarea name="operation_notes" class="app-input w-full" rows="3" placeholder="{{ ui_phrase('Operation notes') }}">{{ (string) ($dispatchItem->operation_notes ?? '') }}</textarea>
+                                                                </div>
+                                                                <div class="flex justify-end">
+                                                                    <button type="submit" class="btn-primary">{{ ui_phrase('Update Dispatch') }}</button>
+                                                                </div>
+                                                            </form>
+                                                        </section>
                                                     @endif
-                                                    @if ($dispatchVendorStatus !== \App\Models\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE)
-                                                        <form method="POST" action="{{ route('bookings.items.vendor-not-available', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="flex items-center gap-2">
+
+                                                    <section class="rounded-lg border border-rose-200 p-4 dark:border-rose-900/60">
+                                                        <h4 class="mb-3 text-sm font-semibold text-rose-700 dark:text-rose-300">{{ ui_phrase('Report Item Issue') }}</h4>
+                                                        <form method="POST" action="{{ route('bookings.items.dispatch.issue', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="flex flex-col gap-2 sm:flex-row">
                                                             @csrf
-                                                            <input type="text" name="vendor_unavailable_reason" class="app-input" placeholder="{{ ui_phrase('Vendor not available reason') }}" required>
-                                                            <button type="submit" class="btn-danger">{{ ui_phrase('Not Available') }}</button>
+                                                            <input type="text" name="issue_note" class="app-input w-full" placeholder="{{ ui_phrase('Item issue note') }}" required>
+                                                            <button type="submit" class="btn-danger shrink-0">{{ ui_phrase('Report Item Issue') }}</button>
                                                         </form>
-                                                    @endif
-                                                @endcan
-                                                <form method="POST" action="{{ route('bookings.items.dispatch.ready', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
-                                                    @csrf
-                                                    <button type="submit" class="btn-outline-sm">{{ ui_phrase('Mark Item Ready') }}</button>
-                                                </form>
-                                                <form method="POST" action="{{ route('bookings.items.dispatch.complete', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
-                                                    @csrf
-                                                    <button type="submit" class="btn-outline-sm">{{ ui_phrase('Mark Item Completed') }}</button>
-                                                </form>
-                                            </div>
-                                            <form method="POST" action="{{ route('bookings.items.dispatch.update', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="mt-2 grid grid-cols-1 gap-2">
-                                                @csrf
-                                                @method('PATCH')
-                                                @can('bookings.operation.assign_driver')
-                                                    <input type="text" name="assigned_driver_name" class="app-input" placeholder="{{ ui_phrase('Driver Name') }}" value="{{ (string) ($dispatchItem->assigned_driver_name ?? '') }}">
-                                                    <input type="text" name="assigned_driver_phone" class="app-input" placeholder="{{ ui_phrase('Driver Phone') }}" value="{{ (string) ($dispatchItem->assigned_driver_phone ?? '') }}">
-                                                @endcan
-                                                @can('bookings.operation.assign_guide')
-                                                    <input type="text" name="assigned_guide_name" class="app-input" placeholder="{{ ui_phrase('Guide Name') }}" value="{{ (string) ($dispatchItem->assigned_guide_name ?? '') }}">
-                                                    <input type="text" name="assigned_guide_phone" class="app-input" placeholder="{{ ui_phrase('Guide Phone') }}" value="{{ (string) ($dispatchItem->assigned_guide_phone ?? '') }}">
-                                                @endcan
-                                                <textarea name="operation_notes" class="app-input" rows="2" placeholder="{{ ui_phrase('Operation notes') }}">{{ (string) ($dispatchItem->operation_notes ?? '') }}</textarea>
-                                                <button type="submit" class="btn-ghost">{{ ui_phrase('Update Dispatch') }}</button>
-                                            </form>
-                                            <form method="POST" action="{{ route('bookings.items.dispatch.issue', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="mt-2 flex gap-2">
-                                                @csrf
-                                                <input type="text" name="issue_note" class="app-input" placeholder="{{ ui_phrase('Item issue note') }}" required>
-                                                <button type="submit" class="btn-danger">{{ ui_phrase('Report Item Issue') }}</button>
-                                            </form>
+                                                    </section>
+                                                </div>
+                                            </x-modal>
                                         </td>
                                     </tr>
                                 @empty
