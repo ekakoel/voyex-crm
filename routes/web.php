@@ -104,6 +104,7 @@ if (app()->environment('local') && config('app.debug')) {
 Route::get('/dashboard', DashboardRedirectController::class)->middleware(['auth'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/user-manual', fn () => view('manual.index'))->name('user-manual');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/theme', [ProfileController::class, 'updateTheme'])->name('profile.theme');
