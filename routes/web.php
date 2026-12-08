@@ -204,13 +204,6 @@ Route::middleware('auth')->group(function () {
             'permission:module.inquiries.access',
             'module.permission:inquiries',
         ])->except(['destroy']);
-    Route::patch('inquiries/{inquiry}/status', [SalesInquiryController::class, 'updateStatus'])
-        ->name('inquiries.update-status')
-        ->middleware([
-            'module:inquiries',
-            'permission:module.inquiries.update',
-            'module.permission:inquiries',
-        ]);
     Route::patch('inquiries/{inquiry}/toggle-status', [SalesInquiryController::class, 'toggleStatus'])
         ->name('inquiries.toggle-status')
         ->middleware([
