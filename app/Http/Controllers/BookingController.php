@@ -875,8 +875,9 @@ class BookingController extends Controller
                 ->with('error', ui_phrase('Selected service item does not belong to this booking quotation.'));
         }
 
-        $quotationItem->loadMissing('serviceable.hotel');
         if ($quotationItem->isHotelService()) {
+            $quotationItem->loadMissing('serviceable.hotel');
+
             return $this->bookHotelStay($request, $booking, $quotationItem);
         }
 
@@ -1018,6 +1019,7 @@ class BookingController extends Controller
         }
 
         $hotelItems = $booking->quotation->items()
+            ->where('serviceable_type', (new HotelRoom)->getMorphClass())
             ->with('serviceable.hotel')
             ->get()
             ->filter(fn (QuotationItem $item) => $item->isHotelService()
