@@ -154,7 +154,7 @@ class QuotationController extends Controller
         $itineraries = $this->availableItinerariesQuery()
             ->orderBy('title')
             ->orderBy('id')
-            ->get(['id', 'title', 'destination_id', 'destination', 'duration_days', 'duration_nights', 'is_active', 'status']);
+            ->get(['id', 'title', 'destination_id', 'destination', 'duration_days', 'is_active', 'status']);
         $destinations = Destination::query()
             ->where('is_active', true)
             ->orderBy('name')
@@ -441,7 +441,7 @@ class QuotationController extends Controller
         $itineraries = $this->availableItinerariesQuery((int) ($quotation->itinerary_id ?? 0))
             ->orderBy('title')
             ->orderBy('id')
-            ->get(['id', 'title', 'destination_id', 'destination', 'duration_days', 'duration_nights', 'is_active', 'status']);
+            ->get(['id', 'title', 'destination_id', 'destination', 'duration_days', 'is_active', 'status']);
         $destinations = Destination::query()
             ->where('is_active', true)
             ->orderBy('name')
