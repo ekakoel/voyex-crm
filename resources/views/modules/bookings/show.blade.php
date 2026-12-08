@@ -572,7 +572,7 @@
                                                                     @if ($issue->resolution_note)
                                                                         <p class="mt-2 text-sm"><span class="font-medium">{{ ui_phrase('Resolution') }}:</span> {{ $issue->resolution_note }}</p>
                                                                     @endif
-                                                                    @if ($issue->status !== \\App\\Models\\BookingItemIssue::STATUS_CLOSED)
+                                                                    @if ($issue->status !== \App\Models\BookingItemIssue::STATUS_CLOSED)
                                                                         <form method="POST" action="{{ route('bookings.issues.update', ['booking' => $booking, 'issue' => $issue]) }}" class="mt-3 space-y-2 border-t border-gray-100 pt-3 dark:border-gray-700">
                                                                             @csrf
                                                                             @method('PATCH')
