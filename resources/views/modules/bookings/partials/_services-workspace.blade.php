@@ -531,9 +531,9 @@
                                         <input type="text" name="contacted_person_name" value="{{ old('contacted_person_name', $providerContactName) }}" class="app-input mt-1 w-full" required>
                                     </div>
                                     <div class="sm:col-span-2">
-                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel Confirmation Number') }} <span class="text-rose-600">*</span></label>
-                                        <input type="text" name="hotel_confirmation_number" value="{{ old('hotel_confirmation_number') }}" class="app-input mt-1 w-full" placeholder="{{ ui_phrase('Enter hotel confirmation number') }}" required>
-                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('This confirmation number will be saved for every night included above.') }}</p>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel Confirmation Number') }} <span class="text-xs font-normal text-gray-400">({{ ui_phrase('Optional') }})</span></label>
+                                        <input type="text" name="hotel_confirmation_number" value="{{ old('hotel_confirmation_number') }}" class="app-input mt-1 w-full" placeholder="{{ ui_phrase('Enter hotel confirmation number if available') }}">
+                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('You can leave this blank and enter the number later when confirming the vendor.') }}</p>
                                     </div>
                                     <div>
                                         <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Pax Adult') }}</label>
