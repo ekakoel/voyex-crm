@@ -979,14 +979,14 @@
                         inquiryNumber: String(option.dataset.inquiryNumber || ''),
                         customerId: String(option.dataset.customerId || ''),
                         durationDays: String(option.dataset.durationDays || ''),
-                        durationNights: String(option.dataset.durationNights || ''),
-                        isPlaceholder: index === 0,
+                            isPlaceholder: index === 0,
                     }))
                     : [];
                 const currencyCode = String(window.appCurrency || 'IDR').toUpperCase();
                 const rateToIdr = Number(window.appCurrencyRateToIdr || 1);
                 const i18n = {
                     selectItineraryFirst: @json(ui_phrase('Please select an itinerary first.')),
+                    durationGuardMessage: @json(ui_phrase('Duration cannot be shorter than the last assigned service day. Remove or move services first.')),
                     replaceExistingItemsConfirm: @json(ui_phrase('Existing items will be replaced. Continue?')),
                     fetchingItems: @json(ui_phrase('Fetching items from itinerary...')),
                     fetchItemsFailed: @json(ui_phrase('Failed to fetch items from itinerary.')),
@@ -1355,10 +1355,6 @@
                     itemsContainer.querySelectorAll('.quotation-item-row [data-field="day_number"]').forEach((input) => {
                         input.min = '1';
                         input.max = String(maxDay);
-                        const day = normalizeDayNumber(input.value);
-                        if (day !== null && day > maxDay) {
-                            input.value = String(maxDay);
-                        }
                     });
                 };
 
@@ -1680,8 +1676,16 @@
                 const syncDurationNightsFromDays = () => {
                     if (!durationDaysInput || !durationNightsInput) return;
                     const days = Number.parseInt(String(durationDaysInput.value || '1'), 10);
-                    const safeDays = Number.isFinite(days) && days > 0 ? days : 1;
+                    const requestedDays = Number.isFinite(days) && days > 0 ? days : 1;
+                    const highestAssignedDay = getAllRows().reduce((highest, row) => {
+                        const day = normalizeDayNumber(row.querySelector('[data-field="day_number"]')?.value) || 0;
+                        return Math.max(highest, day);
+                    }, 0);
+                    const safeDays = Math.max(requestedDays, highestAssignedDay);
                     durationDaysInput.value = String(safeDays);
+                    if (safeDays > requestedDays) {
+                        setStatus(i18n.durationGuardMessage);
+                    }
                     durationNightsInput.value = String(Math.max(0, safeDays - 1));
                     syncServiceItemDayOptions();
                     regroupItemsByDay();
@@ -1747,8 +1751,7 @@
                             option.dataset.inquiryNumber = entry.inquiryNumber;
                             option.dataset.customerId = entry.customerId;
                             option.dataset.durationDays = entry.durationDays;
-                            option.dataset.durationNights = entry.durationNights;
-                        }
+                            }
                         itinerarySelect.appendChild(option);
                     });
 
