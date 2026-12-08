@@ -2156,10 +2156,6 @@
                 syncServiceItemsMode();
                 durationDaysInput?.addEventListener('input', syncDurationNightsFromDays);
                 durationDaysInput?.addEventListener('change', syncDurationNightsFromDays);
-                serviceDateInput?.addEventListener('input', () => {
-                    regroupItemsByDay();
-                    toggleItemsVisibility();
-                });
                 serviceDateInput?.addEventListener('change', () => {
                     regroupItemsByDay();
                     toggleItemsVisibility();
