@@ -53,6 +53,15 @@ class BookingItemIssueController extends Controller
         ]);
 
         $next = $data['status'];
+        $allowedTransitions = [
+            BookingItemIssue::STATUS_REPORTED => [BookingItemIssue::STATUS_REVIEWING],
+            BookingItemIssue::STATUS_REVIEWING => [BookingItemIssue::STATUS_REVIEWING, BookingItemIssue::STATUS_IN_PROGRESS],
+            BookingItemIssue::STATUS_IN_PROGRESS => [BookingItemIssue::STATUS_IN_PROGRESS, BookingItemIssue::STATUS_RESOLVED],
+            BookingItemIssue::STATUS_RESOLVED => [BookingItemIssue::STATUS_RESOLVED, BookingItemIssue::STATUS_CLOSED],
+        ];
+        if (! in_array($next, $allowedTransitions[$issue->status] ?? [], true)) {
+            return back()->withErrors(['status' => ui_phrase('Please follow the issue steps in order: review, handle, resolve, then close.')]);
+        }
         if ($next === BookingItemIssue::STATUS_IN_PROGRESS && empty($data['assigned_to'])) {
             return back()->withErrors(['assigned_to' => ui_phrase('Select a person responsible before starting the work.')]);
         }
