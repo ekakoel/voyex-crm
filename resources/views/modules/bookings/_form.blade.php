@@ -330,6 +330,7 @@
                 const paxChildHiddenInput = document.getElementById('booking-pax-child-hidden');
                 const travelDateDisplayInput = document.getElementById('booking-travel-date-display');
                 const readonlyGeneratedFlow = @json($readonlyGeneratedFlow);
+                const isEditingBooking = @json($editing);
                 const selectedQuotationIdOnLoad = @json((string) ($selectedQuotationId ?? ''));
                 const hasExistingItems = @json(!empty($existingItems));
                 if (!tbody || !select) return;
@@ -469,9 +470,13 @@
                     generateFromQuotation();
                 });
                 bindRowEvents();
-                applyTravelDateFromQuotation();
-                applyOrderNumberFromQuotation();
-                applyBookingMetaFromQuotation();
+                // On edit, keep the booking snapshot values rendered by Blade.
+                // Quotation defaults are applied only when creating a booking or changing its quotation.
+                if (!isEditingBooking) {
+                    applyTravelDateFromQuotation();
+                    applyOrderNumberFromQuotation();
+                    applyBookingMetaFromQuotation();
+                }
                 if (selectedQuotationIdOnLoad !== '' && (!hasExistingItems || readonlyGeneratedFlow)) {
                     generateFromQuotation();
                 }
