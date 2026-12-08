@@ -168,13 +168,13 @@
                             $hotelGroupUnbookedItems = $hotelGroupItems->filter(function ($groupItem) use ($bookedItemsByQuotationItemId) {
                                 $groupBookingItem = $bookedItemsByQuotationItemId->get($groupItem->id);
                                 return ! $groupBookingItem
-                                    || (string) $groupBookingItem->status === \\App\\Models\\BookingItem::STATUS_CANCELLED
+                                    || (string) $groupBookingItem->status === \App\Models\BookingItem::STATUS_CANCELLED
                                     || (
                                         ! $groupBookingItem->latestBookingLog
                                         && ! in_array((string) $groupBookingItem->status, [
-                                            \\App\\Models\\BookingItem::STATUS_BOOKED,
-                                            \\App\\Models\\BookingItem::STATUS_USED,
-                                            \\App\\Models\\BookingItem::STATUS_NOT_USED,
+                                            \App\Models\BookingItem::STATUS_BOOKED,
+                                            \App\Models\BookingItem::STATUS_USED,
+                                            \App\Models\BookingItem::STATUS_NOT_USED,
                                         ], true)
                                     );
                             })->values();
