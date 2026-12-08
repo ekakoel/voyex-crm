@@ -82,21 +82,6 @@ class InquiryPolicy
         return $user->hasAnyRole(['Manager', 'Director']);
     }
 
-    public function transitionStatus(User $user, Inquiry $inquiry): bool
-    {
-        if ($this->hasFullAccess($user)) {
-            return true;
-        }
-        if (! $user->can('module.inquiries.update')) {
-            return false;
-        }
-        if ($inquiry->isFinal()) {
-            return false;
-        }
-
-        return $this->isInquiryHandler($user, $inquiry);
-    }
-
     public function restore(User $user, Inquiry $inquiry): bool
     {
         if ($this->hasFullAccess($user)) {
