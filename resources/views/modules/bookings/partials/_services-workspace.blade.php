@@ -487,10 +487,13 @@
                                     <ul class="mt-2 space-y-1 text-xs text-gray-600 dark:text-gray-300">
                                         @foreach ($hotelGroupUnbookedItems as $stayItem)
                                             @php
-                                                $stayDay = max(1, (int) ($stayItem->day_number ?? 1));
-                                                $stayDate = $stayItem->service_date
-                                                    ? $stayItem->service_date->format('Y-m-d')
-                                                    : optional($booking->travel_date?->copy()->addDays($stayDay - 1))->format('Y-m-d');
+                                                $stayDayNumber = (int) ($stayItem->day_number ?? 0);
+                                                $stayDay = max(1, $stayDayNumber);
+                                                $stayDate = \App\Support\BookingServiceDateResolver::resolve(
+                                                    $booking->travel_date,
+                                                    $stayDayNumber,
+                                                    $stayItem->service_date
+                                                )?->format('Y-m-d');
                                                 $stayRoom = trim((string) ($stayItem->serviceable?->rooms ?? $stayItem->description ?? ''));
                                             @endphp
                                             <li class="flex flex-wrap justify-between gap-2">
