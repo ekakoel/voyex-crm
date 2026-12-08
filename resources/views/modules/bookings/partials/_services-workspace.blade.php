@@ -379,7 +379,7 @@
                                         <i class="fa-solid fa-ban"></i>
                                     </button>
                                 @elseif ($isBooked && $item)
-                                    @if ($item->voucher && (string) $item->voucher->status === \\App\\Models\\BookingItemVoucher::STATUS_CANCELLED && ! $isCancelled)
+                                    @if ($item->voucher && (string) $item->voucher->status === \App\Models\BookingItemVoucher::STATUS_CANCELLED && ! $isCancelled)
                                         <span class="text-xs text-amber-700 dark:text-amber-300">{{ ui_phrase('Previous voucher cancelled. Replacement required.') }}</span>
                                     @endif
                                     @if ($isCancelled)
@@ -404,7 +404,7 @@
                                         @else
                                             <form action="{{ route('booking-items.voucher.generate', $item) }}" method="POST" class="inline">
                                                 @csrf
-                                                <button type="submit" class="btn-outline-sm" title="{{ ui_phrase($item->voucher && (string) $item->voucher->status === \\App\\Models\\BookingItemVoucher::STATUS_CANCELLED ? 'Generate Replacement Voucher' : 'Generate Voucher') }}" aria-label="{{ ui_phrase($item->voucher && (string) $item->voucher->status === \\App\\Models\\BookingItemVoucher::STATUS_CANCELLED ? 'Generate Replacement Voucher' : 'Generate Voucher') }}">
+                                                <button type="submit" class="btn-outline-sm" title="{{ ui_phrase($item->voucher && (string) $item->voucher->status === \App\Models\BookingItemVoucher::STATUS_CANCELLED ? 'Generate Replacement Voucher' : 'Generate Voucher') }}" aria-label="{{ ui_phrase($item->voucher && (string) $item->voucher->status === \App\Models\BookingItemVoucher::STATUS_CANCELLED ? 'Generate Replacement Voucher' : 'Generate Voucher') }}">
                                                     <i class="fa-solid fa-ticket"></i>
                                                 </button>
                                             </form>
