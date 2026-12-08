@@ -26,6 +26,7 @@ use App\Services\InvoiceService;
 use App\Services\Quotation\QuotationWorkflowService;
 use App\Support\CompanySettingsCache;
 use App\Support\Concerns\ResolvesInquiryHandler;
+use App\Support\BookingServiceDateResolver;
 use App\Support\Workflow\QuotationStatusNormalizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -927,6 +928,11 @@ class BookingController extends Controller
                 'serviceable_type' => $quotationItem->serviceable_type,
                 'serviceable_id' => $quotationItem->serviceable_id,
                 'day_number' => $quotationItem->day_number,
+                'service_date' => BookingServiceDateResolver::resolve(
+                    $booking->travel_date,
+                    $quotationItem->day_number,
+                    $quotationItem->service_date
+                )?->toDateString(),
                 'serviceable_meta' => is_array($quotationItem->serviceable_meta ?? null) ? $quotationItem->serviceable_meta : null,
                 'cancellation_policy_snapshot' => $this->buildCancellationPolicySnapshot($quotationItem),
             ]);
@@ -1106,6 +1112,11 @@ class BookingController extends Controller
                         'serviceable_type' => $hotelQuotationItem->serviceable_type,
                         'serviceable_id' => $hotelQuotationItem->serviceable_id,
                         'day_number' => $hotelQuotationItem->day_number,
+                        'service_date' => BookingServiceDateResolver::resolve(
+                            $booking->travel_date,
+                            $hotelQuotationItem->day_number,
+                            $hotelQuotationItem->service_date
+                        )?->toDateString(),
                         'serviceable_meta' => is_array($hotelQuotationItem->serviceable_meta ?? null) ? $hotelQuotationItem->serviceable_meta : null,
                         'cancellation_policy_snapshot' => $this->buildCancellationPolicySnapshot($hotelQuotationItem),
                     ]);
@@ -1116,9 +1127,11 @@ class BookingController extends Controller
                 }
 
                 $dayNumber = max(1, (int) ($hotelQuotationItem->day_number ?? 1));
-                $serviceDate = $hotelQuotationItem->service_date
-                    ? $hotelQuotationItem->service_date->format('Y-m-d')
-                    : optional($booking->travel_date?->copy()->addDays($dayNumber - 1))->format('Y-m-d');
+                $serviceDate = BookingServiceDateResolver::resolve(
+                    $booking->travel_date,
+                    $hotelQuotationItem->day_number,
+                    $hotelQuotationItem->service_date
+                )?->toDateString();
 
                 $bookingItem->bookingLogs()->create([
                     'booked_at' => now(),
@@ -1899,7 +1912,11 @@ class BookingController extends Controller
                     'serviceable_id' => $quotationItem->serviceable_id,
                     'vendor_id' => $vendorId > 0 ? $vendorId : null,
                     'description' => trim((string) ($quotationItem->description ?? '')),
-                    'service_date' => optional($quotationItem->service_date)->format('Y-m-d') ?? optional($booking->travel_date)->format('Y-m-d'),
+                    'service_date' => BookingServiceDateResolver::resolve(
+                        $booking->travel_date,
+                        $quotationItem->day_number,
+                        $quotationItem->service_date
+                    )?->toDateString(),
                     'qty' => $qty,
                     'sell_price' => $sellPrice,
                     'unit_price' => $unitPrice,
