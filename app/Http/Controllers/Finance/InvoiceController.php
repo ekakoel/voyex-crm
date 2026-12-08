@@ -95,7 +95,7 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice)
     {
-        $invoice->load(['booking.quotation.inquiry.customer', 'generatedBy', 'payments.creator', 'payments.confirmer', 'payments.rejector']);
+        $invoice->load(['booking.items', 'booking.quotation.inquiry.customer', 'generatedBy', 'payments.creator', 'payments.confirmer', 'payments.rejector']);
 
         return view('modules.invoices.show', compact('invoice'));
     }
