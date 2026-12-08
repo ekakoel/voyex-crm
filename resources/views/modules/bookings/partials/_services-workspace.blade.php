@@ -186,13 +186,11 @@
                         } else {
                             $serviceDayLabel = '-';
                         }
-                        $serviceDate = optional($quotationItem->service_date)->format('Y-m-d');
-                        if ($serviceDate === null && $booking->travel_date && $quotationDayNumber !== null && $quotationDayNumber > 0) {
-                            $serviceDate = $booking->travel_date->copy()->addDays($quotationDayNumber - 1)->format('Y-m-d');
-                        }
-                        if ($serviceDate === null) {
-                            $serviceDate = optional($latestBookingLog?->service_date)->format('Y-m-d') ?? '-';
-                        }
+                        $serviceDate = \App\Support\BookingServiceDateResolver::resolve(
+                            $booking->travel_date,
+                            $quotationDayNumber,
+                            $quotationItem->service_date ?? $latestBookingLog?->service_date
+                        )?->format('Y-m-d') ?? '-';
                         $qty = $isBooked ? ((int) ($item->qty ?? 0)) : ((int) ($quotationItem->qty ?? 0));
                         $tourName = trim((string) ($item?->voucher?->tour_name ?? ''));
                         if ($tourName === '') {
