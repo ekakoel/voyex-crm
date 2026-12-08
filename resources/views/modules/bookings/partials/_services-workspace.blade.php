@@ -1,5 +1,6 @@
 <div class="module-card p-6">
     <h3 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services') }}</h3>
+    <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Hotel services at the same property can be booked together. One Hotel Confirmation Number is required for all included nights.') }}</p>
     @php
         $bookedItemsByQuotationItemId = $booking->items->filter(fn ($item) => !empty($item->quotation_item_id))->keyBy('quotation_item_id');
         $quotationItems = ($booking->quotation?->items ?? collect())
@@ -159,12 +160,15 @@
                             )->sortBy(fn ($groupItem) => sprintf('%08d-%08d', (int) ($groupItem->day_number ?? 0), (int) $groupItem->id))->values();
                             $hotelGroupUnbookedItems = $hotelGroupItems->filter(function ($groupItem) use ($bookedItemsByQuotationItemId) {
                                 $groupBookingItem = $bookedItemsByQuotationItemId->get($groupItem->id);
-                                return ! $groupBookingItem || ! in_array((string) $groupBookingItem->status, [
-                                    \App\Models\BookingItem::STATUS_BOOKED,
-                                    \App\Models\BookingItem::STATUS_USED,
-                                    \App\Models\BookingItem::STATUS_NOT_USED,
-                                    \App\Models\BookingItem::STATUS_CANCELLED,
-                                ], true);
+                                return ! $groupBookingItem || (
+                                    ! $groupBookingItem->latestBookingLog
+                                    && ! in_array((string) $groupBookingItem->status, [
+                                        \\App\\Models\\BookingItem::STATUS_BOOKED,
+                                        \\App\\Models\\BookingItem::STATUS_USED,
+                                        \\App\\Models\\BookingItem::STATUS_NOT_USED,
+                                        \\App\\Models\\BookingItem::STATUS_CANCELLED,
+                                    ], true)
+                                );
                             })->values();
                             $hotelGroupActionItemId = $hotelGroupUnbookedItems->first()?->id;
                         }
