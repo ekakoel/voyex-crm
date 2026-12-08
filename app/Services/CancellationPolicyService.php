@@ -6,6 +6,7 @@ use App\Models\BookingItem;
 use App\Models\Hotel;
 use App\Models\HotelRoom;
 use App\Models\ServiceCancellationPolicy;
+use App\Support\BookingServiceDateResolver;
 use Carbon\Carbon;
 
 class CancellationPolicyService
@@ -29,9 +30,11 @@ class CancellationPolicyService
             ];
         }
 
-        $serviceDate = $item->service_date
-            ? Carbon::parse((string) $item->service_date)
-            : ($item->booking?->travel_date ? Carbon::parse((string) $item->booking->travel_date) : null);
+        $serviceDate = BookingServiceDateResolver::resolve(
+            $item->booking?->travel_date,
+            $item->day_number,
+            $item->service_date
+        );
         if (! $serviceDate) {
             return [
                 'matched' => false,
