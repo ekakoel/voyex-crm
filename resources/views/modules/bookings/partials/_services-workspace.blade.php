@@ -11,16 +11,16 @@
         $cancelFeeCurrencyBadge = $activeCurrencySymbol !== '' ? $activeCurrencySymbol : $activeCurrencyCode;
         $totalServiceItems = $quotationItems->count();
         $bookedStatuses = [
-            \\App\\Models\\BookingItem::STATUS_BOOKED,
-            \\App\\Models\\BookingItem::STATUS_USED,
-            \\App\\Models\\BookingItem::STATUS_NOT_USED,
+            \App\Models\BookingItem::STATUS_BOOKED,
+            \App\Models\BookingItem::STATUS_USED,
+            \App\Models\BookingItem::STATUS_NOT_USED,
         ];
         $bookedServiceItems = $quotationItems->filter(function ($quotationItem) use ($bookedItemsByQuotationItemId, $bookedStatuses) {
             $bookingItem = $bookedItemsByQuotationItemId->get($quotationItem->id);
             return $bookingItem && in_array((string) $bookingItem->status, $bookedStatuses, true);
         })->count();
         $cancelledServiceItems = $quotationItems->filter(function ($quotationItem) use ($bookedItemsByQuotationItemId) {
-            return (string) ($bookedItemsByQuotationItemId->get($quotationItem->id)?->status ?? '') === \\App\\Models\\BookingItem::STATUS_CANCELLED;
+            return (string) ($bookedItemsByQuotationItemId->get($quotationItem->id)?->status ?? '') === \App\Models\BookingItem::STATUS_CANCELLED;
         })->count();
         $unbookedServiceItems = max(0, $totalServiceItems - $bookedServiceItems - $cancelledServiceItems);
         $defaultPaxAdult = (int) ($booking->quotation?->pax_adult ?? 0);
@@ -140,11 +140,11 @@
                             $defaultContactChannel = 'Other';
                             $defaultContactValue = $providerContactWebsite;
                         }
-                        $isCancelled = (string) ($item?->status ?? '') === \\App\\Models\\BookingItem::STATUS_CANCELLED;
+                        $isCancelled = (string) ($item?->status ?? '') === \App\Models\BookingItem::STATUS_CANCELLED;
                         $isBooked = $item && in_array((string) $item->status, [
-                            \\App\\Models\\BookingItem::STATUS_BOOKED,
-                            \\App\\Models\\BookingItem::STATUS_USED,
-                            \\App\\Models\\BookingItem::STATUS_NOT_USED,
+                            \App\Models\BookingItem::STATUS_BOOKED,
+                            \App\Models\BookingItem::STATUS_USED,
+                            \App\Models\BookingItem::STATUS_NOT_USED,
                         ], true);
                         $quotationDayNumberRaw = $quotationItem->day_number;
                         $quotationDayNumber = is_numeric($quotationDayNumberRaw) ? (int) $quotationDayNumberRaw : null;
