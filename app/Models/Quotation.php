@@ -109,6 +109,7 @@ class Quotation extends Model
         'validation_status',
         'validity_date',
         'service_date',
+        'duration_days',
         'pax_adult',
         'pax_child',
         'sub_total',
@@ -138,6 +139,7 @@ class Quotation extends Model
     protected $casts = [
         'validity_date' => 'date',
         'service_date' => 'date',
+        'duration_days' => 'integer',
         'pax_adult' => 'integer',
         'pax_child' => 'integer',
         'sub_total' => 'decimal:2',
