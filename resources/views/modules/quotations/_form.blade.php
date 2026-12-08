@@ -273,7 +273,6 @@
                             data-inquiry-number="{{ $itinerary->reference_inquiry_number ?? '' }}"
                             data-customer-id="{{ $itinerary->reference_customer_id ?? '' }}"
                             data-duration-days="{{ (int) ($itinerary->duration_days ?? 1) }}"
-                            data-duration-nights="{{ (int) ($itinerary->duration_nights ?? max(0, ((int) ($itinerary->duration_days ?? 1)) - 1)) }}"
                             @selected((string) old('itinerary_id', $quotation->itinerary_id ?? $prefillItineraryId ?? '') === (string) $itinerary->id)
                         >
                             {{ $itinerary->title }}
@@ -458,9 +457,6 @@
                 class="mt-1 app-input bg-gray-50 dark:bg-gray-900/40"
                 readonly
             >
-            @error('duration_nights')
-                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-            @enderror
         </div>
         <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Validity Date') }} <span class="text-rose-600">*</span></label>
