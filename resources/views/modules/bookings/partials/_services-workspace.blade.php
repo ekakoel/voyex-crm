@@ -41,7 +41,9 @@
                     <th class="px-3 py-2 text-left">#</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Service Day') }}</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
-                    <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
+                    <th class="px-3 py-2 text-left">{{ ui_phrase('Booking Status') }}</th>
+                    <th class="px-3 py-2 text-left">{{ ui_phrase('Vendor Confirmation') }}</th>
+                    <th class="px-3 py-2 text-left">{{ ui_phrase('Operations') }}</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Qty') }}</th>
                     <th class="px-3 py-2 text-right">{{ ui_phrase('Actions') }}</th>
                 </tr>
@@ -51,6 +53,10 @@
                     @php
                         $item = $bookedItemsByQuotationItemId->get($quotationItem->id);
                         $latestBookingLog = $item?->latestBookingLog;
+                        $dispatchVendorStatus = (string) ($item?->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING);
+                        $dispatchStatus = (string) ($item?->dispatch_status ?? 'pending');
+                        $dispatchModalName = $item ? 'booking-dispatch-item-' . $item->id : '';
+                        $confirmationNumber = trim((string) ($item?->hotel_confirmation_number ?? $latestBookingLog?->confirmation_number ?? ''));
                         $serviceable = $quotationItem->serviceable;
                         $serviceCancellationPolicyText = '';
                         $hotelCancellationPolicyText = '';
@@ -273,7 +279,12 @@
                                 <div class="text-xs text-gray-500 dark:text-gray-400">{{ $serviceDate }}</div>
                             </div>
                         </td>
-                        <td class="px-3 py-2">{{ $displayDescription }}</td>
+                        <td class="px-3 py-2">
+                            <div class="font-medium">{{ $displayDescription }}</div>
+                            @if (filled($quotationItem->description) && trim((string) $quotationItem->description) !== trim((string) $displayDescription))
+                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $quotationItem->description }}</p>
+                            @endif
+                        </td>
                         <td class="px-3 py-2">
                             @if ($isCancelled)
                                 <span class="inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">{{ ui_phrase('Cancelled') }}</span>
@@ -284,6 +295,31 @@
                                 @if ($isHotelService && $hotelGroupItems->count() > 1)
                                     <p class="mt-1 text-[10px] text-sky-700 dark:text-sky-300">{{ ui_phrase('Part of one grouped hotel booking') }}</p>
                                 @endif
+                            @endif
+                        </td>
+                        <td class="px-3 py-2 align-top">
+                            @if ($item)
+                                <x-ui.status-badge :status="$dispatchVendorStatus" size="xs" />
+                                @if ($confirmationNumber !== '')
+                                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Confirmation') }}: {{ $confirmationNumber }}</p>
+                                @endif
+                            @else
+                                <span class="text-xs text-gray-400">-</span>
+                            @endif
+                        </td>
+                        <td class="px-3 py-2 align-top">
+                            @if ($item)
+                                <x-ui.status-badge :status="$dispatchStatus" size="xs" />
+                                @if ($item->issues->isNotEmpty())
+                                    <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $item->issues->count() }} {{ ui_phrase('Issue(s)') }}</p>
+                                @endif
+                                @can('bookings.operation.dispatch')
+                                    <button type="button" class="btn-outline-sm mt-2 whitespace-nowrap" x-on:click.prevent="$dispatch('open-modal', '{{ $dispatchModalName }}')">
+                                        {{ ui_phrase('Manage Operations') }}
+                                    </button>
+                                @endcan
+                            @else
+                                <span class="text-xs text-gray-400">-</span>
                             @endif
                         </td>
                         <td class="px-3 py-2">{{ $qty }}</td>
@@ -641,7 +677,7 @@
                     @endif
                 @empty
                     <tr>
-                        <td colspan="6" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                        <td colspan="8" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                     </tr>
                 @endforelse
             </tbody>
