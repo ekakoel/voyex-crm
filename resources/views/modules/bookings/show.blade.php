@@ -111,8 +111,7 @@
             <x-ui.lock-alert :title="ui_phrase('Locked Booking')" :message="ui_phrase('This booking is locked for operational edits in current stage.')" type="warning" />
         @endif
 
-        <div class="module-grid-8-4">
-            <div class="module-grid-main">
+        <div class="space-y-6">
                 @can('bookings.operation.view')
                 <div class="module-card p-6 space-y-3">
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Detail Quotation') }}</h3>
@@ -353,35 +352,8 @@
                 </div>
                 @endcan
 
-                @can('bookings.operation.view')
-                <div class="module-card p-5 mb-5">
-                    <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Service Dispatch Overview') }}</h3>
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Vendor confirmation, dispatch progress, and issue follow-up are managed from Booking Management.') }}</p>
-                    <div class="mt-3 overflow-x-auto">
-                        <table class="app-table w-full text-sm">
-                            <thead><tr><th class="px-3 py-2 text-left">{{ ui_phrase('Service Item') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Vendor Confirmation') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Dispatch Status') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Issues') }}</th></tr></thead>
-                            <tbody>
-                                @forelse ($booking->items as $dispatchItem)
-                                    <tr>
-                                        <td class="px-3 py-2">{{ $dispatchItem->description }}</td>
-                                        <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($dispatchItem->vendor_confirmation_status ?? 'pending')" size="xs" /></td>
-                                        <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($dispatchItem->dispatch_status ?? 'pending')" size="xs" /></td>
-                                        <td class="px-3 py-2">{{ $dispatchItem->issues->count() }}</td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="4" class="px-3 py-3 text-center text-sm text-gray-500">{{ ui_phrase('No service items available.') }}</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                    @can('update', $booking)
-                        <div class="mt-3"><a href="{{ route('bookings.edit', $booking) }}#dispatch-management" class="btn-secondary">{{ ui_phrase('Manage Dispatch & Issues') }}</a></div>
-                    @endcan
-                </div>
-                @endcan
-
                 <div class="module-card p-6">
-                    <h3 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services') }}</h3>
+                    <h3 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
                     @php
                         $bookedItemsByQuotationItemId = $booking->items->filter(fn ($item) => !empty($item->quotation_item_id))->keyBy('quotation_item_id');
                         $quotationItems = ($booking->quotation?->items ?? collect())
@@ -397,6 +369,8 @@
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Vendor Confirmation') }}</th>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Dispatch Status') }}</th>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Issues') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Qty') }}</th>
                                     <th class="px-3 py-2 text-right actions-compact">{{ ui_phrase('Actions') }}</th>
                                 </tr>
@@ -409,6 +383,8 @@
                                         $displayBookingLog = $latestBookingLog;
                                         $isBooked = $latestBookingLog !== null;
                                         $vendorStatus = (string) ($item?->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING);
+                                        $dispatchStatus = (string) ($item?->dispatch_status ?? 'pending');
+                                        $issueCount = (int) ($item?->issues?->count() ?? 0);
                                         $qty = $isBooked ? (int) ($item->qty ?? 0) : (int) ($quotationItem->qty ?? 0);
                                         $serviceDate = '-';
                                         $travelDate = $booking->travel_date;
@@ -676,6 +652,14 @@
                                             @endif
                                         </td>
                                         <td class="px-3 py-2"><x-ui.status-badge :status="$vendorStatus" size="xs" /></td>
+                                        <td class="px-3 py-2"><x-ui.status-badge :status="$dispatchStatus" size="xs" /></td>
+                                        <td class="px-3 py-2">
+                                            @if ($issueCount > 0)
+                                                <span class="text-rose-600 dark:text-rose-400">{{ $issueCount }}</span>
+                                            @else
+                                                <span class="text-gray-400">0</span>
+                                            @endif
+                                        </td>
                                         <td class="px-3 py-2">{{ $qty }}</td>
                                         <td class="px-3 py-2 text-right">
                                             <div class="flex items-center justify-end gap-2">
@@ -729,17 +713,14 @@
 
                                 @empty
                                     <tr class="odd:bg-gray-50 even:bg-white hover:bg-amber-50 dark:odd:bg-gray-800/40 dark:even:bg-gray-900/40 dark:hover:bg-amber-900/20 transition-colors">
-                                        <td colspan="7" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                                        <td colspan="9" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
                 </div>
-            </div>
-            <aside class="module-grid-side">
-                @include('partials._audit-info', ['record' => $booking])
-            </aside>
+            @include('partials._audit-info', ['record' => $booking])
         </div>
     </div>
 
