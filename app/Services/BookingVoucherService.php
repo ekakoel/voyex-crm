@@ -35,7 +35,27 @@ class BookingVoucherService
         $this->assertVendorConfirmed($bookingItem);
 
         $voucher = $bookingItem->voucher;
-        if (! $voucher) {
+        $isReplacement = $voucher && (string) $voucher->status === BookingItemVoucher::STATUS_CANCELLED;
+
+        if ($voucher && (string) $voucher->status === BookingItemVoucher::STATUS_USED) {
+            throw ValidationException::withMessages([
+                'booking_item_id' => ui_phrase('A used voucher cannot be replaced.'),
+            ]);
+        }
+
+        if ($isReplacement) {
+            $this->archiveVoucherRevision($voucher);
+            $nextRevision = max(1, (int) ($voucher->revision_number ?? 1)) + 1;
+            [$voucherNumber, $revisionNumber] = $this->buildReissuedVoucherNumber(
+                (string) ($voucher->voucher_number ?? ''),
+                $nextRevision
+            );
+            $voucher->voucher_number = $voucherNumber;
+            $voucher->revision_number = $revisionNumber;
+            $voucher->status = BookingItemVoucher::STATUS_DRAFT;
+            $voucher->issued_at = null;
+            $voucher->used_at = null;
+        } elseif (! $voucher) {
             $voucher = new BookingItemVoucher;
             $voucher->booking_item_id = $bookingItem->id;
             $voucher->voucher_number = $this->generateVoucherNumber();
@@ -43,11 +63,7 @@ class BookingVoucherService
             $voucher->created_by = auth()->id();
         }
 
-        if (in_array((string) $voucher->status, [BookingItemVoucher::STATUS_USED, BookingItemVoucher::STATUS_CANCELLED], true) && ! $force) {
-            return $voucher;
-        }
-
-        if ($voucher->exists && $this->isSourceUpdated($bookingItem) && ! $force) {
+        if ($voucher->exists && ! $isReplacement && $this->isSourceUpdated($bookingItem) && ! $force) {
             throw ValidationException::withMessages([
                 'booking_item_id' => ui_phrase('Voucher source has changed. Please reissue voucher to apply latest data.'),
             ]);
@@ -68,6 +84,43 @@ class BookingVoucherService
         $voucher->save();
 
         return $voucher;
+    }
+
+    private function archiveVoucherRevision(BookingItemVoucher $voucher): void
+    {
+        $snapshot = $voucher->only([
+            'id',
+            'booking_item_id',
+            'voucher_number',
+            'revision_number',
+            'status',
+            'tour_name',
+            'service_date',
+            'service_time',
+            'vendor_contact_name',
+            'vendor_contact_phone',
+            'vendor_contact_email',
+            'pickup_location',
+            'confirmation_code',
+            'source_hash',
+            'issued_at',
+            'used_at',
+            'created_by',
+            'updated_by',
+        ]);
+
+        DB::table('booking_item_voucher_histories')->insert([
+            'booking_item_id' => (int) $voucher->booking_item_id,
+            'booking_item_voucher_id' => (int) $voucher->id,
+            'voucher_number' => (string) $voucher->voucher_number,
+            'revision_number' => (int) ($voucher->revision_number ?? 1),
+            'status' => (string) $voucher->status,
+            'voucher_snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR),
+            'archived_by' => auth()->id(),
+            'archived_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     public function computeSourceHash(BookingItem $bookingItem, bool $includeOperationalStatus = false): string
