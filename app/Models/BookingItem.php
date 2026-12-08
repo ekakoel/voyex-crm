@@ -139,4 +139,9 @@ class BookingItem extends Model
     {
         return $this->hasMany(BookingAdjustment::class);
     }
+
+    public function issues()
+    {
+        return $this->hasMany(BookingItemIssue::class)->latest();
+    }
 }
