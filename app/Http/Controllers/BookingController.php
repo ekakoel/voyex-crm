@@ -1028,17 +1028,13 @@ class BookingController extends Controller
             'contact_channel' => ['required', 'string', 'max:50'],
             'contact_value' => ['required', 'string', 'max:255'],
             'contacted_person_name' => ['required', 'string', 'max:255'],
-            'hotel_confirmation_number' => ['required', 'string', 'max:255'],
+            'hotel_confirmation_number' => ['nullable', 'string', 'max:255'],
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['required', 'integer', 'min:0'],
         ]);
 
-        $hotelConfirmationNumber = trim((string) $validated['hotel_confirmation_number']);
-        if ($hotelConfirmationNumber === '') {
-            throw ValidationException::withMessages([
-                'hotel_confirmation_number' => ui_phrase('Hotel Confirmation Number is required.'),
-            ]);
-        }
+        $hotelConfirmationNumber = trim((string) ($validated['hotel_confirmation_number'] ?? ''));
+        $hotelConfirmationNumber = $hotelConfirmationNumber !== '' ? $hotelConfirmationNumber : null;
 
         $hotelItems = $booking->quotation->items()
             ->where('serviceable_type', (new HotelRoom)->getMorphClass())
@@ -1159,9 +1155,9 @@ class BookingController extends Controller
 
                 $bookingItem->update([
                     'status' => BookingItem::STATUS_BOOKED,
-                    'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CONFIRMED,
-                    'vendor_confirmed_at' => now(),
-                    'vendor_confirmed_by' => auth()->id(),
+                    'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_PENDING,
+                    'vendor_confirmed_at' => null,
+                    'vendor_confirmed_by' => null,
                     'vendor_unavailable_reason' => null,
                     'hotel_confirmation_number' => $hotelConfirmationNumber,
                     'dispatch_status' => BookingItem::DISPATCH_PENDING,
