@@ -78,10 +78,6 @@
             @can('bookings.operation.spk.print')
                 <a href="{{ route('bookings.spk.print', $booking) }}" target="_blank" rel="noopener" class="btn-secondary">{{ ui_phrase('Print SPK') }}</a>
             @endcan
-            @can('booking_settlements.view')
-                <a href="{{ route('bookings.settlement.show', $booking) }}" class="btn-secondary">{{ ui_phrase('Settlement Review') }}</a>
-            @endcan
-            <a href="{{ route('bookings.reconciliation.show', $booking) }}" class="btn-secondary">{{ ui_phrase('Reconciliation') }}</a>
             @can('update', $booking)
                 @if (! $booking->isFinal())
                     <a href="{{ route('bookings.edit', $booking) }}"  class="btn-primary">
