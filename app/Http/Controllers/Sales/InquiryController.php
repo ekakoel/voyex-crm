@@ -612,57 +612,6 @@ class InquiryController extends Controller
             ->with('success', ui_phrase('Inquiry deactivated successfully.'));
     }
 
-    public function updateStatus(Request $request, Inquiry $inquiry)
-    {
-        /** @var \App\Models\User|null $user */
-        $user = auth()->user();
-        if (! $user?->can('transitionStatus', $inquiry)) {
-            return redirect()
-                ->route('inquiries.show', $inquiry)
-                ->with('error', ui_phrase('You do not have permission to change the status of this inquiry.'));
-        }
-        if ($inquiry->isFinal()) {
-            return redirect()
-                ->route('inquiries.show', $inquiry)
-                ->with('error', ui_phrase('Inquiry is final and status cannot be changed.'));
-        }
-        if ($inquiry->hasLinkedQuotation()) {
-            return redirect()
-                ->route('inquiries.show', $inquiry)
-                ->with('error', ui_phrase('Inquiry is locked by quotation and status cannot be changed.'));
-        }
-
-        $validated = $request->validate([
-            'status' => ['required', Rule::in(Inquiry::STATUS_OPTIONS)],
-        ]);
-
-        $newStatus = (string) $validated['status'];
-        $currentStatus = (string) ($inquiry->status ?? '');
-
-        if ($currentStatus === $newStatus) {
-            return redirect()
-                ->route('inquiries.show', $inquiry)
-                ->with('info', ui_phrase('Status is already set to this value.'));
-        }
-
-        if (! \App\Support\Workflow\InquiryWorkflow::canTransition($currentStatus, $newStatus)) {
-            return redirect()
-                ->route('inquiries.show', $inquiry)
-                ->with('error', ui_phrase('Invalid status transition.'));
-        }
-
-        $beforeAudit = $this->buildInquiryAuditSnapshot($inquiry);
-        Inquiry::withoutActivityLogging(function () use ($inquiry, $newStatus): void {
-            $inquiry->update(['status' => $newStatus]);
-        });
-        $inquiry->refresh();
-        $this->activityAuditLogger->logUpdated($inquiry, $beforeAudit, $this->buildInquiryAuditSnapshot($inquiry), 'Inquiry');
-
-        return redirect()
-            ->route('inquiries.show', $inquiry)
-            ->with('success', ui_phrase('Inquiry status updated successfully.'));
-    }
-
     private function canManageInquiry(Inquiry $inquiry, string $ability = 'update'): bool
     {
         /** @var \App\Models\User|null $user */
