@@ -95,34 +95,6 @@ class InquiryWorkflow
         return null;
     }
 
-    public static function canTransition(string $from, string $to): bool
-    {
-        if (! in_array($from, self::statuses(), true) || ! in_array($to, self::statuses(), true)) {
-            return false;
-        }
-
-        if ($from === $to) {
-            return false;
-        }
-
-        $map = [
-            'new_request' => ['need_customer_data', 'registered', 'cancelled'],
-            'need_customer_data' => ['registered', 'cancelled'],
-            'registered' => ['assigned', 'contacted', 'cancelled'],
-            'assigned' => ['contacted', 'cancelled'],
-            'contacted' => ['waiting_customer', 'qualified', 'unqualified', 'lost', 'cancelled'],
-            'waiting_customer' => ['contacted', 'qualified', 'lost', 'expired', 'cancelled'],
-            'qualified' => ['itinerary_in_progress', 'quotation_in_progress', 'cancelled'],
-            'itinerary_in_progress' => ['quotation_in_progress', 'cancelled'],
-            'quotation_in_progress' => ['quotation_sent', 'under_negotiation', 'cancelled'],
-            'quotation_sent' => ['under_negotiation', 'accepted', 'lost', 'expired', 'cancelled'],
-            'under_negotiation' => ['quotation_sent', 'accepted', 'lost', 'expired', 'cancelled'],
-            'accepted' => ['converted_to_booking', 'cancelled'],
-        ];
-
-        return in_array($to, $map[$from] ?? [], true);
-    }
-
     public static function label(string $status): string
     {
         return self::humanize($status);
