@@ -2,6 +2,10 @@
 
 @section('page_title', ui_phrase('Booking Adjustment Detail'))
 @section('content')
+@php
+    $descriptionText = trim(preg_replace('/\\s+/u', ' ', strip_tags(html_entity_decode((string) $adjustment->description, ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+    $reasonText = trim(preg_replace('/\\s+/u', ' ', strip_tags(html_entity_decode((string) $adjustment->reason, ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+@endphp
 <div class="module-page space-y-4">
     <div class="module-card p-6 space-y-3">
         <div class="flex items-center justify-between">
@@ -15,11 +19,11 @@
             <div><span class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</span><p>{{ $adjustment->currency_code ?: 'IDR' }} {{ number_format((float)$adjustment->amount, 2) }}</p></div>
             <div><span class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</span><p><a class="text-primary-600" href="{{ route('bookings.show', $adjustment->booking) }}">{{ $adjustment->booking->booking_number ?? '-' }}</a></p></div>
         </div>
-        @if ($adjustment->description)
-            <div><span class="text-xs text-gray-500">{{ ui_phrase('Description') }}</span><p>{{ $adjustment->description }}</p></div>
+        @if ($descriptionText !== '')
+            <div><span class="text-xs text-gray-500">{{ ui_phrase('Description') }}</span><p class="whitespace-pre-line">{{ $descriptionText }}</p></div>
         @endif
-        @if ($adjustment->reason)
-            <div><span class="text-xs text-gray-500">{{ ui_phrase('Reason') }}</span><p>{{ $adjustment->reason }}</p></div>
+        @if ($reasonText !== '')
+            <div><span class="text-xs text-gray-500">{{ ui_phrase('Reason') }}</span><p class="whitespace-pre-line">{{ $reasonText }}</p></div>
         @endif
         @if ($adjustment->generatedInvoice)
             <div><span class="text-xs text-gray-500">{{ ui_phrase('Generated Invoice') }}</span><p><a class="text-primary-600" href="{{ route('invoices.show', $adjustment->generatedInvoice) }}">{{ $adjustment->generatedInvoice->invoice_number }}</a></p></div>
