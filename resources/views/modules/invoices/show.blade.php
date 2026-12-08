@@ -71,6 +71,40 @@
             </x-ui.section-card>
         </div>
 
+        @if ($bookingsModuleEnabled && $invoice->booking?->items?->isNotEmpty())
+            @php
+                $invoiceScheduleItems = $invoice->booking->items
+                    ->reject(fn ($item) => in_array((string) ($item->status ?? ''), ['cancelled', 'not_used'], true))
+                    ->sortBy(fn ($item) => (string) (optional($item->service_date)->format('Y-m-d') ?? optional($invoice->booking->travel_date)->format('Y-m-d') ?? '9999-12-31'));
+            @endphp
+            @if ($invoiceScheduleItems->isNotEmpty())
+                <x-ui.section-card :title="ui_phrase('Service Schedule')" :description="ui_phrase('Service dates are taken from the linked booking services.')">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
+                            <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-300">
+                                <tr>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Service') }}</th>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Day') }}</th>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Service Date') }}</th>
+                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                                @foreach ($invoiceScheduleItems as $bookingItem)
+                                    <tr>
+                                        <td class="px-3 py-2 font-medium text-gray-800 dark:text-gray-100">{{ $bookingItem->description ?: '-' }}</td>
+                                        <td class="px-3 py-2">{{ (int) ($bookingItem->day_number ?? 0) > 0 ? ui_phrase('Day') . ' ' . (int) $bookingItem->day_number : '-' }}</td>
+                                        <td class="px-3 py-2"><x-ui.date-display :date="$bookingItem->service_date ?? $invoice->booking->travel_date" format="m/d/Y" /></td>
+                                        <td class="px-3 py-2 text-right">{{ (int) ($bookingItem->qty ?? 0) }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </x-ui.section-card>
+            @endif
+        @endif
+
         <x-ui.section-card :title="ui_phrase('Payment History')">
             <x-ui.data-table>
                 <x-slot:head>
