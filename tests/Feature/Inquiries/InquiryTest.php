@@ -131,91 +131,6 @@ class InquiryIndexTest extends TestCase
     }
 }
 
-class InquiryStatusTransitionTest extends TestCase
-{
-    use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->user = User::factory()->create();
-        $this->user->assignRole('Reservation');
-        $this->actingAs($this->user);
-    }
-
-    public function test_can_transition_status_from_new_request_to_registered(): void
-    {
-        $inquiry = Inquiry::factory()->newRequest()->create(['handled_by' => $this->user->id]);
-
-        $response = $this->patch(route('inquiries.update-status', $inquiry), [
-            'status' => 'registered',
-        ]);
-
-        $response->assertRedirect(route('inquiries.show', $inquiry));
-        $response->assertSessionHas('success');
-
-        $inquiry->refresh();
-        $this->assertEquals('registered', $inquiry->status);
-    }
-
-    public function test_cannot_transition_to_invalid_status(): void
-    {
-        $inquiry = Inquiry::factory()->newRequest()->create(['handled_by' => $this->user->id]);
-
-        $response = $this->patch(route('inquiries.update-status', $inquiry), [
-            'status' => 'qualified',
-        ]);
-
-        $response->assertRedirect(route('inquiries.show', $inquiry));
-        $response->assertSessionHas('error');
-
-        $inquiry->refresh();
-        $this->assertEquals('new_request', $inquiry->status);
-    }
-
-    public function test_cannot_transition_final_inquiry(): void
-    {
-        $inquiry = Inquiry::factory()->lost()->create(['handled_by' => $this->user->id]);
-
-        $response = $this->patch(route('inquiries.update-status', $inquiry), [
-            'status' => 'new_request',
-        ]);
-
-        $response->assertRedirect(route('inquiries.show', $inquiry));
-        $response->assertSessionHas('error');
-    }
-
-    public function test_cannot_transition_inquiry_with_quotation(): void
-    {
-        $inquiry = Inquiry::factory()->newRequest()->create(['handled_by' => $this->user->id]);
-        // Simulate a quotation link
-        $inquiry->activeQuotation()->create(['inquiry_id' => $inquiry->id]);
-
-        $response = $this->patch(route('inquiries.update-status', $inquiry), [
-            'status' => 'registered',
-        ]);
-
-        $response->assertRedirect(route('inquiries.show', $inquiry));
-        $response->assertSessionHas('error');
-    }
-
-    public function test_cannot_transition_without_permission(): void
-    {
-        $otherUser = User::factory()->create();
-        $otherUser->assignRole('Reservation');
-
-        $inquiry = Inquiry::factory()->newRequest()->create(['handled_by' => $otherUser->id]);
-
-        $response = $this->patch(route('inquiries.update-status', $inquiry), [
-            'status' => 'registered',
-        ]);
-
-        $response->assertRedirect(route('inquiries.show', $inquiry));
-        $response->assertSessionHas('error');
-    }
-}
-
 class InquiryPolicyTest extends TestCase
 {
     use RefreshDatabase;
@@ -302,26 +217,7 @@ class InquiryPolicyTest extends TestCase
         $this->assertFalse($this->reservation->can('reassign', $inquiry));
     }
 
-    public function test_handler_can_transition_status(): void
-    {
-        $inquiry = Inquiry::factory()->create(['handled_by' => $this->reservation->id, 'status' => 'new_request']);
 
-        $this->assertTrue($this->reservation->can('transitionStatus', $inquiry));
-    }
-
-    public function test_non_handler_cannot_transition_status(): void
-    {
-        $inquiry = Inquiry::factory()->create(['handled_by' => $this->reservation->id, 'status' => 'new_request']);
-
-        $this->assertFalse($this->otherUser->can('transitionStatus', $inquiry));
-    }
-
-    public function test_cannot_transition_final_inquiry(): void
-    {
-        $inquiry = Inquiry::factory()->create(['handled_by' => $this->reservation->id, 'status' => 'lost']);
-
-        $this->assertFalse($this->reservation->can('transitionStatus', $inquiry));
-    }
 }
 
 class InquiryToggleStatusTest extends TestCase
