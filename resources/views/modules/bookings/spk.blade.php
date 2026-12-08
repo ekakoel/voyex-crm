@@ -60,9 +60,6 @@
                     <th>{{ ui_phrase('Service Date') }}</th>
                     <th>{{ ui_phrase('Vendor Confirmation') }}</th>
                     <th>{{ ui_phrase('Dispatch Status') }}</th>
-                    <th>{{ ui_phrase('Driver') }}</th>
-                    <th>{{ ui_phrase('Guide') }}</th>
-                    <th>{{ ui_phrase('Operation Notes') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -77,13 +74,10 @@
                         <td>{{ $serviceDate }}</td>
                         <td>{{ ui_phrase((string) ($item->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING)) }}</td>
                         <td>{{ ui_phrase((string) ($item->dispatch_status ?? 'pending')) }}</td>
-                        <td>{{ trim((string) ($item->assigned_driver_name ?? '-')) }} @if(!empty($item->assigned_driver_phone)) ({{ $item->assigned_driver_phone }}) @endif</td>
-                        <td>{{ trim((string) ($item->assigned_guide_name ?? '-')) }} @if(!empty($item->assigned_guide_phone)) ({{ $item->assigned_guide_phone }}) @endif</td>
-                        <td>{{ $item->operation_notes ?: ($item->issue_note ?: '-') }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                        <td colspan="5">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                     </tr>
                 @endforelse
             </tbody>
