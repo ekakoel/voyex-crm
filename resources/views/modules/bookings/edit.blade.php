@@ -56,8 +56,8 @@
         }"
     >
 
-        <div class="module-grid-8-4">
-            <div class="module-grid-main">
+        <div class="w-full space-y-6">
+                <div id="booking-information">
                 <x-ui.section-card :title="ui_phrase('Edit Booking')" :description="ui_phrase('Update booking operational details.')">
                     <form method="POST" action="{{ route('bookings.update', $booking) }}">
                         @csrf
@@ -71,32 +71,29 @@
                         ])
                     </form>
                 </x-ui.section-card>
+                </div>
 
                 <nav class="module-card flex flex-wrap gap-2 p-3" aria-label="{{ ui_phrase('Booking management sections') }}">
                     <a href="#booking-information" class="btn-outline-sm">{{ ui_phrase('Booking Information') }}</a>
-                    <a href="#booking-services" class="btn-outline-sm">{{ ui_phrase('Booking Services') }}</a>
-                    <a href="#dispatch-management" class="btn-outline-sm">{{ ui_phrase('Dispatch & Issues') }}</a>
+                    <a href="#booking-services" class="btn-outline-sm">{{ ui_phrase('Services & Operations') }}</a>
                     <a href="#booking-actions" class="btn-outline-sm">{{ ui_phrase('Operations & Finance') }}</a>
                 </nav>
                 <div id="booking-information"></div>
                 <div id="booking-services">
-                                    @include('modules.bookings.partials._services-workspace', [
-                    'booking' => $booking,
-                    'sourceUpdatedMap' => $sourceUpdatedMap ?? [],
-                    'fallbackPolicyRulesMap' => $fallbackPolicyRulesMap ?? [],
-                ])
-                </div>
-                <div id="dispatch-management">
+                    @include('modules.bookings.partials._services-workspace', [
+                        'booking' => $booking,
+                        'sourceUpdatedMap' => $sourceUpdatedMap ?? [],
+                        'fallbackPolicyRulesMap' => $fallbackPolicyRulesMap ?? [],
+                    ])
                     @include('modules.bookings.partials._dispatch-workspace', [
                         'booking' => $booking,
                         'issueAssignees' => $issueAssignees ?? collect(),
                     ])
                 </div>
-                @include('modules.bookings.partials._management-actions', ['booking' => $booking])
-            </div>
-            <aside  class="module-grid-side">
+                <div id="booking-actions">
+                    @include('modules.bookings.partials._management-actions', ['booking' => $booking])
+                </div>
                 @include('partials._audit-info', ['record' => $booking])
-            </aside>
         </div>
     </div>
 
