@@ -28,24 +28,34 @@ class BookingItemVoucherController extends Controller
 
     public function generate(BookingItem $bookingItem)
     {
+        $bookingItem->loadMissing('voucher');
+        $wasReplacement = (string) ($bookingItem->voucher?->status ?? '') === BookingItemVoucher::STATUS_CANCELLED;
         $voucher = $this->voucherService->generateOrRefresh($bookingItem);
         $wasCreated = $voucher->wasRecentlyCreated;
 
-        if ($wasCreated) {
-            $bookingItem->booking?->logActivity('voucher.generated', $bookingItem->booking, [
-                'booking_item_id' => (int) $bookingItem->id,
-                'voucher_number' => (string) ($voucher->voucher_number ?? ''),
-                'status' => (string) ($voucher->status ?? ''),
-                'revision_number' => (int) ($voucher->revision_number ?? 1),
-            ]);
+        if ($wasCreated || $wasReplacement) {
+            $bookingItem->booking?->logActivity(
+                $wasReplacement ? 'voucher.replacement_generated' : 'voucher.generated',
+                $bookingItem->booking,
+                [
+                    'booking_item_id' => (int) $bookingItem->id,
+                    'voucher_number' => (string) ($voucher->voucher_number ?? ''),
+                    'status' => (string) ($voucher->status ?? ''),
+                    'revision_number' => (int) ($voucher->revision_number ?? 1),
+                    'replaced_cancelled_voucher' => $wasReplacement,
+                ]
+            );
         }
 
+        $message = $wasReplacement
+            ? 'Replacement voucher generated successfully: :number'
+            : ($wasCreated
+                ? 'Voucher generated successfully: :number'
+                : 'An active voucher already exists: :number');
+
         return redirect()
-            ->route('bookings.show', $bookingItem->booking_id)
-            ->with('success', ui_phrase(
-                $wasCreated ? 'Voucher generated successfully: :number' : 'Voucher already exists: :number',
-                ['number' => $voucher->voucher_number]
-            ));
+            ->route('bookings.edit', $bookingItem->booking_id)
+            ->with('success', ui_phrase($message, ['number' => $voucher->voucher_number]));
     }
 
     public function upsert(Request $request, BookingItem $bookingItem)
