@@ -146,6 +146,28 @@
                             \App\Models\BookingItem::STATUS_USED,
                             \App\Models\BookingItem::STATUS_NOT_USED,
                         ], true);
+                        $isHotelService = $quotationItem->isHotelService();
+                        $hotelGroupItems = collect();
+                        $hotelGroupUnbookedItems = collect();
+                        $hotelGroupActionItemId = null;
+                        $hotelGroupModalName = 'book-hotel-stay-modal-edit-' . (int) ($serviceable?->hotels_id ?? 0);
+                        if ($isHotelService && (int) ($serviceable?->hotels_id ?? 0) > 0) {
+                            $hotelGroupId = (int) $serviceable->hotels_id;
+                            $hotelGroupItems = $quotationItems->filter(fn ($groupItem) =>
+                                $groupItem->isHotelService()
+                                && (int) ($groupItem->serviceable?->hotels_id ?? 0) === $hotelGroupId
+                            )->sortBy(fn ($groupItem) => sprintf('%08d-%08d', (int) ($groupItem->day_number ?? 0), (int) $groupItem->id))->values();
+                            $hotelGroupUnbookedItems = $hotelGroupItems->filter(function ($groupItem) use ($bookedItemsByQuotationItemId) {
+                                $groupBookingItem = $bookedItemsByQuotationItemId->get($groupItem->id);
+                                return ! $groupBookingItem || ! in_array((string) $groupBookingItem->status, [
+                                    \App\Models\BookingItem::STATUS_BOOKED,
+                                    \App\Models\BookingItem::STATUS_USED,
+                                    \App\Models\BookingItem::STATUS_NOT_USED,
+                                    \App\Models\BookingItem::STATUS_CANCELLED,
+                                ], true);
+                            })->values();
+                            $hotelGroupActionItemId = $hotelGroupUnbookedItems->first()?->id;
+                        }
                         $quotationDayNumberRaw = $quotationItem->day_number;
                         $quotationDayNumber = is_numeric($quotationDayNumberRaw) ? (int) $quotationDayNumberRaw : null;
                         if ($quotationDayNumber !== null && $quotationDayNumber > 0) {
@@ -343,15 +365,20 @@
                                         @endif
                                     @endif
                                 @else
-                                    <button type="button" class="btn-secondary-sm" title="{{ ui_phrase('Book') }}" x-on:click.prevent="$dispatch('open-modal', 'book-service-modal-edit-{{ $quotationItem->id }}')">
-                                        <i class="fa-solid fa-cart-plus"></i>
-                                    </button>
+                                    @if (! $isHotelService || (int) $quotationItem->id === (int) $hotelGroupActionItemId)
+                                        <button type="button" class="btn-secondary-sm whitespace-nowrap" title="{{ ui_phrase($isHotelService ? 'Book Hotel Stay' : 'Book') }}" aria-label="{{ ui_phrase($isHotelService ? 'Book Hotel Stay' : 'Book') }}" x-on:click.prevent="$dispatch('open-modal', '{{ $isHotelService ? $hotelGroupModalName : 'book-service-modal-edit-' . $quotationItem->id }}')">
+                                            <i class="fa-solid fa-cart-plus"></i>
+                                            @if ($isHotelService)
+                                                <span class="ml-1">{{ ui_phrase('Book Hotel Stay') }}</span>
+                                            @endif
+                                        </button>
+                                    @endif
                                 @endif
                             </div>
                         </td>
                     </tr>
 
-                    @if (! $isBooked)
+                    @if (! $isBooked && ! $isHotelService)
                         <x-modal name="book-service-modal-edit-{{ $quotationItem->id }}" focusable maxWidth="2xl">
                             <div class="p-5">
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Book Service Item') }}</h3>
@@ -405,7 +432,80 @@
                                 </form>
                             </div>
                         </x-modal>
-                    @elseif ($item && $latestBookingLog)
+                    @endif
+
+                    @if ($isHotelService && (int) $quotationItem->id === (int) $hotelGroupActionItemId && $hotelGroupUnbookedItems->isNotEmpty())
+                        <x-modal name="{{ $hotelGroupModalName }}" focusable maxWidth="2xl">
+                            <div class="p-5">
+                                <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Book Hotel Stay') }}</h3>
+                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $hotelName !== '' ? $hotelName : $displayDescription }}</p>
+                                <div class="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/50">
+                                    <p class="text-xs font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Services included in this booking') }}</p>
+                                    <ul class="mt-2 space-y-1 text-xs text-gray-600 dark:text-gray-300">
+                                        @foreach ($hotelGroupUnbookedItems as $stayItem)
+                                            @php
+                                                $stayDay = max(1, (int) ($stayItem->day_number ?? 1));
+                                                $stayDate = $stayItem->service_date
+                                                    ? $stayItem->service_date->format('Y-m-d')
+                                                    : optional($booking->travel_date?->copy()->addDays($stayDay - 1))->format('Y-m-d');
+                                                $stayRoom = trim((string) ($stayItem->serviceable?->rooms ?? $stayItem->description ?? ''));
+                                            @endphp
+                                            <li class="flex flex-wrap justify-between gap-2">
+                                                <span>{{ ui_phrase('Night') }} {{ $stayDay }} · {{ $stayRoom }}</span>
+                                                <span class="font-medium">{{ $stayDate ?: '-' }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                                <form method="POST" action="{{ route('bookings.services.book', ['booking' => $booking, 'quotationItem' => $quotationItem]) }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    @csrf
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel') }}</label>
+                                        <input type="text" name="vendor_provider_item_name" value="{{ old('vendor_provider_item_name', $hotelName !== '' ? $hotelName : $serviceProviderName) }}" class="app-input mt-1 w-full" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Contact Channel') }}</label>
+                                        @php $defaultHotelChannel = old('contact_channel', $defaultContactChannel); @endphp
+                                        <select name="contact_channel" class="app-input mt-1 w-full" required>
+                                            <option value="">{{ ui_phrase('Select one') }}</option>
+                                            <option value="Email" @selected($defaultHotelChannel==='Email')>Email</option>
+                                            <option value="WhatsApp" @selected($defaultHotelChannel==='WhatsApp')>WhatsApp</option>
+                                            <option value="WeChat" @selected($defaultHotelChannel==='WeChat')>WeChat</option>
+                                            <option value="Phone" @selected($defaultHotelChannel==='Phone')>Phone</option>
+                                            <option value="Other" @selected($defaultHotelChannel==='Other')>Other</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Contact Detail') }}</label>
+                                        <input type="text" name="contact_value" value="{{ old('contact_value', $defaultContactValue) }}" class="app-input mt-1 w-full" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Contact Person') }}</label>
+                                        <input type="text" name="contacted_person_name" value="{{ old('contacted_person_name', $providerContactName) }}" class="app-input mt-1 w-full" required>
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel Confirmation Number') }} <span class="text-rose-600">*</span></label>
+                                        <input type="text" name="hotel_confirmation_number" value="{{ old('hotel_confirmation_number') }}" class="app-input mt-1 w-full" placeholder="{{ ui_phrase('Enter hotel confirmation number') }}" required>
+                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('This confirmation number will be saved for every night included above.') }}</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Pax Adult') }}</label>
+                                        <input type="number" name="pax_adult" min="0" value="{{ $defaultPaxAdult }}" class="app-input mt-1 w-full" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Pax Child') }}</label>
+                                        <input type="number" name="pax_child" min="0" value="{{ $defaultPaxChild }}" class="app-input mt-1 w-full" required>
+                                    </div>
+                                    <div class="sm:col-span-2 flex justify-end gap-2">
+                                        <button type="button" class="btn-ghost" x-on:click.prevent="$dispatch('close-modal', '{{ $hotelGroupModalName }}')">{{ ui_phrase('Cancel') }}</button>
+                                        <button type="submit" class="btn-primary">{{ ui_phrase('Book All Hotel Nights') }}</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </x-modal>
+                    @endif
+
+                    @if ($item && $latestBookingLog)
                         <x-modal name="edit-book-service-modal-edit-{{ $quotationItem->id }}" focusable maxWidth="2xl">
                             <div class="p-5">
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Edit Booking Service') }}</h3>
