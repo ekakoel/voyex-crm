@@ -197,7 +197,7 @@
                         </div>
                         <div class="md:col-span-2">
                             <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Notes') }}:</dt>
-                            <dd class="mt-1 whitespace-pre-wrap break-words font-medium text-gray-800 dark:text-gray-100">{{ filled($inquiry->notes) ? $inquiry->notes : '-' }}</dd>
+                            <dd class="mt-1 whitespace-pre-wrap break-words font-medium text-gray-800 dark:text-gray-100">{!! filled($inquiry->notes) ? $inquiry->notes : '-' !!}</dd>
                         </div>
                     </dl>
                 </div>
