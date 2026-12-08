@@ -231,6 +231,11 @@ class BookingController extends Controller
             'items.voucher',
             'items.latestBookingLog.creator',
             'items.vendorConfirmer',
+            'items.issues.assignee',
+            'items.issues.reporter',
+            'items.issues.reviewer',
+            'items.issues.resolver',
+            'items.issues.closer',
             'invoices.payments',
             'adjustments.generatedInvoice',
             'settlement.reviewer',
@@ -249,6 +254,8 @@ class BookingController extends Controller
             $sourceUpdatedMap[$item->id] = $voucherService->isSourceUpdated($item);
         }
 
+        $issueAssignees = User::query()->orderBy('name')->get(['id', 'name']);
+
         $company = CompanySettingsCache::get();
         $companyName = trim((string) ($company?->company_name ?: 'BALI KAMI TOURS'));
         $companyAddress = collect([
@@ -263,7 +270,8 @@ class BookingController extends Controller
             'sourceUpdatedMap',
             'companyName',
             'companyAddress',
-            'companyEmail'
+            'companyEmail',
+            'issueAssignees'
         ));
     }
 
