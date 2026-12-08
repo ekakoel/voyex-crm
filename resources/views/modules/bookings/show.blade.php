@@ -499,22 +499,39 @@
                                                     @can('bookings.operation.vendor_confirm')
                                                         @if (!in_array($dispatchVendorStatus, [\App\Models\BookingItem::VENDOR_CONFIRMATION_CONFIRMED, \App\Models\BookingItem::VENDOR_CONFIRMATION_CANCELLED], true))
                                                             <section class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
-                                                                <h4 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Vendor Confirmation') }}</h4>
-                                                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                                                    <form method="POST" action="{{ route('bookings.items.vendor-confirm', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="space-y-2">
+                                                                <div class="mb-4">
+                                                                    <h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Vendor Confirmation') }}</h4>
+                                                                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Choose the result of your vendor contact. Complete only one action.') }}</p>
+                                                                </div>
+
+                                                                <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                                                                    <form method="POST" action="{{ route('bookings.items.vendor-confirm', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="flex min-w-0 flex-col gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 dark:border-emerald-900/60 dark:bg-emerald-900/10">
                                                                         @csrf
+                                                                        <div>
+                                                                            <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Vendor Confirmed') }}</p>
+                                                                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Use this when the vendor confirms the service.') }}</p>
+                                                                        </div>
                                                                         @if ($dispatchItem->serviceable_type === 'HotelRoom')
-                                                                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel Confirmation Number') }}</label>
-                                                                            <input type="text" name="hotel_confirmation_number" class="app-input w-full" placeholder="{{ ui_phrase('Hotel Confirmation Number') }}" value="{{ (string) ($dispatchItem->hotel_confirmation_number ?? '') }}" required>
+                                                                            <div class="min-w-0">
+                                                                                <label for="hotel-confirmation-{{ $dispatchItem->id }}" class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel Confirmation Number') }}</label>
+                                                                                <input id="hotel-confirmation-{{ $dispatchItem->id }}" type="text" name="hotel_confirmation_number" class="app-input w-full min-w-0" placeholder="{{ ui_phrase('Enter hotel confirmation number') }}" value="{{ (string) ($dispatchItem->hotel_confirmation_number ?? '') }}" required>
+                                                                            </div>
                                                                         @endif
-                                                                        <button type="submit" class="btn-primary w-full">{{ ui_phrase('Confirm Vendor') }}</button>
+                                                                        <button type="submit" class="btn-primary mt-auto w-full">{{ ui_phrase('Confirm Vendor') }}</button>
                                                                     </form>
+
                                                                     @if ($dispatchVendorStatus !== \App\Models\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE)
-                                                                        <form method="POST" action="{{ route('bookings.items.vendor-not-available', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="space-y-2">
+                                                                        <form method="POST" action="{{ route('bookings.items.vendor-not-available', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="flex min-w-0 flex-col gap-3 rounded-lg border border-rose-200 bg-rose-50/50 p-3 dark:border-rose-900/60 dark:bg-rose-900/10">
                                                                             @csrf
-                                                                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Vendor not available reason') }}</label>
-                                                                            <input type="text" name="vendor_unavailable_reason" class="app-input w-full" placeholder="{{ ui_phrase('Vendor not available reason') }}" required>
-                                                                            <button type="submit" class="btn-danger w-full">{{ ui_phrase('Not Available') }}</button>
+                                                                            <div>
+                                                                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Vendor Not Available') }}</p>
+                                                                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Use this when the vendor cannot provide the service.') }}</p>
+                                                                            </div>
+                                                                            <div class="min-w-0">
+                                                                                <label for="vendor-unavailable-{{ $dispatchItem->id }}" class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Reason') }}</label>
+                                                                                <input id="vendor-unavailable-{{ $dispatchItem->id }}" type="text" name="vendor_unavailable_reason" class="app-input w-full min-w-0" placeholder="{{ ui_phrase('Enter reason') }}" required>
+                                                                            </div>
+                                                                            <button type="submit" class="btn-danger mt-auto w-full">{{ ui_phrase('Mark Not Available') }}</button>
                                                                         </form>
                                                                     @endif
                                                                 </div>
