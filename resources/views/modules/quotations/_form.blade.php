@@ -663,7 +663,7 @@
                     <option value="attraction">{{ ui_phrase('Tourist Attraction') }}</option>
                 </select>
             </div>
-            <div class="md:col-span-3">
+            <div class="md:col-span-4">
                 <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Service Item') }}</label>
                 <div class="relative">
                     <input
@@ -683,14 +683,14 @@
                 <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Qty') }}</label>
                 <input id="service-item-qty" type="number" min="1" value="1" class="mt-1 app-input">
             </div>
-            <div id="service-item-pax-type-wrap" class="hidden md:col-span-2">
+            <div id="service-item-pax-type-wrap" class="hidden">
                 <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Passenger Type') }}</label>
                 <select id="service-item-pax-type" class="mt-1 app-input">
                     <option value="adult">{{ ui_phrase('Adult') }}</option>
                     <option value="child">{{ ui_phrase('Child') }}</option>
                 </select>
             </div>
-            <div class="md:col-span-1">
+            <div class="md:col-span-2">
                 <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Day') }}</label>
                 <select id="service-item-day" class="mt-1 app-input"></select>
             </div>
