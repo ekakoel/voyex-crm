@@ -1056,15 +1056,36 @@ class BookingController extends Controller
 
         $createdBookingItems = DB::transaction(function () use (
             $booking,
-            $itemsToBook,
-            $bookingItems,
+            $hotelItems,
             $validated,
             $hotelConfirmationNumber
         ) {
+            Booking::query()->whereKey($booking->id)->lockForUpdate()->first();
+
+            $lockedBookingItems = $booking->items()
+                ->whereIn('quotation_item_id', $hotelItems->pluck('id')->all())
+                ->withCount('bookingLogs')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('quotation_item_id');
+
+            $itemsToBook = $hotelItems->filter(function (QuotationItem $item) use ($lockedBookingItems) {
+                $existing = $lockedBookingItems->get($item->id);
+                return ! $existing || (
+                    (int) ($existing->booking_logs_count ?? 0) === 0
+                    && ! in_array((string) $existing->status, [
+                        BookingItem::STATUS_BOOKED,
+                        BookingItem::STATUS_USED,
+                        BookingItem::STATUS_NOT_USED,
+                        BookingItem::STATUS_CANCELLED,
+                    ], true)
+                );
+            })->values();
+
             $booked = collect();
 
             foreach ($itemsToBook as $hotelQuotationItem) {
-                $bookingItem = $bookingItems->get($hotelQuotationItem->id);
+                $bookingItem = $lockedBookingItems->get($hotelQuotationItem->id);
 
                 if (! $bookingItem) {
                     $qty = max(1, (int) ($hotelQuotationItem->qty ?? 1));
@@ -1128,6 +1149,12 @@ class BookingController extends Controller
 
             return $booked;
         });
+
+        if ($createdBookingItems->isEmpty()) {
+            return redirect()
+                ->route('bookings.edit', $booking)
+                ->with('success', ui_phrase('All services for this hotel have already been booked.'));
+        }
 
         $voucherRetryNeeded = false;
         foreach ($createdBookingItems as $bookingItem) {
