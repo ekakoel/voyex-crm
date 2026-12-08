@@ -321,7 +321,7 @@
                 <div class="module-card p-6 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Settlement Summary') }}</h3>
-                        <a href="{{ route('bookings.settlement.show', $booking) }}" class="btn-ghost">{{ ui_phrase('Open Settlement') }}</a>
+                        <span class="text-xs text-gray-500">{{ ui_phrase('Settlement details and actions are available in Booking Management.') }}</span>
                     </div>
                     @php
                         $settlementStatus = (string) ($booking->settlement?->status ?? 'pending_review');
