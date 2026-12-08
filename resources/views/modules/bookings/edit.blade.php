@@ -78,7 +78,6 @@
                     <a href="#booking-services" class="btn-outline-sm">{{ ui_phrase('Services & Operations') }}</a>
                     <a href="#booking-actions" class="btn-outline-sm">{{ ui_phrase('Operations & Finance') }}</a>
                 </nav>
-                <div id="booking-information"></div>
                 <div id="booking-services">
                     @include('modules.bookings.partials._services-workspace', [
                         'booking' => $booking,
@@ -90,9 +89,7 @@
                         'issueAssignees' => $issueAssignees ?? collect(),
                     ])
                 </div>
-                <div id="booking-actions">
-                    @include('modules.bookings.partials._management-actions', ['booking' => $booking])
-                </div>
+                @include('modules.bookings.partials._management-actions', ['booking' => $booking])
                 @include('partials._audit-info', ['record' => $booking])
         </div>
     </div>
