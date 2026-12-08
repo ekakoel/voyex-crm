@@ -386,16 +386,12 @@
                                         $dispatchStatus = (string) ($item?->dispatch_status ?? 'pending');
                                         $issueCount = (int) ($item?->issues?->count() ?? 0);
                                         $qty = $isBooked ? (int) ($item->qty ?? 0) : (int) ($quotationItem->qty ?? 0);
-                                        $serviceDate = '-';
-                                        $travelDate = $booking->travel_date;
-                                        $dayNumber = max(1, (int) ($quotationItem->day_number ?? 1));
-                                        if ($travelDate) {
-                                            $serviceDate = $travelDate->copy()->addDays($dayNumber - 1)->format('Y-m-d');
-                                        } else {
-                                            $serviceDate = optional($quotationItem->service_date)->format('Y-m-d')
-                                                ?? optional($latestBookingLog?->service_date)->format('Y-m-d')
-                                                ?? '-';
-                                        }
+                                        $dayNumber = (int) ($quotationItem->day_number ?? 0);
+                                        $serviceDate = \App\Support\BookingServiceDateResolver::resolve(
+                                            $booking->travel_date,
+                                            $dayNumber,
+                                            $quotationItem->service_date ?? $latestBookingLog?->service_date
+                                        )?->format('Y-m-d') ?? '-';
                                         $serviceable = $quotationItem->serviceable;
                                         $rawItemType = class_basename((string) ($quotationItem->serviceable_type ?? ''));
                                         $itemType = trim((string) (preg_replace('/(?<!^)([A-Z])/', ' $1', $rawItemType) ?: ''));
