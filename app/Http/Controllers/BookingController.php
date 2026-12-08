@@ -861,11 +861,6 @@ class BookingController extends Controller
 
     public function bookServiceItem(Request $request, Booking $booking, QuotationItem $quotationItem)
     {
-        $quotationItem->loadMissing('serviceable.hotel');
-        if ($quotationItem->isHotelService()) {
-            return $this->bookHotelStay($request, $booking, $quotationItem);
-        }
-
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
         }
@@ -878,6 +873,11 @@ class BookingController extends Controller
             return redirect()
                 ->route('bookings.edit', $booking)
                 ->with('error', ui_phrase('Selected service item does not belong to this booking quotation.'));
+        }
+
+        $quotationItem->loadMissing('serviceable.hotel');
+        if ($quotationItem->isHotelService()) {
+            return $this->bookHotelStay($request, $booking, $quotationItem);
         }
 
         $existingBookingItem = $booking->items()
