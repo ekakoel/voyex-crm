@@ -204,7 +204,6 @@ class QuotationController extends Controller
             'order_number' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9]+$/'],
             'service_date' => ['required', 'date'],
             'duration_days' => ['required', 'integer', 'min:1'],
-            'duration_nights' => ['nullable', 'integer', 'min:0'],
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['nullable', 'integer', 'min:0'],
             'validity_date' => ['required', 'date'],
@@ -243,6 +242,12 @@ class QuotationController extends Controller
             if ($type === 'percent' && $value > 100) {
                 throw ValidationException::withMessages([
                     "items.{$index}.discount" => 'Discount percent cannot be greater than 100.',
+                ]);
+            }
+            $dayNumber = (int) ($item['day_number'] ?? 0);
+            if ($dayNumber > (int) $validated['duration_days']) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.day_number" => 'Service day cannot exceed quotation duration.',
                 ]);
             }
         }
@@ -287,6 +292,7 @@ class QuotationController extends Controller
                     'inquiry_id' => $inquiryId,
                     'itinerary_id' => $selectedItineraryId,
                     'service_date' => $validated['service_date'],
+                    'duration_days' => (int) $validated['duration_days'],
                     'pax_adult' => (int) ($validated['pax_adult'] ?? 0),
                     'pax_child' => (int) ($validated['pax_child'] ?? 0),
                     'status' => Quotation::STATUS_NEED_VALIDATION,
@@ -633,7 +639,6 @@ class QuotationController extends Controller
             'order_number' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9]+$/'],
             'service_date' => ['required', 'date'],
             'duration_days' => ['required', 'integer', 'min:1'],
-            'duration_nights' => ['nullable', 'integer', 'min:0'],
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['nullable', 'integer', 'min:0'],
             'validity_date' => ['required', 'date'],
@@ -672,6 +677,12 @@ class QuotationController extends Controller
             if ($type === 'percent' && $value > 100) {
                 throw ValidationException::withMessages([
                     "items.{$index}.discount" => 'Discount percent cannot be greater than 100.',
+                ]);
+            }
+            $dayNumber = (int) ($item['day_number'] ?? 0);
+            if ($dayNumber > (int) $validated['duration_days']) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.day_number" => 'Service day cannot exceed quotation duration.',
                 ]);
             }
         }
@@ -741,6 +752,7 @@ class QuotationController extends Controller
                     'inquiry_id' => $inquiryId,
                     'itinerary_id' => $selectedItineraryId,
                     'service_date' => $validated['service_date'],
+                    'duration_days' => (int) $validated['duration_days'],
                     'pax_adult' => (int) ($validated['pax_adult'] ?? 0),
                     'pax_child' => (int) ($validated['pax_child'] ?? 0),
                     'validity_date' => $validated['validity_date'],
@@ -5327,6 +5339,7 @@ SVG;
             'quotation_number' => (string) ($quotation->quotation_number ?? ''),
             'order_number' => (string) ($quotation->order_number ?? ''),
             'service_date' => optional($quotation->service_date)->format('Y-m-d'),
+            'duration_days' => (int) ($quotation->duration_days ?? 1),
             'pax_adult' => (int) ($quotation->pax_adult ?? 0),
             'pax_child' => (int) ($quotation->pax_child ?? 0),
             'inquiry_id' => (int) ($quotation->inquiry_id ?? 0),
