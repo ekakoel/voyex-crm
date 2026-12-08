@@ -10,8 +10,19 @@
         $activeCurrencySymbol = trim((string) (is_array($activeCurrencyMeta) ? ($activeCurrencyMeta['symbol'] ?? '') : ''));
         $cancelFeeCurrencyBadge = $activeCurrencySymbol !== '' ? $activeCurrencySymbol : $activeCurrencyCode;
         $totalServiceItems = $quotationItems->count();
-        $bookedServiceItems = $quotationItems->filter(fn ($quotationItem) => $bookedItemsByQuotationItemId->has($quotationItem->id))->count();
-        $unbookedServiceItems = max(0, $totalServiceItems - $bookedServiceItems);
+        $bookedStatuses = [
+            \\App\\Models\\BookingItem::STATUS_BOOKED,
+            \\App\\Models\\BookingItem::STATUS_USED,
+            \\App\\Models\\BookingItem::STATUS_NOT_USED,
+        ];
+        $bookedServiceItems = $quotationItems->filter(function ($quotationItem) use ($bookedItemsByQuotationItemId, $bookedStatuses) {
+            $bookingItem = $bookedItemsByQuotationItemId->get($quotationItem->id);
+            return $bookingItem && in_array((string) $bookingItem->status, $bookedStatuses, true);
+        })->count();
+        $cancelledServiceItems = $quotationItems->filter(function ($quotationItem) use ($bookedItemsByQuotationItemId) {
+            return (string) ($bookedItemsByQuotationItemId->get($quotationItem->id)?->status ?? '') === \\App\\Models\\BookingItem::STATUS_CANCELLED;
+        })->count();
+        $unbookedServiceItems = max(0, $totalServiceItems - $bookedServiceItems - $cancelledServiceItems);
         $defaultPaxAdult = (int) ($booking->quotation?->pax_adult ?? 0);
         $defaultPaxChild = (int) ($booking->quotation?->pax_child ?? 0);
         $fallbackPolicyRulesMap = is_array($fallbackPolicyRulesMap ?? null) ? $fallbackPolicyRulesMap : [];
@@ -19,7 +30,8 @@
     <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">
         {{ ui_phrase('Items') }}: {{ $totalServiceItems }} |
         {{ ui_phrase('Booked') }}: {{ $bookedServiceItems }} |
-        {{ ui_phrase('Unbooked') }}: {{ $unbookedServiceItems }}
+        {{ ui_phrase('Unbooked') }}: {{ $unbookedServiceItems }} |
+        {{ ui_phrase('Cancelled') }}: {{ $cancelledServiceItems }}
     </p>
     <div class="overflow-x-auto">
         <table class="app-table w-full text-sm">
@@ -128,8 +140,12 @@
                             $defaultContactChannel = 'Other';
                             $defaultContactValue = $providerContactWebsite;
                         }
-                        $isCancelled = (bool) ($item?->isCancelled() ?? false);
-                        $isBooked = $latestBookingLog !== null;
+                        $isCancelled = (string) ($item?->status ?? '') === \\App\\Models\\BookingItem::STATUS_CANCELLED;
+                        $isBooked = $item && in_array((string) $item->status, [
+                            \\App\\Models\\BookingItem::STATUS_BOOKED,
+                            \\App\\Models\\BookingItem::STATUS_USED,
+                            \\App\\Models\\BookingItem::STATUS_NOT_USED,
+                        ], true);
                         $quotationDayNumberRaw = $quotationItem->day_number;
                         $quotationDayNumber = is_numeric($quotationDayNumberRaw) ? (int) $quotationDayNumberRaw : null;
                         if ($quotationDayNumber !== null && $quotationDayNumber > 0) {
