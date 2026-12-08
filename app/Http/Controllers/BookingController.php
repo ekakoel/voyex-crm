@@ -251,7 +251,7 @@ class BookingController extends Controller
             $sourceUpdatedMap[$item->id] = $voucherService->isSourceUpdated($item);
         }
 
-                $company = CompanySettingsCache::get();
+        $company = CompanySettingsCache::get();
         $companyName = trim((string) ($company?->company_name ?: 'BALI KAMI TOURS'));
         $companyAddress = collect([
             $company?->address ?? null,
