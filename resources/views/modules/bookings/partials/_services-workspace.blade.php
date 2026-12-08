@@ -1,5 +1,6 @@
 <div class="module-card p-6">
-    <h3 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services') }}</h3>
+    <h3 class="mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
+    <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage service booking, vendor confirmation, dispatch progress, and issue follow-up from this single list.') }}</p>
     <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Hotel services at the same property can be booked together. One Hotel Confirmation Number is required for all included nights.') }}</p>
     @php
         $bookedItemsByQuotationItemId = $booking->items->filter(fn ($item) => !empty($item->quotation_item_id))->keyBy('quotation_item_id');
@@ -323,8 +324,8 @@
                             @endif
                         </td>
                         <td class="px-3 py-2">{{ $qty }}</td>
-                        <td class="px-3 py-2 text-right">
-                            <div class="flex items-center justify-end gap-2">
+                        <td class="min-w-[220px] px-3 py-2 text-right align-top">
+                            <div class="flex flex-wrap items-center justify-end gap-2">
                                 @if ($isBooked && $item && ! $isCancelled && $item->voucher && (string) $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_CANCELLED)
                                     <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900/30 dark:text-slate-200">
                                         {{ ui_phrase('Voucher') }}: {{ ui_phrase((string) ($item->voucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)) }}
