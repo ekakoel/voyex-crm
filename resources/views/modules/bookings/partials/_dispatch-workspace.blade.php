@@ -1,55 +1,11 @@
-                @can('bookings.operation.dispatch')
-                <div class="module-card p-5 mb-5">
-                    <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Service Dispatch Checklist') }}</h3>
-                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Review service readiness, vendor confirmation, and assigned operation team.') }}</p>
-                        </div>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">{{ $booking->items->count() }} {{ ui_phrase('Service Item(s)') }}</span>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="app-table w-full text-sm">
-                            <thead>
-                                <tr>
-                                    <th class="px-3 py-2 text-left">#</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Service Item') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Vendor Confirmation') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Dispatch Status') }}</th>
-                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Actions') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($booking->items as $dispatchIndex => $dispatchItem)
-                                    @php
-                                        $dispatchVendorStatus = (string) ($dispatchItem->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING);
-                                        $dispatchStatus = (string) ($dispatchItem->dispatch_status ?? 'pending');
-                                        $dispatchModalName = 'booking-dispatch-item-' . $dispatchItem->id;
-                                    @endphp
-                                    <tr>
-                                        <td class="px-3 py-3 align-top">{{ $dispatchIndex + 1 }}</td>
-                                        <td class="px-3 py-3 align-top">
-                                            <p class="font-medium text-gray-800 dark:text-gray-100">{{ $dispatchItem->description }}</p>
-                                            @if ($dispatchVendorStatus === \App\Models\BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE && filled($dispatchItem->vendor_unavailable_reason))
-                                                <p class="mt-1 max-w-xs text-xs text-rose-600 dark:text-rose-400">{{ $dispatchItem->vendor_unavailable_reason }}</p>
-                                            @endif
-                                        </td>
-                                        <td class="px-3 py-3 align-top">
-                                            <x-ui.status-badge :status="$dispatchVendorStatus" size="xs" />
-                                        </td>
-                                        <td class="px-3 py-3 align-top">
-                                            <x-ui.status-badge :status="$dispatchStatus" size="xs" />
-                                        </td>
-                                        <td class="px-3 py-3 text-right align-top">
-                                            <button
-                                                type="button"
-                                                class="btn-outline-sm whitespace-nowrap"
-                                                x-data
-                                                x-on:click.prevent="$dispatch('open-modal', '{{ $dispatchModalName }}')"
-                                            >
-                                                {{ ui_phrase('Manage Dispatch') }}
-                                            </button>
-
-                                            <x-modal :name="$dispatchModalName" maxWidth="3xl">
+@can('bookings.operation.dispatch')
+@foreach ($booking->items as $dispatchItem)
+    @php
+        $dispatchVendorStatus = (string) ($dispatchItem->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING);
+        $dispatchStatus = (string) ($dispatchItem->dispatch_status ?? 'pending');
+        $dispatchModalName = 'booking-dispatch-item-' . $dispatchItem->id;
+    @endphp
+    <x-modal :name="$dispatchModalName" maxWidth="3xl">
                                                 <div class="border-b border-gray-200 px-5 py-4 dark:border-gray-700">
                                                     <div class="flex items-start justify-between gap-4">
                                                         <div>
@@ -202,15 +158,5 @@
                                                     @endif
                                                 </div>
                                             </x-modal>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                @endcan
+@endforeach
+@endcan
