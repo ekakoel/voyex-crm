@@ -444,7 +444,6 @@
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Service Item') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Vendor Confirmation') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Dispatch Status') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Driver / Guide') }}</th>
                                     <th class="px-3 py-2 text-right">{{ ui_phrase('Actions') }}</th>
                                 </tr>
                             </thead>
@@ -453,10 +452,6 @@
                                     @php
                                         $dispatchVendorStatus = (string) ($dispatchItem->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING);
                                         $dispatchStatus = (string) ($dispatchItem->dispatch_status ?? 'pending');
-                                        $dispatchAssigned = trim(implode(' | ', array_filter([
-                                            trim((string) ($dispatchItem->assigned_driver_name ?? '')),
-                                            trim((string) ($dispatchItem->assigned_guide_name ?? '')),
-                                        ])));
                                         $dispatchModalName = 'booking-dispatch-item-' . $dispatchItem->id;
                                     @endphp
                                     <tr>
@@ -472,9 +467,6 @@
                                         </td>
                                         <td class="px-3 py-3 align-top">
                                             <x-ui.status-badge :status="$dispatchStatus" size="xs" />
-                                        </td>
-                                        <td class="px-3 py-3 align-top">
-                                            <span class="text-sm text-gray-700 dark:text-gray-300">{{ $dispatchAssigned !== '' ? $dispatchAssigned : '-' }}</span>
                                         </td>
                                         <td class="px-3 py-3 text-right align-top">
                                             <button
@@ -544,45 +536,6 @@
                                                         </div>
                                                     </section>
 
-                                                    @if (auth()->user()->can('bookings.operation.assign_driver') || auth()->user()->can('bookings.operation.assign_guide'))
-                                                        <section class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
-                                                            <h4 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Assignment & Notes') }}</h4>
-                                                            <form method="POST" action="{{ route('bookings.items.dispatch.update', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="space-y-3">
-                                                                @csrf
-                                                                @method('PATCH')
-                                                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                                                    @can('bookings.operation.assign_driver')
-                                                                        <div>
-                                                                            <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Driver Name') }}</label>
-                                                                            <input type="text" name="assigned_driver_name" class="app-input w-full" placeholder="{{ ui_phrase('Driver Name') }}" value="{{ (string) ($dispatchItem->assigned_driver_name ?? '') }}">
-                                                                        </div>
-                                                                        <div>
-                                                                            <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Driver Phone') }}</label>
-                                                                            <input type="text" name="assigned_driver_phone" class="app-input w-full" placeholder="{{ ui_phrase('Driver Phone') }}" value="{{ (string) ($dispatchItem->assigned_driver_phone ?? '') }}">
-                                                                        </div>
-                                                                    @endcan
-                                                                    @can('bookings.operation.assign_guide')
-                                                                        <div>
-                                                                            <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Guide Name') }}</label>
-                                                                            <input type="text" name="assigned_guide_name" class="app-input w-full" placeholder="{{ ui_phrase('Guide Name') }}" value="{{ (string) ($dispatchItem->assigned_guide_name ?? '') }}">
-                                                                        </div>
-                                                                        <div>
-                                                                            <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Guide Phone') }}</label>
-                                                                            <input type="text" name="assigned_guide_phone" class="app-input w-full" placeholder="{{ ui_phrase('Guide Phone') }}" value="{{ (string) ($dispatchItem->assigned_guide_phone ?? '') }}">
-                                                                        </div>
-                                                                    @endcan
-                                                                </div>
-                                                                <div>
-                                                                    <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Operation notes') }}</label>
-                                                                    <textarea name="operation_notes" class="app-input w-full" rows="3" placeholder="{{ ui_phrase('Operation notes') }}">{{ (string) ($dispatchItem->operation_notes ?? '') }}</textarea>
-                                                                </div>
-                                                                <div class="flex justify-end">
-                                                                    <button type="submit" class="btn-primary">{{ ui_phrase('Update Dispatch') }}</button>
-                                                                </div>
-                                                            </form>
-                                                        </section>
-                                                    @endif
-
                                                     <section class="rounded-lg border border-rose-200 p-4 dark:border-rose-900/60">
                                                         <h4 class="mb-3 text-sm font-semibold text-rose-700 dark:text-rose-300">{{ ui_phrase('Report Item Issue') }}</h4>
                                                         <form method="POST" action="{{ route('bookings.items.dispatch.issue', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="flex flex-col gap-2 sm:flex-row">
@@ -597,7 +550,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                                        <td colspan="5" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                                     </tr>
                                 @endforelse
                             </tbody>
