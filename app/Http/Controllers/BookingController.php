@@ -653,7 +653,7 @@ class BookingController extends Controller
             abort(404);
         }
         if ($booking->isFinal() || (string) $booking->status === 'cancelled' || $bookingItem->isCancelled()) {
-            return redirect()->route('bookings.show', $booking)
+            return redirect()->route('bookings.edit', $booking)
                 ->with('error', ui_phrase('Vendor confirmation is not allowed for a cancelled service or closed booking.'));
         }
 
@@ -686,7 +686,7 @@ class BookingController extends Controller
         } catch (\Throwable $exception) {
             report($exception);
 
-            return redirect()->route('bookings.show', $booking)
+            return redirect()->route('bookings.edit', $booking)
                 ->with('warning', ui_phrase('Vendor confirmation was saved. Voucher or proforma invoice will need to be retried.'));
         }
 
@@ -694,7 +694,7 @@ class BookingController extends Controller
             ? 'Vendor confirmation has been recorded and voucher eligibility has been checked.'
             : 'Vendor confirmation has been recorded. Voucher will be generated after this service is booked.';
 
-        return redirect()->route('bookings.show', $booking)
+        return redirect()->route('bookings.edit', $booking)
             ->with('success', ui_phrase($message));
     }
 
