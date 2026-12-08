@@ -1,0 +1,223 @@
+@extends('layouts.master')
+
+@section('content')
+@php
+    $manualLocale = request('lang', app()->getLocale()) === 'id' ? 'id' : 'en';
+@endphp
+
+<div class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">VOYEX CRM</p>
+            <h1 class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
+                {{ $manualLocale === 'id' ? 'Panduan Pengguna' : 'User Manual' }}
+            </h1>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                {{ $manualLocale === 'id' ? 'Panduan operasional untuk mengelola reservasi, booking, layanan, dan keuangan.' : 'An operational guide to managing reservations, bookings, services, and finance.' }}
+            </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+            <a href="{{ route('user-manual', ['lang' => 'en']) }}"
+               class="rounded-lg px-4 py-2 text-sm font-semibold {{ $manualLocale === 'en' ? 'bg-indigo-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700' }}">
+                English
+            </a>
+            <a href="{{ route('user-manual', ['lang' => 'id']) }}"
+               class="rounded-lg px-4 py-2 text-sm font-semibold {{ $manualLocale === 'id' ? 'bg-indigo-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700' }}">
+                Bahasa Indonesia
+            </a>
+        </div>
+    </div>
+
+    @if ($manualLocale === 'id')
+        <div class="grid gap-4 md:grid-cols-2">
+            <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">1. Mengenal VOYEX CRM</h2>
+                <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">VOYEX CRM digunakan untuk mengelola proses penjualan dan operasional reservasi Bali Kami Tour dari inquiry hingga booking, layanan vendor, voucher, invoice, pembayaran, dan penyelesaian booking. Menu yang terlihat bergantung pada role, permission, serta module yang diaktifkan untuk akun Anda.</p>
+                <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300"><strong>Dashboard:</strong> halaman awal untuk melihat ringkasan sesuai akses pengguna. Gunakan sidebar di sebelah kiri untuk berpindah modul. Jika sidebar diciutkan, klik ikon untuk menampilkan kembali label menu.</p>
+            </section>
+            <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">2. Alur Kerja Utama</h2>
+                <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    <li>Catat kebutuhan pelanggan pada <strong>Inquiries</strong>.</li>
+                    <li>Siapkan itinerary dan layanan yang diminta.</li>
+                    <li>Buat <strong>Quotation</strong>, periksa harga dan detail layanan, lalu jalankan proses validasi/persetujuan yang tersedia.</li>
+                    <li>Setelah disetujui dan siap diproses, ubah quotation menjadi <strong>Booking</strong>.</li>
+                    <li>Kelola pemesanan layanan, konfirmasi vendor, voucher, dan operasional melalui Booking.</li>
+                    <li>Kelola invoice dan pembayaran melalui modul Finance sesuai permission.</li>
+                    <li>Selesaikan reconciliation dan settlement sebelum booking ditutup.</li>
+                </ol>
+            </section>
+        </div>
+
+        <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white">3. Panduan per Modul</h2>
+            <div class="mt-4 space-y-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Customers — Agents & Guests</h3>
+                    <p>Gunakan Agents untuk mengelola data pelanggan/agen. Data Guests digunakan untuk mencatat peserta perjalanan yang terkait dengan quotation. Lengkapi nama, data identitas, dan informasi kontak yang tersedia. Unggah dokumen identitas hanya jika diperlukan dan sesuai prosedur perusahaan.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Inquiries</h3>
+                    <p>Buat inquiry berdasarkan permintaan agen atau pelanggan. Isi kontak, tanggal perjalanan, jumlah peserta, durasi, destinasi, serta kebutuhan khusus. Perbarui status dan tindak lanjut agar tim dapat mengetahui progres permintaan.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Itineraries</h3>
+                    <p>Susun urutan hari perjalanan dan tambahkan service items yang diperlukan, seperti hotel, transport, aktivitas, island transfer, makanan/minuman, atau atraksi. Pastikan hari layanan, kuantitas, detail, dan harga sesuai permintaan sebelum digunakan pada quotation.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Quotations</h3>
+                    <p>Buat quotation dari inquiry atau itinerary. Periksa detail customer, guest, tanggal, layanan, harga, mata uang, dan total. Gunakan proses validasi, approval, pengiriman, respons pelanggan, atau revisi yang tersedia. Quotation yang disetujui dapat dikonversi menjadi booking. Voucher diterbitkan dari Booking untuk layanan yang benar-benar dipesan, bukan dari quotation.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Bookings — Booking Services & Operations</h3>
+                    <p>Booking adalah ruang kerja utama setelah quotation dikonversi. Pada halaman Edit Booking, periksa setiap service item, tanggal layanan, kuantitas, status booking, vendor confirmation, dan progress operasional. Gunakan aksi pada baris layanan untuk booking, memperbarui, membatalkan, atau mengelola operasional sesuai akses.</p>
+                    <ul class="mt-2 list-disc space-y-1 pl-5">
+                        <li><strong>Hotel:</strong> beberapa malam pada hotel yang sama dapat dipesan sebagai satu kelompok sesuai layanan yang ditampilkan. Hotel Confirmation Number dapat dilengkapi saat booking atau saat melakukan Confirm Vendor Confirmation. Jika belum tersedia saat booking, status vendor tetap Pending dan nomor wajib diisi sebelum konfirmasi berhasil.</li>
+                        <li><strong>Cancelled service:</strong> layanan yang dibatalkan dapat dibooking kembali jika memenuhi aturan sistem. Periksa kembali vendor, tanggal, dan detail layanan setelah rebooking.</li>
+                        <li><strong>Voucher:</strong> generate voucher hanya untuk service item yang sudah benar-benar dibooking. Jika voucher sebelumnya Cancelled, gunakan Generate Replacement Voucher. Voucher lama tetap menjadi riwayat; jangan mengirim voucher yang sudah dibatalkan.</li>
+                        <li><strong>Operations:</strong> gunakan Manage Operations untuk memperbarui kesiapan/dispatch, mencatat progress, atau melaporkan issue. Isi informasi secara akurat agar tim terkait dapat menindaklanjuti.</li>
+                        <li><strong>Booking Issue:</strong> catat masalah yang ditemukan dan ikuti status penanganan dari Reported hingga status akhir yang tersedia. Tambahkan keterangan yang jelas dan faktual.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Invoices & Payments</h3>
+                    <p>Gunakan modul Invoices untuk melihat dan mengelola invoice berdasarkan akses Anda. Ikuti proses penerbitan, pembatalan/void, dan pencatatan pembayaran sesuai status yang tersedia. Pembayaran perlu dikonfirmasi atau ditolak oleh pengguna yang memiliki permission terkait. Pastikan referensi dan bukti pembayaran benar sebelum memprosesnya.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Reconciliation, Adjustments & Settlement</h3>
+                    <p>Gunakan reconciliation untuk mencocokkan item booking dengan realisasi layanan dan biaya. Booking Adjustment digunakan untuk perubahan yang memerlukan proses pengajuan, persetujuan, atau penerapan. Settlement digunakan untuk meninjau kewajiban penyelesaian vendor/booking. Periksa nilai dan bukti pendukung sebelum menandai settled atau menutup booking.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Product & Reservation / Administration</h3>
+                    <p>Menu Airports, Destinations, Vendors/Providers, Hotels, Transports, Activities, F&B, Island Transfers, dan Tourist Attractions digunakan untuk mengelola master data layanan. Company Settings, Currencies, Modules, Roles & Permissions, Access Matrix, dan User Manager hanya tersedia bagi pengguna dengan akses administrasi yang sesuai. Ubah master data dan konfigurasi secara hati-hati karena dapat memengaruhi transaksi berikutnya.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid gap-4 md:grid-cols-2">
+            <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">4. Bahasa, Mata Uang & Profil</h2>
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    <li>Gunakan pemilih bahasa pada header untuk mengganti bahasa aplikasi jika tersedia.</li>
+                    <li>Pemilih mata uang digunakan untuk mengatur tampilan mata uang sesuai opsi yang aktif.</li>
+                    <li>Buka menu profil untuk memperbarui informasi akun dan preferensi yang diizinkan.</li>
+                    <li>Gunakan Logout setelah selesai menggunakan aplikasi, terutama pada perangkat bersama.</li>
+                </ul>
+            </section>
+            <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">5. Praktik Kerja yang Disarankan</h2>
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    <li>Periksa kembali tanggal, nama guest, jumlah peserta, dan detail layanan sebelum menyimpan.</li>
+                    <li>Jangan mengubah status transaksi hanya untuk melewati proses kerja yang diwajibkan.</li>
+                    <li>Pastikan konfirmasi vendor dan nomor konfirmasi tersimpan sebelum menyatakan layanan terkonfirmasi.</li>
+                    <li>Gunakan voucher dengan status aktif/terbaru saja. Simpan voucher lama sebagai referensi histori.</li>
+                    <li>Catat issue, perubahan, dan alasan pembatalan secara singkat tetapi jelas.</li>
+                    <li>Jika menu atau aksi tidak terlihat, kemungkinan role, permission, atau module akun Anda tidak mengizinkannya. Hubungi administrator.</li>
+                </ul>
+            </section>
+        </div>
+
+        <section class="rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/60 dark:bg-amber-950/20">
+            <h2 class="font-bold text-amber-900 dark:text-amber-200">6. Bantuan & Penanganan Kendala</h2>
+            <p class="mt-2 text-sm leading-6 text-amber-900/90 dark:text-amber-100/90">Jika menemukan kendala, catat halaman/modul, nomor transaksi, langkah yang dilakukan, pesan error lengkap, serta waktu kejadian. Jangan membagikan password, token, atau dokumen pribadi melalui laporan. Sampaikan informasi tersebut kepada administrator atau tim support internal.</p>
+        </section>
+    @else
+        <div class="grid gap-4 md:grid-cols-2">
+            <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">1. About VOYEX CRM</h2>
+                <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">VOYEX CRM supports Bali Kami Tour's sales and reservation operations, from inquiry and quotation through booking, vendor services, vouchers, invoices, payments, and booking close-out. The menus available to you depend on your role, permissions, and enabled modules.</p>
+                <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300"><strong>Dashboard:</strong> your landing page provides a role-appropriate overview. Use the left sidebar to navigate modules. If the sidebar is collapsed, select the expand control to show menu labels.</p>
+            </section>
+            <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">2. Main Workflow</h2>
+                <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    <li>Record the customer or agent request in <strong>Inquiries</strong>.</li>
+                    <li>Prepare the itinerary and required services.</li>
+                    <li>Create a <strong>Quotation</strong>, review pricing and service details, then complete the available validation and approval steps.</li>
+                    <li>Once approved and ready to proceed, convert the quotation into a <strong>Booking</strong>.</li>
+                    <li>Manage service bookings, vendor confirmations, vouchers, and operations from the Booking workspace.</li>
+                    <li>Manage invoices and payments through the Finance modules according to your permissions.</li>
+                    <li>Complete reconciliation and settlement before closing the booking.</li>
+                </ol>
+            </section>
+        </div>
+
+        <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white">3. Module Guide</h2>
+            <div class="mt-4 space-y-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Customers — Agents & Guests</h3>
+                    <p>Use Agents to maintain customer/agent records. Guests stores traveler information associated with quotations. Complete the available name, identity, and contact fields. Upload identity documents only when required and in accordance with company procedures.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Inquiries</h3>
+                    <p>Create an inquiry from an agent or customer request. Enter contact details, travel dates, group size, duration, destinations, and special requirements. Keep the status and follow-up information current so the team can track progress.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Itineraries</h3>
+                    <p>Arrange travel days and add the required service items, such as hotels, transport, activities, island transfers, food and beverage, or attractions. Check service day, quantity, description, and pricing before using the itinerary in a quotation.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Quotations</h3>
+                    <p>Create a quotation from an inquiry or itinerary. Review customer and guest details, dates, services, prices, currency, and totals. Complete the available validation, approval, sending, customer response, or revision workflow. An approved quotation can be converted into a booking. Vouchers are issued from Booking for services that are actually booked, not from the quotation.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Bookings — Booking Services & Operations</h3>
+                    <p>Booking is the main workspace after a quotation is converted. In Edit Booking, review each service item, service date, quantity, booking status, vendor confirmation, and operational progress. Use row actions to book, update, cancel, or manage operations according to your access.</p>
+                    <ul class="mt-2 list-disc space-y-1 pl-5">
+                        <li><strong>Hotels:</strong> multiple nights at the same hotel can be booked as one group when presented as a grouped service. The Hotel Confirmation Number may be entered during booking or during Confirm Vendor Confirmation. If it is not available at booking time, vendor confirmation remains Pending and the number is required before confirmation can be completed.</li>
+                        <li><strong>Cancelled services:</strong> a cancelled service can be booked again when it meets the system rules. Recheck the vendor, dates, and service details after rebooking.</li>
+                        <li><strong>Vouchers:</strong> generate a voucher only for a service item that has actually been booked. If its previous voucher is Cancelled, use Generate Replacement Voucher. The previous voucher remains in history; do not send a cancelled voucher.</li>
+                        <li><strong>Operations:</strong> use Manage Operations to update readiness/dispatch, record progress, or report an issue. Enter accurate information so the responsible team can follow up.</li>
+                        <li><strong>Booking Issues:</strong> record problems and follow the available handling statuses from Reported through the final status. Add clear, factual notes.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Invoices & Payments</h3>
+                    <p>Use Invoices to view and manage invoices according to your access. Follow the available issue, void/cancellation, and payment-recording workflows. Payments must be confirmed or rejected by users with the relevant permission. Verify references and payment evidence before processing.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Reconciliation, Adjustments & Settlement</h3>
+                    <p>Use reconciliation to match booking items with delivered services and actual costs. Booking Adjustments handle changes that require submission, approval, or application. Settlement is used to review booking/vendor settlement obligations. Check amounts and supporting evidence before marking items as settled or closing a booking.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Product & Reservation / Administration</h3>
+                    <p>Airports, Destinations, Vendors/Providers, Hotels, Transports, Activities, F&B, Island Transfers, and Tourist Attractions maintain service master data. Company Settings, Currencies, Modules, Roles & Permissions, Access Matrix, and User Manager are available only to users with the appropriate administrative access. Make configuration and master-data changes carefully because they may affect future transactions.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid gap-4 md:grid-cols-2">
+            <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">4. Language, Currency & Profile</h2>
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    <li>Use the language selector in the header to change the application language when available.</li>
+                    <li>Use the currency selector to change the displayed currency from the active options.</li>
+                    <li>Open your profile to update account information and preferences available to your account.</li>
+                    <li>Log out when you finish, especially when using a shared device.</li>
+                </ul>
+            </section>
+            <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">5. Recommended Working Practices</h2>
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    <li>Double-check dates, guest names, group size, and service details before saving.</li>
+                    <li>Do not change transaction statuses merely to bypass required workflow steps.</li>
+                    <li>Ensure vendor confirmation and its confirmation number are saved before treating a service as confirmed.</li>
+                    <li>Use only the latest active voucher. Keep older vouchers as historical records.</li>
+                    <li>Record issues, changes, and cancellation reasons clearly and concisely.</li>
+                    <li>If a menu or action is unavailable, your role, permissions, or enabled modules may not allow it. Contact an administrator.</li>
+                </ul>
+            </section>
+        </div>
+
+        <section class="rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/60 dark:bg-amber-950/20">
+            <h2 class="font-bold text-amber-900 dark:text-amber-200">6. Help & Troubleshooting</h2>
+            <p class="mt-2 text-sm leading-6 text-amber-900/90 dark:text-amber-100/90">When reporting a problem, include the page/module, transaction reference, steps performed, the complete error message, and the time it occurred. Never share passwords, tokens, or private identity documents in a support report. Send the information to your administrator or internal support team.</p>
+        </section>
+    @endif
+
+    <p class="pb-4 text-center text-xs text-gray-500 dark:text-gray-400">
+        VOYEX CRM · {{ $manualLocale === 'id' ? 'Panduan ini mengikuti alur aplikasi yang tersedia. Hak akses dapat berbeda untuk setiap pengguna.' : 'This guide follows the available application workflows. Access may differ by user.' }}
+    </p>
+</div>
+@endsection
