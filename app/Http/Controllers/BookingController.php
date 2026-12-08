@@ -17,6 +17,7 @@ use App\Models\Quotation;
 use App\Models\QuotationItem;
 use App\Models\ServiceCancellationPolicy;
 use App\Models\TransportUnit;
+use App\Models\User;
 use App\Services\BookingAdjustmentService;
 use App\Services\BookingSnapshotService;
 use App\Services\BookingVoucherService;
