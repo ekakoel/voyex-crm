@@ -316,6 +316,16 @@ class BookingController extends Controller
             'items.serviceable',
             'items.voucher',
             'items.latestBookingLog.creator',
+            'items.vendorConfirmer',
+            'items.issues.assignee',
+            'items.issues.reporter',
+            'items.issues.reviewer',
+            'items.issues.resolver',
+            'items.issues.closer',
+            'invoices.payments',
+            'adjustments.generatedInvoice',
+            'settlement.reviewer',
+            'settlement.finalizer',
         ]);
         $booking->quotation?->items?->loadMorph('serviceable', [
             Activity::class => ['vendor'],
@@ -330,6 +340,7 @@ class BookingController extends Controller
             $sourceUpdatedMap[$item->id] = $this->voucherService->isSourceUpdated($item);
         }
         $fallbackPolicyRulesMap = $this->buildFallbackPolicyRulesMap($booking);
+        $issueAssignees = User::query()->orderBy('name')->get(['id', 'name']);
 
         $hasOperationalLock = $booking->items->contains(function ($item) {
             return $item->voucher !== null || $item->latestBookingLog !== null;
@@ -352,7 +363,8 @@ class BookingController extends Controller
             'fallbackPolicyRulesMap',
             'companyName',
             'companyAddress',
-            'companyEmail'
+            'companyEmail',
+            'issueAssignees'
         ));
     }
 
