@@ -163,10 +163,10 @@
                                 return ! $groupBookingItem || (
                                     ! $groupBookingItem->latestBookingLog
                                     && ! in_array((string) $groupBookingItem->status, [
-                                        \\App\\Models\\BookingItem::STATUS_BOOKED,
-                                        \\App\\Models\\BookingItem::STATUS_USED,
-                                        \\App\\Models\\BookingItem::STATUS_NOT_USED,
-                                        \\App\\Models\\BookingItem::STATUS_CANCELLED,
+                                        \App\Models\BookingItem::STATUS_BOOKED,
+                                        \App\Models\BookingItem::STATUS_USED,
+                                        \App\Models\BookingItem::STATUS_NOT_USED,
+                                        \App\Models\BookingItem::STATUS_CANCELLED,
                                     ], true)
                                 );
                             })->values();
@@ -281,6 +281,9 @@
                                 <span class="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{{ ui_phrase('Booked') }}</span>
                             @else
                                 <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">{{ ui_phrase('Unbooked') }}</span>
+                                @if ($isHotelService && $hotelGroupItems->count() > 1)
+                                    <p class="mt-1 text-[10px] text-sky-700 dark:text-sky-300">{{ ui_phrase('Part of one grouped hotel booking') }}</p>
+                                @endif
                             @endif
                         </td>
                         <td class="px-3 py-2">{{ $qty }}</td>
@@ -373,7 +376,7 @@
                                         <button type="button" class="btn-secondary-sm whitespace-nowrap" title="{{ ui_phrase($isHotelService ? 'Book Hotel Stay' : 'Book') }}" aria-label="{{ ui_phrase($isHotelService ? 'Book Hotel Stay' : 'Book') }}" x-on:click.prevent="$dispatch('open-modal', '{{ $isHotelService ? $hotelGroupModalName : 'book-service-modal-edit-' . $quotationItem->id }}')">
                                             <i class="fa-solid fa-cart-plus"></i>
                                             @if ($isHotelService)
-                                                <span class="ml-1">{{ ui_phrase('Book Hotel Stay') }}</span>
+                                                <span class="ml-1">{{ ui_phrase('Book Hotel Stay') }} ({{ $hotelGroupUnbookedItems->count() }} {{ ui_phrase('Nights') }})</span>
                                             @endif
                                         </button>
                                     @endif
@@ -443,6 +446,7 @@
                             <div class="p-5">
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Book Hotel Stay') }}</h3>
                                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $hotelName !== '' ? $hotelName : $displayDescription }}</p>
+                                <p class="mt-2 text-xs text-sky-700 dark:text-sky-300">{{ ui_phrase('One booking will cover all :count unbooked hotel nights listed below.', ['count' => $hotelGroupUnbookedItems->count()]) }}</p>
                                 <div class="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/50">
                                     <p class="text-xs font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Services included in this booking') }}</p>
                                     <ul class="mt-2 space-y-1 text-xs text-gray-600 dark:text-gray-300">
