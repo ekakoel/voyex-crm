@@ -891,7 +891,10 @@ class BookingController extends Controller
             ->withCount('bookingLogs')
             ->where('quotation_item_id', $quotationItem->id)
             ->first();
-        if ($existingBookingItem && (int) ($existingBookingItem->booking_logs_count ?? 0) > 0) {
+        if ($existingBookingItem
+            && (int) ($existingBookingItem->booking_logs_count ?? 0) > 0
+            && (string) $existingBookingItem->status !== BookingItem::STATUS_CANCELLED
+        ) {
             return redirect()
                 ->route('bookings.edit', $booking)
                 ->with('success', ui_phrase('Service item is already booked.'));
@@ -978,7 +981,15 @@ class BookingController extends Controller
         ]);
         $bookingItem->update([
             'status' => BookingItem::STATUS_BOOKED,
+            'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_PENDING,
+            'vendor_confirmed_at' => null,
+            'vendor_confirmed_by' => null,
+            'vendor_unavailable_reason' => null,
+            'dispatch_status' => BookingItem::DISPATCH_PENDING,
+            'issue_note' => null,
             'cancellation_fee' => 0,
+            'cancellation_fee_calculated' => 0,
+            'cancellation_fee_overridden' => false,
             'cancelled_at' => null,
         ]);
         $bookingItem->loadMissing(['serviceable', 'booking.items', 'booking.quotation.inquiry.customer', 'booking.quotation.itinerary']);
@@ -1046,13 +1057,12 @@ class BookingController extends Controller
 
         $itemsToBook = $hotelItems->filter(function (QuotationItem $item) use ($bookingItems) {
             $existing = $bookingItems->get($item->id);
-            if ($existing && (
+            if ($existing && (string) $existing->status !== BookingItem::STATUS_CANCELLED && (
                 (int) ($existing->booking_logs_count ?? 0) > 0
                 || in_array((string) $existing->status, [
                     BookingItem::STATUS_BOOKED,
                     BookingItem::STATUS_USED,
                     BookingItem::STATUS_NOT_USED,
-                    BookingItem::STATUS_CANCELLED,
                 ], true)
             )) {
                 return false;
@@ -1084,15 +1094,16 @@ class BookingController extends Controller
 
             $itemsToBook = $hotelItems->filter(function (QuotationItem $item) use ($lockedBookingItems) {
                 $existing = $lockedBookingItems->get($item->id);
-                return ! $existing || (
-                    (int) ($existing->booking_logs_count ?? 0) === 0
-                    && ! in_array((string) $existing->status, [
-                        BookingItem::STATUS_BOOKED,
-                        BookingItem::STATUS_USED,
-                        BookingItem::STATUS_NOT_USED,
-                        BookingItem::STATUS_CANCELLED,
-                    ], true)
-                );
+                return ! $existing
+                    || (string) $existing->status === BookingItem::STATUS_CANCELLED
+                    || (
+                        (int) ($existing->booking_logs_count ?? 0) === 0
+                        && ! in_array((string) $existing->status, [
+                            BookingItem::STATUS_BOOKED,
+                            BookingItem::STATUS_USED,
+                            BookingItem::STATUS_NOT_USED,
+                        ], true)
+                    );
             })->values();
 
             $booked = collect();
@@ -1153,7 +1164,11 @@ class BookingController extends Controller
                     'vendor_confirmed_by' => auth()->id(),
                     'vendor_unavailable_reason' => null,
                     'hotel_confirmation_number' => $hotelConfirmationNumber,
+                    'dispatch_status' => BookingItem::DISPATCH_PENDING,
+                    'issue_note' => null,
                     'cancellation_fee' => 0,
+                    'cancellation_fee_calculated' => 0,
+                    'cancellation_fee_overridden' => false,
                     'cancelled_at' => null,
                 ]);
 
