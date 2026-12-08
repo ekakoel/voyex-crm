@@ -72,6 +72,11 @@ class SidebarComposer
                 ],
             ],
             [
+                'title' => 'User Manual',
+                'route' => 'user-manual',
+                'icon' => 'book-open',
+            ],
+            [
                 'type' => 'separator',
             ],
             [
