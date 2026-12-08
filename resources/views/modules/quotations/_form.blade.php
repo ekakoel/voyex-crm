@@ -11,18 +11,11 @@
     $isRevisionMode = (bool) ($isRevisionMode ?? false);
     $selectedItineraryIdForDuration = (string) old('itinerary_id', $quotation->itinerary_id ?? $prefillItineraryId ?? '');
     $selectedItineraryForDuration = $itineraries->firstWhere('id', (int) $selectedItineraryIdForDuration);
-    $initialDurationDays = 1;
-    $initialDurationNights = 0;
-    if ($selectedItineraryForDuration) {
-        $durationDaysValue = max(1, (int) ($selectedItineraryForDuration->duration_days ?? 1));
-        $durationNightsValue = max(0, (int) ($selectedItineraryForDuration->duration_nights ?? max(0, $durationDaysValue - 1)));
-        $initialDurationDays = $durationDaysValue;
-        $initialDurationNights = $durationNightsValue;
-    }
-    $initialDurationDays = (int) old('duration_days', $initialDurationDays);
+    $itineraryDurationDays = max(1, (int) ($selectedItineraryForDuration?->duration_days ?? 1));
+    $storedDurationDays = max(1, (int) ($quotation->duration_days ?? 1));
+    $initialDurationDays = (int) old('duration_days', $isEditQuotation ? max($storedDurationDays, $itineraryDurationDays) : $itineraryDurationDays);
     $initialDurationDays = max(1, $initialDurationDays);
-    $initialDurationNights = (int) old('duration_nights', max(0, $initialDurationDays - 1));
-    $initialDurationNights = max(0, $initialDurationNights);
+    $initialDurationNights = max(0, $initialDurationDays - 1);
     $selectedDestinationId = old('destination_id');
     if ($selectedDestinationId === null || $selectedDestinationId === '') {
         $selectedDestinationId = $selectedItineraryForDuration?->destination_id ?? '';
@@ -432,6 +425,7 @@
         <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Service Date') }} <span class="text-rose-600">*</span></label>
             <input
+                id="quotation-service-date"
                 name="service_date"
                 type="date"
                 value="{{ old('service_date', isset($quotation->service_date) ? $quotation->service_date->format('Y-m-d') : '') }}"
@@ -461,7 +455,6 @@
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Duration (Nights)') }}</label>
             <input
                 id="quotation-duration-nights"
-                name="duration_nights"
                 type="number"
                 min="0"
                 value="{{ $initialDurationNights }}"
@@ -487,7 +480,7 @@
         </div>
     </div>
 
-    <div id="quotation-items-section" class="rounded-xl border border-gray-200 p-4 dark:border-gray-700 {{ $hasItems ? '' : 'hidden' }}">
+    <div id="quotation-items-section" class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
         @if ($errors->has('items') || $errors->has('items.*.description') || $errors->has('items.*.qty') || $errors->has('items.*.unit_price'))
             <div class="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-800 dark:bg-rose-900/20 dark:text-rose-300">
                 {{ ui_phrase('Please review quotation items again. Make sure Description, Qty, and Unit Price are filled correctly.') }}
@@ -961,6 +954,9 @@
                 const statusEl = document.getElementById('itinerary-generate-status');
                 const summaryEl = document.getElementById('itinerary-items-summary');
                 const itemsSection = document.getElementById('quotation-items-section');
+                const serviceDateInput = document.getElementById('quotation-service-date');
+                const durationDaysInput = document.getElementById('quotation-duration-days');
+                const durationNightsInput = document.getElementById('quotation-duration-nights');
                 const addItemBtn = document.getElementById('quotation-add-item-btn');
                 const serviceItemsSection = document.getElementById('quotation-service-items-section');
                 const serviceItemTypeSelect = document.getElementById('service-item-type-select');
@@ -1276,7 +1272,8 @@
 
                 const toggleItemsVisibility = () => {
                     if (!itemsSection) return;
-                    itemsSection.classList.toggle('hidden', !hasFilledItems());
+                    const durationDays = Number.parseInt(String(durationDaysInput?.value || ''), 10);
+                    itemsSection.classList.toggle('hidden', !Number.isFinite(durationDays) || durationDays < 1);
                 };
 
                 const syncServiceItemsMode = () => {
@@ -1315,6 +1312,11 @@
                 const dayLabel = (dayNumber) => {
                     const day = Number(dayNumber);
                     if (Number.isFinite(day) && day > 0) {
+                        const serviceDate = String(serviceDateInput?.value || '').trim();
+                        if (/^\\d{4}-\\d{2}-\\d{2}$/.test(serviceDate)) {
+                            const [year, month, date] = serviceDate.split('-');
+                            return `Day ${day} - ${month}/${date}/${year}`;
+                        }
                         return `Day ${day}`;
                     }
                     return 'Without Day';
@@ -1662,8 +1664,6 @@
                 const updateSummary = (message) => {
                     if (summaryEl) summaryEl.textContent = message || '';
                 };
-                const durationDaysInput = document.getElementById('quotation-duration-days');
-                const durationNightsInput = document.getElementById('quotation-duration-nights');
                 const syncServiceItemDayOptions = () => {
                     if (!serviceItemDaySelect || !durationDaysInput) return;
                     const days = Number.parseInt(String(durationDaysInput.value || '1'), 10);
@@ -2163,6 +2163,14 @@
                 syncServiceItemsMode();
                 durationDaysInput?.addEventListener('input', syncDurationNightsFromDays);
                 durationDaysInput?.addEventListener('change', syncDurationNightsFromDays);
+                serviceDateInput?.addEventListener('input', () => {
+                    regroupItemsByDay();
+                    toggleItemsVisibility();
+                });
+                serviceDateInput?.addEventListener('change', () => {
+                    regroupItemsByDay();
+                    toggleItemsVisibility();
+                });
                 syncDurationNightsFromDays();
                 syncServiceItemDayOptions();
 
