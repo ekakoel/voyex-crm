@@ -1306,7 +1306,7 @@
                     const day = Number(dayNumber);
                     if (Number.isFinite(day) && day > 0) {
                         const serviceDate = String(serviceDateInput?.value || '').trim();
-                        if (/^\\d{4}-\\d{2}-\\d{2}$/.test(serviceDate)) {
+                        if (serviceDate.length === 10 && serviceDate.charAt(4) === '-' && serviceDate.charAt(7) === '-') {
                             const [year, month, date] = serviceDate.split('-');
                             return `Day ${day} - ${month}/${date}/${year}`;
                         }
