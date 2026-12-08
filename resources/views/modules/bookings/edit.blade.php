@@ -72,11 +72,27 @@
                     </form>
                 </x-ui.section-card>
 
-                @include('modules.bookings.partials._services-workspace', [
+                <nav class="module-card flex flex-wrap gap-2 p-3" aria-label="{{ ui_phrase('Booking management sections') }}">
+                    <a href="#booking-information" class="btn-outline-sm">{{ ui_phrase('Booking Information') }}</a>
+                    <a href="#booking-services" class="btn-outline-sm">{{ ui_phrase('Booking Services') }}</a>
+                    <a href="#dispatch-management" class="btn-outline-sm">{{ ui_phrase('Dispatch & Issues') }}</a>
+                    <a href="#booking-actions" class="btn-outline-sm">{{ ui_phrase('Operations & Finance') }}</a>
+                </nav>
+                <div id="booking-information"></div>
+                <div id="booking-services">
+                                    @include('modules.bookings.partials._services-workspace', [
                     'booking' => $booking,
                     'sourceUpdatedMap' => $sourceUpdatedMap ?? [],
                     'fallbackPolicyRulesMap' => $fallbackPolicyRulesMap ?? [],
                 ])
+                </div>
+                <div id="dispatch-management">
+                    @include('modules.bookings.partials._dispatch-workspace', [
+                        'booking' => $booking,
+                        'issueAssignees' => $issueAssignees ?? collect(),
+                    ])
+                </div>
+                @include('modules.bookings.partials._management-actions', ['booking' => $booking])
             </div>
             <aside  class="module-grid-side">
                 @include('partials._audit-info', ['record' => $booking])
