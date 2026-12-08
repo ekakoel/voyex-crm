@@ -1,6 +1,8 @@
 @php
     $selectedType = old('adjustment_type', data_get($adjustment, 'adjustment_type', 'manual_adjustment'));
     $selectedImpact = old('impact_type', data_get($adjustment, 'impact_type', 'non_financial'));
+    $descriptionValue = trim(preg_replace('/\\s+/u', ' ', strip_tags(html_entity_decode((string) old('description', data_get($adjustment, 'description', '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+    $reasonValue = trim(preg_replace('/\\s+/u', ' ', strip_tags(html_entity_decode((string) old('reason', data_get($adjustment, 'reason', '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
 @endphp
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -26,11 +28,11 @@
     </div>
     <div class="sm:col-span-2">
         <x-input-label for="description" :value="ui_phrase('Description')" />
-        <textarea id="description" name="description" class="app-input" rows="3">{{ old('description', data_get($adjustment, 'description', '')) }}</textarea>
+        <textarea id="description" name="description" class="app-input" rows="3">{{ $descriptionValue }}</textarea>
     </div>
     <div class="sm:col-span-2">
         <x-input-label for="reason" :value="ui_phrase('Reason')" />
-        <textarea id="reason" name="reason" class="app-input" rows="2">{{ old('reason', data_get($adjustment, 'reason', '')) }}</textarea>
+        <textarea id="reason" name="reason" class="app-input" rows="2">{{ $reasonValue }}</textarea>
     </div>
     <div>
         <x-input-label for="amount" :value="ui_phrase('Amount')" />
