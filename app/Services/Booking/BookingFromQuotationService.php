@@ -8,6 +8,7 @@ use App\Models\BookingItem;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
 use App\Services\Quotation\QuotationWorkflowService;
+use App\Support\BookingServiceDateResolver;
 use App\Support\Workflow\QuotationStatusNormalizer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -118,7 +119,11 @@ class BookingFromQuotationService
             'serviceable_id' => $quotationItem->serviceable_id,
             'vendor_id' => $vendorId > 0 ? $vendorId : null,
             'day_number' => $quotationItem->day_number,
-            'service_date' => $quotationItem->service_date ?? $booking->travel_date,
+            'service_date' => BookingServiceDateResolver::resolve(
+                $booking->travel_date,
+                $quotationItem->day_number,
+                $quotationItem->service_date
+            )?->toDateString(),
             'sell_price' => $unitPrice,
             'contract_rate' => max(0, (float) ($quotationItem->contract_rate ?? 0)),
             'markup_type' => (string) ($quotationItem->markup_type ?? 'fixed'),
