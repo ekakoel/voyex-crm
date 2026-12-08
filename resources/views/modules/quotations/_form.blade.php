@@ -13,7 +13,7 @@
     $selectedItineraryForDuration = $itineraries->firstWhere('id', (int) $selectedItineraryIdForDuration);
     $itineraryDurationDays = max(1, (int) ($selectedItineraryForDuration?->duration_days ?? 1));
     $storedDurationDays = max(1, (int) ($quotation->duration_days ?? 1));
-    $initialDurationDays = (int) old('duration_days', $isEditQuotation ? max($storedDurationDays, $itineraryDurationDays) : $itineraryDurationDays);
+    $initialDurationDays = (int) old('duration_days', $isEditQuotation ? $storedDurationDays : $itineraryDurationDays);
     $initialDurationDays = max(1, $initialDurationDays);
     $initialDurationNights = max(0, $initialDurationDays - 1);
     $selectedDestinationId = old('destination_id');
@@ -186,9 +186,6 @@
         ->values()
         ->all();
     $minRows = 0;
-    $hasItems = collect($items)
-        ->filter(fn ($row) => trim((string) ($row['description'] ?? '')) !== '')
-        ->isNotEmpty();
 
     $storedSubTotal = (float) old('sub_total', $quotation->sub_total ?? 0);
     $storedDiscountType = (string) old('discount_type', $quotation->discount_type ?? '');
