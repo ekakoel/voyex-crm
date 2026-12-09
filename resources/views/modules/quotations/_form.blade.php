@@ -503,11 +503,11 @@
             </div>
             <div>
                 <label for="quotation-exchange-rate" class="block text-xs font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Exchange Rate to IDR') }}</label>
-                <input id="quotation-exchange-rate" name="exchange_rate_to_idr" type="number" min="0.00000001" step="0.00000001" value="{{ rtrim(rtrim(number_format($initialExchangeRate, 8, '.', ''), '0'), '.') }}" class="app-input mt-1" {{ $selectedCurrencyCode === 'IDR' ? 'readonly' : '' }} required>
+                <input id="quotation-exchange-rate" name="exchange_rate_to_idr" type="text" inputmode="numeric" autocomplete="off" value="{{ number_format((int) round($initialExchangeRate), 0, '.', ',') }}" class="app-input mt-1" {{ $selectedCurrencyCode === 'IDR' ? 'readonly' : '' }} required>
                 @error('exchange_rate_to_idr')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
         </div>
-        <p id="quotation-rate-summary" class="mt-3 text-xs font-medium text-sky-800 dark:text-sky-200">1 {{ $selectedCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($initialExchangeRate, 8, '.', ''), '0'), '.') }}</p>
+        <p id="quotation-rate-summary" class="mt-3 text-xs font-medium text-sky-800 dark:text-sky-200">1 {{ $selectedCurrencyCode }} = IDR {{ number_format((int) round($initialExchangeRate), 0, '.', ',') }}</p>
     </div>
 
     <div id="quotation-items-section" class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
@@ -1021,7 +1021,9 @@
                     }))
                     : [];
                 let currencyCode = String(document.getElementById('quotation-currency-code')?.value || window.appCurrency || 'IDR').toUpperCase();
-                let rateToIdr = Number(document.getElementById('quotation-exchange-rate')?.value || window.appCurrencyRateToIdr || 1);
+                const parseExchangeRate = (value) => Number.parseInt(String(value ?? '').replace(/[^0-9]/g, ''), 10) || 0;
+                const formatExchangeRate = (value) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.max(0, Math.round(Number(value) || 0)));
+                let rateToIdr = parseExchangeRate(document.getElementById('quotation-exchange-rate')?.value || window.appCurrencyRateToIdr || 1);
                 const i18n = {
                     selectItineraryFirst: @json(ui_phrase('Please select an itinerary first.')),
                     durationGuardMessage: @json(ui_phrase('Duration cannot be shorter than the last assigned service day. Remove or move services first.')),
@@ -1179,9 +1181,9 @@
                     const nextCurrency = String(currencySelect?.value || 'IDR').toUpperCase();
                     const nextReference = nextCurrency === 'IDR' ? 1 : Number(selectedOption?.dataset.rate || 1);
                     if (resetRate && exchangeRateInput) {
-                        exchangeRateInput.value = String(nextReference);
+                        exchangeRateInput.value = formatExchangeRate(nextReference);
                     }
-                    const nextRate = nextCurrency === 'IDR' ? 1 : Number(exchangeRateInput?.value || nextReference);
+                    const nextRate = nextCurrency === 'IDR' ? 1 : parseExchangeRate(exchangeRateInput?.value || nextReference);
                     if (!Number.isFinite(nextRate) || nextRate <= 0) return;
                     if (previousRate !== nextRate) {
                         const convertFields = ['contract_rate', 'unit_price', 'rate', 'markup'];
@@ -1209,9 +1211,23 @@
                     currencyCode = nextCurrency;
                     rateToIdr = nextRate;
                     if (exchangeRateInput) exchangeRateInput.readOnly = currencyCode === 'IDR';
-                    if (rateSummary) rateSummary.textContent = '1 ' + currencyCode + ' = IDR ' + new Intl.NumberFormat('en-US', { useGrouping: false, maximumFractionDigits: 8 }).format(nextRate);
+                    if (exchangeRateInput && document.activeElement !== exchangeRateInput) exchangeRateInput.value = formatExchangeRate(nextRate);
+                    if (rateSummary) rateSummary.textContent = '1 ' + currencyCode + ' = IDR ' + formatExchangeRate(nextRate);
                 };
                 currencySelect?.addEventListener('change', () => updateQuotationRateContext(true));
+                exchangeRateInput?.addEventListener('focus', () => {
+                    exchangeRateInput.value = String(parseExchangeRate(exchangeRateInput.value) || '');
+                });
+                exchangeRateInput?.addEventListener('input', () => {
+                    const digits = String(exchangeRateInput.value || '').replace(/[^0-9]/g, '');
+                    exchangeRateInput.value = digits;
+                    updateQuotationRateContext(false);
+                });
+                exchangeRateInput?.addEventListener('blur', () => {
+                    const rate = parseExchangeRate(exchangeRateInput.value);
+                    exchangeRateInput.value = formatExchangeRate(rate);
+                    updateQuotationRateContext(false);
+                });
                 exchangeRateInput?.addEventListener('change', () => updateQuotationRateContext(false));
 
                 const computeRowBaseAmount = (row) => {
@@ -2148,6 +2164,7 @@
                 };
 
                 formEl?.addEventListener('submit', () => {
+                    if (exchangeRateInput) exchangeRateInput.value = String(parseExchangeRate(exchangeRateInput.value));
                     reindexItems();
                     getAllRows().forEach((row) => {
                         const rowMode = (row?.dataset?.rowMode || '');
