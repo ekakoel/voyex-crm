@@ -5371,6 +5371,12 @@ SVG;
             'discount_type' => (string) ($quotation->discount_type ?? ''),
             'discount_value' => (float) ($quotation->discount_value ?? 0),
             'final_amount' => (float) ($quotation->final_amount ?? 0),
+            'currency_code' => (string) ($quotation->currency_code ?? 'IDR'),
+            'currency_symbol' => (string) ($quotation->currency_symbol ?? 'Rp'),
+            'exchange_rate_to_idr' => (float) ($quotation->exchange_rate_to_idr ?? 1),
+            'reference_rate_to_idr' => (float) ($quotation->reference_rate_to_idr ?? 1),
+            'exchange_rate_source' => (string) ($quotation->exchange_rate_source ?? 'legacy'),
+            'exchange_rate_set_at' => optional($quotation->exchange_rate_set_at)->toIso8601String(),
             'items' => $items,
         ];
     }
