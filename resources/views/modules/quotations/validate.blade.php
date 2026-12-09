@@ -42,11 +42,12 @@
             const updateContactLabel = modal.querySelector('[data-update-contact-label]');
             const updateContactFeedback = modal.querySelector('[data-update-contact-feedback]');
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            const appCurrency = String(window.appCurrency || 'IDR').toUpperCase();
-            const appCurrencyRateToIdr = Number(window.appCurrencyRateToIdr || 1);
-            const appCurrencySymbol = String(window.appCurrencySymbol || (appCurrency === 'USD' ? '$' : 'Rp'));
+            const quotationCurrencyContext = document.querySelector('[data-quotation-currency-context]');
+            const appCurrency = String(quotationCurrencyContext?.getAttribute('data-currency-code') || window.appCurrency || 'IDR').toUpperCase();
+            const appCurrencyRateToIdr = Number(quotationCurrencyContext?.getAttribute('data-exchange-rate') || window.appCurrencyRateToIdr || 1);
+            const appCurrencySymbol = String(quotationCurrencyContext?.getAttribute('data-currency-symbol') || window.appCurrencySymbol || (appCurrency === 'USD' ? '$' : 'Rp'));
             const currencyBadgeText = appCurrencySymbol || appCurrency;
-            const appDisplayLocale = appCurrency === 'USD' ? 'en-US' : 'id-ID';
+            const appDisplayLocale = ['USD', 'TWD', 'CNY'].includes(appCurrency) ? 'en-US' : 'id-ID';
             const validationDetailModalName = 'validation-item-detail-modal';
             const i18n = {
                 day: @json(ui_phrase('Day')),
@@ -186,7 +187,7 @@
                     const normalizedMarkupType = String(item.markup_type || 'fixed').toLowerCase() === 'percent' ? 'percent' : 'fixed';
                     const markupDisplay = normalizedMarkupType === 'percent'
                         ? `${Number(item.markup || 0).toLocaleString(appDisplayLocale, { maximumFractionDigits: 2 })}%`
-                        : formatMoneyFromIdr(item.markup);
+                        : formatMoneyDualFromIdr(item.markup);
                     const markupTypeLabel = normalizedMarkupType === 'percent' ? i18n.percent : i18n.fixed;
                     const updatedAtText = (() => {
                         const iso = String(item.updated_at || '').trim();
@@ -202,7 +203,7 @@
                     })();
 
                     currentEl.innerHTML = `
-                        <div><span class="font-semibold">{{ ui_phrase('Active Contract Rate') }}:</span> ${formatMoneyFromIdr(item.contract_rate)}</div>
+                        <div><span class="font-semibold">{{ ui_phrase('Active Contract Rate') }}:</span> ${formatMoneyDualFromIdr(item.contract_rate)}</div>
                         <div class="mt-1"><span class="font-semibold">{{ ui_phrase('Active Markup Type') }}:</span> ${markupTypeLabel}</div>
                         <div class="mt-1"><span class="font-semibold">{{ ui_phrase('Active Markup') }}:</span> ${markupDisplay}</div>
                         <div class="mt-1"><span class="font-semibold">${i18n.updatedBy}:</span> ${item.validator || '-'}</div>
@@ -413,6 +414,12 @@
                 return `${appCurrencySymbol} ${formattedValue}`;
             };
 
+            const formatMoneyDualFromIdr = (value) => {
+                const quotationAmount = formatMoneyFromIdr(value);
+                const idrAmount = `Rp ${Math.round(Math.max(0, Number(value || 0))).toLocaleString('id-ID')}`;
+                return `<div class="font-semibold">${escapeHtml(quotationAmount)}</div><div class="mt-0.5 text-[10px] font-normal text-gray-500 dark:text-gray-400">${escapeHtml(idrAmount)}</div>`;
+            };
+
             const convertInputFromIdrToDisplayCurrency = (input) => {
                 if (!input) return;
                 const idrValue = parseIntegerFromDisplay(input.value);
@@ -483,10 +490,10 @@
                         : toIdrInteger(displayRate + displayMarkup);
 
                     document.querySelectorAll(`[data-contract-rate-display="${itemId}"], [data-mobile-contract-rate-display="${itemId}"]`).forEach((el) => {
-                        el.textContent = formatMoneyFromIdr(toIdrInteger(displayRate));
+                        el.innerHTML = formatMoneyDualFromIdr(toIdrInteger(displayRate));
                     });
                     document.querySelectorAll(`[data-public-rate-display="${itemId}"], [data-mobile-public-rate-display="${itemId}"]`).forEach((el) => {
-                        el.textContent = formatMoneyFromIdr(publicRateIdr);
+                        el.innerHTML = formatMoneyDualFromIdr(publicRateIdr);
                     });
                     document.querySelectorAll(`[data-markup-type-display="${itemId}"], [data-mobile-markup-type-display="${itemId}"]`).forEach((el) => {
                         el.textContent = markupType === 'percent' ? '{{ ui_phrase('Percent') }}' : '{{ ui_phrase('Fixed') }}';
@@ -495,7 +502,7 @@
                         if (markupType === 'percent') {
                             el.textContent = `${Number(displayMarkup || 0).toLocaleString(appDisplayLocale, { maximumFractionDigits: 2 })}%`;
                         } else {
-                            el.textContent = formatMoneyFromIdr(toIdrInteger(displayMarkup));
+                            el.innerHTML = formatMoneyDualFromIdr(toIdrInteger(displayMarkup));
                         }
                     });
                 });
@@ -1077,7 +1084,7 @@
                 });
 
                 contractRateDisplays.forEach((el) => {
-                    el.textContent = formatMoneyFromIdr(item.contract_rate || 0);
+                    el.innerHTML = formatMoneyDualFromIdr(item.contract_rate || 0);
                 });
                 const nextMarkupType = String(item.markup_type || canonicalMarkupTypeInput?.value || 'fixed').toLowerCase() === 'percent' ? 'percent' : 'fixed';
                 const nextContractRate = Math.max(0, Number(item.contract_rate || 0));
@@ -1086,13 +1093,13 @@
                     ? Math.round(nextContractRate + ((nextContractRate * nextMarkupValue) / 100))
                     : Math.round(nextContractRate + nextMarkupValue);
                 publicRateDisplays.forEach((el) => {
-                    el.textContent = formatMoneyFromIdr(nextPublicRate);
+                    el.innerHTML = formatMoneyDualFromIdr(nextPublicRate);
                 });
                 markupDisplays.forEach((el) => {
                     if (nextMarkupType === 'percent') {
                         el.textContent = `${Number(item.markup || 0).toLocaleString(appDisplayLocale, { maximumFractionDigits: 2 })}%`;
                     } else {
-                        el.textContent = formatMoneyFromIdr(item.markup || 0);
+                        el.innerHTML = formatMoneyDualFromIdr(item.markup || 0);
                     }
                 });
                 markupTypeDisplays.forEach((el) => {
@@ -1247,17 +1254,6 @@
                 </div>
             </div>
 
-            @php
-                $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
-                $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
-                $quotationRateLabel = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
-            @endphp
-            <div class="rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs dark:border-sky-800 dark:bg-sky-900/10">
-                <div class="font-semibold text-sky-900 dark:text-sky-200">{{ ui_phrase('Quotation Currency') }}: {{ $quotationCurrencyCode }}</div>
-                <div class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</div>
-                <p class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Quotation prices use this saved rate. Vendor contract rates are reviewed separately.') }}</p>
-            </div>
-
             <div class="space-y-3">
                 <div class="grid grid-cols-2 gap-3 text-xs sm:grid-cols-5">
                     <div>
@@ -1303,6 +1299,10 @@
             @method('PATCH')
 
             @php
+                $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+                $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+                $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
+                $quotationRateLabel = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
                 $paxAdult = max(0, (int) ($quotation->pax_adult ?? 0));
                 $paxChild = max(0, (int) ($quotation->pax_child ?? 0));
                 $paxLabel = ($paxAdult > 0 || $paxChild > 0)
@@ -1314,6 +1314,11 @@
 
             <x-ui.section-card :title="ui_phrase('Quotation Detail')">
                 <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <div class="rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs dark:border-sky-800 dark:bg-sky-900/10 sm:col-span-2 xl:col-span-4" data-quotation-currency-context data-currency-code="{{ $quotationCurrencyCode }}" data-exchange-rate="{{ $quotationExchangeRate }}" data-currency-symbol="{{ $quotationCurrencySymbol }}">
+                        <div class="font-semibold text-sky-900 dark:text-sky-200">{{ ui_phrase('Quotation Currency') }}: {{ $quotationCurrencyCode }}</div>
+                        <div class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</div>
+                        <p class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Quotation prices use this saved rate. Vendor contract rates are reviewed separately.') }}</p>
+                    </div>
                     <div>
                         <p class="text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Order Number') }}</p>
                         <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100">{{ $quotation->order_number ?? '-' }}</p>
@@ -1746,6 +1751,9 @@
             class="w-full rounded-xl border border-gray-200 bg-white p-5 shadow-xl dark:border-gray-700 dark:bg-gray-900"
             data-detail-endpoint-template="{{ route('quotations.validate.item-detail-json', ['quotation' => $quotation, 'item' => '__ITEM__']) }}"
             data-contact-update-endpoint-template="{{ route('quotations.validate.update-item-contact', ['quotation' => $quotation, 'item' => '__ITEM__']) }}"
+            data-currency-code="{{ strtoupper((string) ($quotation->currency_code ?? 'IDR')) }}"
+            data-exchange-rate="{{ max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1)) }}"
+            data-currency-symbol="{{ trim((string) ($quotation->currency_symbol ?? '')) ?: strtoupper((string) ($quotation->currency_code ?? 'IDR')) }}"
         >
             <div class="flex items-center justify-between gap-3">
                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100" data-modal-title>{{ ui_phrase('item detail modal title') }}</h3>
