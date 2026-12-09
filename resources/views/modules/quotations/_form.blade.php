@@ -272,7 +272,7 @@
             </div>
             <div>
                 <label for="quotation-reference-rate" class="block text-xs font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Current Master Reference Rate') }}</label>
-                <input id="quotation-reference-rate" type="text" value="{{ number_format($referenceExchangeRate, 2, '.', ',') }}" class="app-input mt-1 bg-gray-100 dark:bg-gray-900/50" readonly>
+                <input id="quotation-reference-rate" type="text" value="{{ rtrim(rtrim(number_format($referenceExchangeRate, 8, '.', ','), '0'), '.') }}" class="app-input mt-1 bg-gray-100 dark:bg-gray-900/50" readonly>
                 <p class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">{{ ui_phrase('Reference only. You can set a different quotation rate.') }}</p>
             </div>
         </div>
@@ -1213,7 +1213,7 @@
                     currencyCode = nextCurrency;
                     rateToIdr = nextRate;
                     if (exchangeRateInput) exchangeRateInput.readOnly = currencyCode === 'IDR';
-                    if (referenceRateInput) referenceRateInput.value = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(nextReference);
+                    if (referenceRateInput) referenceRateInput.value = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(nextReference);
                     if (rateSummary) rateSummary.textContent = '1 ' + currencyCode + ' = IDR ' + new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(nextRate);
                 };
                 currencySelect?.addEventListener('change', () => updateQuotationRateContext(true));
