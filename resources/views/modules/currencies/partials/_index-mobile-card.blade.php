@@ -19,6 +19,11 @@
     <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
         <div>{{ ui_phrase('Rate to IDR') }}</div>
         <div>{{ $row['formatted_rate_to_idr'] }}</div>
+        <div>{{ ui_phrase('Market Rate (IDR)') }}</div>
+        <div>
+            <div>{{ $row['formatted_market_rate_to_idr'] }}</div>
+            <div class="text-[10px] text-gray-400">{{ $row['market_rate_synced_at_label'] !== '-' ? ui_phrase('Updated').' '.$row['market_rate_synced_at_label'] : ui_phrase('Not synced yet') }}</div>
+        </div>
         <div>{{ ui_phrase('Decimals') }}</div>
         <div>{{ $row['decimal_places'] }}</div>
         <div>{{ ui_phrase('Symbol') }}</div>
