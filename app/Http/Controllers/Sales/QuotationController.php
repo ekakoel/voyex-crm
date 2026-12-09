@@ -169,7 +169,12 @@ class QuotationController extends Controller
             ->orderBy('company_name')
             ->get(['id', 'name', 'company_name', 'email', 'phone']);
         $serviceCatalogs = $this->buildServiceItemCatalogs();
-
+        $currencyOptions = \\App\\Models\\Currency::query()
+            ->where('is_active', true)
+            ->orderByDesc('is_default')
+            ->orderBy('code')
+            ->get(['code', 'name', 'symbol', 'rate_to_idr', 'market_rate_to_idr']);
+        
         if ($prefillItineraryId && ! $itineraries->firstWhere('id', $prefillItineraryId)) {
             $prefillItineraryId = null;
         }
@@ -177,7 +182,7 @@ class QuotationController extends Controller
             $prefillInquiryId = null;
         }
 
-        return view('modules.quotations.create', compact('itineraries', 'inquiries', 'customers', 'destinations', 'prefillItineraryId', 'prefillInquiryId', 'itineraryInquiryMap', 'serviceCatalogs'));
+        return view('modules.quotations.create', compact('itineraries', 'inquiries', 'customers', 'destinations', 'prefillItineraryId', 'prefillInquiryId', 'itineraryInquiryMap', 'serviceCatalogs', 'currencyOptions'));
     }
 
     /**
@@ -207,7 +212,7 @@ class QuotationController extends Controller
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['nullable', 'integer', 'min:0'],
             'validity_date' => ['required', 'date'],
-            'currency_code' => ['required', Rule::in(['IDR', 'TWD', 'CNY', 'USD']), Rule::exists('currencies', 'code')->where('is_active', true)],
+            'currency_code' => ['required', 'string', 'size:3', Rule::exists('currencies', 'code')->where('is_active', true)],
             'exchange_rate_to_idr' => ['required', 'numeric', 'gt:0'],
             'discount_type' => ['nullable', Rule::in(['percent', 'fixed'])],
             'discount_value' => ['nullable', 'numeric', 'min:0'],
@@ -467,6 +472,12 @@ class QuotationController extends Controller
             ->orderBy('company_name')
             ->get(['id', 'name', 'company_name', 'email', 'phone']);
         $serviceCatalogs = $this->buildServiceItemCatalogs();
+        $currencyOptions = \\App\\Models\\Currency::query()
+            ->where('is_active', true)
+            ->orderByDesc('is_default')
+            ->orderBy('code')
+            ->get(['code', 'name', 'symbol', 'rate_to_idr', 'market_rate_to_idr']);
+        
         $this->attachItineraryInquiryReferences($itineraries);
         $itineraryInquiryMap = $this->buildItineraryInquiryMap($itineraries);
         $approvalProgress = $this->buildApprovalProgress($quotation);
@@ -486,7 +497,7 @@ class QuotationController extends Controller
 
         $customerRequestedChanges = $quotation->pendingRevisionCustomerResponses;
 
-        return view('modules.quotations.edit', compact('quotation', 'itineraries', 'inquiries', 'customers', 'destinations', 'approvalProgress', 'validationProgress', 'canValidateQuotation', 'activities', 'itineraryInquiryMap', 'serviceCatalogs', 'customerRequestedChanges', 'isRevisionMode'));
+        return view('modules.quotations.edit', compact('quotation', 'itineraries', 'inquiries', 'customers', 'destinations', 'approvalProgress', 'validationProgress', 'canValidateQuotation', 'activities', 'itineraryInquiryMap', 'serviceCatalogs', 'customerRequestedChanges', 'isRevisionMode', 'currencyOptions'));
     }
 
     public function startItineraryRevision(Request $request, Quotation $quotation)
@@ -608,7 +619,7 @@ class QuotationController extends Controller
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['nullable', 'integer', 'min:0'],
             'validity_date' => ['required', 'date'],
-            'currency_code' => ['required', Rule::in(['IDR', 'TWD', 'CNY', 'USD']), Rule::exists('currencies', 'code')->where('is_active', true)],
+            'currency_code' => ['required', 'string', 'size:3', Rule::exists('currencies', 'code')->where('is_active', true)],
             'exchange_rate_to_idr' => ['required', 'numeric', 'gt:0'],
             'discount_type' => ['nullable', Rule::in(['percent', 'fixed'])],
             'discount_value' => ['nullable', 'numeric', 'min:0'],
