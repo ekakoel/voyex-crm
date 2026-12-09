@@ -851,7 +851,7 @@
         </template>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-1">
         <input type="hidden" id="main-global-discount-type" name="discount_type" value="{{ old('discount_type', $quotation->discount_type ?? '') }}">
         <input type="hidden" id="main-global-discount-value" name="discount_value" value="{{ old('discount_value', $quotation->discount_value ?? 0) }}">
         <div>
@@ -868,15 +868,15 @@
             @enderror
         </div>
     </div>
-    <div class="flex items-center gap-2">
-        <button type="submit" class="btn-primary inline-flex items-center gap-2">
-            <i class="fa-solid fa-floppy-disk w-4 text-center"></i>
-            <span>{{ $buttonLabel }}</span>
-        </button>
+    <div class="flex items-center justify-end gap-2">
         <a href="{{ route('quotations.index') }}" class="btn-secondary inline-flex items-center gap-2">
             <i class="fa-solid fa-xmark w-4 text-center"></i>
             <span>{{ ui_phrase('Cancel') }}</span>
         </a>
+        <button type="submit" class="btn-primary inline-flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk w-4 text-center"></i>
+            <span>{{ $buttonLabel }}</span>
+        </button>
     </div>
 </div>
 
