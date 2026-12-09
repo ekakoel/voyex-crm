@@ -224,14 +224,6 @@ Route::middleware('auth')->group(function () {
             'permission:module.quotations.access',
             'module.permission:quotations',
         ]);
-    Route::post('quotations/{quotation}/items/{quotationItem}/availability', [SalesQuotationController::class, 'recordAvailabilityCheck'])
-        ->name('quotations.items.availability')
-        ->middleware([
-            'module:bookings',
-            'permission:module.bookings.access',
-            'permission:bookings.operation.vendor_confirm',
-            'module.permission:bookings',
-        ]);
     Route::get('quotations/{quotation}/revise', [SalesQuotationController::class, 'edit'])
         ->name('quotations.revise')
         ->middleware([
