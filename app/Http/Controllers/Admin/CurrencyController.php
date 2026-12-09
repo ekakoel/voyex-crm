@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
 use App\Support\Currency as CurrencySupport;
+use App\Services\CurrencyMarketRateSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -125,6 +126,33 @@ class CurrencyController extends Controller
         CurrencySupport::flushCache();
 
         return redirect()->route('currencies.index')->with('success', ui_phrase('Currency updated.'));
+    }
+
+    public function syncAllRates(CurrencyMarketRateSyncService $syncService): RedirectResponse
+    {
+        $this->authorizeRateUpdate();
+
+        $result = $syncService->syncAllRegisteredCurrencies();
+
+        if (! ($result['success'] ?? false)) {
+            return back()->withErrors([
+                'currency' => $result['message'] ?? ui_phrase('Currency rate update failed. Existing rates were not changed.'),
+            ]);
+        }
+
+        CurrencySupport::flushCache();
+
+        $message = sprintf(
+            'Currency rates updated: %d. Unsupported currencies skipped: %d.',
+            (int) ($result['updated'] ?? 0),
+            (int) ($result['skipped'] ?? 0)
+        );
+
+        if (! empty($result['skipped_codes'])) {
+            $message .= ' Skipped: '.implode(', ', $result['skipped_codes']).'.';
+        }
+
+        return back()->with('success', $message);
     }
 
     public function bulkUpdate(Request $request): RedirectResponse
