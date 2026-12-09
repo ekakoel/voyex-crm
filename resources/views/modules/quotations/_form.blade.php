@@ -38,7 +38,7 @@
             ?? '';
     }
     $isPrefillInquiryLocked = ! $isEditQuotation && (string) ($prefillInquiryId ?? '') !== '';
-    $selectedCurrencyCode = strtoupper((string) old('currency_code', $quotation->currency_code ?? \\App\\Support\\Currency::current()));
+    $selectedCurrencyCode = strtoupper((string) old('currency_code', $quotation->currency_code ?? \App\Support\Currency::current()));
     $selectedCurrencyOption = collect($currencyOptions ?? [])->firstWhere('code', $selectedCurrencyCode);
     $referenceExchangeRate = $selectedCurrencyCode === 'IDR' ? 1 : (float) ($selectedCurrencyOption->market_rate_to_idr ?? $selectedCurrencyOption->rate_to_idr ?? 1);
     $initialExchangeRate = $selectedCurrencyCode === 'IDR'
