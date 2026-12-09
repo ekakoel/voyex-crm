@@ -38,7 +38,7 @@
             ?? '';
     }
     $isPrefillInquiryLocked = ! $isEditQuotation && (string) ($prefillInquiryId ?? '') !== '';
-    $selectedCurrencyCode = strtoupper((string) old('currency_code', $quotation->currency_code ?? ($currentCurrency ?? 'IDR')));
+    $selectedCurrencyCode = strtoupper((string) old('currency_code', $quotation->currency_code ?? \\App\\Support\\Currency::current()));
     $selectedCurrencyOption = collect($currencyOptions ?? [])->firstWhere('code', $selectedCurrencyCode);
     $referenceExchangeRate = $selectedCurrencyCode === 'IDR' ? 1 : (float) ($selectedCurrencyOption->market_rate_to_idr ?? $selectedCurrencyOption->rate_to_idr ?? 1);
     $initialExchangeRate = $selectedCurrencyCode === 'IDR'
@@ -486,11 +486,11 @@
             <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Quotation Currency & Exchange Rate') }}</p>
             <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">{{ ui_phrase('The selected rate is saved with this quotation and remains unchanged when master rates are updated.') }}</p>
         </div>
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
                 <label for="quotation-currency-code" class="block text-xs font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Quotation Currency') }}</label>
                 <select id="quotation-currency-code" name="currency_code" class="app-input mt-1" required>
-                    @foreach (collect($currencyOptions ?? [])->whereIn('code', ['IDR', 'TWD', 'CNY', 'USD']) as $currencyOption)
+                    @foreach (collect($currencyOptions ?? []) as $currencyOption)
                         <option value="{{ $currencyOption->code }}"
                             data-rate="{{ $currencyOption->code === 'IDR' ? 1 : ($currencyOption->market_rate_to_idr ?: $currencyOption->rate_to_idr) }}"
                             data-symbol="{{ $currencyOption->symbol }}"
@@ -502,17 +502,12 @@
                 @error('currency_code')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
             <div>
-                <label for="quotation-exchange-rate" class="block text-xs font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Quotation Exchange Rate') }} (1 {{ $selectedCurrencyCode }} = IDR)</label>
+                <label for="quotation-exchange-rate" class="block text-xs font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Exchange Rate to IDR') }}</label>
                 <input id="quotation-exchange-rate" name="exchange_rate_to_idr" type="number" min="0.00000001" step="0.00000001" value="{{ rtrim(rtrim(number_format($initialExchangeRate, 8, '.', ''), '0'), '.') }}" class="app-input mt-1" {{ $selectedCurrencyCode === 'IDR' ? 'readonly' : '' }} required>
                 @error('exchange_rate_to_idr')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
-            <div>
-                <label for="quotation-reference-rate" class="block text-xs font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Current Master Reference Rate') }}</label>
-                <input id="quotation-reference-rate" type="text" value="{{ rtrim(rtrim(number_format($referenceExchangeRate, 8, '.', ','), '0'), '.') }}" class="app-input mt-1 bg-gray-100 dark:bg-gray-900/50" readonly>
-                <p class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">{{ ui_phrase('Reference only. You can set a different quotation rate.') }}</p>
-            </div>
         </div>
-        <p id="quotation-rate-summary" class="mt-3 text-xs font-medium text-sky-800 dark:text-sky-200">1 {{ $selectedCurrencyCode }} = IDR {{ number_format($initialExchangeRate, 2, '.', ',') }}</p>
+        <p id="quotation-rate-summary" class="mt-3 text-xs font-medium text-sky-800 dark:text-sky-200">1 {{ $selectedCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($initialExchangeRate, 8, '.', ','), '0'), '.') }}</p>
     </div>
 
     <div id="quotation-items-section" class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
@@ -1177,7 +1172,6 @@
 
                 const currencySelect = document.getElementById('quotation-currency-code');
                 const exchangeRateInput = document.getElementById('quotation-exchange-rate');
-                const referenceRateInput = document.getElementById('quotation-reference-rate');
                 const rateSummary = document.getElementById('quotation-rate-summary');
                 const updateQuotationRateContext = (resetRate = false) => {
                     const previousRate = Number.isFinite(rateToIdr) && rateToIdr > 0 ? rateToIdr : 1;
@@ -1215,7 +1209,6 @@
                     currencyCode = nextCurrency;
                     rateToIdr = nextRate;
                     if (exchangeRateInput) exchangeRateInput.readOnly = currencyCode === 'IDR';
-                    if (referenceRateInput) referenceRateInput.value = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(nextReference);
                     if (rateSummary) rateSummary.textContent = '1 ' + currencyCode + ' = IDR ' + new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(nextRate);
                 };
                 currencySelect?.addEventListener('change', () => updateQuotationRateContext(true));
