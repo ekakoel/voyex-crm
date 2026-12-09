@@ -28,7 +28,10 @@ class Kernel extends ConsoleKernel
             ->timezone((string) config('app.schedule_timezone', config('app.timezone')))
             ->dailyAt('09:00');
         $schedule->command('hotels:sync-status-from-prices')->dailyAt('00:10');
-        $schedule->command('currencies:sync-market-rates')->dailyAt('06:00');
+        $schedule->command('currencies:sync-market-rates')
+            ->timezone((string) config('app.schedule_timezone', config('app.timezone')))
+            ->dailyAt('06:00')
+            ->withoutOverlapping();
     }
 
     /**
