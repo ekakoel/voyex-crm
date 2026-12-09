@@ -42,7 +42,7 @@ class SidebarComposer
         $view->with('currencyOptions', $currencyOptions);
         $view->with('quotationFollowUpNotification', $this->buildQuotationFollowUpNotification($user, $enabledModules));
         $view->with('editorManualItemNotification', $this->buildEditorManualItemNotification($user, $enabledModules));
-        $view->with('inquiryDeadlineReminderNotification', $this->buildInquiryDeadlineReminderNotification($user, $enabledModules));
+        $view->with('inquiryAttentionNotification', $this->buildInquiryAttentionNotification($user, $enabledModules));
         $view->with('inquiryAssignmentNotification', $this->buildInquiryAssignmentNotification($user, $enabledModules));
         $view->with('itineraryAssignmentNotification', $this->buildItineraryAssignmentNotification($user, $enabledModules));
     }
@@ -450,7 +450,7 @@ class SidebarComposer
      * @param  array<string, bool>  $enabledModules
      * @return array{visible: bool, count: int}
      */
-    private function buildInquiryDeadlineReminderNotification($user, array $enabledModules): array
+    private function buildInquiryAttentionNotification($user, array $enabledModules): array
     {
         $empty = [
             'visible' => false,
@@ -478,10 +478,10 @@ class SidebarComposer
         $today = now()->toDateString();
 
         $count = Cache::remember(
-            "sidebar:inquiry_deadline_reminder_notification:{$user->id}:{$today}",
+            "sidebar:inquiry_attention_notification:{$user->id}:{$today}",
             now()->addSeconds(20),
             function () use ($user): int {
-                return (int) InquiryDeadlineReminder::queryForUser($user)->count();
+                return (int) InquiryDeadlineReminder::attentionQueryForUser($user)->count();
             }
         );
 
