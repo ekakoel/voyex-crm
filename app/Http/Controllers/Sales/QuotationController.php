@@ -207,6 +207,8 @@ class QuotationController extends Controller
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['nullable', 'integer', 'min:0'],
             'validity_date' => ['required', 'date'],
+            'currency_code' => ['required', Rule::in(['IDR', 'TWD', 'CNY', 'USD']), Rule::exists('currencies', 'code')->where('is_active', true)],
+            'exchange_rate_to_idr' => ['required', 'numeric', 'gt:0'],
             'discount_type' => ['nullable', Rule::in(['percent', 'fixed'])],
             'discount_value' => ['nullable', 'numeric', 'min:0'],
             'items' => ['required', 'array', 'min:1'],
@@ -228,6 +230,11 @@ class QuotationController extends Controller
             'items.*.serviceable_meta' => ['nullable'],
             'items.*.itinerary_item_type' => ['nullable', Rule::in($this->itineraryItemTypes())],
         ]);
+
+        $validated = array_merge($validated, $this->resolveQuotationCurrencySnapshot(
+            (string) $validated['currency_code'],
+            (float) $validated['exchange_rate_to_idr']
+        ));
 
         foreach ($validated['items'] as $index => $item) {
             $markupType = ($item['markup_type'] ?? 'fixed') === 'percent' ? 'percent' : 'fixed';
@@ -301,6 +308,12 @@ class QuotationController extends Controller
                     'discount_type' => $validated['discount_type'] ?? null,
                     'discount_value' => (float) ($validated['discount_value'] ?? 0),
                     'final_amount' => $totals['final_amount'],
+                    'currency_code' => $validated['currency_code'],
+                    'currency_symbol' => $validated['currency_symbol'],
+                    'exchange_rate_to_idr' => $validated['exchange_rate_to_idr'],
+                    'reference_rate_to_idr' => $validated['reference_rate_to_idr'],
+                    'exchange_rate_source' => $validated['exchange_rate_source'],
+                    'exchange_rate_set_at' => $validated['exchange_rate_set_at'],
                     'approved_by' => null,
                     'approved_at' => null,
                 ]);
@@ -595,6 +608,8 @@ class QuotationController extends Controller
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['nullable', 'integer', 'min:0'],
             'validity_date' => ['required', 'date'],
+            'currency_code' => ['required', Rule::in(['IDR', 'TWD', 'CNY', 'USD']), Rule::exists('currencies', 'code')->where('is_active', true)],
+            'exchange_rate_to_idr' => ['required', 'numeric', 'gt:0'],
             'discount_type' => ['nullable', Rule::in(['percent', 'fixed'])],
             'discount_value' => ['nullable', 'numeric', 'min:0'],
             'items' => ['required', 'array', 'min:1'],
@@ -616,6 +631,11 @@ class QuotationController extends Controller
             'items.*.serviceable_meta' => ['nullable'],
             'items.*.itinerary_item_type' => ['nullable', Rule::in($this->itineraryItemTypes())],
         ]);
+
+        $validated = array_merge($validated, $this->resolveQuotationCurrencySnapshot(
+            (string) $validated['currency_code'],
+            (float) $validated['exchange_rate_to_idr']
+        ));
 
         foreach ($validated['items'] as $index => $item) {
             $markupType = ($item['markup_type'] ?? 'fixed') === 'percent' ? 'percent' : 'fixed';
@@ -713,6 +733,12 @@ class QuotationController extends Controller
                     'discount_type' => $validated['discount_type'] ?? null,
                     'discount_value' => (float) ($validated['discount_value'] ?? 0),
                     'final_amount' => $totals['final_amount'],
+                    'currency_code' => $validated['currency_code'],
+                    'currency_symbol' => $validated['currency_symbol'],
+                    'exchange_rate_to_idr' => $validated['exchange_rate_to_idr'],
+                    'reference_rate_to_idr' => $validated['reference_rate_to_idr'],
+                    'exchange_rate_source' => $validated['exchange_rate_source'],
+                    'exchange_rate_set_at' => $validated['exchange_rate_set_at'],
                 ]);
             });
             $quotation->items()->delete();
@@ -3043,6 +3069,41 @@ SVG;
         return array_merge($ratePayload, [
             'serviceable_meta' => $meta,
         ]);
+    }
+
+    private function resolveQuotationCurrencySnapshot(string $currencyCode, float $customRate): array
+    {
+        $currencyCode = strtoupper(trim($currencyCode));
+        $currency = \App\Models\Currency::query()
+            ->where('code', $currencyCode)
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        $referenceRate = $currencyCode === 'IDR'
+            ? 1.0
+            : (float) ($currency->market_rate_to_idr ?: $currency->rate_to_idr);
+
+        if ($referenceRate <= 0) {
+            throw ValidationException::withMessages([
+                'exchange_rate_to_idr' => ui_phrase('A valid reference exchange rate is not available for this currency.'),
+            ]);
+        }
+
+        $customRate = $currencyCode === 'IDR' ? 1.0 : $customRate;
+        if ($customRate <= 0) {
+            throw ValidationException::withMessages([
+                'exchange_rate_to_idr' => ui_phrase('Exchange rate must be greater than zero.'),
+            ]);
+        }
+
+        return [
+            'currency_code' => $currencyCode,
+            'currency_symbol' => (string) ($currency->symbol ?: $currencyCode),
+            'exchange_rate_to_idr' => $customRate,
+            'reference_rate_to_idr' => $referenceRate,
+            'exchange_rate_source' => abs($customRate - $referenceRate) < 0.00000001 ? 'master_reference' : 'user_custom',
+            'exchange_rate_set_at' => now(),
+        ];
     }
 
     private function computeTotals(array $items, ?string $discountType, float $discountValue, ?string $quotationServiceDate = null): array
