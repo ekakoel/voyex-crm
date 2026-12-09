@@ -484,8 +484,8 @@ Route::middleware('auth')->group(function () {
             'module:item_validation_queue',
             'permission:itineraries.manual_item_queue.view',
         ]);
-    Route::get('inquiries/deadline-reminder-notifications/poll', [SalesInquiryController::class, 'deadlineReminderNotifications'])
-        ->name('inquiries.deadline-reminder-notifications.poll')
+    Route::get('inquiries/attention-notifications/poll', [SalesInquiryController::class, 'attentionNotifications'])
+        ->name('inquiries.attention-notifications.poll')
         ->middleware([
             'module:inquiries',
             'permission:module.inquiries.access',
