@@ -259,8 +259,8 @@
                     $editorManualCount = (int) ($editorManualNotif['count'] ?? 0);
                     $quotationFollowUpNotif = is_array($quotationFollowUpNotification ?? null) ? $quotationFollowUpNotification : ['visible' => false, 'count' => 0];
                     $quotationFollowUpCount = (int) ($quotationFollowUpNotif['count'] ?? 0);
-                    $inquiryDeadlineNotif = is_array($inquiryDeadlineReminderNotification ?? null) ? $inquiryDeadlineReminderNotification : ['visible' => false, 'count' => 0];
-                    $inquiryDeadlineCount = (int) ($inquiryDeadlineNotif['count'] ?? 0);
+                    $inquiryAttentionNotif = is_array($inquiryAttentionNotification ?? null) ? $inquiryAttentionNotification : ['visible' => false, 'count' => 0];
+                    $inquiryAttentionCount = (int) ($inquiryAttentionNotif['count'] ?? 0);
                     $inquiryAssignmentNotif = is_array($inquiryAssignmentNotification ?? null) ? $inquiryAssignmentNotification : ['visible' => false, 'count' => 0];
                     $inquiryAssignmentCount = (int) ($inquiryAssignmentNotif['count'] ?? 0);
                     $itineraryAssignmentNotif = is_array($itineraryAssignmentNotification ?? null) ? $itineraryAssignmentNotification : ['visible' => false, 'count' => 0];
@@ -330,23 +330,44 @@
                     ></span>
                 @endif
 
-                @if (($inquiryDeadlineNotif['visible'] ?? false))
-                    <a
-                        href="{{ route('inquiries.index') }}"
-                        class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-700 dark:bg-rose-900/20 dark:text-rose-300 dark:hover:bg-rose-900/30 {{ $inquiryDeadlineCount > 0 ? '' : 'hidden' }}"
-                        title="{{ ui_phrase('Inquiry deadline reminders') }}"
-                        aria-label="{{ ui_phrase('Inquiry deadline reminders') }}"
-                        data-inquiry-deadline-bell="1"
+                @if (($inquiryAttentionNotif['visible'] ?? false))
+                    <div
+                        class="relative"
+                        x-data="{ open: false }"
+                        data-inquiry-attention-wrapper="1"
                     >
-                        <i class="fa-solid fa-hourglass-half"></i>
-                        <span class="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" data-inquiry-deadline-count="1">
-                            {{ $inquiryDeadlineCount > 99 ? '99+' : $inquiryDeadlineCount }}
-                        </span>
-                    </a>
+                        <button
+                            type="button"
+                            class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-300 dark:hover:bg-indigo-900/30 {{ $inquiryAttentionCount > 0 ? '' : 'hidden' }}"
+                            title="{{ ui_phrase('Inquiry Notifications') }}"
+                            aria-label="{{ ui_phrase('Inquiry Notifications') }}"
+                            data-inquiry-attention-bell="1"
+                            x-on:click="open = ! open"
+                        >
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span class="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" data-inquiry-attention-count="1">
+                                {{ $inquiryAttentionCount > 99 ? '99+' : $inquiryAttentionCount }}
+                            </span>
+                        </button>
+                        <div
+                            x-show="open"
+                            x-cloak
+                            x-on:click.outside="open = false"
+                            class="absolute right-0 z-20 mt-2 w-80 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900"
+                        >
+                            <div class="flex items-center justify-between border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 dark:border-gray-800 dark:text-gray-200">
+                                <span>{{ ui_phrase('Inquiry Notifications') }}</span>
+                                <a href="{{ route('inquiries.index') }}" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">{{ ui_phrase('View all') }}</a>
+                            </div>
+                            <div class="max-h-80 overflow-y-auto" data-inquiry-attention-list="1">
+                                <div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Loading') }}</div>
+                            </div>
+                        </div>
+                    </div>
                     <span
                         class="hidden"
-                        data-inquiry-deadline-notifier="1"
-                        data-endpoint="{{ route('inquiries.deadline-reminder-notifications.poll') }}"
+                        data-inquiry-attention-notifier="1"
+                        data-endpoint="{{ route('inquiries.attention-notifications.poll') }}"
                         data-user-id="{{ auth()->id() }}"
                     ></span>
                 @endif
@@ -997,7 +1018,7 @@
         localizeTimes(document);
         initQuotationFollowUpNotifier();
         initEditorManualItemNotifier();
-        initInquiryDeadlineNotifier();
+        initInquiryAttentionNotifier();
         initInquiryAssignmentNotifier();
         initItineraryAssignmentNotifier();
 
@@ -1437,110 +1458,72 @@
         window.__editorManualItemPollIntervalId = window.setInterval(poll, 20000);
     }
 
-    function initInquiryDeadlineNotifier() {
-        const configNode = document.querySelector('[data-inquiry-deadline-notifier="1"]');
+    function initInquiryAttentionNotifier() {
+        const configNode = document.querySelector('[data-inquiry-attention-notifier="1"]');
         if (!configNode || configNode.dataset.bound === '1') {
             return;
         }
         configNode.dataset.bound = '1';
 
         const endpoint = configNode.getAttribute('data-endpoint');
-        const userId = configNode.getAttribute('data-user-id') || '0';
-        const bellNode = document.querySelector('[data-inquiry-deadline-bell="1"]');
-        const countNode = bellNode ? bellNode.querySelector('[data-inquiry-deadline-count="1"]') : null;
-        const storageKey = `inquiry_deadline_latest_${userId}`;
+        const bellNode = document.querySelector('[data-inquiry-attention-bell="1"]');
+        const countNode = bellNode ? bellNode.querySelector('[data-inquiry-attention-count="1"]') : null;
+        const listNode = document.querySelector('[data-inquiry-attention-list="1"]');
 
-        if (!endpoint || !bellNode || !countNode) {
+        if (!endpoint || !bellNode || !countNode || !listNode) {
             return;
         }
 
-        let bootstrapped = false;
+        const escapeHtml = (value) => String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
 
         const setBellCount = (count) => {
             const safeCount = Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0;
-            if (safeCount > 0) {
-                bellNode.classList.remove('hidden');
-                countNode.textContent = safeCount > 99 ? '99+' : String(safeCount);
-            } else {
-                bellNode.classList.add('hidden');
-                countNode.textContent = '0';
-            }
+            bellNode.classList.toggle('hidden', safeCount === 0);
+            countNode.textContent = safeCount > 99 ? '99+' : String(safeCount);
         };
 
-        const showPopupNotification = (inquiryNumber = '', deadline = '', deadlineLabel = '', priority = '') => {
-            const playNotificationTone = () => {
-                try {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioCtx) {
-                        return;
-                    }
-                    const context = new AudioCtx();
-                    const oscillator = context.createOscillator();
-                    const gainNode = context.createGain();
-
-                    oscillator.type = 'square';
-                    oscillator.frequency.setValueAtTime(660, context.currentTime);
-                    gainNode.gain.setValueAtTime(0.0001, context.currentTime);
-                    gainNode.gain.exponentialRampToValueAtTime(0.08, context.currentTime + 0.03);
-                    gainNode.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.28);
-
-                    oscillator.connect(gainNode);
-                    gainNode.connect(context.destination);
-                    oscillator.start();
-                    oscillator.stop(context.currentTime + 0.29);
-                } catch (_) {
-                    // Ignore audio runtime error.
-                }
-            };
-
-            if (!('Notification' in window)) {
-                playNotificationTone();
+        const renderItems = (items) => {
+            if (!Array.isArray(items) || items.length === 0) {
+                listNode.innerHTML = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No inquiries need attention'))}</div>`;
                 return;
             }
 
-            const title = @json(ui_phrase('Inquiry deadline reminder'));
-            const bodyTemplate = @json(ui_phrase('Inquiry :number has no quotation and reaches :deadline_label deadline (:date). Priority: :priority.'));
-            const body = bodyTemplate
-                .replace(':number', inquiryNumber || '-')
-                .replace(':deadline_label', deadlineLabel || '-')
-                .replace(':date', deadline || '-')
-                .replace(':priority', priority || '-');
+            listNode.innerHTML = items.map((item) => {
+                const title = escapeHtml(item.title || '');
+                const number = escapeHtml(item.inquiry_number || '-');
+                const customer = escapeHtml(item.customer_name || '-');
+                const status = escapeHtml(item.status_label || item.status || '-');
+                const priority = escapeHtml(item.priority || '');
+                const deadline = escapeHtml(item.deadline || '');
+                const deadlineLabel = escapeHtml(item.deadline_label || '');
+                const url = escapeHtml(item.url || '#');
+                const isDeadline = item.type === 'deadline';
+                const borderClass = isDeadline ? 'border-l-rose-500' : 'border-l-indigo-500';
+                const meta = isDeadline
+                    ? `${deadlineLabel} · ${deadline || '-'} · ${priority}`
+                    : `${status} · ${priority}`;
 
-            const trigger = () => {
-                try {
-                    const notification = new Notification(title, {
-                        body,
-                        icon: '/favicon.ico',
-                    });
-                    notification.onclick = () => {
-                        window.focus();
-                        window.location.href = @json(route('inquiries.index'));
-                    };
-                } catch (_) {
-                    // Ignore notification API runtime error.
-                }
-            };
-
-            if (Notification.permission === 'granted') {
-                playNotificationTone();
-                trigger();
-                return;
-            }
-
-            if (Notification.permission === 'default') {
-                Notification.requestPermission().then((permission) => {
-                    if (permission === 'granted') {
-                        playNotificationTone();
-                        trigger();
-                    }
-                }).catch(() => {});
-            }
+                return `
+                    <a href="${url}" class="block border-l-4 ${borderClass} border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
+                        <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
+                            <i class="fa-solid fa-file-lines text-indigo-500"></i>
+                            <span>${title}</span>
+                        </div>
+                        <div class="mt-1 font-medium text-gray-700 dark:text-gray-200">${number} - ${customer}</div>
+                        <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${meta}</div>
+                    </a>
+                `;
+            }).join('');
         };
 
         const poll = async () => {
-            if (document.hidden) {
-                return;
-            }
+            if (document.hidden) return;
+
             try {
                 const response = await fetch(endpoint, {
                     method: 'GET',
@@ -1550,47 +1533,28 @@
                     },
                     credentials: 'same-origin',
                 });
-                if (!response.ok) {
-                    return;
-                }
+
+                if (!response.ok) return;
+
                 const payload = await response.json();
                 if (!payload || payload.enabled !== true) {
                     setBellCount(0);
+                    renderItems([]);
                     return;
                 }
 
-                const count = Number(payload.count || 0);
-                setBellCount(count);
-
-                const latestId = payload.latest && payload.latest.id ? String(payload.latest.id) : '';
-                const latestNumber = payload.latest && payload.latest.inquiry_number ? String(payload.latest.inquiry_number) : '';
-                const latestDeadline = payload.latest && payload.latest.deadline ? String(payload.latest.deadline) : '';
-                const latestDeadlineLabel = payload.latest && payload.latest.deadline_label ? String(payload.latest.deadline_label) : '';
-                const latestPriority = payload.latest && payload.latest.priority ? String(payload.latest.priority) : '';
-                const previousLatestId = sessionStorage.getItem(storageKey) || '';
-
-                if (!bootstrapped) {
-                    if (latestId) {
-                        sessionStorage.setItem(storageKey, latestId);
-                    }
-                    bootstrapped = true;
-                    return;
-                }
-
-                if (latestId && latestId !== previousLatestId) {
-                    sessionStorage.setItem(storageKey, latestId);
-                    showPopupNotification(latestNumber, latestDeadline, latestDeadlineLabel, latestPriority);
-                }
+                setBellCount(payload.count || 0);
+                renderItems(payload.items || []);
             } catch (_) {
-                // Ignore polling network error.
+                // Ignore polling network errors; the next interval will retry.
             }
         };
 
         poll();
-        if (window.__inquiryDeadlinePollIntervalId) {
-            window.clearInterval(window.__inquiryDeadlinePollIntervalId);
+        if (window.__inquiryAttentionPollIntervalId) {
+            window.clearInterval(window.__inquiryAttentionPollIntervalId);
         }
-        window.__inquiryDeadlinePollIntervalId = window.setInterval(poll, 20000);
+        window.__inquiryAttentionPollIntervalId = window.setInterval(poll, 20000);
     }
 
     function initInquiryAssignmentNotifier() {
