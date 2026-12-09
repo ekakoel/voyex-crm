@@ -1247,6 +1247,17 @@
                 </div>
             </div>
 
+            @php
+                $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+                $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+                $quotationRateLabel = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
+            @endphp
+            <div class="rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs dark:border-sky-800 dark:bg-sky-900/10">
+                <div class="font-semibold text-sky-900 dark:text-sky-200">{{ ui_phrase('Quotation Currency') }}: {{ $quotationCurrencyCode }}</div>
+                <div class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</div>
+                <p class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Quotation prices use this saved rate. Vendor contract rates are reviewed separately.') }}</p>
+            </div>
+
             <div class="space-y-3">
                 <div class="grid grid-cols-2 gap-3 text-xs sm:grid-cols-5">
                     <div>
