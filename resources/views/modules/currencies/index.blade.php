@@ -78,9 +78,9 @@
                                     <x-money-input
                                         :label="ui_phrase('Rate to IDR')"
                                         :name="$row['rate_input_name']"
-                                        :value="$row['rate_input_value']"
+                                        :value="number_format((float) $row['rate_input_value'], 0, '.', '')"
                                         min="0"
-                                        step="0.000001"
+                                        step="1"
                                         badge="IDR"
                                         compact
                                     />
