@@ -229,53 +229,7 @@
                                                             {{ $paxBadgeLabel }}
                                                         </span>
                                                     @endif
-                                                </div>
-                                                @php
-                                                    $availabilityChecks = is_array($meta['availability_checks'] ?? null) ? $meta['availability_checks'] : [];
-                                                    $latestAvailability = !empty($availabilityChecks) ? end($availabilityChecks) : null;
-                                                @endphp
-                                                @if ($latestAvailability)
-                                                    <div class="mt-2 text-[11px] text-gray-500 dark:text-gray-400">
-                                                        {{ ui_phrase('Availability') }}:
-                                                        <span class="font-semibold">{{ ui_phrase(ucwords(str_replace('_', ' ', (string) ($latestAvailability['status'] ?? 'pending')))) }}</span>
-                                                        @if (!empty($latestAvailability['checked_at']))
-                                                            · {{ \Illuminate\Support\Carbon::parse($latestAvailability['checked_at'])->format('Y-m-d H:i') }}
-                                                        @endif
-                                                    </div>
-                                                    @if (!empty($latestAvailability['notes']))
-                                                        <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">{{ $latestAvailability['notes'] }}</div>
-                                                    @endif
-                                                @endif
-                                                @if (($bookingsModuleEnabled ?? false)
-                                                    && ! \App\Support\Workflow\QuotationStatusNormalizer::isApproved((string) ($quotation->status ?? ''))
-                                                    && ! $quotation->booking
-                                                    && auth()->user()?->can('bookings.operation.vendor_confirm'))
-                                                    <details class="mt-2 rounded border border-gray-200 p-2 dark:border-gray-700">
-                                                        <summary class="cursor-pointer text-xs font-semibold text-primary">{{ ui_phrase('Record Vendor Availability') }}</summary>
-                                                        <form method="POST" action="{{ route('quotations.items.availability', [$quotation, $item]) }}" class="mt-2 space-y-2">
-                                                            @csrf
-                                                            <select name="availability_status" required class="form-select w-full text-xs">
-                                                                <option value="available">{{ ui_phrase('Available') }}</option>
-                                                                <option value="unavailable">{{ ui_phrase('Unavailable') }}</option>
-                                                                <option value="alternative_offered">{{ ui_phrase('Alternative Offered') }}</option>
-                                                            </select>
-                                                            <input name="vendor_contact_name" type="text" placeholder="{{ ui_phrase('Vendor Contact Name') }}" class="form-input w-full text-xs">
-                                                            <div class="grid grid-cols-2 gap-2">
-                                                                <select name="vendor_contact_channel" class="form-select text-xs">
-                                                                    <option value="">{{ ui_phrase('Contact Channel') }}</option>
-                                                                    <option value="phone">Phone</option>
-                                                                    <option value="email">Email</option>
-                                                                    <option value="whatsapp">WhatsApp</option>
-                                                                    <option value="other">{{ ui_phrase('Other') }}</option>
-                                                                </select>
-                                                                <input name="vendor_contact_value" type="text" placeholder="{{ ui_phrase('Contact Details') }}" class="form-input min-w-0 text-xs">
-                                                            </div>
-                                                            <textarea name="availability_notes" rows="2" placeholder="{{ ui_phrase('Notes / Alternative Details') }}" class="form-textarea w-full text-xs"></textarea>
-                                                            <button type="submit" class="btn-primary w-full text-xs">{{ ui_phrase('Save Availability') }}</button>
-                                                        </form>
-                                                    </details>
-                                                @endif
-                                            </td>
+                                                </div>                                            </td>
                                             <td class="px-3 py-2 text-left text-gray-700 dark:text-gray-200">
                                                 <x-ui.status-badge :status="(string) ($item->status ?? 'active')" size="xs" />
                                             </td>
