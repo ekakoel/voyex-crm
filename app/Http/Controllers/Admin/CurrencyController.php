@@ -245,6 +245,10 @@ class CurrencyController extends Controller
                 'name' => (string) ($currency->name ?? '-'),
                 'symbol_label' => trim((string) ($currency->symbol ?? '')) ?: '-',
                 'formatted_rate_to_idr' => number_format((float) ($currency->rate_to_idr ?? 0), $decimalPlaces, '.', ','),
+                'formatted_market_rate_to_idr' => $currency->market_rate_to_idr !== null
+                    ? number_format((float) $currency->market_rate_to_idr, 2, '.', ',')
+                    : '-',
+                'market_rate_synced_at_label' => $currency->market_rate_synced_at?->format('m/d/Y H:i') ?? '-',
                 'decimal_places' => $decimalPlaces,
                 'is_default' => (bool) ($currency->is_default ?? false),
                 'status_badge' => $currency->is_active ? 'active' : 'inactive',
