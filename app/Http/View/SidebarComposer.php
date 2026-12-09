@@ -475,10 +475,8 @@ class SidebarComposer
             return $empty;
         }
 
-        $today = now()->toDateString();
-
         $count = Cache::remember(
-            "sidebar:inquiry_attention_notification:{$user->id}:{$today}",
+            "sidebar:inquiry_attention_notification:{$user->id}:" . now()->toDateString(),
             now()->addSeconds(20),
             function () use ($user): int {
                 return (int) InquiryDeadlineReminder::attentionQueryForUser($user)->count();
