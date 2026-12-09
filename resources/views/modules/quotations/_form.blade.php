@@ -507,7 +507,7 @@
                 @error('exchange_rate_to_idr')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
         </div>
-        <p id="quotation-rate-summary" class="mt-3 text-xs font-medium text-sky-800 dark:text-sky-200">1 {{ $selectedCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($initialExchangeRate, 8, '.', ','), '0'), '.') }}</p>
+        <p id="quotation-rate-summary" class="mt-3 text-xs font-medium text-sky-800 dark:text-sky-200">1 {{ $selectedCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($initialExchangeRate, 8, '.', ''), '0'), '.') }}</p>
     </div>
 
     <div id="quotation-items-section" class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
@@ -1209,7 +1209,7 @@
                     currencyCode = nextCurrency;
                     rateToIdr = nextRate;
                     if (exchangeRateInput) exchangeRateInput.readOnly = currencyCode === 'IDR';
-                    if (rateSummary) rateSummary.textContent = '1 ' + currencyCode + ' = IDR ' + new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(nextRate);
+                    if (rateSummary) rateSummary.textContent = '1 ' + currencyCode + ' = IDR ' + new Intl.NumberFormat('en-US', { useGrouping: false, maximumFractionDigits: 8 }).format(nextRate);
                 };
                 currencySelect?.addEventListener('change', () => updateQuotationRateContext(true));
                 exchangeRateInput?.addEventListener('change', () => updateQuotationRateContext(false));
