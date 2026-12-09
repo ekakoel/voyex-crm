@@ -68,13 +68,22 @@
                         <div class="mt-3 space-y-2 text-xs">
                             @forelse($managerApprovalQueue as $quotation)
                                 <div class="rounded-xl border border-slate-200 bg-white px-3 py-3 dark:border-slate-700 dark:bg-slate-900" data-progressive-item>
+                                    @php
+                                        $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+                                        $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+                                        $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
+                                        $quotationCurrencyDecimals = in_array($quotationCurrencyCode, ['USD', 'TWD', 'CNY'], true) ? 2 : 0;
+                                        $quotationAmount = (float) ($quotation->final_amount ?? 0) / $quotationExchangeRate;
+                                        $quotationRateLabel = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
+                                    @endphp
                                     <div class="flex flex-wrap items-start justify-between gap-2">
                                         <div>
                                             <p class="font-semibold text-slate-800 dark:text-slate-100">{{ $quotation->quotation_number }}</p>
                                             <p class="text-slate-500 dark:text-slate-400">{{ $quotation->inquiry?->customer?->name ?? ui_phrase('Customer not set') }}</p>
                                         </div>
                                         <div class="text-right">
-                                            <p class="font-semibold text-slate-800 dark:text-slate-100"><x-money :amount="$quotation->final_amount ?? 0" currency="IDR" /></p>
+                                            <p class="font-semibold text-slate-800 dark:text-slate-100">{{ $quotationCurrencySymbol }} {{ number_format($quotationAmount, $quotationCurrencyDecimals, '.', ',') }} {{ $quotationCurrencyCode }}</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-slate-400">1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</p>
                                             <p class="text-slate-500 dark:text-slate-400">{{ ui_phrase('Validity:') }} {{ $quotation->validity_date?->format('Y-m-d') ?? '-' }}</p>
                                         </div>
                                     </div>
