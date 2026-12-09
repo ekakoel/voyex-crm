@@ -183,7 +183,7 @@
                                 @forelse ($groupedItemsByDay as $dayKey => $dayItems)
                                     <tr>
                                         <td colspan="7" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50/60 dark:bg-indigo-900/20 dark:text-indigo-300">
-                                            {{ $dayKey === 'without_day' ? ui_phrase('Additional Services') : ui_phrase('Day') . ' ' . $dayKey }}
+                                            {{ $dayKey === 'without_day' ? ui_phrase('Additional Services') : ui_phrase('Day') . ' ' . $dayKey . (filled($quotation->service_date) && is_numeric($dayKey) ? ' - ' . \\Illuminate\\Support\\Carbon::parse($quotation->service_date)->addDays((int) $dayKey - 1)->format('m/d/Y') : '') }}
                                         </td>
                                     </tr>
                                     @foreach ($dayItems as $item)
@@ -286,7 +286,7 @@
                     <div class="md:hidden space-y-3">
                         @forelse ($groupedItemsByDay as $dayKey => $dayItems)
                             <div class="rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:border-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-300">
-                                {{ $dayKey === 'without_day' ? ui_phrase('Additional Services') : ui_phrase('Day') . ' ' . $dayKey }}
+                                {{ $dayKey === 'without_day' ? ui_phrase('Additional Services') : ui_phrase('Day') . ' ' . $dayKey . (filled($quotation->service_date) && is_numeric($dayKey) ? ' - ' . \\Illuminate\\Support\\Carbon::parse($quotation->service_date)->addDays((int) $dayKey - 1)->format('m/d/Y') : '') }}
                             </div>
                             @foreach ($dayItems as $item)
                                 @php
