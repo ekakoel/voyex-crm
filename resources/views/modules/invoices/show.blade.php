@@ -14,6 +14,14 @@
         ];
         $invoiceCurrentStep = in_array((string) ($invoice->status ?? ''), ['overpaid'], true) ? 'paid' : (string) ($invoice->status ?? 'draft');
         $invoiceIsLocked = in_array((string) ($invoice->status ?? ''), ['paid', 'overpaid', 'void', 'cancelled'], true);
+        $sourceQuotation = $invoice->booking?->quotation;
+        $invoiceCurrencyCode = strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR'));
+        $invoiceExchangeRate = max(0.00000001, (float) ($sourceQuotation?->exchange_rate_to_idr ?? 1));
+        $invoiceCurrencySymbol = trim((string) ($sourceQuotation?->currency_symbol ?? '')) ?: $invoiceCurrencyCode;
+        $invoiceCurrencyDecimals = in_array($invoiceCurrencyCode, ['USD', 'TWD', 'CNY'], true) ? 2 : 0;
+        $formatInvoiceAmount = static function ($idrAmount) use ($invoiceExchangeRate, $invoiceCurrencySymbol, $invoiceCurrencyCode, $invoiceCurrencyDecimals): string {
+            return $invoiceCurrencySymbol . ' ' . number_format(max(0, (float) $idrAmount) / $invoiceExchangeRate, $invoiceCurrencyDecimals, '.', ',') . ' ' . $invoiceCurrencyCode;
+        };
     @endphp
 
     <div class="space-y-6 module-page module-page--invoices">
@@ -55,18 +63,22 @@
                         <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p>{{ $invoice->booking->booking_number ?? '-' }}</p></div>
                     @endif
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Quotation') }}</p><p>{{ $invoice->booking->quotation->quotation_number ?? '-' }}</p></div>
+                    <div class="md:col-span-2 rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 dark:border-sky-800 dark:bg-sky-900/10">
+                        <p class="text-xs font-semibold text-sky-900 dark:text-sky-200">{{ ui_phrase('Inherited Quotation Currency') }}: {{ $invoiceCurrencyCode }}</p>
+                        <p class="mt-1 text-xs text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $invoiceCurrencyCode }} = IDR {{ number_format($invoiceExchangeRate, 2, '.', ',') }}</p>
+                    </div>
                     <div class="md:col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Customer') }}</p><p>{{ $invoice->booking?->quotation?->inquiry?->customer?->name ?? '-' }}</p></div>
                 </div>
             </x-ui.section-card>
 
             <x-ui.section-card :title="ui_phrase('Financial Summary')">
                 <div class="space-y-2 text-sm">
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Subtotal') }}</span><x-ui.money :amount="(float) ($invoice->subtotal ?? 0)" /></div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Discount') }}</span><x-ui.money :amount="(float) ($invoice->discount_amount ?? 0)" /></div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Tax') }}</span><x-ui.money :amount="(float) ($invoice->tax_amount ?? 0)" /></div>
-                    <div class="flex items-center justify-between font-semibold"><span>{{ ui_phrase('Total') }}</span><x-ui.money :amount="(float) ($invoice->total_amount ?? 0)" /></div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span><x-ui.money :amount="(float) ($invoice->paid_amount ?? 0)" /></div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span><x-ui.money :amount="(float) ($invoice->balance_amount ?? 0)" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Subtotal') }}</span>{{ $formatInvoiceAmount($invoice->subtotal ?? 0) }}</div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Discount') }}</span>{{ $formatInvoiceAmount($invoice->discount_amount ?? 0) }}</div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Tax') }}</span>{{ $formatInvoiceAmount($invoice->tax_amount ?? 0) }}</div>
+                    <div class="flex items-center justify-between font-semibold"><span>{{ ui_phrase('Total') }}</span>{{ $formatInvoiceAmount($invoice->total_amount ?? 0) }}</div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span>{{ $formatInvoiceAmount($invoice->paid_amount ?? 0) }}</div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span>{{ $formatInvoiceAmount($invoice->balance_amount ?? 0) }}</div>
                 </div>
             </x-ui.section-card>
         </div>
