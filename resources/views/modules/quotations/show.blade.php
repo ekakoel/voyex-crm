@@ -15,6 +15,10 @@
         $subTotal = (float) ($kpiSummary['sub_total'] ?? 0);
         $globalDiscountAmount = (float) ($kpiSummary['global_discount_amount'] ?? 0);
         $finalAmount = (float) ($kpiSummary['final_amount'] ?? 0);
+        $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+        $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+        $quotationDisplayAmount = static fn ($idrAmount) => max(0, (float) $idrAmount) / $quotationExchangeRate;
+
         $workflowNotice = $workflowOverview['notice'] ?? null;
         $displayQuotationStatus = (string) ($quotation->status ?? 'draft');
         if (! ($bookingsModuleEnabled ?? false) && in_array($displayQuotationStatus, ['converted_to_booking', 'booking_created', 'booking_in_progress', 'booking_issue'], true)) {
@@ -70,6 +74,10 @@
                         <div class="mb-3">
                             <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Number') }}</p>
                             <h2 class="text-lg pb-3 font-semibold text-gray-900 dark:text-gray-100">{{ $quotation->quotation_number }}</h2>
+                        <div class="mt-2 rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs dark:border-sky-800 dark:bg-sky-900/10">
+                            <div class="font-semibold text-sky-900 dark:text-sky-200">{{ ui_phrase('Quotation Currency') }}: {{ $quotationCurrencyCode }}</div>
+                            <div class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ number_format($quotationExchangeRate, 2, '.', ',') }}</div>
+                        </div>
                         </div>
                         <x-ui.status-badge :status="$quotation->trashed() ? 'inactive' : $displayQuotationStatus" size="xs" />
                     </div>
@@ -234,18 +242,18 @@
                                                 <x-ui.status-badge :status="(string) ($item->status ?? 'active')" size="xs" />
                                             </td>
                                             <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200">
-                                                <x-ui.money :amount="$item->contract_rate ?? 0" :currency="$currentCurrency ?? 'IDR'" />
+                                                <x-ui.money :amount="$quotationDisplayAmount($item->contract_rate ?? 0)" :currency="$quotationCurrencyCode" />
                                             </td>
                                             <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200">
                                                 @if (($item->markup_type ?? 'fixed') === 'percent')
                                                     {{ number_format($item->markup ?? 0, 2, ',', '.') }}%
                                                 @else
-                                                    <x-ui.money :amount="$item->markup ?? 0" :currency="$currentCurrency ?? 'IDR'" />
+                                                    <x-ui.money :amount="$quotationDisplayAmount($item->markup ?? 0)" :currency="$quotationCurrencyCode" />
                                                 @endif
                                             </td>
-                                            <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200"><x-ui.money :amount="$item->unit_price ?? 0" :currency="$currentCurrency ?? 'IDR'" /></td>
+                                            <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200"><x-ui.money :amount="$quotationDisplayAmount($item->unit_price ?? 0)" :currency="$quotationCurrencyCode" /></td>
                                             <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200">{{ $item->qty }}</td>
-                                            <td class="px-3 py-2 text-right font-medium text-gray-700 dark:text-gray-200"><x-ui.money :amount="$item->total ?? 0" :currency="$currentCurrency ?? 'IDR'" /></td>
+                                            <td class="px-3 py-2 text-right font-medium text-gray-700 dark:text-gray-200"><x-ui.money :amount="$quotationDisplayAmount($item->total ?? 0)" :currency="$quotationCurrencyCode" /></td>
                                         </tr>
                                     @endforeach
                                 @empty
@@ -260,7 +268,7 @@
                                         {{ ui_phrase('Sub Total') }}
                                     </td>
                                     <td class="px-3 py-2 text-right text-sm font-semibold text-gray-800 dark:text-gray-100">
-                                        <x-ui.money :amount="$subTotal" :currency="$currentCurrency ?? 'IDR'" />
+                                        <x-ui.money :amount="$quotationDisplayAmount($subTotal)" :currency="$quotationCurrencyCode" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -268,7 +276,7 @@
                                         {{ ui_phrase('Discount') }}
                                     </td>
                                     <td class="px-3 py-2 text-right text-sm font-semibold text-gray-800 dark:text-gray-100">
-                                        <x-ui.money :amount="$globalDiscountAmount" :currency="$currentCurrency ?? 'IDR'" />
+                                        <x-ui.money :amount="$quotationDisplayAmount($globalDiscountAmount)" :currency="$quotationCurrencyCode" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -276,7 +284,7 @@
                                         {{ ui_phrase('Final Amount') }}
                                     </td>
                                     <td class="px-3 py-2 text-right text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                                        <x-ui.money :amount="$finalAmount" :currency="$currentCurrency ?? 'IDR'" />
+                                        <x-ui.money :amount="$quotationDisplayAmount($finalAmount)" :currency="$quotationCurrencyCode" />
                                     </td>
                                 </tr>
                             </tfoot>
@@ -332,18 +340,18 @@
                                         @endif
                                         </div>
                                         <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
-                                        <div>{{ ui_phrase('Contract Rate') }}</div><div class="text-right"><x-ui.money :amount="$item->contract_rate ?? 0" :currency="$currentCurrency ?? 'IDR'" /></div>
+                                        <div>{{ ui_phrase('Contract Rate') }}</div><div class="text-right"><x-ui.money :amount="$quotationDisplayAmount($item->contract_rate ?? 0)" :currency="$quotationCurrencyCode" /></div>
                                         <div>{{ ui_phrase('Markup') }}</div>
                                         <div class="text-right">
                                             @if (($item->markup_type ?? 'fixed') === 'percent')
                                                 {{ number_format($item->markup ?? 0, 2, ',', '.') }}%
                                             @else
-                                                <x-ui.money :amount="$item->markup ?? 0" :currency="$currentCurrency ?? 'IDR'" />
+                                                <x-ui.money :amount="$quotationDisplayAmount($item->markup ?? 0)" :currency="$quotationCurrencyCode" />
                                             @endif
                                         </div>
-                                        <div>{{ ui_phrase('Unit Price') }}</div><div class="text-right"><x-ui.money :amount="$item->unit_price ?? 0" :currency="$currentCurrency ?? 'IDR'" /></div>
+                                        <div>{{ ui_phrase('Unit Price') }}</div><div class="text-right"><x-ui.money :amount="$quotationDisplayAmount($item->unit_price ?? 0)" :currency="$quotationCurrencyCode" /></div>
                                         <div>{{ ui_phrase('Qty') }}</div><div class="text-right">{{ $item->qty }}</div>
-                                        <div class="font-semibold">{{ ui_phrase('Total') }}</div><div class="text-right font-semibold"><x-ui.money :amount="$item->total ?? 0" :currency="$currentCurrency ?? 'IDR'" /></div>
+                                        <div class="font-semibold">{{ ui_phrase('Total') }}</div><div class="text-right font-semibold"><x-ui.money :amount="$quotationDisplayAmount($item->total ?? 0)" :currency="$quotationCurrencyCode" /></div>
                                     </div>
                                 </div>
                             @endforeach
@@ -354,11 +362,11 @@
                         <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                                 <div class="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
                                     <div class="font-semibold">{{ ui_phrase('Sub Total') }}</div>
-                                    <div class="text-right font-semibold"><x-ui.money :amount="$subTotal" :currency="$currentCurrency ?? 'IDR'" /></div>
+                                    <div class="text-right font-semibold"><x-ui.money :amount="$quotationDisplayAmount($subTotal)" :currency="$quotationCurrencyCode" /></div>
                                     <div class="font-semibold">{{ ui_phrase('Discount') }}</div>
-                                    <div class="text-right font-semibold"><x-ui.money :amount="$globalDiscountAmount" :currency="$currentCurrency ?? 'IDR'" /></div>
+                                    <div class="text-right font-semibold"><x-ui.money :amount="$quotationDisplayAmount($globalDiscountAmount)" :currency="$quotationCurrencyCode" /></div>
                                     <div class="font-bold text-emerald-700 dark:text-emerald-300">{{ ui_phrase('Final Amount') }}</div>
-                                    <div class="text-right font-bold text-emerald-700 dark:text-emerald-300"><x-ui.money :amount="$finalAmount" :currency="$currentCurrency ?? 'IDR'" /></div>
+                                    <div class="text-right font-bold text-emerald-700 dark:text-emerald-300"><x-ui.money :amount="$quotationDisplayAmount($finalAmount)" :currency="$quotationCurrencyCode" /></div>
                                 </div>
                         </div>
                     </div>
@@ -368,15 +376,15 @@
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/30">
                             <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Sub Total') }}</p>
-                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.money :amount="$subTotal" :currency="$currentCurrency ?? 'IDR'" /></p>
+                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.money :amount="$quotationDisplayAmount($subTotal)" :currency="$quotationCurrencyCode" /></p>
                         </div>
                         <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/30">
                             <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Discount') }}</p>
-                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.money :amount="$globalDiscountAmount" :currency="$currentCurrency ?? 'IDR'" /></p>
+                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.money :amount="$quotationDisplayAmount($globalDiscountAmount)" :currency="$quotationCurrencyCode" /></p>
                         </div>
                         <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/20">
                             <p class="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-300">{{ ui_phrase('Final Amount') }}</p>
-                            <p class="mt-1 text-lg font-semibold text-emerald-800 dark:text-emerald-200"><x-ui.money :amount="$finalAmount" :currency="$currentCurrency ?? 'IDR'" /></p>
+                            <p class="mt-1 text-lg font-semibold text-emerald-800 dark:text-emerald-200"><x-ui.money :amount="$quotationDisplayAmount($finalAmount)" :currency="$quotationCurrencyCode" /></p>
                         </div>
                     </div>
                 </div>
