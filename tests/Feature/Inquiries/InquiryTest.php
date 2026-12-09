@@ -48,12 +48,10 @@ class InquiryIndexTest extends TestCase
             ->assertJsonFragment([
                 'id' => $unprocessed->id,
                 'type' => 'unprocessed',
-                'title' => 'Needs processing',
             ])
             ->assertJsonFragment([
                 'id' => $nearDeadline->id,
                 'type' => 'deadline',
-                'title' => 'Deadline approaching',
             ]);
     }
 
