@@ -104,6 +104,7 @@
                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Name') }}</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Symbol') }}</th>
                                 <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Rate to IDR') }}</th>
+                                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Market Rate (IDR)') }}</th>
                                 <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Decimals') }}</th>
                                 <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
                                 <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 actions-compact">{{ ui_phrase('Actions') }}</th>
@@ -122,6 +123,10 @@
                                     <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">{{ $row['name'] }}</td>
                                     <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">{{ $row['symbol_label'] }}</td>
                                     <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ $row['formatted_rate_to_idr'] }}</td>
+                                    <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
+                                        <div>{{ $row['formatted_market_rate_to_idr'] }}</div>
+                                        <div class="mt-0.5 text-[10px] text-gray-400">{{ $row['market_rate_synced_at_label'] !== '-' ? ui_phrase('Updated').' '.$row['market_rate_synced_at_label'] : ui_phrase('Not synced yet') }}</div>
+                                    </td>
                                     <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ $row['decimal_places'] }}</td>
                                     <td class="px-4 py-3 text-center text-sm">
                                         <x-ui.status-badge :status="$row['status_badge']" size="xs" />
@@ -135,7 +140,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="px-4 py-6">
+                                    <td colspan="9" class="px-4 py-6">
                                         <x-module-empty-state :title="ui_phrase('No :entity available.', ['entity' => ui_phrase('Currencies')])" :message="ui_phrase('Try changing filter criteria or add a new currency.')" />
                                     </td>
                                 </tr>
