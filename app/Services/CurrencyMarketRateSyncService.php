@@ -139,7 +139,7 @@ class CurrencyMarketRateSyncService
             ->where('is_active', true)
             ->whereIn('code', self::TARGET_CURRENCIES)
             ->orderBy('code')
-            ->get(['id', 'code', 'market_rate_to_idr', 'market_rate_synced_at']);
+            ->get(['id', 'code', 'rate_to_idr', 'market_rate_to_idr', 'market_rate_synced_at']);
 
         if ($currencies->isEmpty()) {
             return ['updated' => 0, 'skipped' => 0, 'fetched_at' => null];
@@ -208,10 +208,23 @@ class CurrencyMarketRateSyncService
                     continue;
                 }
 
+                $newRate = round((float) $rate, 6);
+                $oldRate = (float) $currency->rate_to_idr;
+
                 $currency->forceFill([
-                    'market_rate_to_idr' => round((float) $rate, 6),
+                    'rate_to_idr' => $newRate,
+                    'market_rate_to_idr' => $newRate,
                     'market_rate_synced_at' => $now,
                 ])->save();
+
+                if ($oldRate !== $newRate) {
+                    $currency->rateHistories()->create([
+                        'old_rate_to_idr' => $oldRate,
+                        'new_rate_to_idr' => $newRate,
+                        'changed_by' => auth()->id(),
+                        'changed_at' => $now,
+                    ]);
+                }
 
                 $updated++;
             }
