@@ -199,12 +199,23 @@
                         <div class="mt-3 space-y-2">
                             @forelse($readyToBookQuotations as $quotation)
                                 <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs dark:border-emerald-700 dark:bg-emerald-900/20" data-progressive-item>
+                                    @php
+                                        $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+                                        $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+                                        $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
+                                        $quotationCurrencyDecimals = in_array($quotationCurrencyCode, ['USD', 'TWD', 'CNY'], true) ? 2 : 0;
+                                        $quotationAmount = (float) ($quotation->final_amount ?? 0) / $quotationExchangeRate;
+                                        $quotationRateLabel = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
+                                    @endphp
                                     <div class="flex items-start justify-between gap-2">
                                         <div>
                                             <a href="{{ route('quotations.show', $quotation) }}" class="font-semibold text-emerald-800 hover:underline dark:text-emerald-200">{{ $quotation->quotation_number ?: $quotation->order_number }}</a>
                                             <p class="text-emerald-700 dark:text-emerald-300">{{ $quotation->inquiry?->customer?->name ?? '-' }}</p>
                                         </div>
-                                        <p class="font-semibold text-emerald-800 dark:text-emerald-200"><x-money :amount="$quotation->final_amount ?? 0" currency="IDR" /></p>
+                                        <div class="text-right">
+                                            <p class="font-semibold text-emerald-800 dark:text-emerald-200">{{ $quotationCurrencySymbol }} {{ number_format($quotationAmount, $quotationCurrencyDecimals, '.', ',') }} {{ $quotationCurrencyCode }}</p>
+                                            <p class="mt-1 text-[10px] text-emerald-700 dark:text-emerald-300">1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</p>
+                                        </div>
                                     </div>
                                     @if($canBookings)
                                         <div class="mt-2">
