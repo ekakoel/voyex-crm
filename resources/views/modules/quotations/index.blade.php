@@ -78,6 +78,8 @@
                                 <div><x-ui.date-display :date="$quotation->validity_date" format="Y-m-d" /></div>
                                 <div>{{ ui_phrase('Amount') }}</div>
                                 <div>{{ $row['display_final_amount_label'] }}</div>
+                                <div>{{ ui_phrase('Exchange Rate') }}</div>
+                                <div>{{ $row['display_exchange_rate_label'] }}</div>
                                 <div>{{ ui_phrase('Created by') }}</div>
                                 <div>
                                     <x-masked-user-name :user="$row['creator']" /><br>
@@ -151,6 +153,9 @@
                                         {{ ui_phrase('Validity') }}</th>
                                     <th
                                         class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">
+                                        {{ ui_phrase('Amount / Currency') }}</th>
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">
                                         {{ ui_phrase('Created by') }}</th>
                                     <th
                                         class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">
@@ -185,6 +190,10 @@
                                             <x-ui.date-display :date="$quotation->service_date" format="Y-m-d" /></td>
                                         <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                                             <x-ui.date-display :date="$quotation->validity_date" format="Y-m-d" /></td>
+                                        <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
+                                            <div class="font-semibold">{{ $row['display_final_amount_label'] }}</div>
+                                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $row['display_exchange_rate_label'] }}</div>
+                                        </td>
                                         <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                                             <x-masked-user-name :user="$row['creator']" /><br>
                                             <i><x-local-time :value="$quotation->created_at" /></i>
@@ -232,7 +241,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8" class="px-4 py-6">
+                                        <td colspan="9" class="px-4 py-6">
                                             <x-ui.empty-state :title="ui_phrase('No :entity available.', [
                                                 'entity' => ui_phrase('Quotations'),
                                             ])" :description="ui_phrase(
