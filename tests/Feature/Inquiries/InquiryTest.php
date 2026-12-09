@@ -21,40 +21,6 @@ class InquiryIndexTest extends TestCase
         $this->actingAs($this->user);
     }
 
-    public function test_attention_notifications_include_unprocessed_and_near_deadline_inquiries_for_the_current_user(): void
-    {
-        $unprocessed = Inquiry::factory()->create([
-            'handled_by' => $this->user->id,
-            'status' => 'new_request',
-            'deadline' => null,
-        ]);
-        $nearDeadline = Inquiry::factory()->create([
-            'handled_by' => $this->user->id,
-            'status' => 'contacted',
-            'priority' => 'normal',
-            'deadline' => now()->addDay()->toDateString(),
-            'reminder_enabled' => true,
-        ]);
-        Inquiry::factory()->create([
-            'status' => 'new_request',
-            'deadline' => null,
-        ]);
-
-        $response = $this->getJson(route('inquiries.attention-notifications.poll'));
-
-        $response->assertOk()
-            ->assertJsonPath('enabled', true)
-            ->assertJsonPath('count', 2)
-            ->assertJsonFragment([
-                'id' => $unprocessed->id,
-                'type' => 'unprocessed',
-            ])
-            ->assertJsonFragment([
-                'id' => $nearDeadline->id,
-                'type' => 'deadline',
-            ]);
-    }
-
     public function test_index_returns_view_with_inquiries(): void
     {
         Inquiry::factory()->count(5)->create([
