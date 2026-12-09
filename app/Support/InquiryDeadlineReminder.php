@@ -15,7 +15,7 @@ class InquiryDeadlineReminder
         $hasAssignedTo = SchemaInspector::hasColumn('inquiries', 'assigned_to');
 
         return Inquiry::query()
-            ->whereNull('deleted_at')
+            ->whereNotIn('status', Inquiry::TERMINAL_STATUSES)
             ->whereNotNull('deadline')
             ->where('reminder_enabled', true)
             ->whereDate('deadline', '>=', $today->toDateString())
