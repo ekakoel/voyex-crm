@@ -80,10 +80,6 @@
                         <div class="mb-3">
                             <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Number') }}</p>
                             <h2 class="text-lg pb-3 font-semibold text-gray-900 dark:text-gray-100">{{ $quotation->quotation_number }}</h2>
-                        <div class="mt-2 rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs dark:border-sky-800 dark:bg-sky-900/10">
-                            <div class="font-semibold text-sky-900 dark:text-sky-200">{{ ui_phrase('Quotation Currency') }}: {{ $quotationCurrencyCode }}</div>
-                            <div class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationExchangeRateDisplay }}</div>
-                        </div>
                         </div>
                         <x-ui.status-badge :status="$quotation->trashed() ? 'inactive' : $displayQuotationStatus" size="xs" />
                     </div>
@@ -173,8 +169,12 @@
                 ])
 
                 <div class="app-card p-6">
-                    <div class="flex items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
                         <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Services') }}</h3>
+                        <div class="rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs dark:border-sky-800 dark:bg-sky-900/10">
+                            <div class="font-semibold text-sky-900 dark:text-sky-200">{{ ui_phrase('Quotation Currency') }}: {{ $quotationCurrencyCode }}</div>
+                            <div class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationExchangeRateDisplay }}</div>
+                        </div>
                     </div>
                     @php
                         $groupedItemsByDay = $groupedItemsByDay ?? collect();
