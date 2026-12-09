@@ -1175,6 +1175,21 @@
                 const currencySelect = document.getElementById('quotation-currency-code');
                 const exchangeRateInput = document.getElementById('quotation-exchange-rate');
                 const rateSummary = document.getElementById('quotation-rate-summary');
+                const syncQuotationItemMoneyCurrency = () => {
+                    const selectedOption = currencySelect?.selectedOptions?.[0];
+                    const selectedCurrency = String(currencySelect?.value || 'IDR').toUpperCase();
+                    const selectedSymbol = String(selectedOption?.dataset.symbol || selectedCurrency);
+                    const moneyFields = document.querySelectorAll(
+                        '#quotation-items-section input[data-money-input="1"], #quotation-service-items-section input[data-money-input="1"], #quotation-item-row-template input[data-money-input="1"]'
+                    );
+                    moneyFields.forEach((field) => {
+                        field.dataset.moneyCurrency = selectedCurrency;
+                        const badge = field.closest('.input-with-left-affix')?.querySelector('[data-money-badge="1"]');
+                        if (!badge) return;
+                        badge.dataset.moneyBadgeDefault = selectedSymbol;
+                        badge.textContent = selectedSymbol;
+                    });
+                };
                 const updateQuotationRateContext = (resetRate = false) => {
                     const previousRate = Number.isFinite(rateToIdr) && rateToIdr > 0 ? rateToIdr : 1;
                     const selectedOption = currencySelect?.selectedOptions?.[0];
@@ -1213,8 +1228,15 @@
                     if (exchangeRateInput) exchangeRateInput.readOnly = currencyCode === 'IDR';
                     if (exchangeRateInput && document.activeElement !== exchangeRateInput) exchangeRateInput.value = formatExchangeRate(nextRate);
                     if (rateSummary) rateSummary.textContent = '1 ' + currencyCode + ' = IDR ' + formatExchangeRate(nextRate);
+                    syncQuotationItemMoneyCurrency();
                 };
                 currencySelect?.addEventListener('change', () => updateQuotationRateContext(true));
+                syncQuotationItemMoneyCurrency();
+                const quotationItemsObserver = new MutationObserver(() => syncQuotationItemMoneyCurrency());
+                ['quotation-items-section', 'quotation-service-items-section'].forEach((sectionId) => {
+                    const section = document.getElementById(sectionId);
+                    if (section) quotationItemsObserver.observe(section, { childList: true, subtree: true });
+                });
                 exchangeRateInput?.addEventListener('focus', () => {
                     exchangeRateInput.value = String(parseExchangeRate(exchangeRateInput.value) || '');
                 });
