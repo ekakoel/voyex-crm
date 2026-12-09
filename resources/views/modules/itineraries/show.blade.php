@@ -1153,7 +1153,16 @@
                                 <div class="mt-2 grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
                                     <div>{{ ui_phrase('Status') }}: {{ ui_phrase((string) ($quotation->status ?? '-')) }}</div>
                                     <div>{{ ui_phrase('Validation') }}: {{ ui_phrase((string) ($quotation->validation_status ?? '-')) }}</div>
-                                    <div>{{ ui_phrase('Final Amount') }}: <x-ui.money :amount="(float) ($quotation->final_amount ?? 0)" :currency="$currentCurrency ?? 'IDR'" /></div>
+                                    @php
+                                    $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+                                    $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+                                    $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
+                                    $quotationCurrencyDecimals = in_array($quotationCurrencyCode, ['USD', 'TWD', 'CNY'], true) ? 2 : 0;
+                                    $quotationAmount = (float) ($quotation->final_amount ?? 0) / $quotationExchangeRate;
+                                    $quotationRateLabel = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
+                                @endphp
+                                <div>{{ ui_phrase('Final Amount') }}: {{ $quotationCurrencySymbol }} {{ number_format($quotationAmount, $quotationCurrencyDecimals, '.', ',') }} {{ $quotationCurrencyCode }}</div>
+                                <div>{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</div>
                                     <div>{{ ui_phrase('Created At') }}: <x-local-time :value="$quotation->created_at" /></div>
                                     <div class="col-span-2">{{ ui_phrase('Created by') }}: <x-masked-user-name :user="$quotation->creator" /></div>
                                 </div>
