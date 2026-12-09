@@ -2,7 +2,19 @@
 @section('page_title', ui_phrase('Currencies'))
 @section('page_subtitle', ui_phrase('Manage active currencies and exchange rates.'))
 @section('page_actions')
-    <a href="{{ route('currencies.create') }}" class="btn-primary">{{ ui_phrase('Add Currency') }}</a>
+    <div class="flex flex-wrap items-center gap-2">
+        @can('module.currencies.update')
+            <form method="POST" action="{{ route('currencies.sync-all-rates') }}"
+                onsubmit="return confirm('{{ ui_phrase('Update exchange rates for all registered currencies using the latest Frankfurter rates?') }}')">
+                @csrf
+                <button type="submit" class="btn-secondary">
+                    <i class="fas fa-arrows-rotate mr-1"></i>
+                    {{ ui_phrase('Update All Rates') }}
+                </button>
+            </form>
+        @endcan
+        <a href="{{ route('currencies.create') }}" class="btn-primary">{{ ui_phrase('Add Currency') }}</a>
+    </div>
 @endsection
 @section('content')
     <div class="space-y-6 module-page module-page--currencies" data-service-filter-page data-page-spinner="off">
