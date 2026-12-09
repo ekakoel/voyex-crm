@@ -1186,8 +1186,12 @@
                         field.dataset.moneyCurrency = selectedCurrency;
                         const badge = field.closest('.input-with-left-affix')?.querySelector('[data-money-badge="1"]');
                         if (!badge) return;
-                        badge.dataset.moneyBadgeDefault = selectedSymbol;
-                        badge.textContent = selectedSymbol;
+                        if (badge.dataset.moneyBadgeDefault !== selectedSymbol) {
+                            badge.dataset.moneyBadgeDefault = selectedSymbol;
+                        }
+                        if (badge.textContent.trim() !== selectedSymbol) {
+                            badge.textContent = selectedSymbol;
+                        }
                     });
                 };
                 const updateQuotationRateContext = (resetRate = false) => {
