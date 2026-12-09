@@ -39,6 +39,15 @@
 
     @php
         $groupedItemsByDay = $groupedItemsByDay ?? collect();
+    $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+    $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+    $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
+    $quotationCurrencyDecimals = in_array($quotationCurrencyCode, ['USD', 'TWD', 'CNY'], true) ? 2 : 0;
+    $formatQuotationMoney = static function ($idrAmount) use ($quotationExchangeRate, $quotationCurrencySymbol, $quotationCurrencyCode, $quotationCurrencyDecimals): string {
+        $amount = max(0, (float) $idrAmount) / $quotationExchangeRate;
+        $formatted = number_format($amount, $quotationCurrencyDecimals, '.', ',');
+        return $quotationCurrencySymbol . ' ' . $formatted . ' ' . $quotationCurrencyCode;
+    };
         $quotationInquiry = $quotation->inquiry;
         $quotationCustomer = $quotationInquiry?->customer;
         $quotationCustomerCode = trim((string) ($quotationCustomer?->code ?? ''));
@@ -131,6 +140,19 @@
         </tbody>
     </table>
 
+    <table style="margin-top: 0; margin-bottom: 10px;">
+        <tbody>
+            <tr>
+                <td style="background: #eff6ff; border-color: #bfdbfe;">
+                    <span class="meta-label">{{ ui_phrase('Quotation Currency') }}</span>
+                    <span class="meta-value">{{ $quotationCurrencyCode }}</span>
+                    <span class="meta-subvalue">{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ number_format($quotationExchangeRate, 2, '.', ',') }}</span>
+                    <span class="meta-subvalue">{{ ui_phrase('All service prices and totals below use this quotation rate.') }}</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
     <table>
         <thead>
             <tr>
@@ -188,9 +210,9 @@
                                 </div>
                             @endif
                         </td>
-                        <td class="right"><x-money :amount="$item->unit_price ?? 0" currency="IDR" /></td>
+                        <td class="right">{{ $formatQuotationMoney($item->unit_price ?? 0) }}</td>
                         <td class="right">{{ (int) ($item->qty ?? 0) }}</td>
-                        <td class="right"><x-money :amount="$item->total ?? 0" currency="IDR" /></td>
+                        <td class="right">{{ $formatQuotationMoney($item->total ?? 0) }}</td>
                     </tr>
                 @endforeach
             @empty
@@ -215,7 +237,7 @@
                 @if ($quotation->items->isNotEmpty() || $subTotalValue > 0)
                     <tr>
                         <td class="right"><strong>{{ ui_phrase('Sub Total') }}</strong></td>
-                        <td class="right" style="width: 30%"><x-money :amount="$subTotalValue" currency="IDR" /></td>
+                        <td class="right" style="width: 30%">{{ $formatQuotationMoney($subTotalValue) }}</td>
                     </tr>
                 @endif
                 <tr>
@@ -224,17 +246,17 @@
                         @if ($discountType === 'percent')
                             ({{ $discountValue }}%)
                         @elseif ($discountType === 'fixed')
-                            (<x-money :amount="$discountValue" currency="IDR" />)
+                            ({{ $formatQuotationMoney($discountValue) }})
                         @endif
                     </td>
                     <td class="right">
-                        <x-money :amount="$globalDiscountAmount" currency="IDR" />
+                        {{ $formatQuotationMoney($globalDiscountAmount) }}
                     </td>
                 </tr>
                 @if ($quotation->items->isNotEmpty() || $finalAmountValue > 0)
                     <tr>
                         <td class="right total">{{ ui_phrase('Final Amount') }}</td>
-                        <td class="right total"><x-money :amount="$finalAmountValue" currency="IDR" /></td>
+                        <td class="right total">{{ $formatQuotationMoney($finalAmountValue) }}</td>
                     </tr>
                 @endif
             </tbody>
