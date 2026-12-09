@@ -985,6 +985,9 @@ class QuotationController extends Controller
                 'status',
                 'validity_date',
                 'final_amount',
+                'currency_code',
+                'exchange_rate_to_idr',
+                'quotation_amount',
             ]);
             foreach ($quotations as $quotation) {
                 fputcsv($handle, [
@@ -998,6 +1001,9 @@ class QuotationController extends Controller
                     $quotation->status,
                     optional($quotation->validity_date)->format('Y-m-d'),
                     $quotation->final_amount,
+                    strtoupper((string) ($quotation->currency_code ?? 'IDR')),
+                    (float) ($quotation->exchange_rate_to_idr ?? 1),
+                    round((float) ($quotation->final_amount ?? 0) / max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1)), in_array(strtoupper((string) ($quotation->currency_code ?? 'IDR')), ['USD', 'TWD', 'CNY'], true) ? 2 : 0),
                 ]);
             }
             fclose($handle);
@@ -4421,6 +4427,8 @@ SVG;
             $currencyDecimals = in_array($currencyCode, ['USD', 'TWD', 'CNY'], true) ? 2 : 0;
             $displayAmount = (float) ($quotation->display_final_amount ?? 0) / $exchangeRate;
             $displayAmountLabel = $currencySymbol . ' ' . number_format($displayAmount, $currencyDecimals, '.', ',') . ' ' . $currencyCode;
+            $displayExchangeRate = rtrim(rtrim(number_format($exchangeRate, 8, '.', ','), '0'), '.');
+            $displayExchangeRateLabel = '1 '.$currencyCode.' = IDR '.$displayExchangeRate;
 
             return [
                 'quotation' => $quotation,
@@ -4438,6 +4446,7 @@ SVG;
                     : '-',
                 'display_final_amount' => (float) ($quotation->display_final_amount ?? 0),
                 'display_final_amount_label' => $displayAmountLabel,
+                'display_exchange_rate_label' => $displayExchangeRateLabel,
                 'status_badge' => $quotation->trashed()
                     ? 'inactive'
                     : $this->resolveQuotationIndexDisplayStatus($status, $bookingsModuleEnabled),
