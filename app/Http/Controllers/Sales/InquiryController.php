@@ -392,43 +392,51 @@ class InquiryController extends Controller
         return view('modules.inquiries.show', compact('inquiry', 'itineraries', 'quotations', 'activities'));
     }
 
-    public function deadlineReminderNotifications(Request $request)
+    public function attentionNotifications(Request $request)
     {
         $user = $request->user();
-        if (! $user) {
+        if (! $user || ! $user->can('module.inquiries.access')) {
             return response()->json([
                 'enabled' => false,
                 'count' => 0,
-                'latest' => null,
-            ], 401);
+                'items' => [],
+            ], $user ? 200 : 401);
         }
 
-        if (! $user->can('module.inquiries.access')) {
-            return response()->json([
-                'enabled' => false,
-                'count' => 0,
-                'latest' => null,
-            ]);
-        }
-
-        $query = $this->pendingInquiryDeadlineReminderQuery($user);
+        $query = InquiryDeadlineReminder::attentionQueryForUser($user);
         $count = (clone $query)->count();
-        $latest = (clone $query)
+        $deadlineIds = InquiryDeadlineReminder::queryForUser($user)->pluck('inquiries.id')->map(fn ($id) => (int) $id)->all();
+
+        $items = (clone $query)
+            ->with('customer:id,name,company_name')
+            ->orderByRaw('CASE WHEN deadline IS NULL THEN 1 ELSE 0 END')
             ->orderBy('deadline')
-            ->latest('id')
-            ->first(['id', 'inquiry_number', 'deadline', 'priority']);
+            ->orderByDesc('id')
+            ->limit(8)
+            ->get(['id', 'customer_id', 'inquiry_number', 'status', 'priority', 'deadline'])
+            ->map(function (Inquiry $inquiry) use ($deadlineIds): array {
+                $isDeadline = in_array((int) $inquiry->id, $deadlineIds, true);
+
+                return [
+                    'id' => (int) $inquiry->id,
+                    'inquiry_number' => (string) ($inquiry->inquiry_number ?? ''),
+                    'customer_name' => (string) ($inquiry->customer?->name ?? $inquiry->customer?->company_name ?? '-'),
+                    'status' => (string) ($inquiry->status ?? ''),
+                    'status_label' => ui_phrase(ucwords(str_replace('_', ' ', (string) $inquiry->status))),
+                    'priority' => (string) ($inquiry->priority ?? 'normal'),
+                    'deadline' => optional($inquiry->deadline)->toDateString(),
+                    'deadline_label' => $isDeadline ? InquiryDeadlineReminder::reminderLabel($inquiry->deadline) : null,
+                    'type' => $isDeadline ? 'deadline' : 'unprocessed',
+                    'title' => $isDeadline ? ui_phrase('Deadline approaching') : ui_phrase('Needs processing'),
+                    'url' => route('inquiries.show', $inquiry),
+                ];
+            })
+            ->values();
 
         return response()->json([
             'enabled' => true,
             'count' => (int) $count,
-            'latest' => $latest ? [
-                'id' => (int) $latest->id,
-                'inquiry_number' => (string) ($latest->inquiry_number ?? ''),
-                'deadline' => optional($latest->deadline)->toDateString(),
-                'priority' => (string) ($latest->priority ?? ''),
-                'deadline_label' => InquiryDeadlineReminder::reminderLabel($latest->deadline),
-                'days_until_deadline' => InquiryDeadlineReminder::daysUntilDeadline($latest->deadline),
-            ] : null,
+            'items' => $items,
         ]);
     }
 
@@ -691,11 +699,6 @@ class InquiryController extends Controller
         $validated['handled_by'] = $validated['assigned_to'] ?? null;
 
         return $validated;
-    }
-
-    private function pendingInquiryDeadlineReminderQuery(\App\Models\User $user): Builder
-    {
-        return InquiryDeadlineReminder::queryForUser($user);
     }
 
     private function handlerUsersQuery(): Builder
