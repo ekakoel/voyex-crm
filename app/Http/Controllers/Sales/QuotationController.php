@@ -169,7 +169,7 @@ class QuotationController extends Controller
             ->orderBy('company_name')
             ->get(['id', 'name', 'company_name', 'email', 'phone']);
         $serviceCatalogs = $this->buildServiceItemCatalogs();
-        $currencyOptions = \\App\\Models\\Currency::query()
+        $currencyOptions = \App\Models\Currency::query()
             ->where('is_active', true)
             ->orderByDesc('is_default')
             ->orderBy('code')
@@ -472,7 +472,7 @@ class QuotationController extends Controller
             ->orderBy('company_name')
             ->get(['id', 'name', 'company_name', 'email', 'phone']);
         $serviceCatalogs = $this->buildServiceItemCatalogs();
-        $currencyOptions = \\App\\Models\\Currency::query()
+        $currencyOptions = \App\Models\Currency::query()
             ->where('is_active', true)
             ->orderByDesc('is_default')
             ->orderBy('code')
