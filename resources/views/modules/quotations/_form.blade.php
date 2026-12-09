@@ -521,6 +521,7 @@
         @endif
         <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Items') }}</p>
+            <p class="text-[11px] text-sky-700 dark:text-sky-300">{{ ui_phrase('All service prices are displayed using the selected quotation currency and exchange rate.') }}</p>
             <span id="itinerary-items-summary" class="text-xs text-gray-500 dark:text-gray-400"></span>
         </div>
         <div id="quotation-items" class="mt-3 divide-y divide-gray-200 dark:divide-gray-700">
@@ -1198,7 +1199,7 @@
                                 input.dispatchEvent(new Event('input', { bubbles: true }));
                             });
                         });
-                        manualItemsContainer.querySelectorAll('.quotation-item-row').forEach((row) => {
+                        manualItemsContainer.querySelectorAll('.quotation-manual-row').forEach((row) => {
                             convertFields.forEach((field) => {
                                 if (field === 'markup' && row.querySelector('[data-field="markup_type"]')?.value === 'percent') return;
                                 const input = row.querySelector('[data-field="' + field + '"]');
