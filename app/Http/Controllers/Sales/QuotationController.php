@@ -4415,6 +4415,12 @@ SVG;
                 Quotation::STATUS_CUSTOMER_APPROVED,
                 Quotation::FINAL_STATUS,
             ];
+            $currencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+            $exchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+            $currencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $currencyCode;
+            $currencyDecimals = in_array($currencyCode, ['USD', 'TWD', 'CNY'], true) ? 2 : 0;
+            $displayAmount = (float) ($quotation->display_final_amount ?? 0) / $exchangeRate;
+            $displayAmountLabel = $currencySymbol . ' ' . number_format($displayAmount, $currencyDecimals, '.', ',') . ' ' . $currencyCode;
 
             return [
                 'quotation' => $quotation,
@@ -4431,6 +4437,7 @@ SVG;
                     ? (string) $quotation->inquiry->handledBy->name
                     : '-',
                 'display_final_amount' => (float) ($quotation->display_final_amount ?? 0),
+                'display_final_amount_label' => $displayAmountLabel,
                 'status_badge' => $quotation->trashed()
                     ? 'inactive'
                     : $this->resolveQuotationIndexDisplayStatus($status, $bookingsModuleEnabled),
