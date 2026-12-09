@@ -77,7 +77,7 @@
                                 <div>{{ ui_phrase('Validity') }}</div>
                                 <div><x-ui.date-display :date="$quotation->validity_date" format="Y-m-d" /></div>
                                 <div>{{ ui_phrase('Amount') }}</div>
-                                <div><x-ui.money :amount="$row['display_final_amount']" :currency="$currentCurrency ?? 'IDR'" /></div>
+                                <div>{{ $row['display_final_amount_label'] }}</div>
                                 <div>{{ ui_phrase('Created by') }}</div>
                                 <div>
                                     <x-masked-user-name :user="$row['creator']" /><br>
