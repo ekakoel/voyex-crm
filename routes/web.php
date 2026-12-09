@@ -756,6 +756,13 @@ Route::middleware('auth')->group(function () {
                 'permission:module.currencies.access',
                 'module.permission:currencies',
             ]);
+        Route::post('currencies/sync-all-rates', [AdminCurrencyController::class, 'syncAllRates'])
+            ->name('currencies.sync-all-rates')
+            ->middleware([
+                'module:currencies',
+                'permission:module.currencies.access',
+                'module.permission:currencies',
+            ]);
         Route::post('currencies/bulk-update', [AdminCurrencyController::class, 'bulkUpdate'])
             ->name('currencies.bulk-update')
             ->middleware([
