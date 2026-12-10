@@ -4,6 +4,12 @@
 - Scope: align quotation-linked money inputs, badges, displays, and downstream calculations with the currency/exchange-rate snapshot saved on each quotation.
 - Updated:
   - `resources/views/modules/quotations/_form.blade.php`
+  - `resources/views/modules/quotations/show.blade.php`
+  - `resources/views/pdf/quotation.blade.php`
+  - `resources/views/components/money.blade.php`
+  - `app/Support/Currency.php`
+  - `app/Services/PaymentService.php`
+  - `tests/Feature/Finance/PaymentServiceTest.php`
   - `resources/views/layouts/master.blade.php`
   - `resources/views/modules/bookings/_form.blade.php`
   - `resources/views/modules/bookings/partials/_services-workspace.blade.php`
@@ -16,6 +22,10 @@
   - `resources/views/modules/payments/show.blade.php`
   - `resources/views/modules/invoices/show.blade.php`
   - `resources/views/modules/invoices/edit.blade.php`
+  - `resources/views/director/dashboard.blade.php`
+  - `resources/views/manager/dashboard.blade.php`
+  - `resources/views/reservation/dashboard.blade.php`
+  - `resources/views/modules/itineraries/show.blade.php`
   - `resources/views/admin/dashboard.blade.php`
   - `resources/views/marketing/dashboard.blade.php`
   - `app/Http/Controllers/BookingController.php`
@@ -31,12 +41,16 @@
   - booking currency context and badges now update when a different quotation is selected.
   - booking service item `Rate` and calculated `Total` now use `x-money-input` with left currency badges in both server-rendered and dynamically generated rows; badge synchronization follows the selected quotation snapshot.
   - invoice detail payment rows now display canonical `amount_idr` in the linked quotation currency, symbol, and saved exchange rate, with a fallback for legacy payment records.
-  - booking edit item prices, cancellation fees, and reconciliation fees convert with the selected booking quotation's saved exchange rate, not the global/session rate.
+  - Booking Edit hidden service-item prices remain canonical IDR and are persisted without a second exchange-rate conversion; visible cancellation and reconciliation fee inputs continue to convert using the linked quotation snapshot.
   - adjustment input/display follows the booking quotation; new adjustment values are normalized to canonical IDR.
   - invoice edit inputs convert quotation-currency display amounts back to canonical IDR; invoice detail preserves exchange-rate precision.
   - payment invoice switching refreshes the payment badge, currency code, and invoice summary from the selected invoice's quotation snapshot.
-  - settlement totals use `amount_idr` and the quotation snapshot as a fallback for legacy foreign-currency payments.
+  - payment recalculation and settlement use `amount_idr`; legacy payments fall back to their own currency/rate snapshot, then the linked quotation rate only when the payment rate is unavailable.
   - aggregate admin and marketing revenue displays now use canonical IDR.
+  - quotation Final Amount badge now participates in dynamic currency synchronization; fixed global discount endpoint input is normalized from quotation display currency to canonical IDR.
+  - payment invoice history converts legacy rows without `amount_idr` using payment currency and saved rate; Payment Detail invoice impact always uses the quotation currency/rate snapshot.
+  - shared money formatting and custom transaction labels now use configured `currencies.decimal_places` through `Currency::decimalPlaces()`, replacing hardcoded currency-code precision lists.
+  - quotation Create/Edit existing item rows continue to hydrate from IDR into display currency through the existing client-side flow exactly once; no second server-side conversion is introduced.
   - project guidelines, quotation standard, currency standard, and UI checklist now define quotation snapshot currency as the transaction source of truth.
 - Verification:
   - GitHub file updates completed successfully.
