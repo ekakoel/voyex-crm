@@ -1014,7 +1014,7 @@ class QuotationController extends Controller
                     $quotation->final_amount,
                     strtoupper((string) ($quotation->currency_code ?? 'IDR')),
                     (float) ($quotation->exchange_rate_to_idr ?? 1),
-                    round((float) ($quotation->final_amount ?? 0) / max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1)), \\App\\Support\\Currency::decimalPlaces(strtoupper((string) ($quotation->currency_code ?? 'IDR')))),
+                    round((float) ($quotation->final_amount ?? 0) / max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1)), \App\Support\Currency::decimalPlaces(strtoupper((string) ($quotation->currency_code ?? 'IDR')))),
                 ]);
             }
             fclose($handle);
