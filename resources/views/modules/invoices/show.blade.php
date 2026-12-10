@@ -135,14 +135,14 @@
                         <td class="px-3 py-2">{{ $payment->payment_number }}</td>
                         <td class="px-3 py-2"><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></td>
                         <td class="px-3 py-2">
-                                            <x-ui.money
-                                                :amount="(float) ($payment->amount_idr ?? ((float) ($payment->amount ?? 0) * max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? $invoiceExchangeRate))))"
-                                                currency="IDR"
-                                                :target-currency="$invoiceCurrencyCode"
-                                                :target-symbol="$invoiceCurrencySymbol"
-                                                :exchange-rate="$invoiceExchangeRate"
-                                            />
-                                        </td>
+                            <x-ui.money
+                                :amount="(float) ($payment->amount_idr ?? ((float) ($payment->amount ?? 0) * max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? $invoiceExchangeRate))))"
+                                currency="IDR"
+                                :target-currency="$invoiceCurrencyCode"
+                                :target-symbol="$invoiceCurrencySymbol"
+                                :exchange-rate="$invoiceExchangeRate"
+                            />
+                        </td>
                         <td class="px-3 py-2">{{ ui_phrase((string) ($payment->payment_type ?? 'full_payment')) }}</td>
                         <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($payment->status ?? 'pending')" size="xs" /></td>
                         <td class="px-3 py-2 text-right"><a href="{{ route('payments.show', $payment) }}" class="btn-secondary-sm">{{ ui_phrase('Detail') }}</a></td>
