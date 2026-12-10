@@ -1493,12 +1493,18 @@ class QuotationValidationService
             },
         ]);
 
+        $hasRateChanges = false;
+
         foreach ($quotation->items as $item) {
             if (! (bool) ($item->is_validation_required ?? false)) {
                 continue;
             }
 
-            $this->syncRateFromMasterForItem($item);
+            $hasRateChanges = $this->syncRateFromMasterForItem($item) || $hasRateChanges;
+        }
+
+        if ($hasRateChanges) {
+            $this->syncQuotationTotals($quotation);
         }
     }
 
