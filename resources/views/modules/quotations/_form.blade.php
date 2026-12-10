@@ -40,6 +40,10 @@
     $isPrefillInquiryLocked = ! $isEditQuotation && (string) ($prefillInquiryId ?? '') !== '';
     $selectedCurrencyCode = strtoupper((string) old('currency_code', $quotation->currency_code ?? \App\Support\Currency::current()));
     $selectedCurrencyOption = collect($currencyOptions ?? [])->firstWhere('code', $selectedCurrencyCode);
+    $storedQuotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? ''));
+    $selectedCurrencySymbol = $storedQuotationCurrencyCode === $selectedCurrencyCode && filled($quotation->currency_symbol ?? null)
+        ? trim((string) $quotation->currency_symbol)
+        : (trim((string) ($selectedCurrencyOption->symbol ?? '')) ?: $selectedCurrencyCode);
     $referenceExchangeRate = $selectedCurrencyCode === 'IDR' ? 1 : (float) ($selectedCurrencyOption->market_rate_to_idr ?? $selectedCurrencyOption->rate_to_idr ?? 1);
     $initialExchangeRate = $selectedCurrencyCode === 'IDR'
         ? 1
@@ -560,6 +564,8 @@
                     </div>
                     <div class="sm:col-span-2">
                         <x-money-input
+                            :currency="$selectedCurrencyCode"
+                            :badge="$selectedCurrencySymbol"
                             label="{{ ui_phrase('Rate') }}"
                             label-class="block text-xs text-gray-500 sm:hidden"
                             wrapper-class="quotation-item-money-field"
@@ -573,6 +579,8 @@
                     </div>
                     <div class="sm:col-span-3">
                         <x-money-input
+                            :currency="$selectedCurrencyCode"
+                            :badge="$selectedCurrencySymbol"
                             label="{{ ui_phrase('Unit Price') }}"
                             label-class="block text-xs text-gray-500 sm:hidden"
                             wrapper-class="quotation-item-money-field"
@@ -635,6 +643,8 @@
                 </div>
                 <div class="sm:col-span-2">
                     <x-money-input
+                            :currency="$selectedCurrencyCode"
+                            :badge="$selectedCurrencySymbol"
                         label="{{ ui_phrase('Rate') }}"
                         label-class="block text-xs text-gray-500 sm:hidden"
                         wrapper-class="quotation-item-money-field"
@@ -646,6 +656,8 @@
                 </div>
                 <div class="sm:col-span-3">
                     <x-money-input
+                            :currency="$selectedCurrencyCode"
+                            :badge="$selectedCurrencySymbol"
                         label="{{ ui_phrase('Unit Price') }}"
                         label-class="block text-xs text-gray-500 sm:hidden"
                         wrapper-class="quotation-item-money-field"
@@ -779,6 +791,8 @@
                     </div>
                     <div class="sm:col-span-2">
                         <x-money-input
+                            :currency="$selectedCurrencyCode"
+                            :badge="$selectedCurrencySymbol"
                             label="{{ ui_phrase('Rate') }}"
                             label-class="block text-xs text-gray-500 sm:hidden"
                             wrapper-class="quotation-item-money-field w-full"
@@ -792,6 +806,8 @@
                     </div>
                     <div class="sm:col-span-2">
                         <x-money-input
+                            :currency="$selectedCurrencyCode"
+                            :badge="$selectedCurrencySymbol"
                             label="{{ ui_phrase('Unit Price') }}"
                             label-class="block text-xs text-gray-500 sm:hidden"
                             wrapper-class="quotation-item-money-field w-full"
@@ -841,6 +857,8 @@
                 </div>
                 <div class="sm:col-span-2">
                     <x-money-input
+                            :currency="$selectedCurrencyCode"
+                            :badge="$selectedCurrencySymbol"
                         label="{{ ui_phrase('Rate') }}"
                         label-class="block text-xs text-gray-500 sm:hidden"
                         wrapper-class="quotation-item-money-field w-full"
@@ -852,6 +870,8 @@
                 </div>
                 <div class="sm:col-span-2">
                     <x-money-input
+                            :currency="$selectedCurrencyCode"
+                            :badge="$selectedCurrencySymbol"
                         label="{{ ui_phrase('Unit Price') }}"
                         label-class="block text-xs text-gray-500 sm:hidden"
                         wrapper-class="quotation-item-money-field w-full"
@@ -894,6 +914,8 @@
         <input type="hidden" id="main-global-discount-value" name="discount_value" value="{{ old('discount_value', $quotation->discount_value ?? 0) }}">
         <div>
             <x-money-input
+                            :currency="$selectedCurrencyCode"
+                            :badge="$selectedCurrencySymbol"
                 label="{{ ui_phrase('Final Amount (Auto)') }}"
                 name="final_amount"
                 id="quotation-final-amount"
@@ -1180,7 +1202,7 @@
                     const selectedCurrency = String(currencySelect?.value || 'IDR').toUpperCase();
                     const selectedSymbol = String(selectedOption?.dataset.symbol || selectedCurrency);
                     const moneyFields = document.querySelectorAll(
-                        '#quotation-items-section input[data-money-input="1"], #quotation-service-items-section input[data-money-input="1"], #quotation-item-row-template input[data-money-input="1"]'
+                        '#quotation-items-section input[data-money-input="1"], #quotation-manual-items-section input[data-money-input="1"], #quotation-service-items-section input[data-money-input="1"], #quotation-item-row-template input[data-money-input="1"]'
                     );
                     moneyFields.forEach((field) => {
                         field.dataset.moneyCurrency = selectedCurrency;
@@ -1237,7 +1259,7 @@
                 currencySelect?.addEventListener('change', () => updateQuotationRateContext(true));
                 syncQuotationItemMoneyCurrency();
                 const quotationItemsObserver = new MutationObserver(() => syncQuotationItemMoneyCurrency());
-                ['quotation-items-section', 'quotation-service-items-section'].forEach((sectionId) => {
+                ['quotation-items-section', 'quotation-manual-items-section', 'quotation-service-items-section'].forEach((sectionId) => {
                     const section = document.getElementById(sectionId);
                     if (section) quotationItemsObserver.observe(section, { childList: true, subtree: true });
                 });
