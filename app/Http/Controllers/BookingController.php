@@ -1308,6 +1308,12 @@ class BookingController extends Controller
                 ->with('error', ui_phrase('Service item booking data was not found.'));
         }
 
+        $booking->loadMissing('quotation');
+        $bookingCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+        $bookingExchangeRate = $bookingCurrencyCode === 'IDR'
+            ? 1.0
+            : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+
         $validated = $request->validate([
             'cancellation_fee_type' => ['nullable', 'in:nominal,percent'],
             'cancellation_fee' => ['nullable', 'numeric', 'min:0'],
@@ -1336,7 +1342,7 @@ class BookingController extends Controller
             ? max(0, (float) ($policyResult['fee'] ?? 0))
             : ($feeType === 'percent'
                 ? round($itemTotal * ($feeInput / 100), 2)
-                : round($this->displayCurrencyToIdr($feeInput), 2));
+                : round($feeInput * $bookingExchangeRate, 2));
 
         DB::transaction(function () use ($bookingItem, $finalFee, $isManualFallback, $cancelledAt, $policyResult, $feeType, $feeInput): void {
             $bookingItem->update([
@@ -1346,7 +1352,7 @@ class BookingController extends Controller
                 'cancellation_fee_calculated' => $finalFee,
                 'cancellation_fee_overridden' => $isManualFallback,
                 'cancelled_at' => $cancelledAt,
-                'cancellation_policy_snapshot' => $this->buildCancellationSnapshotPayload($bookingItem, $policyResult, $isManualFallback, $feeType, $feeInput),
+                'cancellation_policy_snapshot' => $this->buildCancellationSnapshotPayload($bookingItem, $booking, $policyResult, $isManualFallback, $feeType, $feeInput, $finalFee),
             ]);
 
             $voucher = $bookingItem->voucher()->lockForUpdate()->first();
@@ -1362,7 +1368,7 @@ class BookingController extends Controller
             trim((string) ($validated['cancellation_policy_text'] ?? ''))
         );
         if ($isManualFallback) {
-            $this->persistCancellationPolicyDefaultIfMissing($quotationItem, $feeType, $feeInput);
+            $this->persistCancellationPolicyDefaultIfMissing($quotationItem, $booking, $feeType, $feeInput);
         }
 
         if ($finalFee > 0) {
@@ -1386,7 +1392,7 @@ class BookingController extends Controller
             ->with('success', ui_phrase('Service item cancelled successfully.'));
     }
 
-    private function persistCancellationPolicyDefaultIfMissing(QuotationItem $quotationItem, string $feeType, float $feeInput): void
+    private function persistCancellationPolicyDefaultIfMissing(QuotationItem $quotationItem, Booking $booking, string $feeType, float $feeInput): void
     {
         [$serviceableType, $serviceableId, $policyName] = $this->resolveCancellationPolicyTarget($quotationItem);
         if ($serviceableType === '' || $serviceableId <= 0) {
@@ -1414,9 +1420,13 @@ class BookingController extends Controller
         $policy->save();
 
         $feeTypeNormalized = strtolower(trim($feeType)) === 'percent' ? 'percent' : 'fixed';
+        $bookingCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+        $bookingExchangeRate = $bookingCurrencyCode === 'IDR'
+            ? 1.0
+            : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
         $feeValue = $feeTypeNormalized === 'percent'
             ? round(max(0, $feeInput), 2)
-            : round($this->displayCurrencyToIdr(max(0, $feeInput)), 2);
+            : round(max(0, $feeInput) * $bookingExchangeRate, 2);
 
         $policy->rules()->delete();
         $policy->rules()->create([
@@ -1554,7 +1564,7 @@ class BookingController extends Controller
         return round($feeValue, 2);
     }
 
-    private function buildCancellationSnapshotPayload(BookingItem $bookingItem, array $policyResult, bool $manualFallback, string $manualFeeType, float $manualFeeValue): array
+    private function buildCancellationSnapshotPayload(BookingItem $bookingItem, Booking $booking, array $policyResult, bool $manualFallback, string $manualFeeType, float $manualFeeValue, float $finalFee): array
     {
         $base = is_array($bookingItem->cancellation_policy_snapshot ?? null) ? $bookingItem->cancellation_policy_snapshot : [];
 
@@ -1567,6 +1577,9 @@ class BookingController extends Controller
             'applied_at' => now()->toIso8601String(),
             'manual_fee_type' => $manualFallback ? $manualFeeType : null,
             'manual_fee_value' => $manualFallback ? $manualFeeValue : null,
+            'manual_fee_currency_code' => $manualFallback ? strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) : null,
+            'manual_fee_exchange_rate_to_idr' => $manualFallback ? max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1)) : null,
+            'manual_fee_amount_idr' => $manualFallback ? round($finalFee, 2) : null,
             'policy' => $policy ? [
                 'id' => (int) $policy->id,
                 'name' => (string) ($policy->name ?? ''),
