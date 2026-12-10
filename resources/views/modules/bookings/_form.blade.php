@@ -360,6 +360,10 @@
                         activeCurrencyCode = String(context.code || 'IDR').toUpperCase();
                         activeCurrencyLabel = String(context.symbol || activeCurrencyCode);
                         activeCurrencyRate = Math.max(0.00000001, Number(context.rate || 1));
+                    } else {
+                        activeCurrencyCode = 'IDR';
+                        activeCurrencyLabel = 'Rp';
+                        activeCurrencyRate = 1;
                     }
                     const rateSummary = document.getElementById('booking-currency-rate-summary');
                     if (rateSummary) {
