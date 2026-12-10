@@ -38,12 +38,8 @@ class BookingLifecycleService
         $unbookedCount = $activeItems
             ->filter(fn (BookingItem $item) => ! in_array((string) $item->status, self::BOOKED_ITEM_STATUSES, true))
             ->count();
-        $pendingVendorCount = $activeItems
-            ->filter(fn (BookingItem $item) => (string) $item->status === BookingItem::STATUS_BOOKED && ! $item->isVendorConfirmed())
-            ->count();
         $voucherMissingCount = $activeItems
             ->filter(fn (BookingItem $item) => (string) $item->status === BookingItem::STATUS_BOOKED
-                && $item->isVendorConfirmed()
                 && ! $item->voucher)
             ->count();
         $unresolvedCount = $activeItems
@@ -69,7 +65,6 @@ class BookingLifecycleService
             'items' => $totalItems,
             'active_items' => $activeItems->count(),
             'unbooked' => $unbookedCount,
-            'pending_vendor' => $pendingVendorCount,
             'voucher_missing' => $voucherMissingCount,
             'unresolved' => $unresolvedCount,
             'dispatch_pending' => $dispatchPendingCount,
@@ -239,7 +234,6 @@ class BookingLifecycleService
 
         if ($status === BookingWorkflow::STATUS_CREATED) {
             $this->pushBlocker($blockers, 'items_unbooked', 'Unbooked services', $counts['unbooked'], 'bookings.edit', $booking);
-            $this->pushBlocker($blockers, 'vendors_pending', 'Vendors awaiting confirmation', $counts['pending_vendor'], 'bookings.edit', $booking);
             $this->pushBlocker($blockers, 'vouchers_missing', 'Vouchers not generated', $counts['voucher_missing'], 'bookings.edit', $booking);
             if (! $flags['has_proforma']) {
                 $this->pushBlocker($blockers, 'proforma_missing', 'Proforma invoice not generated', 1, null, null);
@@ -289,9 +283,6 @@ class BookingLifecycleService
             }
             if ($counts['unbooked'] > 0) {
                 return $this->action('book_items', 'Book remaining services', $counts['unbooked'].' service item(s) still need a booking record.', route('bookings.edit', $booking), 'GET', 'module.bookings.update');
-            }
-            if ($counts['pending_vendor'] > 0) {
-                return $this->action('confirm_vendors', 'Confirm pending vendors', $counts['pending_vendor'].' booked item(s) awaiting vendor confirmation.', route('bookings.edit', $booking), 'GET', 'bookings.operation.vendor_confirm');
             }
             if ($counts['voucher_missing'] > 0) {
                 return $this->action('prepare_vouchers', 'Complete voucher preparation', $counts['voucher_missing'].' confirmed item(s) have no voucher yet.', route('bookings.edit', $booking), 'GET', 'module.bookings.update');
@@ -391,7 +382,6 @@ class BookingLifecycleService
             }
 
             return (string) $item->status === BookingItem::STATUS_BOOKED
-                && $item->isVendorConfirmed()
                 && $item->voucher !== null;
         });
     }
@@ -425,7 +415,6 @@ class BookingLifecycleService
             'booking.updated' => 'Booking updated',
             'booking.cancelled' => 'Booking cancelled',
             'booking.auto_advanced' => 'Status advanced automatically',
-            'operation.item_vendor_confirmed' => 'Vendor confirmed',
             'operation.item_vendor_not_available' => 'Vendor unavailable',
             'operation.hotel_stay_booked' => 'Hotel services booked',
             'operation.ready_to_operate' => 'Ready to operate',
