@@ -17,13 +17,13 @@
         $displayValue = $sourceCode === 'IDR'
             ? $amountValue / $rate
             : $amountValue;
-        $meta = \\App\\Support\\Currency::meta($targetCode);
+        $meta = \App\Support\Currency::meta($targetCode);
         $symbol = trim((string) ($meta['symbol'] ?? '')) ?: $targetCode;
         $decimals = in_array($targetCode, ['USD', 'TWD', 'CNY'], true) ? 2 : 0;
         $number = number_format($displayValue, $decimals, '.', ',');
         $formattedAmount = $targetCode === 'USD' ? $symbol.$number : $symbol.' '.$number;
     } else {
-        $formattedAmount = \\App\\Support\\Currency::format($amountValue, (string) $currency);
+        $formattedAmount = \App\Support\Currency::format($amountValue, (string) $currency);
     }
 @endphp
 
