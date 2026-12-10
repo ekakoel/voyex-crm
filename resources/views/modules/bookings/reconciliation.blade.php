@@ -44,7 +44,8 @@
         $displayCurrency = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
         $displayCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? '')) ?: $displayCurrency;
         $bookingExchangeRate = $displayCurrency === 'IDR' ? 1.0 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
-        $formatBookingAmount = static fn ($amount) => $displayCurrencySymbol.' '.number_format((float) $amount / $bookingExchangeRate, 2, '.', ',');
+        $bookingCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($displayCurrency);
+        $formatBookingAmount = static fn ($amount) => $displayCurrencySymbol.' '.number_format((float) $amount / $bookingExchangeRate, $bookingCurrencyDecimals, '.', ',');
         $adjustmentTotalLabel = $formatBookingAmount($adjustmentTotal);
         $finalPreviewTotalLabel = $formatBookingAmount($finalPreviewTotal);
     @endphp
