@@ -15,7 +15,12 @@ Scope: Global UI foundation for multilingual, multi-currency, and theme-safe ren
 
 ## 2. Standar Multi Currency
 - Gunakan sistem existing project, jangan membuat sistem currency baru.
-- Currency display mengikuti session (`currency`) dengan fallback default aktif.
+- Untuk transaksi yang terhubung ke quotation, currency display wajib mengikuti snapshot quotation (`currency_code`, `currency_symbol`, `exchange_rate_to_idr)); currency session tidak boleh override.
+- Booking, booking adjustment, invoice, payment, settlement, quotation detail/validation/PDF, dan halaman turunan lainnya wajib memakai snapshot quotation yang sama.
+- Semua nominal transaksi disimpan canonical IDR. Input display dikonversi memakai exchange rate snapshot quotation; output IDR dikonversi kembali memakai snapshot tersebut.
+- Payment menyediakan `amount_idr` untuk agregasi dan settlement lintas currency.
+- Dashboard/report agregat lintas quotation wajib menghitung/menampilkan canonical IDR; jangan menjumlahkan mata uang berbeda secara langsung.
+- Currency session/master rate hanya berlaku pada halaman non-transaksi yang tidak memiliki quotation sebagai sumber currency.
 - Formatting amount wajib melalui formatter existing:
   - `<x-money ... />` atau wrapper standar `<x-ui.money ... />`.
   - `\App\Support\Currency::format(...)` untuk kasus non-Blade bila diperlukan.
