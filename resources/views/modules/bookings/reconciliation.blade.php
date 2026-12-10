@@ -147,10 +147,6 @@
                                             <span class="text-xs text-gray-500">{{ ui_phrase('No voucher') }}</span>
                                         @endif
                                     </div>
-                                    <div>
-                                        <p class="mb-1 text-[10px] uppercase tracking-wide text-gray-500 md:hidden">{{ ui_phrase('Vendor Confirmation') }}</p>
-                                        <x-ui.status-badge :status="(string) ($item->vendor_confirmation_status ?? 'pending_vendor')" size="xs" />
-                                    </div>
                                 </div>
 
                                 <div class="pl-8 md:col-span-2 md:pl-0">
