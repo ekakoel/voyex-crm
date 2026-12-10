@@ -39,10 +39,10 @@
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total Invoice') }}</p><p>{{ number_format((float) ($summary['total_invoice_amount'] ?? 0), 2, '.', ',') }}</p></div>
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total Paid') }}</p><p>{{ number_format((float) ($summary['total_paid_amount'] ?? 0), 2, '.', ',') }}</p></div>
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Outstanding') }}</p><p>{{ number_format((float) ($summary['outstanding_amount'] ?? 0), 2, '.', ',') }}</p></div>
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Overpaid') }}</p><p>{{ number_format((float) ($summary['overpaid_amount'] ?? 0), 2, '.', ',') }}</p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total Invoice') }}</p><p><x-ui.money :amount="(float) ($summary['total_invoice_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1))" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total Paid') }}</p><p><x-ui.money :amount="(float) ($summary['total_paid_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1))" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Outstanding') }}</p><p><x-ui.money :amount="(float) ($summary['outstanding_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1))" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Overpaid') }}</p><p><x-ui.money :amount="(float) ($summary['overpaid_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1))" /></p></div>
             </div>
 
             @if($blockers !== [])
