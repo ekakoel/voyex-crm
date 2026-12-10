@@ -49,8 +49,6 @@ Last Updated: 2026-05-25
 
 ## Booking
 - created
-- vendor_confirmation
-- voucher_preparation
 - ready_to_operate
 - in_operation
 - service_completed
@@ -58,6 +56,10 @@ Last Updated: 2026-05-25
 - invoiced
 - closed
 - cancelled
+
+Legacy booking statuses retained only for historical normalization:
+- vendor_confirmation
+- voucher_preparation
 
 ## Booking Item
 - active
