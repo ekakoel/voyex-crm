@@ -749,9 +749,11 @@
                 const validationNoteInput = getValidationNoteInput(itemId);
                 const normalizedContractRateDisplay = Math.max(0, parseIntegerFromDisplay(contractRateInput?.value || 0));
                 const normalizedMarkupDisplay = Math.max(0, parseIntegerFromDisplay(markupInput?.value || 0));
+                const markupType = String(markupTypeInput?.value || 'fixed').toLowerCase() === 'percent' ? 'percent' : 'fixed';
                 const normalizedQty = Math.max(1, Number.parseInt(String(qtyInput?.value || '1'), 10) || 1);
                 const normalizedContractRate = toIdrInteger(normalizedContractRateDisplay);
-                const normalizedMarkup = toIdrInteger(normalizedMarkupDisplay);
+                // Percentages are ratios, not currency values: never apply the quotation FX rate.
+                const normalizedMarkup = markupType === 'percent' ? normalizedMarkupDisplay : toIdrInteger(normalizedMarkupDisplay);
                 const validationNote = String(validationNoteInput?.value || '').trim();
                 if (contractRateInput) {
                     contractRateInput.value = formatIntegerDisplay(normalizedContractRateDisplay);
@@ -767,7 +769,7 @@
                     _method: 'PATCH',
                     qty: normalizedQty,
                     contract_rate: normalizedContractRate,
-                    markup_type: markupTypeInput?.value ?? 'fixed',
+                    markup_type: markupType,
                     markup: normalizedMarkup,
                     validation_notes: validationNote,
                     // Save Item now implies item is validated once data is valid and saved.
@@ -903,7 +905,14 @@
                 syncConfirmTotalPrice();
             });
             document.querySelectorAll('[data-canonical-input^="markup-"]').forEach((input) => {
-                convertInputFromIdrToDisplayCurrency(input);
+                const itemId = String(input.getAttribute('data-canonical-input') || '').replace('markup-', '');
+                const typeInput = itemId ? getCanonicalInput(itemId, 'markup_type') : null;
+                const markupType = String(typeInput?.value || 'fixed').toLowerCase() === 'percent' ? 'percent' : 'fixed';
+                if (markupType === 'fixed') {
+                    convertInputFromIdrToDisplayCurrency(input);
+                } else {
+                    input.value = formatIntegerDisplay(input.value);
+                }
             });
 
             document.querySelectorAll('[data-canonical-input^="contract_rate-"]').forEach((input) => {
@@ -911,8 +920,15 @@
             });
 
             document.querySelectorAll('[data-mobile-markup]').forEach((input) => {
-                convertInputFromIdrToDisplayCurrency(input);
                 const itemId = input.getAttribute('data-mobile-markup');
+                const typeInput = itemId ? getCanonicalInput(itemId, 'markup_type') : null;
+                const mobileTypeInput = itemId ? document.querySelector(`[data-mobile-markup-type="${itemId}"]`) : null;
+                const markupType = String(mobileTypeInput?.value || typeInput?.value || 'fixed').toLowerCase() === 'percent' ? 'percent' : 'fixed';
+                if (markupType === 'fixed') {
+                    convertInputFromIdrToDisplayCurrency(input);
+                } else {
+                    input.value = formatIntegerDisplay(input.value);
+                }
                 input.addEventListener('input', () => {
                     input.value = formatIntegerDisplay(input.value);
                     if (itemId) syncMobileFieldsToCanonical(itemId);
@@ -977,8 +993,11 @@
                     input.value = String(toIdrInteger(normalizedDisplay));
                 });
                 document.querySelectorAll('[data-canonical-input^="markup-"]').forEach((input) => {
+                    const itemId = String(input.getAttribute('data-canonical-input') || '').replace('markup-', '');
+                    const typeInput = itemId ? getCanonicalInput(itemId, 'markup_type') : null;
+                    const markupType = String(typeInput?.value || 'fixed').toLowerCase() === 'percent' ? 'percent' : 'fixed';
                     const normalizedDisplay = Math.max(0, parseIntegerFromDisplay(input.value));
-                    input.value = String(toIdrInteger(normalizedDisplay));
+                    input.value = String(markupType === 'percent' ? normalizedDisplay : toIdrInteger(normalizedDisplay));
                 });
                 setActionButtonLoading(saveProgressButton, true, '[data-save-progress-spinner]', '[data-save-progress-label]');
             });
