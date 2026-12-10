@@ -1734,6 +1734,8 @@
                             const qty = Math.max(1, parseInteger(row.querySelector('[data-field="qty"]')?.value) || 1);
                             const rateInput = row.querySelector('[data-field="rate"]');
                             const unitPriceInput = row.querySelector('[data-field="unit_price"]');
+                            const discountInput = row.querySelector('[data-field="discount"]');
+                            const discountType = row.querySelector('[data-field="discount_type"]')?.value || 'fixed';
                             let perUnitDisplay = idrToDisplay(parseInteger(rateInput?.value));
                             if (perUnitDisplay <= 0) {
                                 const fallbackTotalDisplay = idrToDisplay(parseInteger(unitPriceInput?.value));
@@ -1741,6 +1743,9 @@
                             }
                             if (rateInput) setMoneyInputDisplay(rateInput, perUnitDisplay);
                             setMoneyInputDisplay(unitPriceInput, perUnitDisplay * qty);
+                            if (discountType !== 'percent') {
+                                setMoneyInputDisplay(discountInput, idrToDisplay(parseInteger(discountInput?.value)));
+                            }
                             return;
                         }
 
@@ -1749,6 +1754,8 @@
                             const qty = Math.max(1, parseInteger(row.querySelector('[data-field="qty"]')?.value) || 1);
                             const rateInput = row.querySelector('[data-field="rate"]');
                             const unitPriceInput = row.querySelector('[data-field="unit_price"]');
+                            const discountInput = row.querySelector('[data-field="discount"]');
+                            const discountType = row.querySelector('[data-field="discount_type"]')?.value || 'fixed';
                             let perUnitDisplay = idrToDisplay(parseInteger(rateInput?.value));
                             if (perUnitDisplay <= 0) {
                                 const fallbackTotalDisplay = idrToDisplay(parseInteger(unitPriceInput?.value));
@@ -1756,6 +1763,9 @@
                             }
                             if (rateInput) setMoneyInputDisplay(rateInput, perUnitDisplay);
                             setMoneyInputDisplay(unitPriceInput, perUnitDisplay * qty);
+                            if (discountType !== 'percent') {
+                                setMoneyInputDisplay(discountInput, idrToDisplay(parseInteger(discountInput?.value)));
+                            }
                             return;
                         }
 
@@ -2229,7 +2239,6 @@
                             if (isRateBasedRow) {
                                 row.querySelector('[data-field="contract_rate"]').value = '';
                                 row.querySelector('[data-field="markup"]').value = '0';
-                                row.querySelector('[data-field="discount"]').value = '0';
                                 convertFieldDisplayToIdr(row.querySelector('[data-field="rate"]'));
                                 const rateIdr = parseInteger(row.querySelector('[data-field="rate"]')?.value);
                                 unitPriceInput.value = String(rateIdr);
