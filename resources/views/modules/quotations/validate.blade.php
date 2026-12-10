@@ -43,9 +43,9 @@
             const updateContactFeedback = modal.querySelector('[data-update-contact-feedback]');
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const quotationCurrencyContext = document.querySelector('[data-quotation-currency-context]');
-            const appCurrency = String(quotationCurrencyContext?.getAttribute('data-currency-code') || window.appCurrency || 'IDR').toUpperCase();
-            const appCurrencyRateToIdr = Number(quotationCurrencyContext?.getAttribute('data-exchange-rate') || window.appCurrencyRateToIdr || 1);
-            const appCurrencySymbol = String(quotationCurrencyContext?.getAttribute('data-currency-symbol') || window.appCurrencySymbol || (appCurrency === 'USD' ? '$' : 'Rp'));
+            const appCurrency = String(quotationCurrencyContext?.getAttribute('data-currency-code') || 'IDR').toUpperCase();
+            const appCurrencyRateToIdr = Number(quotationCurrencyContext?.getAttribute('data-exchange-rate') || 1);
+            const appCurrencySymbol = String(quotationCurrencyContext?.getAttribute('data-currency-symbol') || appCurrency);
             const currencyBadgeText = appCurrencySymbol || appCurrency;
             const appDisplayLocale = ['USD', 'TWD', 'CNY'].includes(appCurrency) ? 'en-US' : 'id-ID';
             const validationDetailModalName = 'validation-item-detail-modal';
@@ -1961,7 +1961,7 @@
                         <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Contract Rate /pax') }}</dt>
                         <div class="mt-1 input-with-left-affix">
                             <input type="text" pattern="[0-9.]*" inputmode="numeric" class="app-input pl-14 text-right text-xs" data-confirm-contract-rate-input>
-                            <span class="input-left-affix rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" data-confirm-contract-rate-badge>{{ \App\Support\Currency::meta(\App\Support\Currency::current())['symbol'] ?? (\App\Support\Currency::current() === 'USD' ? '$' : 'Rp') }}</span>
+                            <span class="input-left-affix rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" data-confirm-contract-rate-badge>{{ $quotationCurrencySymbol }}</span>
                         </div>
                     </div>
                     <div>
@@ -1975,14 +1975,14 @@
                         <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Markup /pax') }}</dt>
                         <div class="mt-1 input-with-left-affix">
                             <input type="text" pattern="[0-9.]*" inputmode="numeric" class="app-input pl-14 text-right text-xs" data-confirm-markup-input>
-                            <span class="input-left-affix rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" data-confirm-markup-badge>{{ \App\Support\Currency::meta(\App\Support\Currency::current())['symbol'] ?? (\App\Support\Currency::current() === 'USD' ? '$' : 'Rp') }}</span>
+                            <span class="input-left-affix rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" data-confirm-markup-badge>{{ $quotationCurrencySymbol }}</span>
                         </div>
                     </div>
                     <div class="sm:col-span-2">
                         <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Total Price') }}</dt>
                         <div class="mt-1 input-with-left-affix">
                             <input type="text" class="app-input pl-14 text-right text-xs bg-gray-50 dark:bg-gray-800" data-confirm-total-price-input readonly>
-                            <span class="input-left-affix rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" data-confirm-total-price-badge>{{ \App\Support\Currency::meta(\App\Support\Currency::current())['symbol'] ?? (\App\Support\Currency::current() === 'USD' ? '$' : 'Rp') }}</span>
+                            <span class="input-left-affix rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" data-confirm-total-price-badge>{{ $quotationCurrencySymbol }}</span>
                         </div>
                     </div>
                     <div class="sm:col-span-2">
