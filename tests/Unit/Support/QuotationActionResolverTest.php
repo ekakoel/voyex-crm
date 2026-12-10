@@ -301,7 +301,7 @@ class QuotationActionResolverTest extends TestCase
         );
 
         $this->assertNotContains('generate_booking', $approvedKeys);
-        $this->assertNotContains('view_booking', $bookingKeys);
+        $this->assertNotContains('open_booking', $bookingKeys);
         $this->assertNotContains('vendor_confirmation', $bookingKeys);
         $this->assertSame('create_revision', (string) collect($bookingIssueActions)->first()['key']);
         $this->assertSame('Create Revision', (string) collect($bookingIssueActions)->first()['label']);
