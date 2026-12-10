@@ -81,7 +81,6 @@
                         $latestBookingLog = $item?->latestBookingLog;
                         $dispatchStatus = (string) ($item?->dispatch_status ?? 'pending');
                         $dispatchModalName = $item ? 'booking-dispatch-item-' . $item->id : '';
-                        $confirmationNumber = trim((string) ($item?->hotel_confirmation_number ?? $latestBookingLog?->confirmation_number ?? ''));
                         $serviceable = $quotationItem->serviceable;
                         $serviceCancellationPolicyText = '';
                         $hotelCancellationPolicyText = '';
