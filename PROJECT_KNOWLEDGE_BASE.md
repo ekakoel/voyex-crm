@@ -355,7 +355,7 @@ Saat cancel item:
 1. Modal menampilkan policy text bila tersedia.
 2. Fee type + fee diprefill dari snapshot/rules fallback bila ada.
 3. User bisa override manual.
-4. Jika type `nominal`, input mengikuti currency aktif UI lalu disimpan canonical ke IDR.
+4. Jika type `nominal`, input mengikuti currency dan exchange rate snapshot quotation yang terhubung lalu disimpan canonical ke IDR.
 5. Jika type `percent`, fee dihitung dari total item booking.
 6. Jika service item belum punya default fee rules, input cancel user disimpan menjadi default rules service item terkait.
 7. Jika policy text kosong, user dapat mengisi policy text langsung dari modal cancel dan nilainya disimpan ke service item terkait.
