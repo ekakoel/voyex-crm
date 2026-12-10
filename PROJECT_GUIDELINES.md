@@ -81,7 +81,7 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 2. Badge currency wajib tampil di sisi kiri input (left affix), bukan di kanan.
 3. Input nominal tidak boleh ditulis sebagai `<input type="number">` plain pada Blade jika merupakan nilai uang/rate.
 4. Normalisasi sebelum submit wajib tetap mengirim angka murni (tanpa separator ribuan) ke backend.
-5. Untuk halaman interaktif AJAX, format tampil boleh mengikuti currency aktif, tetapi payload backend wajib tetap konsisten dengan rule modul terkait.
+5. Untuk halaman interaktif AJAX, format tampil wajib mengikuti currency konteks transaksi; payload backend tetap canonical IDR bila modul transaksi mensyaratkannya.
 6. Untuk field markup:
    - jika `markup_type = percent`, badge wajib `%`,
    - jika `markup_type = fixed`, badge wajib symbol/code currency konteks transaksi; untuk quotation/booking/invoice/payment/adjustment gunakan currency snapshot quotation, bukan currency session.
