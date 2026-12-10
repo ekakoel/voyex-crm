@@ -20,6 +20,13 @@ class PaymentService
                 throw new \RuntimeException('Invoice cannot receive payment for current status.');
             }
 
+            $quotation = $invoice->booking?->quotation;
+            $currencyCode = strtoupper((string) ($quotation?->currency_code ?? 'IDR'));
+            $exchangeRateToIdr = $currencyCode === 'IDR'
+                ? 1.0
+                : max(0.00000001, (float) ($quotation?->exchange_rate_to_idr ?? 1));
+            $paymentAmount = (float) ($payload['amount'] ?? 0);
+
             $proofPath = null;
             if ($proofFile) {
                 $proofPath = $proofFile->store('payments/proofs', 'public');
@@ -30,8 +37,9 @@ class PaymentService
                 'payment_number' => $this->generatePaymentNumber(),
                 'payment_type' => $type,
                 'payment_date' => $payload['payment_date'],
-                'amount' => (float) ($payload['amount'] ?? 0),
-                'currency_code' => strtoupper((string) ($payload['currency_code'] ?? 'IDR')),
+                'amount' => $paymentAmount,
+                'amount_idr' => round($paymentAmount * $exchangeRateToIdr, 2),
+                'currency_code' => $currencyCode,
                 'method' => $payload['method'] ?? null,
                 'reference_number' => $payload['reference_number'] ?? null,
                 'proof_path' => $proofPath,
@@ -159,7 +167,9 @@ class PaymentService
     public function recalculateInvoicePaymentState(Invoice $invoice, ?int $actorId = null): Invoice
     {
         $invoice->loadMissing('confirmedPayments');
-        $confirmedPaid = (float) $invoice->confirmedPayments()->sum('amount');
+        $confirmedPaid = (float) ($invoice->confirmedPayments()
+            ->selectRaw('COALESCE(SUM(COALESCE(amount_idr, amount)), 0) as aggregate')
+            ->value('aggregate') ?? 0);
         $before = [
             'status' => $invoice->status,
             'paid_amount' => (float) ($invoice->paid_amount ?? 0),
