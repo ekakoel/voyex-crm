@@ -46,6 +46,13 @@ Missing from the README as physical quotation columns: `send_status`, `approval_
 - Operational/cancellation fields exist: `status`, `cancellation_fee_type`, `cancellation_fee_value`, `cancellation_fee_amount`, `cancellation_reason`, `actual_used_at`, `replaced_by_item_id`.
 - Detailed validation logs exist through `quotation_item_validations`; service validation logs also exist through `service_item_validations`.
 
+## Quotation Currency Contract
+
+- Each quotation stores a currency snapshot: `currency_code`, `currency_symbol`, and `exchange_rate_to_idr`. This snapshot is authoritative for all quotation-linked transaction screens and documents.
+- Monetary values persisted in quotation and quotation-item records are canonical IDR. The saved `quotation_items.unit_price` is the authoritative transaction unit price; `contract_rate` and `markup` are supporting pricing metadata only.
+- Quotation subtotal and final amount are calculated from `qty × unit_price`, item discounts, and the quotation-level discount in canonical IDR. Detail, index, export, and PDF convert those amounts using the quotation's saved exchange rate.
+- Fixed monetary inputs must be converted when the quotation currency/rate changes; percentage values must remain unchanged.
+
 ## Current Relation Structure
 
 - `Quotation` belongs to `Inquiry` and `Itinerary`; has one `Booking`; has many `QuotationItem`, `QuotationComment`, `QuotationApproval`, activities, and self-revisions through `revision_of_id`.
