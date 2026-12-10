@@ -122,13 +122,13 @@
         const amountBadge = amountInput?.parentElement?.querySelector('[data-money-badge]');
         if (!invoiceSelect || !currencyInput || !amountInput) return;
 
-        const formatInvoiceAmount = (value, currency, symbol, rate) => {
+        const formatInvoiceAmount = (value, currency, symbol, rate, decimals = 0) => {
             const safeRate = Math.max(0.00000001, Number(rate) || 1);
-            const decimals = Math.max(0, Number(option?.dataset.decimals || 0));
+            const precision = Math.max(0, Number(decimals) || 0);
             const locale = ['USD', 'TWD', 'CNY'].includes(currency) ? 'en-US' : 'id-ID';
             const formatted = new Intl.NumberFormat(locale, {
-                minimumFractionDigits: decimals,
-                maximumFractionDigits: decimals
+                minimumFractionDigits: precision,
+                maximumFractionDigits: precision
             }).format((Number(value) || 0) / safeRate);
             return `${symbol} ${formatted} ${currency}`;
         };
@@ -171,9 +171,9 @@
 
             const summaryValues = {
                 invoice: option.dataset.invoiceNumber || '-',
-                total: formatInvoiceAmount(option.dataset.total, currency, symbol, rate),
-                paid: formatInvoiceAmount(option.dataset.paid, currency, symbol, rate),
-                balance: formatInvoiceAmount(option.dataset.balance, currency, symbol, rate),
+                total: formatInvoiceAmount(option.dataset.total, currency, symbol, rate, option.dataset.decimals),
+                paid: formatInvoiceAmount(option.dataset.paid, currency, symbol, rate, option.dataset.decimals),
+                balance: formatInvoiceAmount(option.dataset.balance, currency, symbol, rate, option.dataset.decimals),
                 'exchange-rate': `1 ${currency} = IDR ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 }).format(rate)}`,
                 booking: option.dataset.bookingNumber || '-',
                 customer: option.dataset.customerName || '-'
