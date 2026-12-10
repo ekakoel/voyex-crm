@@ -62,6 +62,7 @@
   - quotation Final Amount badge now participates in dynamic currency synchronization; fixed global discount endpoint input is normalized from quotation display currency to canonical IDR.
   - Booking detail, reconciliation, settlement, adjustment detail, and Payment Detail now visibly show the quotation currency/rate snapshot used by their amounts.
   - payment invoice history converts legacy rows without `amount_idr` using payment currency and saved rate; Payment Detail invoice impact always uses the quotation currency/rate snapshot.
+- Verification (2026-12-10): `QuotationCurrencySummaryTest` PASS; Date Format Guard PASS; Laravel suite 121 passed / 74 failed because the configured `voyex_crm_testing` database is missing base tables including `users` and `activity_logs`; the new PaymentService integration test is therefore blocked by test database setup. Browser QA remains outstanding.
   - shared money formatting and custom transaction labels now use configured `currencies.decimal_places` through `Currency::decimalPlaces()`, replacing hardcoded currency-code precision lists.
   - aggregate revenue dashboard cards/charts explicitly target IDR, while Finance Dashboard invoice rows target each invoice's linked quotation snapshot; this prevents the global/session currency from changing aggregate or transaction-specific values.
   - quotation Create/Edit existing item rows continue to hydrate from IDR into display currency through the existing client-side flow exactly once; no second server-side conversion is introduced.
