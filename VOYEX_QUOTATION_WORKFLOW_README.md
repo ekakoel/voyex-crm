@@ -288,32 +288,27 @@ Booking is created only from approved quotation.
 
 ```text
 Quotation Approved
-→ Create Booking
-→ Create Booking Items from Quotation Items
-→ Vendor Confirmation
-→ Booking Confirmed / Booking Issue
+→ Generate Booking
+→ Book Service Items (vendor contact and confirmation are recorded in the booking form)
+→ Generate Voucher automatically for each successfully booked item
+→ Operation
 ```
 
 Booking item statuses:
 
 ```text
-pending_vendor_confirmation
-confirmed
-unavailable
-replaced
-cancelled
+active
+booked
 used
 not_used
-charged_cancelled
+cancelled
 ```
 
 Rules:
 
-- If vendor item is unavailable, booking status becomes `booking_issue`.
-- Quotation must return to `booking_issue` or `under_revision`.
-- Replacement item must go through validation again.
-- After customer approves revised quotation, booking can continue.
-- Voucher generation belongs in Booking module.
+- Vendor/provider availability and service confirmation are handled as part of the service booking interaction; there is no separate post-booking vendor confirmation step.
+- Each successfully booked service item receives its voucher automatically.
+- Voucher generation belongs in the Booking module.
 
 ---
 
