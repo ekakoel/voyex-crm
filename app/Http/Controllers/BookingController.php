@@ -1113,7 +1113,7 @@ class BookingController extends Controller
 
                 $bookingItem->update([
                     'status' => BookingItem::STATUS_BOOKED,
-                                                    'dispatch_status' => BookingItem::DISPATCH_PENDING,
+                    'dispatch_status' => BookingItem::DISPATCH_PENDING,
                     'issue_note' => null,
                     'cancellation_fee' => 0,
                     'cancellation_fee_calculated' => 0,
