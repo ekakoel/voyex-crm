@@ -147,47 +147,9 @@ class BookingController extends Controller
      */
     public function generateFromQuotation(Quotation $quotation)
     {
-        $booking = DB::transaction(function () use ($quotation): Booking {
-            $lockedQuotation = Quotation::query()
-                ->with(['items.serviceable'])
-                ->whereKey($quotation->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $existingBooking = $lockedQuotation->booking()->first();
-            if ($existingBooking) {
-                return $existingBooking;
-            }
-
-            $this->assertBookingEligibility($lockedQuotation);
-            $this->assertNoActiveBookingInRevisionChain($lockedQuotation);
-
-            $travelDate = optional($lockedQuotation->service_date)->format('Y-m-d');
-            if (! $travelDate) {
-                throw ValidationException::withMessages([
-                    'quotation_id' => ui_phrase('Quotation service date is required to generate a booking.'),
-                ]);
-            }
-
-            $validated = [
-                'quotation_id' => (int) $lockedQuotation->id,
-                'travel_date' => $travelDate,
-                'pax_adult' => (int) ($lockedQuotation->pax_adult ?? 0),
-                'pax_child' => (int) ($lockedQuotation->pax_child ?? 0),
-            ];
-
-            if (($validated['pax_adult'] + $validated['pax_child']) <= 0) {
-                throw ValidationException::withMessages([
-                    'quotation_id' => ui_phrase('Pax adult and child cannot both be zero.'),
-                ]);
-            }
-
-            $this->applyBookingSnapshotPayload($validated);
-            $validated['status'] = $this->resolveAutoStatus((string) $validated['travel_date']);
-            $validated['booking_number'] = $this->generateBookingNumber();
-
-            return $this->createBookingFromQuotation($validated, $lockedQuotation);
-        });
+        $booking = $this->createBookingFromQuotation([
+            'quotation_id' => (int) $quotation->id,
+        ]);
 
         return redirect()
             ->route('bookings.edit', $booking)
@@ -198,48 +160,84 @@ class BookingController extends Controller
     }
 
     /**
-     * Store a booking created through the legacy booking form.
+     * Store a booking submitted through the legacy booking form.
      */
     public function store(StoreBookingRequest $request)
     {
-        $validated = $request->validated();
-        $quotation = Quotation::query()
-            ->with(['items.serviceable'])
-            ->findOrFail((int) ($validated['quotation_id'] ?? 0));
-
-        $this->assertBookingEligibility($quotation);
-        $this->assertNoActiveBookingInRevisionChain($quotation);
-
-        unset($validated['items']);
-        $this->applyBookingSnapshotPayload($validated);
-        $validated['status'] = $this->resolveAutoStatus((string) ($validated['travel_date'] ?? ''));
-        $validated['booking_number'] = $this->generateBookingNumber();
-
-        $booking = DB::transaction(fn (): Booking => $this->createBookingFromQuotation($validated, $quotation));
+        $booking = $this->createBookingFromQuotation($request->validated());
 
         return redirect()
             ->route('bookings.edit', $booking)
-            ->with('success', ui_phrase('Booking created successfully.'));
+            ->with(
+                $booking->wasRecentlyCreated ? 'success' : 'info',
+                ui_phrase($booking->wasRecentlyCreated ? 'Booking created successfully.' : 'This quotation already has a booking.')
+            );
     }
 
-    private function createBookingFromQuotation(array $validated, Quotation $quotation): Booking
+    /**
+     * Create a booking using the approved quotation as the authoritative source.
+     *
+     * The quotation row lock serializes all booking entry points, including
+     * simultaneous requests from the direct-generation and legacy form routes.
+     */
+    private function createBookingFromQuotation(array $validated): Booking
     {
-        $booking = Booking::query()->create($validated);
-        $this->syncBookingItemsFromQuotation($booking, $quotation);
+        return DB::transaction(function () use ($validated): Booking {
+            $quotationId = (int) ($validated['quotation_id'] ?? 0);
+            $quotation = Quotation::query()
+                ->with(['items.serviceable'])
+                ->whereKey($quotationId)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $actorId = (int) (auth()->id() ?? 0) ?: null;
-        $this->quotationWorkflowService->transition(
-            $quotation->fresh(),
-            Quotation::STATUS_CONVERTED_TO_BOOKING,
-            $actorId,
-            'booking_created',
-            ['booking_id' => (int) $booking->id]
-        );
-        $this->syncLifecycleAfterBooking($quotation->fresh());
+            $existingBooking = $quotation->booking()->first();
+            if ($existingBooking) {
+                return $existingBooking;
+            }
 
-        $this->invoiceService->generateForBooking($booking);
+            $this->assertBookingEligibility($quotation);
+            $this->assertNoActiveBookingInRevisionChain($quotation);
 
-        return $booking;
+            unset($validated['items']);
+            $validated['quotation_id'] = (int) $quotation->id;
+            $validated['travel_date'] = $validated['travel_date']
+                ?? optional($quotation->service_date)->format('Y-m-d');
+
+            if (! $validated['travel_date']) {
+                throw ValidationException::withMessages([
+                    'quotation_id' => ui_phrase('Quotation service date is required to generate a booking.'),
+                ]);
+            }
+
+            $validated['pax_adult'] = (int) ($validated['pax_adult'] ?? $quotation->pax_adult ?? 0);
+            $validated['pax_child'] = (int) ($validated['pax_child'] ?? $quotation->pax_child ?? 0);
+            if (($validated['pax_adult'] + $validated['pax_child']) <= 0) {
+                throw ValidationException::withMessages([
+                    'quotation_id' => ui_phrase('Pax adult and child cannot both be zero.'),
+                ]);
+            }
+
+            $this->applyBookingSnapshotPayload($validated);
+            $validated['status'] = $this->resolveAutoStatus((string) $validated['travel_date']);
+            $validated['booking_number'] = $this->generateBookingNumber();
+
+            $booking = Booking::query()->create($validated);
+            $this->syncBookingItemsFromQuotation($booking, $quotation);
+
+            $actorId = (int) (auth()->id() ?? 0) ?: null;
+            $this->quotationWorkflowService->transition(
+                $quotation->fresh(),
+                Quotation::STATUS_CONVERTED_TO_BOOKING,
+                $actorId,
+                'booking_created',
+                ['booking_id' => (int) $booking->id]
+            );
+            $this->syncLifecycleAfterBooking($quotation->fresh());
+
+            $this->invoiceService->generateForBooking($booking);
+
+            return $booking;
+        });
     }
 
     private function syncLifecycleAfterBooking(Quotation $quotation): void
