@@ -27,6 +27,13 @@
   - `resources/views/reservation/dashboard.blade.php`
   - `resources/views/modules/itineraries/show.blade.php`
   - `resources/views/admin/dashboard.blade.php`
+  - `resources/views/sales/dashboard.blade.php`
+  - `resources/views/marketing/dashboard.blade.php`
+  - `resources/views/finance/dashboard.blade.php`
+  - `resources/views/director/dashboard.blade.php`
+  - `resources/views/reservation/dashboard.blade.php`
+  - `app/Http/Controllers/Finance/DashboardController.php`
+  - `resources/views/admin/dashboard.blade.php`
   - `resources/views/marketing/dashboard.blade.php`
   - `app/Http/Controllers/BookingController.php`
   - `app/Http/Controllers/Finance/InvoiceController.php`
