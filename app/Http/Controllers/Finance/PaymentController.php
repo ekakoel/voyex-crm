@@ -188,6 +188,7 @@ class PaymentController extends Controller
                     : '-',
                 'amount' => (float) ($payment->amount ?? 0),
                 'currency_code' => (string) ($payment->currency_code ?? 'IDR'),
+                'currency_symbol' => trim((string) ($payment->currency_symbol ?? $payment->invoice?->booking?->quotation?->currency_symbol ?? '')) ?: (string) ($payment->currency_code ?? 'IDR'),
                 'payment_type' => (string) ($payment->payment_type ?? 'full_payment'),
                 'status' => (string) ($payment->status ?? 'pending'),
                 'show_url' => route('payments.show', $payment),
