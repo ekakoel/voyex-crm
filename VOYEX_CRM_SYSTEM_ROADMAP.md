@@ -3,6 +3,10 @@
 Version: 1.5  
 Last Updated: 2026-06-29
 
+Latest implementation note (2026-12-10):
+- Booking service item `Rate` now uses the shared `x-money-input` component and displays the selected quotation's currency badge in both existing and dynamically generated rows; the `Total` badge stays synchronized with the same quotation snapshot.
+- Invoice detail payment rows now render canonical `amount_idr` (with a legacy exchange-rate fallback) using the linked quotation's currency code, symbol, and saved exchange rate.
+
 Latest implementation note (2026-06-29):
 - Quotation PDF preview/download now follows the active user language, translates system and enum/display labels via `ui_phrase()`, and uses registered bundled CJK fonts so Chinese PDF labels render correctly instead of square placeholder glyphs.
 - Quotation detail Workflow Visibility now follows downstream module gates: booking/operation status follows `bookings`, and invoice/payment status plus related workflow messaging follows `invoices`.
