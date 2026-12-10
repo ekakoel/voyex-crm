@@ -27,6 +27,18 @@
                 </p>
             </div>
             <div><span class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</span><p><a class="text-primary-600" href="{{ route('bookings.show', $adjustment->booking) }}">{{ $adjustment->booking->booking_number ?? '-' }}</a></p></div>
+            <div>
+                <span class="text-xs text-gray-500">{{ ui_phrase('Quotation Currency') }}</span>
+                <p>{{ trim((string) ($adjustment->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? 'IDR')) }} {{ strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? 'IDR')) }}</p>
+            </div>
+            <div>
+                <span class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</span>
+                @php
+                    $adjustmentQuoteCurrency = strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? 'IDR'));
+                    $adjustmentQuoteRate = $adjustmentQuoteCurrency === 'IDR' ? 1 : max(0.00000001, (float) ($adjustment->booking?->quotation?->exchange_rate_to_idr ?? 1));
+                @endphp
+                <p>1 {{ $adjustmentQuoteCurrency }} = IDR {{ rtrim(rtrim(number_format($adjustmentQuoteRate, 8, '.', ','), '0'), '.') }}</p>
+            </div>
         </div>
         @if ($descriptionText !== '')
             <div><span class="text-xs text-gray-500">{{ ui_phrase('Description') }}</span><p class="whitespace-pre-line">{{ $descriptionText }}</p></div>
