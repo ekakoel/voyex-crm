@@ -214,7 +214,10 @@ Contoh baseline:
 - Jangan render nominal uang dengan `number_format` manual di Blade.
 - Param minimum:
   - `amount` (boleh null, harus fallback aman)
-  - `currency` opsional (default source currency `IDR`)
+  - `currency` (source currency; default hanya untuk halaman non-transaksi)
+- Untuk transaksi yang terhubung ke quotation, gunakan `<x-ui.money>` dengan source `IDR`, `target-currency`, `target-symbol`, dan `exchange-rate` dari quotation snapshot. Jangan membiarkan session currency menentukan target.
+- Gunakan `App\\Support\\Currency::decimalPlaces($currencyCode)` untuk custom formatter; jangan hardcode daftar currency yang memiliki decimal.
+- `number_format` manual hanya diperbolehkan untuk formatter quotation snapshot setelah nominal IDR dikonversi dengan exchange rate quotation yang tersimpan.
 - Komponen wajib aman untuk:
   - table
   - card
