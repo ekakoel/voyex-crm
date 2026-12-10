@@ -663,6 +663,7 @@
                                                             step="0.01"
                                                             required
                                                         />
+                                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">1 {{ $activeCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($bookingExchangeRate, 8, '.', ','), '0'), '.') }}</p>
                                                     </div>
                                                 </div>
                                             </div>
