@@ -18,6 +18,8 @@ Scope: UI documentation and implementation tracking
 - [x] Quotation Create/Edit: Rate, Unit Price, Additional Service, totals, and left currency badges follow the selected quotation currency and saved exchange rate.
 - [x] Quotation detail, validation, PDF, index, itinerary-linked quotation cards, and approval queues use quotation currency snapshots.
 - [x] Booking Create/Edit dynamically updates currency labels and badges when the selected quotation changes.
+- [x] Booking service item Rate and Total both display left-side badges from the selected quotation snapshot, including dynamically generated rows.
+- [x] Invoice detail payment history displays canonical payment amounts using the linked quotation currency snapshot.
 - [x] Booking cancellation and reconciliation fees use the booking quotation exchange-rate snapshot; policy defaults remain canonical IDR.
 - [x] Booking adjustments display and accept the linked quotation currency while persisting canonical IDR.
 - [x] Invoice index/show/edit, payment create/show, and settlement displays inherit quotation currency; invoice edit inputs convert back to canonical IDR.
