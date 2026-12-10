@@ -1111,7 +1111,7 @@ class BookingController extends Controller
                 ->with('error', ui_phrase('This service group no longer contains multiple items. Please refresh and try again.'));
         }
 
-        $bookedItems = DB::transaction(function () use ($booking, $groupItems, $validated): IlluminateSupportCollection {
+        $bookedItems = DB::transaction(function () use ($booking, $groupItems, $validated) {
             Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
             $lockedItems = $booking->items()
@@ -1166,6 +1166,17 @@ class BookingController extends Controller
                     $bookingItem->update([
                         'cancellation_policy_snapshot' => $this->buildCancellationPolicySnapshot($source),
                     ]);
+                }
+
+                if ((string) ($source->status ?? '') === QuotationItem::STATUS_ADDED_AFTER_APPROVAL && ! $lockedItems->has($source->id)) {
+                    $adjustment = $this->bookingAdjustmentService->createAddItemFromQuotationItem($booking, $bookingItem, $source);
+                    if ($adjustment) {
+                        $booking->logActivity('adjustment.auto_add_item_created', $booking, [
+                            'booking_item_id' => $bookingItem->id,
+                            'adjustment_id' => $adjustment->id,
+                            'adjustment_number' => $adjustment->adjustment_number,
+                        ]);
+                    }
                 }
 
                 $replacedSourceItem = QuotationItem::query()
