@@ -219,9 +219,12 @@
                                     </div>
                                     @if($canBookings)
                                         <div class="mt-2">
-                                            <a href="{{ route('bookings.create', ['quotation_id' => $quotation->id]) }}" class="btn-primary-sm">
-                                                <i class="fa-solid fa-plus-circle mr-1"></i>{{ ui_phrase('Create Booking') }}
-                                            </a>
+                                            <form method="POST" action="{{ route('bookings.generate-from-quotation', $quotation) }}" class="inline-flex">
+                                                @csrf
+                                                <button type="submit" class="btn-primary-sm">
+                                                    <i class="fa-solid fa-calendar-check mr-1"></i>{{ ui_phrase('Generate Booking') }}
+                                                </button>
+                                            </form>
                                         </div>
                                     @endif
                                 </div>

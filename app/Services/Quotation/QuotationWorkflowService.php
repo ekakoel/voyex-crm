@@ -526,7 +526,7 @@ class QuotationWorkflowService
             QuotationStatus::RevisionRequested->value,
             QuotationStatus::UnderRevision->value => 'revise_quotation',
             QuotationStatus::CustomerApproved->value,
-            QuotationStatus::Approved->value => 'create_booking',
+            QuotationStatus::Approved->value => 'generate_booking',
             QuotationStatus::ConvertedToBooking->value,
             QuotationStatus::BookingCreated->value,
             QuotationStatus::BookingInProgress->value => 'continue_booking',

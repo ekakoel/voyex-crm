@@ -524,7 +524,7 @@ app/Enums/PaymentStatus.php
 app/Services/Quotation/QuotationWorkflowService.php
 app/Services/Quotation/QuotationValidationService.php
 app/Services/Quotation/QuotationRevisionService.php
-app/Services/Booking/BookingFromQuotationService.php
+app/Http/Controllers/BookingController.php (shared createBookingFromQuotation flow)
 app/Services/Invoice/InvoiceFromBookingService.php
 app/Services/Operation/OperationAdjustmentService.php
 

@@ -162,8 +162,9 @@ Last Updated: 2026-12-10
 12. If revision adds validation-required items, quotation moves to `need_revalidation`; if no new validation is required, quotation returns to `ready_to_send`.
 13. After revalidation reaches 100%, quotation returns to `ready_to_send`, then can be sent again.
 14. Each revision can be sent again and receives its own non-duplicate `quotation_sent` follow-up record.
-15. Booking creation is available only from logical `approved` quotations with 100% validation (`valid` or `validated`) and at least one item.
-16. After booking creation, quotation moves to `converted_to_booking`.
+15. Generate Booking is available only from logical `approved` quotations with 100% validation (`valid` or `validated`) and at least one item.
+16. Generate Booking creates the booking directly, including booking-item snapshots and the initial invoice, without opening the Booking Create form.
+17. After booking generation, quotation moves to `converted_to_booking`; the quotation action displays the linked booking number and opens its Booking Edit page.
 
 ## Quotation PDF
 - Clicking `Preview / Download PDF` from quotation action buttons should open the generated PDF in a new browser tab.
@@ -256,12 +257,18 @@ Last Updated: 2026-12-10
 - `revision_requested`: Start Revision, add follow-up, and review the customer response trail.
 - `under_revision`: edit quotation, validate changed/new items when pending, or Finish Revision when validation is complete.
 - `need_revalidation`: validate changed/new items, allow edit, and show Finish Revision when validation is complete.
-- `approved`: create booking and preview/download PDF; no edit, revision, or validation without a future official reopen flow.
+- `approved`: generate booking directly and preview/download PDF; when a booking already exists, show its booking number as the direct link to Booking Edit. No edit, revision, or validation without a future official reopen flow.
 - `converted_to_booking` / `booking_in_progress`: show linked booking actions.
 - Cancelled/lost/completed quotations must not show primary mutation actions.
 
-## Booking Creation From Quotation
-- Create Booking is available only for quotation statuses that normalize to logical `approved`, with quotation validation status `valid` or `validated`, and with at least one quotation item.
+## Booking Generation From Quotation
+- Generate Booking is available only for quotation statuses that normalize to logical `approved`, with quotation validation status `valid` or `validated`, and with at least one quotation item.
+- Generate Booking must create the booking directly from the approved quotation; users must not be redirected through the booking create form.
+- Booking generation must persist the quotation-linked booking, booking-item snapshot, quotation lifecycle transition, inquiry/itinerary lifecycle updates, and initial invoice in one database transaction.
+- Booking generation must not issue quotation-level vouchers. Voucher issuance remains an explicit operation on eligible booking service items.
+- Booking generation must be idempotent: serialize generation by locking the quotation row, return the existing booking when one already exists, and never create a second booking for the same quotation.
+- When a quotation already has a booking, its primary booking action must display the linked `booking_number` and open that booking's edit page.
+- The quotation action must display `Generate Booking` only while no booking exists and the quotation remains eligible.
 - Booking creation must only be available to the user who currently handles the linked inquiry/quotation ownership chain.
 - Ownership resolution must follow this strict fallback order:
   - `inquiries.handled_by`,
@@ -274,7 +281,7 @@ Last Updated: 2026-12-10
   - are validation-complete,
   - have at least one item,
   - and are not already linked to an active booking.
-- Direct access to `bookings.create?quotation_id=...` or manual POST payloads must be rejected when the quotation is handled by another user or already linked to another active booking.
+- Direct access to `bookings.create?quotation_id=...`, the Generate Booking endpoint, or manual POST payloads must be rejected when the quotation is handled by another user or already linked to another active booking.
 - When module `bookings` is disabled by Super Admin:
   - all booking routes must stay blocked by module middleware,
   - quotation detail must hide booking-specific action buttons and booking summary fields,

@@ -1037,6 +1037,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/reservation-dashboard', [ReservationDashboardController::class, 'index'])
             ->name('dashboard.reservation')
             ->middleware(['permission:dashboard.reservation.view']);
+        Route::post('quotations/{quotation}/generate-booking', [\App\Http\Controllers\BookingController::class, 'generateFromQuotation'])
+            ->name('bookings.generate-from-quotation')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'module.permission:bookings',
+            ]);
         Route::resource('bookings', \App\Http\Controllers\BookingController::class)
             ->middleware([
                 'module:bookings',

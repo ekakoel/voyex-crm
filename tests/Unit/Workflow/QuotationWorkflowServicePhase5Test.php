@@ -164,7 +164,7 @@ class QuotationWorkflowServicePhase5Test extends TestCase
         $this->assertSame('customer_approved', $quotation->status);
         $this->assertSame('approved', $quotation->approval_status);
         $this->assertSame('booking_preparation', $quotation->current_stage);
-        $this->assertSame('create_booking', $quotation->next_action);
+        $this->assertSame('generate_booking', $quotation->next_action);
         $this->assertDatabaseHas('quotation_status_logs', [
             'quotation_id' => $quotation->id,
             'old_status' => 'sent',
