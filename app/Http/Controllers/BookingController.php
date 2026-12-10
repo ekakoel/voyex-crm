@@ -1065,6 +1065,197 @@ class BookingController extends Controller
             ->with('success', ui_phrase($successMessage));
     }
 
+    /**
+     * Book all unbooked quotation items that reference the same service in one vendor interaction.
+     * Individual BookingItems and dated BookingLogs remain separate for operational tracking.
+     */
+    public function bookServiceGroup(Request $request, Booking $booking, QuotationItem $quotationItem)
+    {
+        if (! $this->canManageBooking($booking, 'update')) {
+            return $this->denyBookingMutation($booking);
+        }
+        if ($booking->isFinal() || $booking->isCancelled()) {
+            return redirect()->route('bookings.edit', $booking)
+                ->with('error', ui_phrase('Booking is final and cannot be edited.'));
+        }
+        if ((int) $quotationItem->quotation_id !== (int) $booking->quotation_id) {
+            abort(404);
+        }
+        if ($quotationItem->isHotelService()) {
+            return redirect()->route('bookings.edit', $booking)
+                ->with('error', ui_phrase('Hotel services must use the hotel stay booking process.'));
+        }
+
+        $isTouristAttraction = class_basename((string) $quotationItem->serviceable_type) === 'TouristAttraction';
+        $validated = $request->validate([
+            'vendor_provider_item_name' => [$isTouristAttraction ? 'nullable' : 'required', 'string', 'max:255'],
+            'contact_channel' => [$isTouristAttraction ? 'nullable' : 'required', 'string', 'max:50'],
+            'contact_value' => [$isTouristAttraction ? 'nullable' : 'required', 'string', 'max:255'],
+            'contacted_person_name' => [$isTouristAttraction ? 'nullable' : 'required', 'string', 'max:255'],
+            'confirmation_number' => ['required', 'string', 'max:255'],
+            'pax_adult' => ['required', 'integer', 'min:0'],
+            'pax_child' => ['required', 'integer', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $groupItems = $booking->quotation->items()
+            ->where('serviceable_type', (string) $quotationItem->serviceable_type)
+            ->where('serviceable_id', (int) $quotationItem->serviceable_id)
+            ->with('serviceable')
+            ->orderBy('day_number')
+            ->orderBy('id')
+            ->get();
+
+        if ($groupItems->count() < 2) {
+            return redirect()->route('bookings.edit', $booking)
+                ->with('error', ui_phrase('This service group no longer contains multiple items. Please refresh and try again.'));
+        }
+
+        $bookedItems = DB::transaction(function () use ($booking, $groupItems, $validated): IlluminateSupportCollection {
+            Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+            $lockedItems = $booking->items()
+                ->whereIn('quotation_item_id', $groupItems->pluck('id'))
+                ->withCount('bookingLogs')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('quotation_item_id');
+
+            $itemsToBook = $groupItems->filter(function (QuotationItem $source) use ($lockedItems): bool {
+                $existing = $lockedItems->get($source->id);
+                if (! $existing) {
+                    return true;
+                }
+
+                return (string) $existing->status === BookingItem::STATUS_CANCELLED
+                    || (
+                        (int) ($existing->booking_logs_count ?? 0) === 0
+                        && ! in_array((string) $existing->status, [
+                            BookingItem::STATUS_BOOKED,
+                            BookingItem::STATUS_USED,
+                            BookingItem::STATUS_NOT_USED,
+                        ], true)
+                    );
+            })->values();
+
+            $booked = collect();
+            foreach ($itemsToBook as $source) {
+                $bookingItem = $lockedItems->get($source->id);
+                if (! $bookingItem) {
+                    $qty = max(1, (int) ($source->qty ?? 1));
+                    $unitPrice = max(0, (float) ($source->unit_price ?? 0));
+                    $bookingItem = $booking->items()->create([
+                        'quotation_item_id' => $source->id,
+                        'description' => trim((string) ($source->description ?? '')),
+                        'qty' => $qty,
+                        'unit_price' => $unitPrice,
+                        'total' => $qty * $unitPrice,
+                        'serviceable_type' => $source->serviceable_type,
+                        'serviceable_id' => $source->serviceable_id,
+                        'vendor_id' => (int) ($source->serviceable?->vendor_id ?? 0) ?: null,
+                        'day_number' => $source->day_number,
+                        'service_date' => BookingServiceDateResolver::resolve(
+                            $booking->travel_date,
+                            $source->day_number,
+                            $source->service_date
+                        )?->toDateString(),
+                        'serviceable_meta' => is_array($source->serviceable_meta ?? null) ? $source->serviceable_meta : null,
+                        'cancellation_policy_snapshot' => $this->buildCancellationPolicySnapshot($source),
+                    ]);
+                } elseif (empty($bookingItem->cancellation_policy_snapshot)) {
+                    $bookingItem->update([
+                        'cancellation_policy_snapshot' => $this->buildCancellationPolicySnapshot($source),
+                    ]);
+                }
+
+                $replacedSourceItem = QuotationItem::query()
+                    ->where('replaced_by_item_id', (int) $source->id)
+                    ->first();
+                if ($replacedSourceItem) {
+                    $adjustment = $this->bookingAdjustmentService->createReplaceItem($booking, $bookingItem, $replacedSourceItem);
+                    if ($adjustment) {
+                        $booking->logActivity('adjustment.auto_replace_item_created', $booking, [
+                            'booking_item_id' => $bookingItem->id,
+                            'adjustment_id' => $adjustment->id,
+                            'adjustment_number' => $adjustment->adjustment_number,
+                            'old_quotation_item_id' => $replacedSourceItem->id,
+                        ]);
+                    }
+                }
+
+                $bookingItem->bookingLogs()->create([
+                    'booked_at' => now(),
+                    'vendor_provider_item_name' => trim((string) ($validated['vendor_provider_item_name'] ?? '')) ?: null,
+                    'contact_channel' => trim((string) ($validated['contact_channel'] ?? '')) ?: null,
+                    'contact_value' => trim((string) ($validated['contact_value'] ?? '')) ?: null,
+                    'contacted_person_name' => trim((string) ($validated['contacted_person_name'] ?? '')) ?: null,
+                    'service_date' => BookingServiceDateResolver::resolve(
+                        $booking->travel_date,
+                        $source->day_number,
+                        $source->service_date
+                    )?->toDateString(),
+                    'confirmation_number' => trim((string) $validated['confirmation_number']),
+                    'pax_adult' => max(0, (int) $validated['pax_adult']),
+                    'pax_child' => max(0, (int) $validated['pax_child']),
+                    'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
+                    'created_by' => auth()->id(),
+                ]);
+
+                $bookingItem->update([
+                    'status' => BookingItem::STATUS_BOOKED,
+                    'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_PENDING,
+                    'vendor_confirmed_at' => null,
+                    'vendor_confirmed_by' => null,
+                    'vendor_unavailable_reason' => null,
+                    'dispatch_status' => BookingItem::DISPATCH_PENDING,
+                    'issue_note' => null,
+                    'cancellation_fee' => 0,
+                    'cancellation_fee_calculated' => 0,
+                    'cancellation_fee_overridden' => false,
+                    'cancelled_at' => null,
+                ]);
+                $booked->push($bookingItem->fresh());
+            }
+
+            if ($booked->isNotEmpty()) {
+                $booking->logActivity('operation.service_group_booked', $booking, [
+                    'serviceable_type' => (string) $groupItems->first()->serviceable_type,
+                    'serviceable_id' => (int) $groupItems->first()->serviceable_id,
+                    'booking_item_ids' => $booked->pluck('id')->all(),
+                    'service_count' => $booked->count(),
+                    'confirmation_number' => trim((string) $validated['confirmation_number']),
+                ]);
+            }
+
+            return $booked;
+        });
+
+        if ($bookedItems->isEmpty()) {
+            return redirect()->route('bookings.edit', $booking)
+                ->with('success', ui_phrase('All items in this service group have already been booked.'));
+        }
+
+        $voucherRetryNeeded = false;
+        foreach ($bookedItems as $bookingItem) {
+            try {
+                $this->syncBookingItemVoucherAndProforma($bookingItem->fresh(), 'service_group_booking');
+            } catch (\\Throwable $exception) {
+                report($exception);
+                $voucherRetryNeeded = true;
+            }
+            $source = $groupItems->firstWhere('id', (int) $bookingItem->quotation_item_id);
+            if ($source) {
+                $this->syncProviderContactFromBookingInput($source, $validated);
+            }
+        }
+
+        $message = $bookedItems->count() . ' service item(s) booked together in one vendor booking.';
+        return redirect()->route('bookings.edit', $booking)
+            ->with($voucherRetryNeeded ? 'warning' : 'success', ui_phrase($voucherRetryNeeded
+                ? $message . ' Voucher or proforma invoice generation needs to be retried.'
+                : $message . ' Voucher eligibility has been checked for every item.'));
+    }
+
     private function bookHotelStay(Request $request, Booking $booking, QuotationItem $quotationItem)
     {
         $hotelId = (int) ($quotationItem->serviceable?->hotels_id ?? 0);
