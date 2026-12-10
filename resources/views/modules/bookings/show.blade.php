@@ -150,6 +150,24 @@
                             <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Itinerary') }}</p>
                             <p class="text-sm text-gray-800 dark:text-gray-100">{{ data_get($booking->itinerary_snapshot, 'title') ?? $booking->quotation?->itinerary?->title ?? '-' }}</p>
                         </div>
+                        <div>
+                            <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Quotation Currency') }}</p>
+                            <p class="text-sm text-gray-800 dark:text-gray-100">
+                                {{ trim((string) ($booking->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) }}
+                                {{ strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) }}
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Exchange Rate') }}</p>
+                            @php
+                                $bookingQuoteCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+                                $bookingQuoteExchangeRate = $bookingQuoteCurrencyCode === 'IDR'
+                                    ? 1
+                                    : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+                                $bookingQuoteExchangeRateLabel = rtrim(rtrim(number_format($bookingQuoteExchangeRate, 8, '.', ','), '0'), '.');
+                            @endphp
+                            <p class="text-sm text-gray-800 dark:text-gray-100">1 {{ $bookingQuoteCurrencyCode }} = IDR {{ $bookingQuoteExchangeRateLabel }}</p>
+                        </div>
                     </div>
                 </div>
 
