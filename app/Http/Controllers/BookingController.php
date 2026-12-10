@@ -1844,11 +1844,17 @@ class BookingController extends Controller
 
     private function syncBookingItems(Booking $booking, array $items): void
     {
+        $booking->load('quotation');
+        $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+        $exchangeRateToIdr = $currencyCode === 'IDR'
+            ? 1.0
+            : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+
         $rows = collect($items)
-            ->map(function ($item): array {
+            ->map(function ($item) use ($exchangeRateToIdr): array {
                 $qty = max(1, (int) ($item['qty'] ?? 1));
                 $unitPriceDisplay = max(0, (float) ($item['unit_price'] ?? 0));
-                $unitPrice = $this->displayCurrencyToIdr($unitPriceDisplay);
+                $unitPrice = round($unitPriceDisplay * $exchangeRateToIdr, 2);
 
                 return [
                     'quotation_item_id' => ! empty($item['quotation_item_id']) ? (int) $item['quotation_item_id'] : null,
