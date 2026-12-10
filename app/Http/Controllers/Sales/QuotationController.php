@@ -3332,24 +3332,11 @@ SVG;
 
         foreach ($quotation->items as $item) {
             $qty = max(0, (int) ($item->qty ?? 0));
-            $itemType = (string) ($item->itinerary_item_type ?? '');
-            $isManualItem = $itemType === 'manual';
-
-            $contractRate = max(0, (float) ($item->contract_rate ?? 0));
-            $markupType = (string) (($item->markup_type ?? 'fixed') === 'percent' ? 'percent' : 'fixed');
-            $markupValue = max(0, (float) ($item->markup ?? 0));
-
-            if ($isManualItem) {
-                $unitPrice = max(0, (float) ($item->unit_price ?? 0));
-                $baseAmount = $qty * $unitPrice;
-            } else {
-                $unitPriceFromMarkup = $markupType === 'percent'
-                    ? ($contractRate + ($contractRate * ($markupValue / 100)))
-                    : ($contractRate + $markupValue);
-                $fallbackUnitPrice = max(0, (float) ($item->unit_price ?? 0));
-                $effectiveUnitPrice = $contractRate > 0 || $markupValue > 0 ? $unitPriceFromMarkup : $fallbackUnitPrice;
-                $baseAmount = $qty * max(0, $effectiveUnitPrice);
-            }
+            // unit_price is the persisted transaction price (canonical IDR per unit).
+            // contract_rate and markup are pricing metadata and must never override it
+            // when calculating quotation totals after the item has been saved.
+            $unitPrice = max(0, (float) ($item->unit_price ?? 0));
+            $baseAmount = $qty * $unitPrice;
 
             $itemDiscountType = (string) (($item->discount_type ?? 'fixed') === 'percent' ? 'percent' : 'fixed');
             $itemDiscountValue = max(0, (float) ($item->discount ?? 0));
