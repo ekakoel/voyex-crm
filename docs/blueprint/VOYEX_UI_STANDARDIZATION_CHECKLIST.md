@@ -13,6 +13,17 @@ Scope: UI documentation and implementation tracking
 - [ ] Checklist dan changelog diupdate pada step yang sama.
 - [ ] Untuk index/list: struktur WAJIB mengikuti baseline `Customers / Agents` (KPI jika relevan -> single compact filter card satu baris di desktop -> list/table, no sidebar, visible on mobile, no nested card, desktop table + mobile cards, AJAX filter+pagination, reset secondary sejajar input).
 
+## Currency / Exchange Rate Audit — 2026-12-10
+
+- [x] Quotation Create/Edit: Rate, Unit Price, Additional Service, totals, and left currency badges follow the selected quotation currency and saved exchange rate.
+- [x] Quotation detail, validation, PDF, index, itinerary-linked quotation cards, and approval queues use quotation currency snapshots.
+- [x] Booking Create/Edit dynamically updates currency labels and badges when the selected quotation changes.
+- [x] Booking cancellation and reconciliation fees use the booking quotation exchange-rate snapshot; policy defaults remain canonical IDR.
+- [x] Booking adjustments display and accept the linked quotation currency while persisting canonical IDR.
+- [x] Invoice, payment, and settlement displays inherit quotation currency; payment settlement aggregation uses `amount_idr`.
+- [x] Aggregate admin revenue chart displays canonical IDR rather than session currency.
+- [ ] Execute end-to-end QA on the configured MySQL testing database and verify browser rendering for at least IDR and one foreign quotation currency.
+
 ## Reusable UI Components
 - [ ] Not Started
 - [ ] In Progress
