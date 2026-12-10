@@ -206,7 +206,7 @@ Create service classes:
 app/Services/Quotation/QuotationWorkflowService.php
 app/Services/Quotation/QuotationValidationService.php
 app/Services/Quotation/QuotationRevisionService.php
-app/Services/Booking/BookingFromQuotationService.php
+app/Http/Controllers/BookingController.php
 ```
 
 ### QuotationWorkflowService responsibilities
@@ -244,14 +244,14 @@ mark changed/new items as needs_validation
 write revision log
 ```
 
-### BookingFromQuotationService responsibilities
+### Booking generation responsibilities
 
 ```text
-create booking from approved quotation
-copy quotation items into booking items
-set booking item vendor confirmation status
-update quotation booking_status
-handle booking issue
+generate booking directly from an approved quotation
+copy quotation service items into booking items using the existing snapshot mapping
+persist booking lifecycle, inquiry/itinerary lifecycle, and initial invoice atomically
+return the existing booking when generation is requested again
+never issue quotation-level vouchers
 ```
 
 ---
