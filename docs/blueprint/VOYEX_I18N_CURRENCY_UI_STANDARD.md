@@ -117,3 +117,7 @@ Scope: Global UI foundation for multilingual, multi-currency, and theme-safe ren
 - Setiap step wajib update:
   - `docs/blueprint/VOYEX_UI_STANDARDIZATION_CHECKLIST.md`
   - `docs/technical/VOYEX_UI_REFACTOR_CHANGELOG.md`
+
+
+## Quotation Snapshot Formatter Exception
+Use shared money components where possible. A custom formatter using `number_format` is permitted only after converting with the exact saved quotation exchange-rate snapshot; never use a session/master rate for quotation-linked transactions.
