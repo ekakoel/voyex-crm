@@ -30,6 +30,7 @@
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Total') }}</p><p id="payment-summary-total">{{ $formatInvoiceCurrencyAmount($selectedInvoice->total_amount ?? 0) }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Paid') }}</p><p id="payment-summary-paid">{{ $formatInvoiceCurrencyAmount($selectedInvoice->paid_amount ?? 0) }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Balance') }}</p><p id="payment-summary-balance">{{ $formatInvoiceCurrencyAmount($selectedInvoice->balance_amount ?? 0) }}</p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p id="payment-summary-exchange-rate">1 {{ $paymentCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($paymentExchangeRate, 8, '.', ','), '0'), '.') }}</p></div>
                     @if ($bookingsModuleEnabled)
                         <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p id="payment-summary-booking">{{ $selectedInvoice->booking?->booking_number ?? '-' }}</p></div>
                     @endif
@@ -172,6 +173,7 @@
                 total: formatInvoiceAmount(option.dataset.total, currency, symbol, rate),
                 paid: formatInvoiceAmount(option.dataset.paid, currency, symbol, rate),
                 balance: formatInvoiceAmount(option.dataset.balance, currency, symbol, rate),
+                exchangeRate: `1 ${currency} = IDR ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 }).format(rate)}`,
                 booking: option.dataset.bookingNumber || '-',
                 customer: option.dataset.customerName || '-'
             };
