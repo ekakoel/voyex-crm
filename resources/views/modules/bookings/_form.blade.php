@@ -87,6 +87,17 @@
     $quotationPaxChildMap = collect($quotations ?? [])->mapWithKeys(function ($quotation) {
         return [(string) $quotation->id => (int) ($quotation->pax_child ?? 0)];
     })->all();
+    $currencyQuotationRows = collect($quotations ?? [])->push($selectedQuotation)->filter()->unique('id')->values();
+    $quotationCurrencyMap = $currencyQuotationRows->mapWithKeys(function ($quotation): array {
+        $code = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+        $meta = \App\Support\Currency::meta($code);
+        $symbol = trim((string) ($quotation->currency_symbol ?? '')) ?: (string) ($meta['symbol'] ?? $code);
+        return [(string) $quotation->id => [
+            'code' => $code,
+            'symbol' => $symbol,
+            'rate' => $code === 'IDR' ? 1 : max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1)),
+        ]];
+    })->all();
 @endphp
 
 <div class="space-y-5 module-form">
@@ -261,11 +272,11 @@
                                     <input type="text" name="items[{{ $i }}][description]" value="{{ $item['description'] ?? '' }}" class="app-input" required @readonly($itemsReadonly)>
                                 </td>
                                 <td class="px-3 py-2"><input type="number" min="1" name="items[{{ $i }}][qty]" value="{{ $qty }}" class="app-input booking-item-qty" required @readonly($itemsReadonly)></td>
-                                <td class="px-3 py-2"><input type="text" inputmode="numeric" name="items[{{ $i }}][unit_price]" value="{{ number_format($unitPrice, 0, ',', '.') }}" class="app-input booking-item-rate text-right" required @readonly($itemsReadonly)></td>
+                                <td class="px-3 py-2"><input type="text" inputmode="numeric" name="items[{{ $i }}][unit_price]" value="{{ number_format($unitPrice, 0, ',', '.') }}" data-money-currency="{{ $activeCurrencyCode }}" data-money-badge-default="{{ $activeCurrencyLabel }}" class="app-input booking-item-rate text-right" required @readonly($itemsReadonly)></td>
                                 <td class="px-3 py-2">
                                     <div class="input-with-left-affix">
-                                        <input type="text" value="{{ number_format($qty * $unitPrice, 0, ',', '.') }}" class="app-input booking-item-rate booking-item-total booking-item-total-value pl-14 text-right bg-gray-50 dark:bg-gray-900/30" readonly>
-                                        <span class="input-left-affix rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">{{ $activeCurrencyLabel }}</span>
+                                        <input type="text" value="{{ number_format($qty * $unitPrice, 0, ',', '.') }}" data-money-currency="{{ $activeCurrencyCode }}" class="app-input booking-item-rate booking-item-total booking-item-total-value pl-14 text-right bg-gray-50 dark:bg-gray-900/30" readonly>
+                                        <span class="input-left-affix" data-money-badge="1" data-money-badge-default="{{ $activeCurrencyLabel }}">{{ $activeCurrencyLabel }}</span>
                                     </div>
                                 </td>
                             </tr>
@@ -316,8 +327,9 @@
                 const quotationCustomerNameMap = @json($quotationCustomerNameMap);
                 const quotationPaxAdultMap = @json($quotationPaxAdultMap);
                 const quotationPaxChildMap = @json($quotationPaxChildMap);
-                const activeCurrencyCode = @json($activeCurrencyCode);
-                const activeCurrencyLabel = @json($activeCurrencyLabel);
+                const quotationCurrencyMap = @json($quotationCurrencyMap);
+                let activeCurrencyCode = @json($activeCurrencyCode);
+                let activeCurrencyLabel = @json($activeCurrencyLabel);
                 const tbody = document.getElementById('booking-items-body');
                 const select = document.getElementById('booking-quotation-id');
                 const generateBtn = document.getElementById('booking-generate-items');
@@ -335,6 +347,23 @@
                 const selectedQuotationIdOnLoad = @json((string) ($selectedQuotationId ?? ''));
                 const hasExistingItems = @json(!empty($existingItems));
                 if (!tbody || !select) return;
+
+                const syncBookingCurrencyContext = () => {
+                    const context = quotationCurrencyMap[String(select.value || '')] || null;
+                    if (context) {
+                        activeCurrencyCode = String(context.code || 'IDR').toUpperCase();
+                        activeCurrencyLabel = String(context.symbol || activeCurrencyCode);
+                    }
+                    tbody.querySelectorAll('.booking-item-rate').forEach((input) => {
+                        input.dataset.moneyCurrency = activeCurrencyCode;
+                        input.dataset.moneyBadgeDefault = activeCurrencyLabel;
+                        const badge = input.closest('.input-with-left-affix')?.querySelector('[data-money-badge="1"], .input-left-affix');
+                        if (badge) {
+                            badge.dataset.moneyBadgeDefault = activeCurrencyLabel;
+                            badge.textContent = activeCurrencyLabel;
+                        }
+                    });
+                };
 
                 const recalcTotals = () => {
                     let grandTotal = 0;
@@ -375,11 +404,11 @@
                             <input type="text" name="items[${idx}][description]" value="${(item.description || '').replace(/"/g, '&quot;')}" class="app-input" required ${readonlyGeneratedFlow ? 'readonly' : ''}>
                         </td>
                         <td class="px-3 py-2"><input type="number" min="1" name="items[${idx}][qty]" value="${qty}" class="app-input booking-item-qty" required ${readonlyGeneratedFlow ? 'readonly' : ''}></td>
-                        <td class="px-3 py-2"><input type="text" inputmode="numeric" name="items[${idx}][unit_price]" value="${formatThousands(Math.round(unitPrice))}" class="app-input booking-item-rate text-right" required ${readonlyGeneratedFlow ? 'readonly' : ''}></td>
+                        <td class="px-3 py-2"><input type="text" inputmode="numeric" name="items[${idx}][unit_price]" value="${formatThousands(Math.round(unitPrice))}" data-money-currency="${activeCurrencyCode}" data-money-badge-default="${activeCurrencyLabel}" class="app-input booking-item-rate text-right" required ${readonlyGeneratedFlow ? 'readonly' : ''}></td>
                         <td class="px-3 py-2">
                             <div class="input-with-left-affix">
-                                <input type="text" value="${formatThousands(Math.round(qty * unitPrice))}" class="app-input booking-item-rate booking-item-total booking-item-total-value pl-14 text-right bg-gray-50 dark:bg-gray-900/30" readonly>
-                                <span class="input-left-affix rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">${activeCurrencyLabel}</span>
+                                <input type="text" value="${formatThousands(Math.round(qty * unitPrice))}" data-money-currency="${activeCurrencyCode}" class="app-input booking-item-rate booking-item-total booking-item-total-value pl-14 text-right bg-gray-50 dark:bg-gray-900/30" readonly>
+                                <span class="input-left-affix" data-money-badge="1" data-money-badge-default="${activeCurrencyLabel}">${activeCurrencyLabel}</span>
                             </div>
                         </td>
                     `;
@@ -465,11 +494,13 @@
                     generateBtn.addEventListener('click', generateFromQuotation);
                 }
                 select.addEventListener('change', () => {
+                    syncBookingCurrencyContext();
                     applyTravelDateFromQuotation();
                     applyOrderNumberFromQuotation();
                     applyBookingMetaFromQuotation();
                     generateFromQuotation();
                 });
+                syncBookingCurrencyContext();
                 bindRowEvents();
                 // On edit, keep the booking snapshot values rendered by Blade.
                 // Quotation defaults are applied only when creating a booking or changing its quotation.
