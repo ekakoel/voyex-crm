@@ -1344,7 +1344,7 @@ class BookingController extends Controller
         return redirect()
             ->route('bookings.edit', $booking)
             ->with($voucherRetryNeeded ? 'warning' : 'success', ui_phrase($voucherRetryNeeded
-                ? $message . ' Voucher or proforma invoice generation needs to be retried.'
+                ? $message . (extension_loaded('gd') ? ' Voucher or proforma invoice generation needs to be retried.' : ' Voucher issuance is blocked because PHP GD is not enabled. Enable GD and retry.')
                 : $message . ' Vouchers have been generated for all booked nights.'));
     }
 
