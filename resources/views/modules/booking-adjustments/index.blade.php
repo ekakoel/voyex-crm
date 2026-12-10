@@ -23,11 +23,18 @@
                         <td>{{ ui_phrase($adj->adjustment_type) }}</td>
                         <td>{{ ui_phrase($adj->impact_type) }}</td>
                         <td>
-                            @if (data_get($adj->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adj->currency_code ?? 'IDR')) === 'IDR')
-                                <x-ui.money :amount="(float) ($adj->amount ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1))" />
+                            @php
+                                $adjustmentIsIdr = data_get($adj->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adj->currency_code ?? 'IDR')) === 'IDR';
+                                $adjustmentDisplayCurrency = $adjustmentIsIdr
+                                    ? strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))
+                                    : strtoupper((string) ($adj->currency_code ?? 'IDR'));
+                            @endphp
+                            @if ($adjustmentIsIdr)
+                                <x-ui.money :amount="(float) ($adj->amount ?? 0)" currency="IDR" :target-currency="$adjustmentDisplayCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1))" />
                             @else
-                                <x-money :amount="(float) ($adj->amount ?? 0)" :currency="strtoupper((string) ($adj->currency_code ?? 'IDR'))" :target-currency="strtoupper((string) ($adj->currency_code ?? 'IDR'))" :exchange-rate="1" />
+                                <x-money :amount="(float) ($adj->amount ?? 0)" :currency="$adjustmentDisplayCurrency" :target-currency="$adjustmentDisplayCurrency" :exchange-rate="1" />
                             @endif
+                            <span class="text-xs text-gray-500">{{ $adjustmentDisplayCurrency }}</span>
                         </td>
                         <td><x-status-badge :status="(string) $adj->status" size="xs" /></td>
                         <td><a class="btn-outline-sm" href="{{ route('booking-adjustments.show', $adj) }}">{{ ui_phrase('View') }}</a></td>
