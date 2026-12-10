@@ -275,7 +275,19 @@
                                     <input type="text" name="items[{{ $i }}][description]" value="{{ $item['description'] ?? '' }}" class="app-input" required @readonly($itemsReadonly)>
                                 </td>
                                 <td class="px-3 py-2"><input type="number" min="1" name="items[{{ $i }}][qty]" value="{{ $qty }}" class="app-input booking-item-qty" required @readonly($itemsReadonly)></td>
-                                <td class="px-3 py-2"><input type="text" inputmode="numeric" name="items[{{ $i }}][unit_price]" value="{{ number_format($unitPrice, 0, ',', '.') }}" data-money-currency="{{ $activeCurrencyCode }}" data-money-badge-default="{{ $activeCurrencyLabel }}" class="app-input booking-item-rate text-right" required @readonly($itemsReadonly)></td>
+                                <td class="px-3 py-2">
+                                    <x-money-input
+                                        name="items[{{ $i }}][unit_price]"
+                                        :value="number_format($unitPrice, 0, '.', '')"
+                                        :currency="$activeCurrencyCode"
+                                        :badge="$activeCurrencyLabel"
+                                        type="text"
+                                        input-class="booking-item-rate"
+                                        required
+                                        :readonly="$itemsReadonly"
+                                        compact
+                                    />
+                                </td>
                                 <td class="px-3 py-2">
                                     <div class="input-with-left-affix">
                                         <input type="text" value="{{ number_format($qty * $unitPrice, 0, ',', '.') }}" data-money-currency="{{ $activeCurrencyCode }}" class="app-input booking-item-rate booking-item-total booking-item-total-value pl-14 text-right bg-gray-50 dark:bg-gray-900/30" readonly>
@@ -309,6 +321,18 @@
             @endforeach
         </div>
     @endif
+
+    <template id="booking-item-rate-input-template">
+        <x-money-input
+            :currency="$activeCurrencyCode"
+            :badge="$activeCurrencyLabel"
+            type="text"
+            input-class="booking-item-rate"
+            required
+            :readonly="$readonlyGeneratedFlow"
+            compact
+        />
+    </template>
 
     <div class="flex items-center gap-2">
         <button type="submit"  class="btn-primary">
@@ -420,7 +444,7 @@
                             <input type="text" name="items[${idx}][description]" value="${(item.description || '').replace(/"/g, '&quot;')}" class="app-input" required ${readonlyGeneratedFlow ? 'readonly' : ''}>
                         </td>
                         <td class="px-3 py-2"><input type="number" min="1" name="items[${idx}][qty]" value="${qty}" class="app-input booking-item-qty" required ${readonlyGeneratedFlow ? 'readonly' : ''}></td>
-                        <td class="px-3 py-2"><input type="text" inputmode="numeric" name="items[${idx}][unit_price]" value="${formatThousands(Math.round(unitPrice))}" data-money-currency="${activeCurrencyCode}" data-money-badge-default="${activeCurrencyLabel}" class="app-input booking-item-rate text-right" required ${readonlyGeneratedFlow ? 'readonly' : ''}></td>
+                        <td class="px-3 py-2" data-booking-rate-cell></td>
                         <td class="px-3 py-2">
                             <div class="input-with-left-affix">
                                 <input type="text" value="${formatThousands(Math.round(qty * unitPrice))}" data-money-currency="${activeCurrencyCode}" class="app-input booking-item-rate booking-item-total booking-item-total-value pl-14 text-right bg-gray-50 dark:bg-gray-900/30" readonly>
@@ -428,6 +452,19 @@
                             </div>
                         </td>
                     `;
+                    const rateCell = tr.querySelector('[data-booking-rate-cell]');
+                    const rateTemplate = document.getElementById('booking-item-rate-input-template');
+                    const rateWrapper = rateTemplate?.content?.firstElementChild?.cloneNode(true);
+                    const rateInput = rateWrapper?.querySelector('input[data-money-input="1"]');
+                    if (rateInput) {
+                        rateInput.name = `items[${idx}][unit_price]`;
+                        rateInput.value = formatThousands(Math.round(unitPrice));
+                        rateInput.dataset.moneyCurrency = activeCurrencyCode;
+                        rateInput.dataset.moneyBadgeDefault = activeCurrencyLabel;
+                        rateInput.required = true;
+                        rateInput.readOnly = Boolean(readonlyGeneratedFlow);
+                        rateCell?.appendChild(rateWrapper);
+                    }
                     tbody.appendChild(tr);
                 };
 
