@@ -143,7 +143,55 @@ class BookingController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Generate a booking directly from an approved quotation.
+     */
+    public function generateFromQuotation(Quotation $quotation)
+    {
+        $booking = DB::transaction(function () use ($quotation): Booking {
+            $lockedQuotation = Quotation::query()
+                ->with(['items.serviceable'])
+                ->whereKey($quotation->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $existingBooking = $lockedQuotation->booking()->first();
+            if ($existingBooking) {
+                return $existingBooking;
+            }
+
+            $this->assertBookingEligibility($lockedQuotation);
+            $this->assertNoActiveBookingInRevisionChain($lockedQuotation);
+
+            $validated = [
+                'quotation_id' => (int) $lockedQuotation->id,
+                'travel_date' => optional($lockedQuotation->service_date)->format('Y-m-d') ?? now()->toDateString(),
+                'pax_adult' => (int) ($lockedQuotation->pax_adult ?? 0),
+                'pax_child' => (int) ($lockedQuotation->pax_child ?? 0),
+            ];
+
+            if (($validated['pax_adult'] + $validated['pax_child']) <= 0) {
+                throw ValidationException::withMessages([
+                    'quotation_id' => ui_phrase('Pax adult and child cannot both be zero.'),
+                ]);
+            }
+
+            $this->applyBookingSnapshotPayload($validated);
+            $validated['status'] = $this->resolveAutoStatus((string) $validated['travel_date']);
+            $validated['booking_number'] = $this->generateBookingNumber();
+
+            return $this->createBookingFromQuotation($validated, $lockedQuotation);
+        });
+
+        return redirect()
+            ->route('bookings.edit', $booking)
+            ->with(
+                $booking->wasRecentlyCreated ? 'success' : 'info',
+                ui_phrase($booking->wasRecentlyCreated ? 'Booking generated successfully.' : 'This quotation already has a booking.')
+            );
+    }
+
+    /**
+     * Store a booking created through the legacy booking form.
      */
     public function store(StoreBookingRequest $request)
     {
@@ -160,28 +208,31 @@ class BookingController extends Controller
         $validated['status'] = $this->resolveAutoStatus((string) ($validated['travel_date'] ?? ''));
         $validated['booking_number'] = $this->generateBookingNumber();
 
-        $booking = DB::transaction(function () use ($validated, $quotation): Booking {
-            $booking = Booking::query()->create($validated);
-            $this->syncBookingItemsFromQuotation($booking, $quotation);
-
-            $actorId = (int) (auth()->id() ?? 0) ?: null;
-            $this->quotationWorkflowService->transition(
-                $quotation->fresh(),
-                Quotation::STATUS_CONVERTED_TO_BOOKING,
-                $actorId,
-                'booking_created',
-                ['booking_id' => (int) $booking->id]
-            );
-            $this->syncLifecycleAfterBooking($quotation->fresh());
-
-            $this->invoiceService->generateForBooking($booking);
-
-            return $booking;
-        });
+        $booking = DB::transaction(fn (): Booking => $this->createBookingFromQuotation($validated, $quotation));
 
         return redirect()
             ->route('bookings.edit', $booking)
             ->with('success', ui_phrase('Booking created successfully.'));
+    }
+
+    private function createBookingFromQuotation(array $validated, Quotation $quotation): Booking
+    {
+        $booking = Booking::query()->create($validated);
+        $this->syncBookingItemsFromQuotation($booking, $quotation);
+
+        $actorId = (int) (auth()->id() ?? 0) ?: null;
+        $this->quotationWorkflowService->transition(
+            $quotation->fresh(),
+            Quotation::STATUS_CONVERTED_TO_BOOKING,
+            $actorId,
+            'booking_created',
+            ['booking_id' => (int) $booking->id]
+        );
+        $this->syncLifecycleAfterBooking($quotation->fresh());
+
+        $this->invoiceService->generateForBooking($booking);
+
+        return $booking;
     }
 
     private function syncLifecycleAfterBooking(Quotation $quotation): void
