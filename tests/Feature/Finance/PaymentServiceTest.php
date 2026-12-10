@@ -76,7 +76,26 @@ class PaymentServiceTest extends TestCase
             ->where('id', $invoice->booking->quotation_id)
             ->update([
                 'currency_code' => 'USD',
-                'currency_symbol' => '
+                'currency_symbol' => 'USD',
+                'exchange_rate_to_idr' => 16000,
+            ]);
+
+        $service = app(PaymentService::class);
+        $payment = $service->createPayment($invoice, $this->payload(100, 'pending'), null, $actorId);
+
+        // Simulate a legacy payment row created before amount_idr was introduced.
+        DB::table('payments')->where('id', $payment->id)->update(['amount_idr' => null]);
+
+        $service->confirmPayment($payment->fresh(), $actorId);
+
+        $invoice->refresh();
+        $this->assertSame('paid', $invoice->status);
+        $this->assertEquals(1600000.0, (float) $invoice->paid_amount);
+        $this->assertEquals(0.0, (float) $invoice->balance_amount);
+    }
+
+    public function test_confirm_partial_payment_sets_invoice_partially_paid(): void
+    {
         [$invoice, $actorId] = $this->makeInvoiceGraph(1000, 'issued');
         $service = app(PaymentService::class);
         $payment = $service->createPayment($invoice, $this->payload(400, 'pending'), null, $actorId);
