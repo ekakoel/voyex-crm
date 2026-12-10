@@ -245,6 +245,7 @@
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Invoice') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Type') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Confirmation Number') }}</th>
                                     <th class="px-3 py-2 text-right">{{ ui_phrase('Total') }}</th>
                                     <th class="px-3 py-2 text-right">{{ ui_phrase('Paid') }}</th>
                                     <th class="px-3 py-2 text-right">{{ ui_phrase('Balance') }}</th>
@@ -668,7 +669,7 @@
                                                 <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">{{ ui_phrase('Unbooked') }}</span>
                                             @endif
                                         </td>
-                                        <td class="px-3 py-2"><x-ui.status-badge :status="$vendorStatus" size="xs" /></td>
+                                        <td class="px-3 py-2">{{ $voucherConfirmation !== '' ? $voucherConfirmation : '-' }}</td>
                                         <td class="px-3 py-2"><x-ui.status-badge :status="$dispatchStatus" size="xs" /></td>
                                         <td class="px-3 py-2">
                                             @if ($issueCount > 0)
@@ -730,7 +731,7 @@
 
                                 @empty
                                     <tr class="odd:bg-gray-50 even:bg-white hover:bg-amber-50 dark:odd:bg-gray-800/40 dark:even:bg-gray-900/40 dark:hover:bg-amber-900/20 transition-colors">
-                                        <td colspan="8" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                                        <td colspan="9" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                                     </tr>
                                 @endforelse
                             </tbody>
