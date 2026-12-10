@@ -19,7 +19,7 @@
 ])
 
 @php
-    $activeCurrencyCode = strtoupper((string) (\App\Support\Currency::current() ?: 'IDR'));
+    $activeCurrencyCode = strtoupper((string) ($currency ?: \App\Support\Currency::current() ?: 'IDR'));
     $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
     $activeCurrencySymbol = is_array($activeCurrencyMeta) && !empty($activeCurrencyMeta['symbol'])
         ? (string) $activeCurrencyMeta['symbol']
