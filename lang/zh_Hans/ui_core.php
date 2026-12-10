@@ -154,6 +154,10 @@ return [
     'Benefits' => '权益',
     'Boat' => '船',
     'Booking' => '预订单',
+    'Generate Booking' => '生成预订',
+    'Booking generated successfully.' => '预订已成功生成。',
+    'This quotation already has a booking.' => '此报价单已关联预订。',
+    'Quotation service date is required to generate a booking.' => '生成预订需要报价单服务日期。'
     'Booking Detail' => '预订详情',
     'Booking ID' => '预订编号',
     'Booking Insights (This Month)' => '预订洞察（本月至今）',
