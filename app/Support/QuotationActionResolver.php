@@ -185,7 +185,7 @@ class QuotationActionResolver
             return $this->sorted($actions);
         }
 
-        if ($this->isCustomerApproved($logicalStatus, $approvalStatus)) {
+        if ($logicalStatus === 'approved') {
             if (! $booking) {
                 $this->addStandard(
                     $actions,
@@ -378,11 +378,6 @@ class QuotationActionResolver
     private function isReadyToSend(string $status): bool
     {
         return $status === 'ready_to_send';
-    }
-
-    private function isCustomerApproved(string $status, string $approvalStatus): bool
-    {
-        return in_array($status, ['customer_approved', 'approved'], true) || $approvalStatus === 'approved';
     }
 
     private function hasPendingRevisionResponse(Quotation $quotation): bool
