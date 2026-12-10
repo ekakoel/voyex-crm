@@ -15,7 +15,7 @@ class BookingVoucherServiceGuardTest extends TestCase
         $bookingItem = new BookingItem;
         $bookingItem->status = BookingItem::STATUS_BOOKED;
 
-        $service->assertVoucherEligible($bookingItem);
+        $this->assertNull($service->assertVoucherEligible($bookingItem));
     }
 
     public function test_voucher_generation_requires_service_to_be_booked(): void
