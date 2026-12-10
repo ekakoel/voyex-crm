@@ -96,6 +96,11 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 6. Dashboard/report agregat lintas quotation yang berbeda currency wajib memakai nilai canonical IDR; jangan menjumlahkan nominal mata uang berbeda secara langsung.
 7. Master-data service rates yang tidak terikat quotation tetap mengikuti standar currency master data yang berlaku.
 8. Markup/discount bertipe percent tidak boleh dikonversi sebagai nominal currency.
+9. Payment menyimpan `amount` dalam currency quotation dan `amount_idr` sebagai nilai canonical IDR. Rekonsiliasi invoice/payment/settlement wajib menggunakan `amount_idr`; untuk data legacy tanpa nilai tersebut, gunakan payment currency dan exchange-rate snapshot, dengan fallback quotation rate hanya bila rate payment tidak tersedia.
+10. Hidden payload booking edit yang membawa harga item tersimpan harus tetap canonical IDR dan tidak boleh dikonversi ulang oleh controller. Hanya input yang benar-benar tampil dalam currency quotation yang dikonversi ke IDR.
+11. Endpoint global discount quotation menerima fixed amount dalam currency display quotation dan wajib menormalisasikannya ke IDR sebelum penyimpanan; percentage tidak dikonversi.
+12. Badge Final Amount dan semua badge nominal dinamis harus mengikuti quotation currency snapshot ketika currency/rate berubah. Konversi existing quotation rows dari IDR ke display hanya boleh dilakukan satu kali.
+13. Presisi formatter mengikuti `currencies.decimal_places` melalui `App\\Support\\Currency::decimalPlaces()`; hindari daftar currency hardcoded pada tiap halaman.
 
 ## 4d. Database Safety (Wajib)
 
