@@ -9,11 +9,12 @@
     $adjustmentCurrencyMeta = \\App\\Support\\Currency::meta($adjustmentCurrencyCode);
     $adjustmentCurrencySymbol = trim((string) ($adjustmentQuotation?->currency_symbol ?? '')) ?: (string) ($adjustmentCurrencyMeta['symbol'] ?? $adjustmentCurrencyCode);
     $adjustmentExchangeRate = $adjustmentCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($adjustmentQuotation?->exchange_rate_to_idr ?? 1));
+    $adjustmentCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($adjustmentCurrencyCode);
     $storedAdjustmentAmount = (float) data_get($adjustment, 'amount', 0);
     $adjustmentAmountIsIdr = data_get($adjustment, 'metadata.amount_storage_currency') === 'IDR'
         || strtoupper((string) data_get($adjustment, 'currency_code', 'IDR')) === 'IDR';
     $displayAdjustmentAmount = old('amount', $adjustmentAmountIsIdr
-        ? round($storedAdjustmentAmount / $adjustmentExchangeRate, 2)
+        ? round($storedAdjustmentAmount / $adjustmentExchangeRate, $adjustmentCurrencyDecimals)
         : $storedAdjustmentAmount);
 @endphp
 
