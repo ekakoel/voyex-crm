@@ -73,7 +73,7 @@
                     <td class="px-4 py-3">{{ $row['invoice_number'] }}</td>
                     <td class="px-4 py-3">{{ $row['customer_name'] }}</td>
                     <td class="px-4 py-3"><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></td>
-                    <td class="px-4 py-3"><x-ui.money :amount="$row['amount']" :currency="$row['currency_code']"  :target-currency="$row['currency_code']" :target-symbol="$row['currency_symbol']" :exchange-rate="1" /></td>
+                    <td class="px-4 py-3"><x-ui.money :amount="$row['amount']" :currency="$row['currency_code']" :target-currency="$row['currency_code']" :target-symbol="$row['currency_symbol']" :exchange-rate="1" /> <span class="text-xs text-gray-500">{{ $row['currency_code'] }}</span></td>
                     <td class="px-4 py-3">{{ ui_phrase($row['payment_type']) }}</td>
                     <td class="px-4 py-3"><x-ui.status-badge :status="$row['status']" size="xs" /></td>
                     <td class="px-4 py-3 text-right">
