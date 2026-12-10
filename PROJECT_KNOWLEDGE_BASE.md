@@ -310,6 +310,8 @@ Jika terjadi konflik dokumen, urutan prioritas:
 - Satu quotation hanya boleh terhubung ke satu booking (one-to-one operational baseline).
 - Saat create/edit, harga item, Rate, Unit Price, total, dan badge mengikuti `currency_code`, `currency_symbol`, serta `exchange_rate_to_idr` snapshot dari quotation yang dipilih; currency session tidak boleh menimpa konteks quotation.
 - Semua nilai transaksi booking tetap disimpan canonical IDR dan dikonversi saat tampil menggunakan exchange rate snapshot quotation.
+- Pada halaman edit booking, hidden service-item price payload dikirim dalam canonical IDR; `BookingController::syncBookingItems()` tidak boleh mengalikan nilai tersebut dengan quotation rate lagi. Ini juga menjaga nominal tetap sama ketika quotation pada booking diganti sebelum ada operational lock.
+- Field yang benar-benar dapat diedit dan terlihat oleh user tetap memakai display currency dari quotation snapshot dan hanya dikonversi satu kali sebelum persistensi.
 
 ### 12.2 Booking Service Item Workspace
 
