@@ -17,6 +17,7 @@ Scope: UI documentation and implementation tracking
 
 - [x] Quotation Create/Edit: Rate, Unit Price, Additional Service, totals, and left currency badges follow the selected quotation currency and saved exchange rate.
 - [x] Quotation Final Amount, detail summary, index amount, and PDF summary calculate from saved `unit_price` values in canonical IDR, then display using the quotation's saved exchange-rate snapshot.
+- [x] Quotation Create/Edit renders the initial Final Amount in the selected quotation currency, including after validation re-render; currency changes convert fixed discounts and preserve percentage values.
 - [x] Fixed item discounts convert when quotation currency/rate changes; percentage discounts remain percentages.
 - [x] Quotation detail, validation, PDF, index, itinerary-linked quotation cards, and approval queues use quotation currency snapshots.
 - [x] Booking Create/Edit dynamically updates currency labels and badges when the selected quotation changes.
