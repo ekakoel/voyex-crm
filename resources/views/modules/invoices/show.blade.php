@@ -18,7 +18,7 @@
         $invoiceCurrencyCode = strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR'));
         $invoiceExchangeRate = max(0.00000001, (float) ($sourceQuotation?->exchange_rate_to_idr ?? 1));
         $invoiceCurrencySymbol = trim((string) ($sourceQuotation?->currency_symbol ?? '')) ?: $invoiceCurrencyCode;
-        $invoiceCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($invoiceCurrencyCode);
+        $invoiceCurrencyDecimals = \App\Support\Currency::decimalPlaces($invoiceCurrencyCode);
         $formatInvoiceAmount = static function ($idrAmount) use ($invoiceExchangeRate, $invoiceCurrencySymbol, $invoiceCurrencyCode, $invoiceCurrencyDecimals): string {
             return $invoiceCurrencySymbol . ' ' . number_format(max(0, (float) $idrAmount) / $invoiceExchangeRate, $invoiceCurrencyDecimals, '.', ',') . ' ' . $invoiceCurrencyCode;
         };
