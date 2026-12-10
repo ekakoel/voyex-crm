@@ -42,7 +42,7 @@
                     <li>Siapkan itinerary dan layanan yang diminta.</li>
                     <li>Buat <strong>Quotation</strong>, periksa harga dan detail layanan, lalu jalankan proses validasi/persetujuan yang tersedia.</li>
                     <li>Setelah disetujui dan siap diproses, ubah quotation menjadi <strong>Booking</strong>.</li>
-                    <li>Kelola pemesanan layanan, konfirmasi vendor, voucher, dan operasional melalui Booking.</li>
+                    <li>Kelola pemesanan layanan, voucher, dan operasional melalui Booking.</li>
                     <li>Kelola invoice dan pembayaran melalui modul Finance sesuai permission.</li>
                     <li>Selesaikan reconciliation dan settlement sebelum booking ditutup.</li>
                 </ol>
@@ -70,9 +70,9 @@
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Bookings — Booking Services & Operations</h3>
-                    <p>Booking adalah ruang kerja utama setelah quotation dikonversi. Pada halaman Edit Booking, periksa setiap service item, tanggal layanan, kuantitas, status booking, vendor confirmation, dan progress operasional. Gunakan aksi pada baris layanan untuk booking, memperbarui, membatalkan, atau mengelola operasional sesuai akses.</p>
+                    <p>Booking adalah ruang kerja utama setelah quotation dikonversi. Pada halaman Edit Booking, periksa setiap service item, tanggal layanan, kuantitas, status booking dan progress operasional. Gunakan aksi pada baris layanan untuk booking, memperbarui, membatalkan, atau mengelola operasional sesuai akses.</p>
                     <ul class="mt-2 list-disc space-y-1 pl-5">
-                        <li><strong>Hotel:</strong> beberapa malam pada hotel yang sama dapat dipesan sebagai satu kelompok sesuai layanan yang ditampilkan. Hotel Confirmation Number wajib diisi saat booking layanan hotel. Jika nomor berubah atau belum tercatat pada booking lama, nomor dapat diisi ulang pada input di atas tombol Confirm Vendor saat Manage Operations.</li>
+                        <li><strong>Hotel:</strong> beberapa malam pada hotel yang sama dapat dipesan sebagai satu kelompok sesuai layanan yang ditampilkan. Hotel Confirmation Number wajib diisi saat booking layanan hotel. Nomor konfirmasi hotel disimpan saat proses booking dan digunakan pada voucher.</li>
                         <li><strong>Cancelled service:</strong> layanan yang dibatalkan dapat dibooking kembali jika memenuhi aturan sistem. Periksa kembali vendor, tanggal, dan detail layanan setelah rebooking.</li>
                         <li><strong>Voucher:</strong> generate voucher hanya untuk service item yang sudah benar-benar dibooking. Jika voucher sebelumnya Cancelled, gunakan Generate Replacement Voucher. Voucher lama tetap menjadi riwayat; jangan mengirim voucher yang sudah dibatalkan.</li>
                         <li><strong>Operations:</strong> gunakan Manage Operations untuk memperbarui kesiapan/dispatch, mencatat progress, atau melaporkan issue. Isi informasi secara akurat agar tim terkait dapat menindaklanjuti.</li>
@@ -109,7 +109,7 @@
                 <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
                     <li>Periksa kembali tanggal, nama guest, jumlah peserta, dan detail layanan sebelum menyimpan.</li>
                     <li>Jangan mengubah status transaksi hanya untuk melewati proses kerja yang diwajibkan.</li>
-                    <li>Pastikan konfirmasi vendor dan nomor konfirmasi tersimpan sebelum menyatakan layanan terkonfirmasi.</li>
+                    <li>Pastikan layanan berhasil dibooking dan detail konfirmasinya tersimpan sebelum digunakan untuk operasional.</li>
                     <li>Gunakan voucher dengan status aktif/terbaru saja. Simpan voucher lama sebagai referensi histori.</li>
                     <li>Catat issue, perubahan, dan alasan pembatalan secara singkat tetapi jelas.</li>
                     <li>Jika menu atau aksi tidak terlihat, kemungkinan role, permission, atau module akun Anda tidak mengizinkannya. Hubungi administrator.</li>
@@ -135,7 +135,7 @@
                     <li>Prepare the itinerary and required services.</li>
                     <li>Create a <strong>Quotation</strong>, review pricing and service details, then complete the available validation and approval steps.</li>
                     <li>Once approved and ready to proceed, convert the quotation into a <strong>Booking</strong>.</li>
-                    <li>Manage service bookings, vendor confirmations, vouchers, and operations from the Booking workspace.</li>
+                    <li>Manage service bookings, vouchers, and operations from the Booking workspace.</li>
                     <li>Manage invoices and payments through the Finance modules according to your permissions.</li>
                     <li>Complete reconciliation and settlement before closing the booking.</li>
                 </ol>
@@ -163,9 +163,9 @@
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Bookings — Booking Services & Operations</h3>
-                    <p>Booking is the main workspace after a quotation is converted. In Edit Booking, review each service item, service date, quantity, booking status, vendor confirmation, and operational progress. Use row actions to book, update, cancel, or manage operations according to your access.</p>
+                    <p>Booking is the main workspace after a quotation is converted. In Edit Booking, review each service item, service date, quantity, booking status and operational progress. Use row actions to book, update, cancel, or manage operations according to your access.</p>
                     <ul class="mt-2 list-disc space-y-1 pl-5">
-                        <li><strong>Hotels:</strong> multiple nights at the same hotel can be booked as one group when presented as a grouped service. The Hotel Confirmation Number is required when booking a hotel service. If the number changes or was not recorded on an older booking, it can be re-entered in the input above the Confirm Vendor button in Manage Operations.</li>
+                        <li><strong>Hotels:</strong> multiple nights at the same hotel can be booked as one group when presented as a grouped service. The Hotel Confirmation Number is required when booking a hotel service. The hotel confirmation number is saved during booking and used on the voucher.</li>
                         <li><strong>Cancelled services:</strong> a cancelled service can be booked again when it meets the system rules. Recheck the vendor, dates, and service details after rebooking.</li>
                         <li><strong>Vouchers:</strong> generate a voucher only for a service item that has actually been booked. If its previous voucher is Cancelled, use Generate Replacement Voucher. The previous voucher remains in history; do not send a cancelled voucher.</li>
                         <li><strong>Operations:</strong> use Manage Operations to update readiness/dispatch, record progress, or report an issue. Enter accurate information so the responsible team can follow up.</li>
@@ -202,7 +202,7 @@
                 <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
                     <li>Double-check dates, guest names, group size, and service details before saving.</li>
                     <li>Do not change transaction statuses merely to bypass required workflow steps.</li>
-                    <li>Ensure vendor confirmation and its confirmation number are saved before treating a service as confirmed.</li>
+                    <li>Ensure each service is booked and its confirmation details are saved before treating it as confirmed.</li>
                     <li>Use only the latest active voucher. Keep older vouchers as historical records.</li>
                     <li>Record issues, changes, and cancellation reasons clearly and concisely.</li>
                     <li>If a menu or action is unavailable, your role, permissions, or enabled modules may not allow it. Contact an administrator.</li>
