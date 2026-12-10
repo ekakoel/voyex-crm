@@ -40,7 +40,7 @@ class QuotationActionResolver
         'set_pending' => ['label' => 'Set Pending', 'icon' => 'fa-clock', 'style' => 'secondary'],
         'mark_lost' => ['label' => 'Mark as Lost / No Response', 'icon' => 'fa-circle-xmark', 'style' => 'danger'],
         'mark_cancelled' => ['label' => 'Mark as Cancelled', 'icon' => 'fa-ban', 'style' => 'danger'],
-        'create_booking' => ['label' => 'Create Booking', 'icon' => 'fa-calendar-check', 'style' => 'primary'],
+        'generate_booking' => ['label' => 'Generate Booking', 'icon' => 'fa-calendar-check', 'style' => 'primary'],
         'create_revision' => ['label' => 'Create Revision', 'icon' => 'fa-code-branch', 'style' => 'secondary'],
         'create_revision_from_booking_issue' => ['label' => 'Create Revision from Booking Issue', 'icon' => 'fa-code-branch', 'style' => 'primary'],
         'revalidate_replacement_items' => ['label' => 'Revalidate Replacement Items', 'icon' => 'fa-clipboard-check', 'style' => 'secondary'],
@@ -74,6 +74,23 @@ class QuotationActionResolver
         $actions = [];
         $booking = $this->latestBooking($quotation);
         $invoice = $booking ? $this->latestInvoice((int) $booking->id) : null;
+
+        if ($bookingsModuleEnabled && $booking) {
+            $bookingNumber = trim((string) ($booking->booking_number ?? '')) ?: ui_phrase('Open Booking');
+            $this->add(
+                $actions,
+                $quotation,
+                'open_booking',
+                $bookingNumber,
+                'bookings.edit',
+                'GET',
+                'fa-suitcase-rolling',
+                'primary',
+                'primary',
+                null,
+                ['booking' => (int) $booking->id]
+            );
+        }
 
         if ($user && ! $this->canUpdate($quotation, $user)) {
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
@@ -171,7 +188,22 @@ class QuotationActionResolver
         }
 
         if ($this->isCustomerApproved($logicalStatus, $approvalStatus)) {
-            $this->addStandard($actions, $quotation, 'create_booking', 'bookings.create', 'GET', 'primary', null, ['quotation_id' => (int) $quotation->id], $bookingsModuleEnabled && $this->canCreateBooking($quotation, $user));
+            if (! $booking) {
+                $this->add(
+                    $actions,
+                    $quotation,
+                    'generate_booking',
+                    ui_phrase('Generate Booking'),
+                    'bookings.generate-from-quotation',
+                    'POST',
+                    'fa-calendar-check',
+                    'primary',
+                    'primary',
+                    null,
+                    null,
+                    $bookingsModuleEnabled && $this->canCreateBooking($quotation, $user)
+                );
+            }
             $this->addStandard($actions, $quotation, 'preview_download_pdf', 'quotations.pdf', 'GET', 'secondary');
 
             return $this->sorted($actions);
@@ -185,13 +217,6 @@ class QuotationActionResolver
             $this->addStandardModal($actions, 'add_customer_response', 'quotation-customer-response-modal', 'secondary', $this->canUpdate($quotation, $user));
 
             return $this->sorted($actions);
-        }
-
-        if ($bookingsModuleEnabled && (in_array($logicalStatus, ['converted_to_booking', 'booking_in_progress'], true) || $bookingStatus === 'in_progress')) {
-            if ($booking) {
-                $this->addStandard($actions, $quotation, 'view_booking', 'bookings.show', 'GET', 'primary', null, ['booking' => $booking->id]);
-                $this->addStandard($actions, $quotation, 'open_booking', 'bookings.show', 'GET', 'secondary', null, ['booking' => $booking->id]);
-            }
         }
 
         if (in_array($invoiceStatus, ['issued', 'sent'], true) || in_array($paymentStatus, ['unpaid', 'partially_paid', 'waiting_payment'], true)) {
@@ -342,7 +367,7 @@ class QuotationActionResolver
 
     private function isRouteParameterPayload(string $routeName, array $parameters): bool
     {
-        return in_array($routeName, ['bookings.show', 'invoices.show', 'bookings.invoices.final'], true);
+        return in_array($routeName, ['bookings.show', 'bookings.edit', 'invoices.show', 'bookings.invoices.final'], true);
     }
 
     private function sorted(array $actions): array
