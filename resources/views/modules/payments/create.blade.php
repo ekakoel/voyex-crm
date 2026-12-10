@@ -26,14 +26,14 @@
         @if ($selectedInvoice)
             <x-ui.section-card :title="ui_phrase('Invoice Summary')">
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-3 text-sm">
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p>{{ $selectedInvoice->invoice_number }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Total') }}</p><p>{{ $formatInvoiceCurrencyAmount($selectedInvoice->total_amount ?? 0) }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Paid') }}</p><p>{{ $formatInvoiceCurrencyAmount($selectedInvoice->paid_amount ?? 0) }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Balance') }}</p><p>{{ $formatInvoiceCurrencyAmount($selectedInvoice->balance_amount ?? 0) }}</p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p id="payment-summary-invoice">{{ $selectedInvoice->invoice_number }}</p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Total') }}</p><p id="payment-summary-total">{{ $formatInvoiceCurrencyAmount($selectedInvoice->total_amount ?? 0) }}</p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Paid') }}</p><p id="payment-summary-paid">{{ $formatInvoiceCurrencyAmount($selectedInvoice->paid_amount ?? 0) }}</p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Balance') }}</p><p id="payment-summary-balance">{{ $formatInvoiceCurrencyAmount($selectedInvoice->balance_amount ?? 0) }}</p></div>
                     @if ($bookingsModuleEnabled)
-                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p>{{ $selectedInvoice->booking?->booking_number ?? '-' }}</p></div>
+                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p id="payment-summary-booking">{{ $selectedInvoice->booking?->booking_number ?? '-' }}</p></div>
                     @endif
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Customer') }}</p><p>{{ $selectedInvoice->booking?->quotation?->inquiry?->customer?->name ?? '-' }}</p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Customer') }}</p><p id="payment-summary-customer">{{ $selectedInvoice->booking?->quotation?->inquiry?->customer?->name ?? '-' }}</p></div>
                 </div>
             </x-ui.section-card>
         @endif
@@ -47,7 +47,7 @@
                         <select id="payment-invoice-select" name="invoice_id" class="mt-1 app-input" required>
                             <option value="">{{ ui_phrase('Select invoice') }}</option>
                             @foreach($invoices as $row)
-                            <option value="{{ $row->id }}" data-currency="{{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-symbol="{{ trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-rate="{{ max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)) }}" @selected((string) old('invoice_id', $invoice?->id) === (string) $row->id)>
+                            <option value="{{ $row->id }}" data-currency="{{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-symbol="{{ trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-rate="{{ max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)) }}" data-total="{{ (float) ($row->total_amount ?? 0) }}" data-paid="{{ (float) ($row->paid_amount ?? 0) }}" data-balance="{{ (float) ($row->balance_amount ?? 0) }}" data-invoice-number="{{ $row->invoice_number }}" data-booking-number="{{ $row->booking?->booking_number ?? '-' }}" data-customer-name="{{ $row->booking?->quotation?->inquiry?->customer?->name ?? '-' }}" @selected((string) old('invoice_id', $invoice?->id) === (string) $row->id)>
                                     {{ $row->invoice_number }}
                                     @if ($bookingsModuleEnabled)
                                         | {{ $row->booking?->booking_number ?? '-' }}
@@ -120,20 +120,51 @@
         const amountBadge = amountInput?.parentElement?.querySelector('[data-money-badge]');
         if (!invoiceSelect || !currencyInput || !amountInput) return;
 
-        const syncInvoiceCurrency = () => {
+        const formatInvoiceAmount = (value, currency, symbol, rate) => {
+            const safeRate = Math.max(0.00000001, Number(rate) || 1);
+            const decimals = ['USD', 'TWD', 'CNY'].includes(currency) ? 2 : 0;
+            const locale = ['USD', 'TWD', 'CNY'].includes(currency) ? 'en-US' : 'id-ID';
+            const formatted = new Intl.NumberFormat(locale, {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            }).format((Number(value) || 0) / safeRate);
+            return `${symbol} ${formatted} ${currency}`;
+        };
+
+        const syncInvoiceCurrency = (clearAmount = false) => {
             const option = invoiceSelect.selectedOptions[0];
             if (!option || !option.value) return;
-            const currency = option.dataset.currency || 'IDR';
+            const currency = String(option.dataset.currency || 'IDR').toUpperCase();
             const symbol = option.dataset.symbol || currency;
+            const rate = Number(option.dataset.rate || 1);
+
             currencyInput.value = currency;
             amountInput.dataset.moneyCurrency = currency;
+            amountInput.dataset.moneyBadgeDefault = symbol;
             if (amountBadge) {
                 amountBadge.textContent = symbol;
                 amountBadge.dataset.moneyBadgeDefault = symbol;
             }
+            if (clearAmount) {
+                amountInput.value = '';
+                amountInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
+            const summaryValues = {
+                invoice: option.dataset.invoiceNumber || '-',
+                total: formatInvoiceAmount(option.dataset.total, currency, symbol, rate),
+                paid: formatInvoiceAmount(option.dataset.paid, currency, symbol, rate),
+                balance: formatInvoiceAmount(option.dataset.balance, currency, symbol, rate),
+                booking: option.dataset.bookingNumber || '-',
+                customer: option.dataset.customerName || '-'
+            };
+            Object.entries(summaryValues).forEach(([key, value]) => {
+                const node = document.getElementById(`payment-summary-${key}`);
+                if (node) node.textContent = value;
+            });
         };
-        invoiceSelect.addEventListener('change', syncInvoiceCurrency);
-        syncInvoiceCurrency();
+        invoiceSelect.addEventListener('change', () => syncInvoiceCurrency(true));
+        syncInvoiceCurrency(false);
     });
 </script>
 @endpush
