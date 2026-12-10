@@ -485,7 +485,6 @@
                                     <div class="sm:col-span-2">
                                         <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Booking Note') }} <span class="text-xs font-normal text-gray-400">({{ ui_phrase('Optional') }})</span></label>
                                         <textarea name="notes" rows="3" maxlength="5000" class="app-input mt-1 w-full" placeholder="{{ ui_phrase('Enter special requests or additional booking information...') }}"></textarea>
-                                    </div>
                                     <div class="sm:col-span-2 flex justify-end gap-2">
                                         <button type="button" class="btn-ghost" x-on:click.prevent="$dispatch('close-modal', 'book-service-modal-edit-{{ $quotationItem->id }}')">{{ ui_phrase('Cancel') }}</button>
                                         <button type="submit" class="btn-primary">{{ ui_phrase('Booking') }}</button>
