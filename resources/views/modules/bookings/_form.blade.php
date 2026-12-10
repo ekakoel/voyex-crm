@@ -334,6 +334,8 @@
                 let activeCurrencyCode = @json($activeCurrencyCode);
                 let activeCurrencyLabel = @json($activeCurrencyLabel);
                 let activeCurrencyRate = @json($selectedQuotationRate);
+                const currencyText = @json(ui_phrase('Currency'));
+                const exchangeRateText = @json(ui_phrase('Exchange Rate'));
                 const tbody = document.getElementById('booking-items-body');
                 const select = document.getElementById('booking-quotation-id');
                 const generateBtn = document.getElementById('booking-generate-items');
@@ -362,7 +364,7 @@
                     const rateSummary = document.getElementById('booking-currency-rate-summary');
                     if (rateSummary) {
                         const formattedRate = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 }).format(activeCurrencyRate);
-                        rateSummary.textContent = `Currency: ${activeCurrencyCode} · Exchange Rate: 1 ${activeCurrencyCode} = IDR ${formattedRate}`;
+                        rateSummary.textContent = `${currencyText}: ${activeCurrencyCode} · ${exchangeRateText}: 1 ${activeCurrencyCode} = IDR ${formattedRate}`;
                     }
                     tbody.querySelectorAll('.booking-item-rate').forEach((input) => {
                         input.dataset.moneyCurrency = activeCurrencyCode;
