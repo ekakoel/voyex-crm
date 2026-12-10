@@ -20,7 +20,7 @@
             : $amountValue;
         $meta = \App\Support\Currency::meta($targetCode);
         $symbol = trim((string) ($targetSymbol ?? '')) ?: (trim((string) ($meta['symbol'] ?? '')) ?: $targetCode);
-        $decimals = \\App\\Support\\Currency::decimalPlaces($targetCode);
+        $decimals = \App\Support\Currency::decimalPlaces($targetCode);
         $number = number_format($displayValue, $decimals, '.', ',');
         $formattedAmount = $targetCode === 'USD' ? $symbol.$number : $symbol.' '.$number;
     } else {
