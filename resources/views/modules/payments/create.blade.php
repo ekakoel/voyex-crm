@@ -44,10 +44,10 @@
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Invoice') }} *</label>
-                        <select name="invoice_id" class="mt-1 app-input" required>
+                        <select id="payment-invoice-select" name="invoice_id" class="mt-1 app-input" required>
                             <option value="">{{ ui_phrase('Select invoice') }}</option>
                             @foreach($invoices as $row)
-                            <option value="{{ $row->id }}" @selected((string) old('invoice_id', $invoice?->id) === (string) $row->id)>
+                            <option value="{{ $row->id }}" data-currency="{{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-symbol="{{ trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-rate="{{ max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)) }}" @selected((string) old('invoice_id', $invoice?->id) === (string) $row->id)>
                                     {{ $row->invoice_number }}
                                     @if ($bookingsModuleEnabled)
                                         | {{ $row->booking?->booking_number ?? '-' }}
@@ -71,11 +71,11 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Amount') }} *</label>
-                        <x-money-input name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" min="0.01" step="0.01" required class="mt-1 app-input" />
+                        <x-money-input id="payment-amount" name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" min="0.01" step="0.01" required class="mt-1 app-input" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Currency') }} *</label>
-                        <input type="text" name="currency_code" value="{{ old('currency_code', $paymentCurrencyCode) }}" class="mt-1 app-input" readonly required>
+                        <input id="payment-currency-code" type="text" name="currency_code" value="{{ old('currency_code', $paymentCurrencyCode) }}" class="mt-1 app-input" readonly required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Method') }}</label>
@@ -111,3 +111,30 @@
         </form>
     </div>
 @endsection
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const invoiceSelect = document.getElementById('payment-invoice-select');
+        const currencyInput = document.getElementById('payment-currency-code');
+        const amountInput = document.getElementById('payment-amount');
+        const amountBadge = amountInput?.parentElement?.querySelector('[data-money-badge]');
+        if (!invoiceSelect || !currencyInput || !amountInput) return;
+
+        const syncInvoiceCurrency = () => {
+            const option = invoiceSelect.selectedOptions[0];
+            if (!option || !option.value) return;
+            const currency = option.dataset.currency || 'IDR';
+            const symbol = option.dataset.symbol || currency;
+            currencyInput.value = currency;
+            amountInput.dataset.moneyCurrency = currency;
+            if (amountBadge) {
+                amountBadge.textContent = symbol;
+                amountBadge.dataset.moneyBadgeDefault = symbol;
+            }
+        };
+        invoiceSelect.addEventListener('change', syncInvoiceCurrency);
+        syncInvoiceCurrency();
+    });
+</script>
+@endpush
+
