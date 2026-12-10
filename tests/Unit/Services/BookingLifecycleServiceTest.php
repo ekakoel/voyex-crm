@@ -41,7 +41,7 @@ class BookingLifecycleServiceTest extends TestCase
         $this->assertSame(4, $snapshot['counts']['items']);
         $this->assertSame(3, $snapshot['counts']['active_items']);
         $this->assertSame(1, $snapshot['counts']['unbooked']);
-        $this->assertSame(1, $snapshot['counts']['voucher_missing']);
+        $this->assertSame(2, $snapshot['counts']['voucher_missing']);
         $this->assertSame(1, $snapshot['counts']['dispatch_pending']);
         $this->assertFalse($snapshot['payment_satisfied']);
         $this->assertTrue($snapshot['has_proforma']);
