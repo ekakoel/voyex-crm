@@ -66,6 +66,13 @@
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span><x-ui.money :amount="(float) ($inv->paid_amount ?? 0)" currency="IDR"  :target-currency="$invoiceCurrencyCode"  :target-symbol="$invoiceCurrencySymbol" :exchange-rate="$invoiceExchangeRate" /></div>
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span><x-ui.money :amount="(float) ($inv->balance_amount ?? 0)" currency="IDR"  :target-currency="$invoiceCurrencyCode"  :target-symbol="$invoiceCurrencySymbol" :exchange-rate="$invoiceExchangeRate" /></div>
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Invoice Status') }}</span><x-ui.status-badge :status="(string) ($inv->status ?? 'draft')" size="xs" /></div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span>{{ ui_phrase('Quotation Exchange Rate') }}</span>
+                        @php
+                            $invoiceExchangeRateLabel = rtrim(rtrim(number_format($invoiceExchangeRate, 8, '.', ','), '0'), '.');
+                        @endphp
+                        <span class="text-right">1 {{ $invoiceCurrencyCode }} = IDR {{ $invoiceExchangeRateLabel }}</span>
+                    </div>
                 </div>
                 @if ($payment->proof_path)
                     <div class="mt-4 text-sm">
