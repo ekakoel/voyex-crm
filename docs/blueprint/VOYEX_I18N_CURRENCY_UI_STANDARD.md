@@ -24,7 +24,7 @@ Scope: Global UI foundation for multilingual, multi-currency, and theme-safe ren
 - Payment legacy tanpa `amount_idr` harus direkonsiliasi memakai payment `currency_code` dan `exchange_rate_to_idr`; jika rate legacy tidak tersedia, gunakan quotation snapshot sebagai fallback. Currency IDR selalu memakai rate 1.
 - Dashboard/report agregat lintas quotation wajib menghitung/menampilkan canonical IDR; jangan menjumlahkan mata uang berbeda secara langsung.
 - Currency session/master rate hanya berlaku pada halaman non-transaksi yang tidak memiliki quotation sebagai sumber currency.
-- Presisi tampilan uang harus mengikuti `currencies.decimal_places` melalui `App\\Support\\Currency::decimalPlaces()`; jangan membuat daftar currency hardcoded di setiap halaman.
+- Presisi tampilan uang harus mengikuti `currencies.decimal_places` melalui `App\Support\Currency::decimalPlaces()`; jangan membuat daftar currency hardcoded di setiap halaman.
 - Formatting amount wajib melalui formatter existing:
   - `<x-money ... />` atau wrapper standar `<x-ui.money ... />`.
   - `\App\Support\Currency::format(...)` untuk kasus non-Blade bila diperlukan.
