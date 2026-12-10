@@ -13,9 +13,13 @@
   - `resources/views/modules/booking-adjustments/show.blade.php`
   - `resources/views/modules/booking-settlements/show.blade.php`
   - `resources/views/modules/payments/create.blade.php`
+  - `resources/views/modules/payments/show.blade.php`
   - `resources/views/modules/invoices/show.blade.php`
+  - `resources/views/modules/invoices/edit.blade.php`
   - `resources/views/admin/dashboard.blade.php`
+  - `resources/views/marketing/dashboard.blade.php`
   - `app/Http/Controllers/BookingController.php`
+  - `app/Http/Controllers/Finance/InvoiceController.php`
   - `app/Http/Controllers/BookingReconciliationController.php`
   - `app/Http/Controllers/BookingAdjustmentController.php`
   - `app/Services/BookingAdjustmentService.php`
@@ -25,11 +29,12 @@
   - all quotation form money inputs now receive explicit quotation currency/symbol; the manual Additional Service rows are included in currency synchronization and mutation observation.
   - shared money-input enhancement preserves explicit currency metadata instead of overwriting it with the session currency.
   - booking currency context and badges now update when a different quotation is selected.
-  - booking cancellation and reconciliation nominal fees convert with the booking quotation's saved exchange rate, not the global/session rate.
+  - booking edit item prices, cancellation fees, and reconciliation fees convert with the selected booking quotation's saved exchange rate, not the global/session rate.
   - adjustment input/display follows the booking quotation; new adjustment values are normalized to canonical IDR.
-  - settlement totals convert confirmed payments using `amount_idr` (with a safe legacy fallback) so mixed-currency payments reconcile against IDR invoice balances.
-  - invoice exchange-rate display preserves the quotation snapshot precision; payment summaries and invoice options show the inherited currency symbol/code.
-  - aggregate admin revenue chart now displays canonical IDR.
+  - invoice edit inputs convert quotation-currency display amounts back to canonical IDR; invoice detail preserves exchange-rate precision.
+  - payment invoice switching refreshes the payment badge, currency code, and invoice summary from the selected invoice's quotation snapshot.
+  - settlement totals use `amount_idr` and the quotation snapshot as a fallback for legacy foreign-currency payments.
+  - aggregate admin and marketing revenue displays now use canonical IDR.
   - project guidelines, quotation standard, currency standard, and UI checklist now define quotation snapshot currency as the transaction source of truth.
 - Verification:
   - GitHub file updates completed successfully.
