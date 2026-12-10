@@ -37,9 +37,10 @@ class DashboardController extends Controller
 
         $recentInvoices = $canInvoices
             ? Invoice::query()
+                ->with('booking.quotation:id,currency_code,currency_symbol,exchange_rate_to_idr')
                 ->latest()
                 ->limit(6)
-                ->get(['id', 'invoice_number', 'status', 'total_amount'])
+                ->get(['id', 'booking_id', 'invoice_number', 'status', 'total_amount'])
             : collect();
 
         return view('finance.dashboard', compact(
