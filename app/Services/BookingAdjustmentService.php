@@ -109,6 +109,12 @@ class BookingAdjustmentService
     private function createDraft(Booking $booking, array $payload): BookingAdjustment
     {
         $payload['quotation_id'] = (int) ($booking->quotation_id ?? 0) ?: null;
+        $payload['currency_code'] = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+        $payload['metadata'] = array_merge((array) ($payload['metadata'] ?? []), [
+            'amount_storage_currency' => 'IDR',
+            'quotation_currency_code' => $payload['currency_code'],
+            'quotation_exchange_rate_to_idr' => (float) ($booking->quotation?->exchange_rate_to_idr ?? 1),
+        ]);
         $payload['created_by'] = auth()->id();
 
         return $this->adjustmentService->createDraft($booking, $payload, (int) (auth()->id() ?? 0));
