@@ -51,7 +51,6 @@ class InvoiceService
         if (
             $activeItems->isEmpty()
             || $activeItems->contains(fn ($item) => $item->status !== BookingItem::STATUS_BOOKED)
-            || $activeItems->contains(fn ($item) => ! $item->isVendorConfirmed())
         ) {
             return null;
         }
@@ -83,7 +82,7 @@ class InvoiceService
                 'due_date' => now()->addDays(7)->toDateString(),
                 'status' => 'draft',
                 'generated_by' => auth()->id(),
-                'notes' => 'Auto-generated from voucher-confirmed booking items (proforma).',
+                'notes' => 'Auto-generated from booked service items with generated vouchers (proforma).',
             ])
         );
 
