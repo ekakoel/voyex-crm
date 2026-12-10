@@ -138,7 +138,7 @@
                             </div>
                             <div class="text-right text-xs text-slate-500 dark:text-slate-400">
                                 <p>{{ ui_phrase('Bookings MTD') }}: <span class="font-semibold text-slate-800 dark:text-slate-100">{{ number_format((int) ($monthlyBookingCount ?? 0)) }}</span></p>
-                                <p>{{ ui_phrase('Value MTD') }}: <span class="font-semibold text-slate-800 dark:text-slate-100"><x-money :amount="$monthlyBookedValue ?? 0" currency="IDR" /></span></p>
+                                <p>{{ ui_phrase('Value MTD') }}: <span class="font-semibold text-slate-800 dark:text-slate-100"><x-money :amount="$monthlyBookedValue ?? 0" currency="IDR" target-currency="IDR" target-symbol="Rp" /></span></p>
                             </div>
                         </div>
                         <div class="mt-4 flex gap-2 overflow-x-auto pb-1">
