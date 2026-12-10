@@ -44,8 +44,6 @@ class QuotationActionResolver
         'create_revision' => ['label' => 'Create Revision', 'icon' => 'fa-code-branch', 'style' => 'secondary'],
         'create_revision_from_booking_issue' => ['label' => 'Create Revision from Booking Issue', 'icon' => 'fa-code-branch', 'style' => 'primary'],
         'revalidate_replacement_items' => ['label' => 'Revalidate Replacement Items', 'icon' => 'fa-clipboard-check', 'style' => 'secondary'],
-        'view_booking' => ['label' => 'View Booking', 'icon' => 'fa-suitcase-rolling', 'style' => 'primary'],
-        'open_booking' => ['label' => 'Open Booking', 'icon' => 'fa-suitcase-rolling', 'style' => 'secondary'],
         'view_invoice' => ['label' => 'View Invoice', 'icon' => 'fa-file-invoice', 'style' => 'primary'],
         'record_payment' => ['label' => 'Record Payment', 'icon' => 'fa-money-bill-wave', 'style' => 'secondary'],
         'add_operation_adjustment' => ['label' => 'Add Operation Adjustment', 'icon' => 'fa-screwdriver-wrench', 'style' => 'secondary'],
@@ -189,15 +187,12 @@ class QuotationActionResolver
 
         if ($this->isCustomerApproved($logicalStatus, $approvalStatus)) {
             if (! $booking) {
-                $this->add(
+                $this->addStandard(
                     $actions,
                     $quotation,
                     'generate_booking',
-                    ui_phrase('Generate Booking'),
                     'bookings.generate-from-quotation',
                     'POST',
-                    'fa-calendar-check',
-                    'primary',
                     'primary',
                     null,
                     null,
