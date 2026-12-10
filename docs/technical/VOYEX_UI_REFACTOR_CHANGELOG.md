@@ -41,7 +41,9 @@
 - Verification:
   - GitHub file updates completed successfully.
   - A settlement regression test was added for a USD payment whose `amount_idr` matches an IDR invoice.
-  - Automated test suite and browser QA have not yet been executed in this environment.
+  - GitHub Actions `Date Format Guard` passed for the latest commit.
+- GitHub Actions `Laravel Tests` ran against MariaDB but failed with 73 failed / 120 passed / 442 assertions because the test database is missing the `activity_logs` table when `SettlementServiceTest` triggers `LogsActivity`; this failure is outside the Blade currency-display changes in this scope.
+- Browser QA across mobile, tablet, and desktop has not yet been performed; the end-to-end foreign-currency visual check remains open in the UI checklist.
 
 
 ## 2026-06-29 (Quotation PDF User-Language Rendering)
