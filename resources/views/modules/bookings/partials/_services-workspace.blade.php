@@ -51,7 +51,34 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse ($quotationItems as $index => $quotationItem)
+                @php
+                $serviceGroups = $quotationItems->groupBy(function ($groupItem) {
+                    $serviceType = trim((string) ($groupItem->serviceable_type ?? ''));
+                    $serviceId = (int) ($groupItem->serviceable_id ?? 0);
+
+                    // Items without a valid service identity remain separate.
+                    return $serviceType !== '' && $serviceId > 0
+                        ? $serviceType . ':' . $serviceId
+                        : 'quotation-item:' . (int) $groupItem->id;
+                })->values();
+            @endphp
+            @forelse ($serviceGroups as $groupIndex => $serviceGroup)
+                @php
+                    $groupFirstItem = $serviceGroup->first();
+                    $groupServiceName = trim((string) ($groupFirstItem?->serviceable?->name ?? $groupFirstItem?->description ?? ui_phrase('Service')));
+                @endphp
+                @if ($serviceGroup->count() > 1)
+                    <tr class="bg-slate-50/80 dark:bg-slate-800/50">
+                        <td colspan="8" class="border-y border-slate-200 px-3 py-2 dark:border-slate-700">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-semibold text-gray-800 dark:text-gray-100">{{ $groupServiceName }}</span>
+                                <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-700 dark:text-slate-200">{{ $serviceGroup->count() }} {{ ui_phrase('Items') }}</span>
+                                <span class="text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Same service grouped across different days.') }}</span>
+                            </div>
+                        </td>
+                    </tr>
+                @endif
+                @foreach ($serviceGroup as $index => $quotationItem)
                     @php
                         $item = $bookedItemsByQuotationItemId->get($quotationItem->id);
                         $latestBookingLog = $item?->latestBookingLog;
@@ -692,7 +719,8 @@
                             </x-modal>
                         @endif
                     @endif
-                @empty
+                @endforeach
+            @empty
                     <tr>
                         <td colspan="8" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                     </tr>
