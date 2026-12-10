@@ -1258,22 +1258,6 @@ Route::middleware('auth')->group(function () {
                 'permission:bookings.operation.spk.print',
                 'module.permission:bookings',
             ]);
-        Route::post('bookings/{booking}/items/{bookingItem}/vendor-confirm', [\App\Http\Controllers\BookingController::class, 'confirmItemVendor'])
-            ->name('bookings.items.vendor-confirm')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:bookings.operation.vendor_confirm',
-                'module.permission:bookings',
-            ]);
-        Route::post('bookings/{booking}/items/{bookingItem}/vendor-not-available', [\App\Http\Controllers\BookingController::class, 'markItemVendorNotAvailable'])
-            ->name('bookings.items.vendor-not-available')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:bookings.operation.vendor_confirm',
-                'module.permission:bookings',
-            ]);
         Route::patch('bookings/{booking}/items/{bookingItem}/dispatch', [\App\Http\Controllers\BookingController::class, 'updateItemDispatch'])
             ->name('bookings.items.dispatch.update')
             ->middleware([
