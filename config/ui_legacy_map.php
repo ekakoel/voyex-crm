@@ -1841,7 +1841,6 @@ return [
     'operations_dashboard_summary' => 'Summary for the Reservation role.',
     'optional_custom_query' => 'Optional: custom query',
     'optional_header' => 'Optional header',
-    'optional_note_about_vendor_confirmation_or_call_result' => 'Optional note about vendor confirmation or call result.',
     'other_modules' => 'Other Modules',
     'overdue' => 'Overdue',
     'overdue_follow_ups' => 'Overdue Follow-ups',
