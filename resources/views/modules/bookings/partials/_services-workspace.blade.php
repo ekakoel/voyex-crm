@@ -1,6 +1,6 @@
 <div class="module-card p-6">
     <h3 class="mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
-    <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage service booking, vendor confirmation, dispatch progress, and issue follow-up from this single list.') }}</p>
+    <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage service booking, voucher, dispatch progress, and issue follow-up from this single list.') }}</p>
     <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Hotel services at the same property can be booked together. One Hotel Confirmation Number is required for all included nights.') }}</p>
     @php
         $bookedItemsByQuotationItemId = $booking->items->filter(fn ($item) => !empty($item->quotation_item_id))->keyBy('quotation_item_id');
@@ -45,7 +45,6 @@
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Service Day') }}</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Booking Status') }}</th>
-                    <th class="px-3 py-2 text-left">{{ ui_phrase('Vendor Confirmation') }}</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Operations') }}</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Qty') }}</th>
                     <th class="px-3 py-2 text-right">{{ ui_phrase('Actions') }}</th>
@@ -80,7 +79,6 @@
                     @php
                         $item = $bookedItemsByQuotationItemId->get($quotationItem->id);
                         $latestBookingLog = $item?->latestBookingLog;
-                        $dispatchVendorStatus = (string) ($item?->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING);
                         $dispatchStatus = (string) ($item?->dispatch_status ?? 'pending');
                         $dispatchModalName = $item ? 'booking-dispatch-item-' . $item->id : '';
                         $confirmationNumber = trim((string) ($item?->hotel_confirmation_number ?? $latestBookingLog?->confirmation_number ?? ''));
@@ -331,16 +329,6 @@
                         </td>
                         <td class="px-3 py-2 align-top">
                             @if ($item)
-                                <x-ui.status-badge :status="$dispatchVendorStatus" size="xs" />
-                                @if ($confirmationNumber !== '')
-                                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Confirmation') }}: {{ $confirmationNumber }}</p>
-                                @endif
-                            @else
-                                <span class="text-xs text-gray-400">-</span>
-                            @endif
-                        </td>
-                        <td class="px-3 py-2 align-top">
-                            @if ($item)
                                 <x-ui.status-badge :status="$dispatchStatus" size="xs" />
                                 @if ($item->issues->isNotEmpty())
                                     <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $item->issues->count() }} {{ ui_phrase('Issue(s)') }}</p>
@@ -431,16 +419,12 @@
                                             <i class="fa-solid fa-pen"></i>
                                         </button>
                                     @else
-                                        @if (! $item->isVendorConfirmed())
-                                            <span class="text-xs text-amber-600">{{ ui_phrase('Voucher blocked until vendor confirmed.') }}</span>
-                                        @else
                                             <form action="{{ route('booking-items.voucher.generate', $item) }}" method="POST" class="inline">
                                                 @csrf
                                                 <button type="submit" class="btn-outline-sm" title="{{ ui_phrase($item->voucher && (string) $item->voucher->status === \App\Models\BookingItemVoucher::STATUS_CANCELLED ? 'Generate Replacement Voucher' : 'Generate Voucher') }}" aria-label="{{ ui_phrase($item->voucher && (string) $item->voucher->status === \App\Models\BookingItemVoucher::STATUS_CANCELLED ? 'Generate Replacement Voucher' : 'Generate Voucher') }}">
                                                     <i class="fa-solid fa-ticket"></i>
                                                 </button>
                                             </form>
-                                        @endif
                                     @endif
                                 @else
                                     @if ($isHotelService ? (int) $quotationItem->id === (int) $hotelGroupActionItemId : ($serviceGroup->count() <= 1 || (int) $quotationItem->id === (int) $groupActionItemId))
@@ -804,7 +788,7 @@
                     @endif
             @empty
                     <tr>
-                        <td colspan="8" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                        <td colspan="7" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                     </tr>
                 @endforelse
             </tbody>
