@@ -4,6 +4,7 @@ Version: 1.5
 Last Updated: 2026-12-10
 
 Latest implementation note (2026-12-10):
+- Quotation Validation now recalculates and persists quotation subtotal/final amount after validator rate/quantity changes and after automatic master-rate synchronization; detail, dashboard, export, and PDF therefore read consistent totals.
 - Quotation Final Amount currency badge is now included in dynamic badge synchronization, so the symbol follows currency/rate changes rather than remaining on the previous selection.
 - Existing quotation rows continue to hydrate from canonical IDR into display currency through the existing client-side flow exactly once; the Final Amount initial value is rendered from the quotation snapshot.
 - Fixed global discount values submitted through the quotation endpoint are converted from quotation display currency to canonical IDR before persistence; percentage discounts are not converted.
