@@ -697,7 +697,8 @@
 
                 setConfirmFieldValue('item-type', itemType);
                 setConfirmFieldValue('item-name', combinedItemName);
-                setConfirmFieldValue('vendor-name', (!isVendorOwnedItem && isDuplicateVendorName) ? '' : vendorName);                setConfirmFieldValue('contact-person', contactPerson);
+                setConfirmFieldValue('vendor-name', (!isVendorOwnedItem && isDuplicateVendorName) ? '' : vendorName);
+                setConfirmFieldValue('contact-person', contactPerson);
                 setConfirmFieldValue('contact-phone', contactPhone);
                 setConfirmFieldValue('contact-email', contactEmail);
                 setConfirmFieldValue('contact-website', contactWebsite);
@@ -1396,7 +1397,8 @@
                             $dayText = $groupDayNumber > 0 ? (ui_phrase('Day') . ' ' . $groupDayNumber) : ui_phrase('Without Day');
                         @endphp
                         <div class="responsive-group-card">
-                            <div class="responsive-group-header">                                {{ $dayText }}
+                            <div class="responsive-group-header">
+                                {{ $dayText }}
                             </div>
                             <div class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @foreach ($dayItems as $item)
