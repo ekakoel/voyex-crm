@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Concerns\NormalizesDisplayCurrencyToIdr;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
 use App\Models\Activity;
@@ -37,7 +36,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BookingController extends Controller
 {
-    use NormalizesDisplayCurrencyToIdr;
     use ResolvesInquiryHandler;
 
     public function __construct(
