@@ -953,7 +953,7 @@ class BookingController extends Controller
 
             return redirect()
                 ->route('bookings.edit', $booking)
-                ->with('warning', ui_phrase('Service was booked successfully, but voucher or proforma invoice generation needs to be retried.'));
+                ->with('warning', ui_phrase(extension_loaded('gd') ? 'Service was booked successfully, but voucher or proforma invoice generation needs to be retried.' : 'Service was booked, but voucher issuance is blocked because PHP GD is not enabled. Enable GD and retry voucher generation.'));
         }
         $this->syncProviderContactFromBookingInput($quotationItem, $validated);
 
@@ -1156,7 +1156,7 @@ class BookingController extends Controller
         $message = $bookedItems->count() . ' service item(s) booked together in one vendor booking.';
         return redirect()->route('bookings.edit', $booking)
             ->with($voucherRetryNeeded ? 'warning' : 'success', ui_phrase($voucherRetryNeeded
-                ? $message . ' Voucher or proforma invoice generation needs to be retried.'
+                ? $message . (extension_loaded('gd') ? ' Voucher or proforma invoice generation needs to be retried.' : ' Voucher issuance is blocked because PHP GD is not enabled. Enable GD and retry.')
                 : $message . ' Vouchers have been generated for every booked item.'));
     }
 
