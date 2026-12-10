@@ -1,7 +1,7 @@
 # VOYEX CRM -- SYSTEM ROADMAP
 
 Version: 1.5  
-Last Updated: 2026-06-29
+Last Updated: 2026-12-10
 
 Latest implementation note (2026-12-10):
 - Booking service item `Rate` now uses the shared `x-money-input` component and displays the selected quotation's currency badge in both existing and dynamically generated rows; the `Total` badge stays synchronized with the same quotation snapshot.
