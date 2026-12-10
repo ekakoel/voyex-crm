@@ -1,4 +1,8 @@
 <div id="booking-actions" class="space-y-5">
+    @php
+        $bookingCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+        $bookingExchangeRate = $bookingCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+    @endphp
     <div class="module-card p-5 space-y-4">
         <div>
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Lifecycle & Operations') }}</h3>
