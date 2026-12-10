@@ -195,6 +195,12 @@ class BookingVoucherService
 
     public function assertVoucherEligible(BookingItem $bookingItem): void
     {
+        if (! extension_loaded('gd')) {
+            throw ValidationException::withMessages([
+                'booking_item_id' => ui_phrase('Voucher PDF cannot be generated because the PHP GD extension is not enabled. Enable GD before issuing vouchers.'),
+            ]);
+        }
+
         if ($bookingItem->isCancelled() || (string) ($bookingItem->status ?? '') !== BookingItem::STATUS_BOOKED) {
             throw ValidationException::withMessages([
                 'booking_item_id' => ui_phrase('Voucher can only be generated for a booked service item.'),
