@@ -66,6 +66,17 @@
                 @php
                     $groupFirstItem = $serviceGroup->first();
                     $groupServiceName = trim((string) ($groupFirstItem?->serviceable?->name ?? $groupFirstItem?->description ?? ui_phrase('Service')));
+                    $groupUnbookedItems = $serviceGroup->filter(function ($groupItem) use ($bookedItemsByQuotationItemId, $bookedStatuses) {
+                        $groupBookingItem = $bookedItemsByQuotationItemId->get($groupItem->id);
+                        return ! $groupBookingItem
+                            || (string) $groupBookingItem->status === \\App\\Models\\BookingItem::STATUS_CANCELLED
+                            || (
+                                ! $groupBookingItem->latestBookingLog
+                                && ! in_array((string) $groupBookingItem->status, $bookedStatuses, true)
+                            );
+                    })->values();
+                    $groupActionItemId = $groupUnbookedItems->first()?->id;
+                    $groupModalName = 'book-service-group-modal-edit-' . (int) ($groupFirstItem?->serviceable_id ?? 0) . '-' . (int) ($groupFirstItem?->id ?? 0);
                 @endphp
                 @if ($serviceGroup->count() > 1)
                     <tr class="bg-slate-50/80 dark:bg-slate-800/50">
@@ -445,11 +456,20 @@
                                         @endif
                                     @endif
                                 @else
-                                    @if (! $isHotelService || (int) $quotationItem->id === (int) $hotelGroupActionItemId)
-                                        <button type="button" class="btn-secondary-sm whitespace-nowrap" title="{{ ui_phrase($isHotelService ? 'Book Hotel Stay' : 'Book') }}" aria-label="{{ ui_phrase($isHotelService ? 'Book Hotel Stay' : 'Book') }}" x-on:click.prevent="$dispatch('open-modal', '{{ $isHotelService ? $hotelGroupModalName : 'book-service-modal-edit-' . $quotationItem->id }}')">
+                                    @if ($isHotelService ? (int) $quotationItem->id === (int) $hotelGroupActionItemId : ($serviceGroup->count() <= 1 || (int) $quotationItem->id === (int) $groupActionItemId))
+                                        @php
+                                            $useGroupedServiceBooking = ! $isHotelService && $serviceGroup->count() > 1;
+                                            $bookActionLabel = $isHotelService ? 'Book Hotel Stay' : ($useGroupedServiceBooking ? 'Book Service Group' : 'Book');
+                                            $bookModalTarget = $isHotelService
+                                                ? $hotelGroupModalName
+                                                : ($useGroupedServiceBooking ? $groupModalName : 'book-service-modal-edit-' . $quotationItem->id);
+                                        @endphp
+                                        <button type="button" class="btn-secondary-sm whitespace-nowrap" title="{{ ui_phrase($bookActionLabel) }}" aria-label="{{ ui_phrase($bookActionLabel) }}" x-on:click.prevent="$dispatch('open-modal', '{{ $bookModalTarget }}')">
                                             <i class="fa-solid fa-cart-plus"></i>
                                             @if ($isHotelService)
                                                 <span class="ml-1">{{ ui_phrase('Book Hotel Stay') }} ({{ $hotelGroupUnbookedItems->count() }} {{ ui_phrase('Nights') }})</span>
+                                            @elseif ($useGroupedServiceBooking)
+                                                <span class="ml-1">{{ ui_phrase('Book Service') }} ({{ $groupUnbookedItems->count() }} {{ ui_phrase('Items') }})</span>
                                             @endif
                                         </button>
                                     @endif
@@ -458,7 +478,7 @@
                         </td>
                     </tr>
 
-                    @if (! $isBooked && ! $isHotelService)
+                    @if (! $isBooked && ! $isHotelService && $serviceGroup->count() <= 1)
                         <x-modal name="book-service-modal-edit-{{ $quotationItem->id }}" focusable maxWidth="2xl">
                             <div class="p-5">
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Book Service Item') }}</h3>
@@ -512,6 +532,82 @@
                                     <div class="sm:col-span-2 flex justify-end gap-2">
                                         <button type="button" class="btn-ghost" x-on:click.prevent="$dispatch('close-modal', 'book-service-modal-edit-{{ $quotationItem->id }}')">{{ ui_phrase('Cancel') }}</button>
                                         <button type="submit" class="btn-primary">{{ ui_phrase('Booking') }}</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </x-modal>
+                    @endif
+
+                    @if (! $isHotelService && $serviceGroup->count() > 1 && (int) $quotationItem->id === (int) $groupActionItemId && $groupUnbookedItems->isNotEmpty())
+                        <x-modal name="{{ $groupModalName }}" focusable maxWidth="2xl">
+                            <div class="p-5">
+                                <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Book Service Group') }}</h3>
+                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $displayDescription }}</p>
+                                <p class="mt-2 text-xs text-sky-700 dark:text-sky-300">{{ ui_phrase('One vendor booking will cover all :count unbooked items below. Each item keeps its own service date.', ['count' => $groupUnbookedItems->count()]) }}</p>
+                                <div class="mt-4 max-h-48 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/50">
+                                    <p class="text-xs font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Services included in this booking') }}</p>
+                                    <ul class="mt-2 space-y-1 text-xs text-gray-600 dark:text-gray-300">
+                                        @foreach ($groupUnbookedItems as $groupItem)
+                                            @php
+                                                $groupDayNumber = (int) ($groupItem->day_number ?? 0);
+                                                $groupDate = \\App\\Support\\BookingServiceDateResolver::resolve(
+                                                    $booking->travel_date,
+                                                    $groupDayNumber,
+                                                    $groupItem->service_date
+                                                )?->format('Y-m-d');
+                                            @endphp
+                                            <li class="flex flex-wrap justify-between gap-2">
+                                                <span>{{ ui_phrase('Day') }} {{ $groupDayNumber > 0 ? $groupDayNumber : '-' }} · {{ $groupItem->description }}</span>
+                                                <span class="font-medium">{{ $groupDate ?: '-' }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                                <form method="POST" action="{{ route('bookings.services.book-group', ['booking' => $booking, 'quotationItem' => $quotationItem]) }}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    @csrf
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Vendors/Provider') }}</label>
+                                        <input type="text" name="vendor_provider_item_name" value="{{ old('vendor_provider_item_name', $serviceProviderName) }}" class="app-input mt-1 w-full" {{ class_basename((string) $quotationItem->serviceable_type) === 'TouristAttraction' ? '' : 'required' }}>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Contact Channel') }}</label>
+                                        @php $defaultGroupChannel = old('contact_channel', $defaultContactChannel); @endphp
+                                        <select name="contact_channel" class="app-input mt-1 w-full" {{ class_basename((string) $quotationItem->serviceable_type) === 'TouristAttraction' ? '' : 'required' }}>
+                                            <option value="">{{ ui_phrase('Select one') }}</option>
+                                            <option value="Email" @selected($defaultGroupChannel==='Email')>Email</option>
+                                            <option value="WhatsApp" @selected($defaultGroupChannel==='WhatsApp')>WhatsApp</option>
+                                            <option value="WeChat" @selected($defaultGroupChannel==='WeChat')>WeChat</option>
+                                            <option value="Phone" @selected($defaultGroupChannel==='Phone')>Phone</option>
+                                            <option value="Other" @selected($defaultGroupChannel==='Other')>Other</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Contact Detail') }}</label>
+                                        <input type="text" name="contact_value" value="{{ old('contact_value', $defaultContactValue) }}" class="app-input mt-1 w-full" {{ class_basename((string) $quotationItem->serviceable_type) === 'TouristAttraction' ? '' : 'required' }}>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Contact Person') }}</label>
+                                        <input type="text" name="contacted_person_name" value="{{ old('contacted_person_name', $providerContactName) }}" class="app-input mt-1 w-full" {{ class_basename((string) $quotationItem->serviceable_type) === 'TouristAttraction' ? '' : 'required' }}>
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Confirmation Number') }}</label>
+                                        <input type="text" name="confirmation_number" class="app-input mt-1 w-full" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Pax Adult') }}</label>
+                                        <input type="number" name="pax_adult" min="0" value="{{ $defaultPaxAdult }}" class="app-input mt-1 w-full" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Pax Child') }}</label>
+                                        <input type="number" name="pax_child" min="0" value="{{ $defaultPaxChild }}" class="app-input mt-1 w-full" required>
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Booking Note') }} <span class="text-xs font-normal text-gray-400">({{ ui_phrase('Optional') }})</span></label>
+                                        <textarea name="notes" rows="3" maxlength="5000" class="app-input mt-1 w-full" placeholder="{{ ui_phrase('Enter special requests or additional booking information...') }}">{{ old('notes') }}</textarea>
+                                    </div>
+                                    <div class="sm:col-span-2 flex justify-end gap-2">
+                                        <button type="button" class="btn-ghost" x-on:click.prevent="$dispatch('close-modal', '{{ $groupModalName }}')">{{ ui_phrase('Cancel') }}</button>
+                                        <button type="submit" class="btn-primary">{{ ui_phrase('Book :count Items', ['count' => $groupUnbookedItems->count()]) }}</button>
                                     </div>
                                 </form>
                             </div>
