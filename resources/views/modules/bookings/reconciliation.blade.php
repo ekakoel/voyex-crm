@@ -237,6 +237,7 @@
                                                         placeholder="{{ ui_phrase('Enter fee; leave blank to use policy') }}"
                                                         wrapper-class="w-full"
                                                     />
+                                                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">1 {{ $displayCurrency }} = IDR {{ rtrim(rtrim(number_format($bookingExchangeRate, 8, '.', ','), '0'), '.') }}</p>
                                                     <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">{{ ui_phrase('Reason (Optional)') }}</label>
                                                     <textarea name="reason" rows="2" class="app-input w-full" placeholder="{{ ui_phrase('Add cancellation reason') }}"></textarea>
                                                     <button type="submit" class="btn-secondary w-full justify-center">{{ ui_phrase('Cancel With Charge') }}</button>
