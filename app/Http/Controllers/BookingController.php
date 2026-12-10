@@ -908,6 +908,7 @@ class BookingController extends Controller
             'confirmation_number' => ['nullable', 'string', 'max:255'],
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['required', 'integer', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:5000'],
         ]);
 
         if ($existingBookingItem) {
@@ -975,6 +976,7 @@ class BookingController extends Controller
             'confirmation_number' => trim((string) ($validated['confirmation_number'] ?? '')) ?: null,
             'pax_adult' => max(0, (int) ($validated['pax_adult'] ?? 0)),
             'pax_child' => max(0, (int) ($validated['pax_child'] ?? 0)),
+            'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
             'created_by' => auth()->id(),
         ]);
         $bookingItem->update([
@@ -1148,6 +1150,7 @@ class BookingController extends Controller
                     'confirmation_number' => $hotelConfirmationNumber,
                     'pax_adult' => max(0, (int) $validated['pax_adult']),
                     'pax_child' => max(0, (int) $validated['pax_child']),
+                    'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
                     'created_by' => auth()->id(),
                 ]);
 
@@ -1258,6 +1261,7 @@ class BookingController extends Controller
             'confirmation_number' => trim((string) ($validated['confirmation_number'] ?? '')) ?: null,
             'pax_adult' => max(0, (int) ($validated['pax_adult'] ?? 0)),
             'pax_child' => max(0, (int) ($validated['pax_child'] ?? 0)),
+            'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
         ]);
         if ((string) ($bookingItem->status ?? '') === BookingItem::STATUS_CANCELLED) {
             $bookingItem->update([
