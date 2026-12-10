@@ -1,7 +1,6 @@
 @can('bookings.operation.dispatch')
 @foreach ($booking->items as $dispatchItem)
     @php
-        $dispatchVendorStatus = (string) ($dispatchItem->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING);
         $dispatchStatus = (string) ($dispatchItem->dispatch_status ?? 'pending');
         $dispatchModalName = 'booking-dispatch-item-' . $dispatchItem->id;
     @endphp
@@ -15,17 +14,13 @@
                                                         <button type="button" class="btn-ghost px-2 py-1 text-xs" x-on:click.prevent="$dispatch('close-modal', '{{ $dispatchModalName }}')">{{ ui_phrase('Close') }}</button>
                                                     </div>
                                                     <div class="mt-3 flex flex-wrap items-center gap-2">
-                                                        <span class="text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Vendor Confirmation') }}</span>
-                                                        <x-ui.status-badge :status="$dispatchVendorStatus" size="xs" />
                                                         <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Dispatch Status') }}</span>
                                                         <x-ui.status-badge :status="$dispatchStatus" size="xs" />
                                                     </div>
                                                 </div>
 
                                                 <div class="space-y-5 p-5">
-                                                    @can('bookings.operation.vendor_confirm')
-                                                        @if (!in_array($dispatchVendorStatus, [\App\Models\BookingItem::VENDOR_CONFIRMATION_CONFIRMED, \App\Models\BookingItem::VENDOR_CONFIRMATION_CANCELLED], true))
-                                                            <section class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                                                    <section class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
                                                                 <div class="mb-4">
                                                                     <h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Vendor Confirmation') }}</h4>
                                                                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Choose the result of your vendor contact. Complete only one action.') }}</p>
