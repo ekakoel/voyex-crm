@@ -56,7 +56,7 @@ Missing from the README as physical quotation columns: `send_status`, `approval_
 - Fixed global discount values received by the quotation endpoint are display-currency inputs and must be normalized to IDR before persistence.
 - Booking Edit hidden item prices are canonical IDR and must not be converted again in BookingController.
 - Payment reconciliation uses amount_idr; legacy fallback converts amount using the payment currency and saved payment rate, with the quotation rate used only when the payment rate is missing.
-- Shared money formatters and custom quotation snapshot formatters use App\\Support\\Currency::decimalPlaces() for configured precision.
+- Shared money formatters and custom quotation snapshot formatters use App\Support\Currency::decimalPlaces() for configured precision.
 
 ## Current Relation Structure
 
