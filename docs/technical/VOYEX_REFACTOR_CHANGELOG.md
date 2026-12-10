@@ -1,5 +1,19 @@
 # VOYEX Refactor Changelog
 
+## 2026-12-10 (Booking-Time Vendor Confirmation & Automatic Vouchers)
+- Booking submission is now the single point where vendor contact and confirmation details are recorded.
+- Successfully booked individual services, bulk service groups, and hotel stays generate their booking-item vouchers automatically.
+- Voucher eligibility now depends on a booked, non-cancelled service and the required hotel confirmation number; no separate vendor-confirmation state is required.
+- Proforma eligibility now uses booked items with generated vouchers and no longer checks a separate vendor-confirmation flag.
+- Removed the post-booking Confirm Vendor / Mark Not Available actions, routes, permission, lifecycle blocker/next action, UI status columns, and vendor confirmer relation.
+- Added migrations:
+  - `2026_12_10_000002_remove_vendor_confirmation_from_booking_items_table.php`
+  - `2026_12_10_000003_remove_vendor_confirmation_permission.php`
+- Dispatch management, driver/guide assignment, issue reporting, and per-service booking logs remain available.
+- Hotel Confirmation Number remains mandatory during hotel stay booking and is copied into each booked hotel item voucher.
+- Updated booking lifecycle, voucher guard, invoice eligibility tests, and workflow documentation.
+- Verification: source-level review completed; PHPUnit and browser/UAT execution have not yet been run for this change.
+
 ## 2026-12-10 (Booking Lifecycle, Next Best Action & Permission Hardening)
 - Scope: unify booking pipeline into canonical statuses, expose per-booking blockers and next actions, auto-advance status on operational gates, tighten route permissions, and remove dead booking code.
 - Canonical booking statuses: `created`, `ready_to_operate`, `in_operation`, `service_completed`, `reconciliation`, `invoiced`, `completed_settled`, `closed`, `cancelled`; legacy statuses normalized (`vendor_confirmation`, `voucher_preparation`, `pending_confirmation`, `confirmed`, `awaiting_dp`, `dp_received`, `awaiting_balance`, `completed_unsettled`).
