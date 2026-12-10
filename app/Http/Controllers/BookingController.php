@@ -1159,7 +1159,7 @@ class BookingController extends Controller
         return redirect()->route('bookings.edit', $booking)
             ->with($voucherRetryNeeded ? 'warning' : 'success', ui_phrase($voucherRetryNeeded
                 ? $message . ' Voucher or proforma invoice generation needs to be retried.'
-                : $message . ' Voucher eligibility has been checked for every item.'));
+                : $message . ' Vouchers have been generated for every booked item.'));
     }
 
     private function bookHotelStay(Request $request, Booking $booking, QuotationItem $quotationItem)
@@ -1348,7 +1348,7 @@ class BookingController extends Controller
             ->route('bookings.edit', $booking)
             ->with($voucherRetryNeeded ? 'warning' : 'success', ui_phrase($voucherRetryNeeded
                 ? $message . ' Voucher or proforma invoice generation needs to be retried.'
-                : $message . ' Vouchers have been checked for all booked nights.'));
+                : $message . ' Vouchers have been generated for all booked nights.'));
     }
 
     public function updateServiceItem(Request $request, Booking $booking, QuotationItem $quotationItem)
