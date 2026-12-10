@@ -93,6 +93,14 @@
                     <p class="text-xs text-gray-500">{{ ui_phrase('Invoice Status') }}</p>
                     <p><x-ui.status-badge :status="$invoiceStatus" size="xs" /></p>
                 </div>
+                <div>
+                    <p class="text-xs text-gray-500">{{ ui_phrase('Quotation Currency') }}</p>
+                    <p class="font-semibold text-gray-800 dark:text-gray-100">{{ $displayCurrencySymbol }} {{ $displayCurrency }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p>
+                    <p class="font-semibold text-gray-800 dark:text-gray-100">1 {{ $displayCurrency }} = IDR {{ rtrim(rtrim(number_format($bookingExchangeRate, 8, '.', ','), '0'), '.') }}</p>
+                </div>
             </div>
         </x-ui.section-card>
 
