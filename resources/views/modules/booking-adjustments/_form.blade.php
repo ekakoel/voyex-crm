@@ -3,6 +3,18 @@
     $selectedImpact = old('impact_type', data_get($adjustment, 'impact_type', 'non_financial'));
     $descriptionValue = trim(preg_replace('/\\s+/u', ' ', strip_tags(html_entity_decode((string) old('description', data_get($adjustment, 'description', '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
     $reasonValue = trim(preg_replace('/\\s+/u', ' ', strip_tags(html_entity_decode((string) old('reason', data_get($adjustment, 'reason', '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+    $booking->loadMissing('quotation');
+    $adjustmentQuotation = $booking->quotation;
+    $adjustmentCurrencyCode = strtoupper((string) ($adjustmentQuotation?->currency_code ?? 'IDR'));
+    $adjustmentCurrencyMeta = \\App\\Support\\Currency::meta($adjustmentCurrencyCode);
+    $adjustmentCurrencySymbol = trim((string) ($adjustmentQuotation?->currency_symbol ?? '')) ?: (string) ($adjustmentCurrencyMeta['symbol'] ?? $adjustmentCurrencyCode);
+    $adjustmentExchangeRate = $adjustmentCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($adjustmentQuotation?->exchange_rate_to_idr ?? 1));
+    $storedAdjustmentAmount = (float) data_get($adjustment, 'amount', 0);
+    $adjustmentAmountIsIdr = data_get($adjustment, 'metadata.amount_storage_currency') === 'IDR'
+        || strtoupper((string) data_get($adjustment, 'currency_code', 'IDR')) === 'IDR';
+    $displayAdjustmentAmount = old('amount', $adjustmentAmountIsIdr
+        ? round($storedAdjustmentAmount / $adjustmentExchangeRate, 2)
+        : $storedAdjustmentAmount);
 @endphp
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -36,11 +48,12 @@
     </div>
     <div>
         <x-input-label for="amount" :value="ui_phrase('Amount')" />
-        <x-text-input id="amount" name="amount" type="number" step="0.01" min="0" class="mt-1 block w-full" :value="old('amount', data_get($adjustment, 'amount', 0))" required />
+        <x-money-input id="amount" name="amount" :value="$displayAdjustmentAmount" :currency="$adjustmentCurrencyCode" :badge="$adjustmentCurrencySymbol" min="0" step="0.01" required />
     </div>
     <div>
         <x-input-label for="currency_code" :value="ui_phrase('Currency')" />
-        <x-text-input id="currency_code" name="currency_code" type="text" class="mt-1 block w-full" :value="old('currency_code', data_get($adjustment, 'currency_code', 'IDR'))" />
+        <input id="currency_code" name="currency_code" type="hidden" value="{{ $adjustmentCurrencyCode }}">
+        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $adjustmentCurrencyCode }} · {{ ui_phrase('Inherited Quotation Currency') }}</p>
     </div>
     <div>
         <x-input-label for="booking_item_id" :value="ui_phrase('Booking Item')" />
