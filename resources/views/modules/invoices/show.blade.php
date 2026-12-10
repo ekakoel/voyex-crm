@@ -65,7 +65,7 @@
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Quotation') }}</p><p>{{ $invoice->booking->quotation->quotation_number ?? '-' }}</p></div>
                     <div class="md:col-span-2 rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 dark:border-sky-800 dark:bg-sky-900/10">
                         <p class="text-xs font-semibold text-sky-900 dark:text-sky-200">{{ ui_phrase('Inherited Quotation Currency') }}: {{ $invoiceCurrencyCode }}</p>
-                        <p class="mt-1 text-xs text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $invoiceCurrencyCode }} = IDR {{ number_format($invoiceExchangeRate, 2, '.', ',') }}</p>
+                        <p class="mt-1 text-xs text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $invoiceCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($invoiceExchangeRate, 8, '.', ','), '0'), '.') }}</p>
                     </div>
                     <div class="md:col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Customer') }}</p><p>{{ $invoice->booking?->quotation?->inquiry?->customer?->name ?? '-' }}</p></div>
                 </div>
