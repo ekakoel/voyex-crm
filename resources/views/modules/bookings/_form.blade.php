@@ -321,15 +321,8 @@
                 <input type="hidden" name="items[{{ $i }}][quotation_item_id]" value="{{ $item['quotation_item_id'] ?? '' }}">
                 <input type="hidden" name="items[{{ $i }}][description]" value="{{ $item['description'] ?? '' }}">
                 <input type="hidden" name="items[{{ $i }}][qty]" value="{{ max(1, (int) ($item['qty'] ?? 1)) }}">
-                @php
-                    // Stored booking item prices are IDR. The update controller accepts
-                    // quotation-currency display values and converts them back to IDR.
-                    // Old input is already in display currency after a failed submission.
-                    $hiddenUnitPrice = $existingItemsFromOldInput
-                        ? max(0, (float) ($item['unit_price'] ?? 0))
-                        : $toDisplayMoney(max(0, (float) ($item['unit_price'] ?? 0)), $selectedQuotationRate);
-                @endphp
-                <input type="hidden" name="items[{{ $i }}][unit_price]" value="{{ $hiddenUnitPrice }}">
+                {{-- Hidden booking edit payload stays canonical IDR; the controller persists it without currency conversion. --}}
+                <input type="hidden" name="items[{{ $i }}][unit_price]" value="{{ max(0, (float) ($item['unit_price'] ?? 0)) }}">
                 <input type="hidden" name="items[{{ $i }}][serviceable_type]" value="{{ $item['serviceable_type'] ?? '' }}">
                 <input type="hidden" name="items[{{ $i }}][serviceable_id]" value="{{ $item['serviceable_id'] ?? '' }}">
                 <input type="hidden" name="items[{{ $i }}][day_number]" value="{{ $item['day_number'] ?? '' }}">
