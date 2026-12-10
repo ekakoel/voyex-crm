@@ -20,7 +20,7 @@ class SettlementService
     public function reviewBooking(Booking $booking, int $actorId, ?string $notes = null): BookingSettlement
     {
         return DB::transaction(function () use ($booking, $actorId, $notes): BookingSettlement {
-            $booking->loadMissing(['invoices.payments', 'adjustments']);
+            $booking->loadMissing(['quotation', 'invoices.payments', 'adjustments']);
             $summary = $this->calculateSettlementSummary($booking);
             $blockers = $this->detectBlockingIssues($booking, $summary);
             $status = $this->resolveStatusFromBlockers($blockers, $summary);
@@ -98,7 +98,7 @@ class SettlementService
         $confirmedPayments = $activeInvoices->flatMap(function ($invoice) {
             return $invoice->payments->filter(fn ($payment) => (string) ($payment->status ?? '') === 'confirmed');
         });
-        $totalPaidAmount = (float) $confirmedPayments->sum(function ($payment): float {
+        $totalPaidAmount = (float) $confirmedPayments->sum(function ($payment) use ($booking): float {
             if ($payment->amount_idr !== null && $payment->amount_idr !== '') {
                 return (float) $payment->amount_idr;
             }
@@ -106,7 +106,7 @@ class SettlementService
             $currencyCode = strtoupper((string) ($payment->currency_code ?? 'IDR'));
             $exchangeRate = $currencyCode === 'IDR'
                 ? 1.0
-                : max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? 1));
+                : max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? $booking->quotation?->exchange_rate_to_idr ?? 1));
 
             return (float) ($payment->amount ?? 0) * $exchangeRate;
         });
