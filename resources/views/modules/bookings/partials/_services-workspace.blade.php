@@ -11,6 +11,7 @@
         $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
         $activeCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? (is_array($activeCurrencyMeta) ? ($activeCurrencyMeta['symbol'] ?? '') : '')));
         $cancelFeeCurrencyBadge = $activeCurrencySymbol !== '' ? $activeCurrencySymbol : $activeCurrencyCode;
+        $bookingExchangeRate = $activeCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
         $totalServiceItems = $quotationItems->count();
         $bookedStatuses = [
             \App\Models\BookingItem::STATUS_BOOKED,
@@ -265,7 +266,7 @@
                                     $prefillCancellationFeeValue = $matchedValue;
                                 } else {
                                     $prefillCancellationFeeType = 'nominal';
-                                    $prefillCancellationFeeValue = (float) \App\Support\Currency::convert($matchedValue, 'IDR', $activeCurrency);
+                                    $prefillCancellationFeeValue = round($matchedValue / $bookingExchangeRate, 2);
                                 }
                             }
                         }
@@ -383,7 +384,7 @@
                                         <span class="text-xs text-amber-700 dark:text-amber-300">{{ ui_phrase('Previous voucher cancelled. Replacement required.') }}</span>
                                     @endif
                                     @if ($isCancelled)
-                                        <span class="text-xs text-rose-600">{{ ui_phrase('Cancellation Fee') }}: {{ \App\Support\Currency::format((float) ($item->cancellation_fee ?? 0), 'IDR') }}</span>
+                                        <span class="text-xs text-rose-600">{{ ui_phrase('Cancellation Fee') }}: <x-ui.money :amount="(float) ($item->cancellation_fee ?? 0)" currency="IDR" :target-currency="$activeCurrencyCode" :target-symbol="$cancelFeeCurrencyBadge" :exchange-rate="$bookingExchangeRate" /></span>
                                         @php
                                             $appliedPolicy = is_array($item->cancellation_policy_snapshot['applied'] ?? null) ? $item->cancellation_policy_snapshot['applied'] : [];
                                             $appliedSource = (string) ($appliedPolicy['source'] ?? '');
@@ -658,17 +659,18 @@
                                                         data-currency-badge="{{ $cancelFeeCurrencyBadge }}"
                                                         x-text="isPercent ? '%' : currencyBadge"
                                                     >{{ old('cancellation_fee_type', $prefillCancellationFeeType) === 'percent' ? '%' : $cancelFeeCurrencyBadge }}</span>
-                                                    <input
-                                                        type="number"
-                                                        name="cancellation_fee"
-                                                        min="0"
-                                                        step="0.01"
-                                                        value="{{ old('cancellation_fee', $prefillCancellationFeeValue) }}"
-                                                        class="app-input mt-1 pl-14 pr-3 text-right"
-                                                        inputmode="decimal"
-                                                        data-money-skip="1"
-                                                        required
-                                                    >
+                                                    <div x-effect="const badge = $el.querySelector('[data-money-badge]'); if (badge) { badge.textContent = isPercent ? '%' : currencyBadge; badge.dataset.moneyBadgeDefault = currencyBadge; }">
+                                                        <x-money-input
+                                                            id="cancel-fee-{{ $quotationItem->id }}"
+                                                            name="cancellation_fee"
+                                                            :value="old('cancellation_fee', $prefillCancellationFeeValue)"
+                                                            :currency="$activeCurrencyCode"
+                                                            :badge="$cancelFeeCurrencyBadge"
+                                                            min="0"
+                                                            step="0.01"
+                                                            required
+                                                        />
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
