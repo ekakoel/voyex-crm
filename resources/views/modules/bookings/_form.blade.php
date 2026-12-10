@@ -31,11 +31,12 @@
             : [];
     }
 
-    $activeCurrencyCode = strtoupper((string) (\App\Support\Currency::current() ?: 'IDR'));
+    $activeCurrencyCode = strtoupper((string) ($selectedQuotation?->currency_code ?? 'IDR'));
     $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
-    $activeCurrencyLabel = (string) ($activeCurrencyMeta['symbol'] ?? $activeCurrencyCode);
-    $toDisplayMoney = static function ($amount) use ($activeCurrencyCode): float {
-        return round(\App\Support\Currency::convert((float) ($amount ?? 0), 'IDR', $activeCurrencyCode), 0);
+    $activeCurrencyLabel = trim((string) ($selectedQuotation?->currency_symbol ?? '')) ?: (string) ($activeCurrencyMeta['symbol'] ?? $activeCurrencyCode);
+    $selectedQuotationRate = $activeCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($selectedQuotation?->exchange_rate_to_idr ?? 1));
+    $toDisplayMoney = static function ($amount, $exchangeRate = 1): float {
+        return round((float) ($amount ?? 0) / max(0.00000001, (float) $exchangeRate), 0);
     };
 
     $quotationItemsMap = collect($quotations ?? [])->mapWithKeys(function ($quotation) use ($toDisplayMoney) {
@@ -46,7 +47,7 @@
             'hotel_name' => (string) ($item->serviceable?->hotel?->name ?? ''),
             'id' => (int) $item->id,
             'qty' => (int) ($item->qty ?? 1),
-            'unit_price' => $toDisplayMoney((float) ($item->unit_price ?? 0)),
+            'unit_price' => $toDisplayMoney((float) ($item->unit_price ?? 0), $quotation->exchange_rate_to_idr ?? 1),
             'serviceable_type' => $item->serviceable_type,
             'serviceable_id' => $item->serviceable_id,
             'day_number' => $item->day_number,
@@ -248,7 +249,7 @@
                         @forelse ($existingItems as $i => $item)
                             @php
                                 $qty = max(1, (int) ($item['qty'] ?? 1));
-                                $unitPrice = $toDisplayMoney(max(0, (float) ($item['unit_price'] ?? 0)));
+                                $unitPrice = $toDisplayMoney(max(0, (float) ($item['unit_price'] ?? 0)), $selectedQuotationRate);
                             @endphp
                             <tr class="booking-item-row">
                                 <td class="px-3 py-2">
