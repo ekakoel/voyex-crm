@@ -203,7 +203,7 @@
                                         $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
                                         $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
                                         $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
-                                        $quotationCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($quotationCurrencyCode);
+                                        $quotationCurrencyDecimals = \App\Support\Currency::decimalPlaces($quotationCurrencyCode);
                                         $quotationAmount = (float) ($quotation->final_amount ?? 0) / $quotationExchangeRate;
                                         $quotationRateLabel = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
                                     @endphp
