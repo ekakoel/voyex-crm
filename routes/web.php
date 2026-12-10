@@ -21,7 +21,6 @@ use App\Http\Controllers\Administrator\DashboardController as AdministratorDashb
 use App\Http\Controllers\BookingAdjustmentController;
 use App\Http\Controllers\BookingReconciliationController;
 use App\Http\Controllers\BookingSettlementController;
-use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\Director\CompanySettingController as DirectorCompanySettingController;
 use App\Http\Controllers\Director\DashboardController as DirectorDashboardController;
@@ -54,10 +53,6 @@ Route::get('/', function () {
 
     return view('auth.login');
 });
-
-Route::post('/currency', [CurrencyController::class, 'set'])
-    ->name('currency.set')
-    ->middleware('auth');
 
 Route::post('/locale', [LocaleController::class, 'set'])
     ->name('locale.set')
