@@ -743,7 +743,7 @@
 
     <div id="quotation-manual-items-section" class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Additional Items') }}</p>
+            <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Additional Service') }}</p>
             <button
                 type="button"
                 id="quotation-add-item-btn"
