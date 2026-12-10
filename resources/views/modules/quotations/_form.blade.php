@@ -1227,10 +1227,11 @@
                     const nextRate = nextCurrency === 'IDR' ? 1 : parseExchangeRate(exchangeRateInput?.value || nextReference);
                     if (!Number.isFinite(nextRate) || nextRate <= 0) return;
                     if (previousRate !== nextRate) {
-                        const convertFields = ['contract_rate', 'unit_price', 'rate', 'markup'];
+                        const convertFields = ['contract_rate', 'unit_price', 'rate', 'markup', 'discount'];
                         itemsContainer.querySelectorAll('.quotation-item-row').forEach((row) => {
                             convertFields.forEach((field) => {
                                 if (field === 'markup' && row.querySelector('[data-field="markup_type"]')?.value === 'percent') return;
+                                if (field === 'discount' && row.querySelector('[data-field="discount_type"]')?.value === 'percent') return;
                                 const input = row.querySelector('[data-field="' + field + '"]');
                                 if (!input) return;
                                 const previousDisplay = parseInteger(input.value);
@@ -1241,6 +1242,7 @@
                         manualItemsContainer.querySelectorAll('.quotation-manual-row').forEach((row) => {
                             convertFields.forEach((field) => {
                                 if (field === 'markup' && row.querySelector('[data-field="markup_type"]')?.value === 'percent') return;
+                                if (field === 'discount' && row.querySelector('[data-field="discount_type"]')?.value === 'percent') return;
                                 const input = row.querySelector('[data-field="' + field + '"]');
                                 if (!input) return;
                                 const previousDisplay = parseInteger(input.value);
