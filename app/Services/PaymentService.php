@@ -174,7 +174,7 @@ class PaymentService
             ->selectRaw(
                 "COALESCE(SUM(CASE
                     WHEN amount_idr IS NOT NULL THEN amount_idr
-                    WHEN UPPER(COALESCE(currency_code, 'IDR')) = 'IDR' THEN amount
+                    WHEN COALESCE(NULLIF(UPPER(TRIM(currency_code)), ''), 'IDR') = 'IDR' THEN amount
                     ELSE amount * COALESCE(NULLIF(exchange_rate_to_idr, 0), ?)
                 END), 0) as aggregate",
                 [$quotationExchangeRate]
