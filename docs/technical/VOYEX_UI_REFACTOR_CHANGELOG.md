@@ -29,6 +29,8 @@
   - all quotation form money inputs now receive explicit quotation currency/symbol; the manual Additional Service rows are included in currency synchronization and mutation observation.
   - shared money-input enhancement preserves explicit currency metadata instead of overwriting it with the session currency.
   - booking currency context and badges now update when a different quotation is selected.
+  - booking service item `Rate` now uses `x-money-input` with a left currency badge in both server-rendered and dynamically generated rows; badge synchronization follows the selected quotation snapshot.
+  - invoice detail payment rows now display canonical `amount_idr` in the linked quotation currency, symbol, and saved exchange rate, with a fallback for legacy payment records.
   - booking edit item prices, cancellation fees, and reconciliation fees convert with the selected booking quotation's saved exchange rate, not the global/session rate.
   - adjustment input/display follows the booking quotation; new adjustment values are normalized to canonical IDR.
   - invoice edit inputs convert quotation-currency display amounts back to canonical IDR; invoice detail preserves exchange-rate precision.
