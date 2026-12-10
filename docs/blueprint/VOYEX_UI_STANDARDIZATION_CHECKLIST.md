@@ -18,6 +18,11 @@ Scope: UI documentation and implementation tracking
 - [x] Quotation Create/Edit: Rate, Unit Price, Additional Service, totals, and left currency badges follow the selected quotation currency and saved exchange rate.
 - [x] Quotation Final Amount, detail summary, index amount, and PDF summary calculate from saved `unit_price` values in canonical IDR, then display using the quotation's saved exchange-rate snapshot.
 - [x] Quotation Create/Edit renders the initial Final Amount in the selected quotation currency, including after validation re-render; currency changes convert fixed discounts and preserve percentage values.
+- [x] Final Amount left badge is included in quotation currency synchronization and updates when the selected currency changes.
+- [x] Fixed global discount submitted through the quotation endpoint is normalized from quotation display currency to canonical IDR; percentage discount remains unchanged.
+- [x] Booking Edit hidden item prices remain canonical IDR end-to-end and are not multiplied by quotation exchange rate a second time.
+- [x] Payment recalculation and invoice payment history handle legacy rows without amount_idr using payment currency/rate, then quotation-rate fallback when needed.
+- [x] Shared money formatter, quotation/PDF/dashboard labels, invoice, payment, adjustment, and reconciliation precision use configured currencies.decimal_places.
 - [x] Fixed item discounts convert when quotation currency/rate changes; percentage discounts remain percentages.
 - [x] Quotation detail, validation, PDF, index, itinerary-linked quotation cards, and approval queues use quotation currency snapshots.
 - [x] Booking Create/Edit dynamically updates currency labels and badges when the selected quotation changes.
@@ -26,7 +31,7 @@ Scope: UI documentation and implementation tracking
 - [x] Booking cancellation and reconciliation fees use the booking quotation exchange-rate snapshot; policy defaults remain canonical IDR.
 - [x] Booking adjustments display and accept the linked quotation currency while persisting canonical IDR.
 - [x] Invoice index/show/edit, payment create/show, and settlement displays inherit quotation currency; invoice edit inputs convert back to canonical IDR.
-- [x] Payment invoice switching refreshes currency badges and invoice summary; settlement aggregation uses `amount_idr` with quotation-rate fallback for legacy payments.
+- [x] Payment invoice switching refreshes currency badges and invoice summary; payment and settlement aggregation use `amount_idr`, with payment-rate then quotation-rate fallback for legacy records.
 - [x] Aggregate admin and marketing revenue cards/charts display canonical IDR rather than session currency.
 - [ ] Execute end-to-end QA on the configured MySQL testing database and verify browser rendering for at least IDR and one foreign quotation currency.
 
