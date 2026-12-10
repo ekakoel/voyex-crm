@@ -32,7 +32,7 @@ class BookingVoucherService
             'quotationItem',
             'voucher',
         ]);
-        $this->assertVendorConfirmed($bookingItem);
+        $this->assertVoucherEligible($bookingItem);
 
         $voucher = $bookingItem->voucher;
         $isReplacement = $voucher && (string) $voucher->status === BookingItemVoucher::STATUS_CANCELLED;
@@ -193,7 +193,7 @@ class BookingVoucherService
         return $this->buildPayloadFromSources($bookingItem);
     }
 
-    public function assertVendorConfirmed(BookingItem $bookingItem): void
+    public function assertVoucherEligible(BookingItem $bookingItem): void
     {
         if ($bookingItem->isCancelled() || (string) ($bookingItem->status ?? '') !== BookingItem::STATUS_BOOKED) {
             throw ValidationException::withMessages([
@@ -205,12 +205,6 @@ class BookingVoucherService
         if ((string) ($bookingItem->booking?->status ?? '') === 'cancelled') {
             throw ValidationException::withMessages([
                 'booking_item_id' => ui_phrase('Voucher cannot be generated for a cancelled booking.'),
-            ]);
-        }
-
-        if (! $bookingItem->isVendorConfirmed()) {
-            throw ValidationException::withMessages([
-                'booking_item_id' => ui_phrase('Voucher can only be generated after vendor confirmation.'),
             ]);
         }
 
@@ -245,7 +239,7 @@ class BookingVoucherService
                 'quotationItem',
                 'voucher',
             ]);
-            $this->assertVendorConfirmed($lockedBookingItem);
+            $this->assertVoucherEligible($lockedBookingItem);
 
             $voucher = $lockedBookingItem->voucher;
             if (! $voucher) {
