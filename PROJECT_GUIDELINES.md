@@ -84,7 +84,18 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 5. Untuk halaman interaktif AJAX, format tampil boleh mengikuti currency aktif, tetapi payload backend wajib tetap konsisten dengan rule modul terkait.
 6. Untuk field markup:
    - jika `markup_type = percent`, badge wajib `%`,
-   - jika `markup_type = fixed`, badge wajib symbol/code currency aktif.
+   - jika `markup_type = fixed`, badge wajib symbol/code currency konteks transaksi; untuk quotation/booking/invoice/payment/adjustment gunakan currency snapshot quotation, bukan currency session.
+
+## 4d. Standar Currency Transaksi (Wajib)
+
+1. Setiap quotation menyimpan snapshot `currency_code`, `currency_symbol`, dan `exchange_rate_to_idr`.
+2. Semua halaman dan proses yang terkait quotation (detail, validation, PDF, booking, reconciliation, adjustment, invoice, payment, settlement, dan dashboard quotation) wajib mengikuti snapshot quotation tersebut.
+3. Currency session/global tidak boleh menimpa currency quotation pada transaksi yang sudah terhubung ke quotation.
+4. Nilai uang transaksi disimpan canonical dalam IDR; nilai input display dikonversi memakai exchange rate snapshot quotation, bukan master rate terbaru atau session rate.
+5. Saat ditampilkan, nilai canonical IDR dikonversi kembali memakai exchange rate snapshot quotation. Payment menggunakan `amount_idr` untuk agregasi/settlement lintas currency.
+6. Dashboard/report agregat lintas quotation yang berbeda currency wajib memakai nilai canonical IDR; jangan menjumlahkan nominal mata uang berbeda secara langsung.
+7. Master-data service rates yang tidak terikat quotation tetap mengikuti standar currency master data yang berlaku.
+8. Markup/discount bertipe percent tidak boleh dikonversi sebagai nominal currency.
 
 ## 4d. Database Safety (Wajib)
 
@@ -206,7 +217,7 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 3. Nama service item pada UI Booking wajib menyertakan konteks provider:
    - `service name | vendor/provider`,
    - khusus hotel: `service name | hotel name`.
-4. Input nominal booking/cancellation fee di UI mengikuti currency aktif user, namun persistensi DB wajib canonical IDR.
+4. Input nominal booking/cancellation fee di UI mengikuti currency snapshot quotation yang terhubung; persistensi DB wajib canonical IDR menggunakan exchange rate snapshot quotation.
 5. Query fallback policy dan kalkulasi data turunan berat wajib diprecompute di controller/service; dilarang query database di loop Blade booking.
 6. Booking item historical snapshot (booking log/voucher/booking item) tidak boleh berubah retroaktif hanya karena master provider contact berubah.
 
