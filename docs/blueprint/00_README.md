@@ -3,7 +3,7 @@
 1. [Operational Commercial Flow Refactor](01_operational_commercial_flow_refactor.md)
 
 ## Workflow Final
-Inquiry -> Quotation Draft -> Quotation Validation -> Quotation Sent -> Customer/Agent Approved -> Booking Created -> Vendor Confirmation per Item -> Voucher Generated per Item -> Operation Running -> Actual Service Reconciliation -> Final Invoice -> Payment / Settlement -> Closed
+Inquiry -> Quotation Draft -> Quotation Validation -> Quotation Sent -> Customer/Agent Approved -> Booking Created -> Service Items Booked (vendor confirmation recorded during booking) -> Voucher Generated per Booked Item -> Operation Running -> Actual Service Reconciliation -> Final Invoice -> Payment / Settlement -> Closed
 
 ## Source of Truth
 - Inquiry: sumber kebutuhan customer/agent.
