@@ -308,7 +308,8 @@ Jika terjadi konflik dokumen, urutan prioritas:
 
 - Sumber booking hanya dari quotation yang eligible (approved + validation complete + belum memiliki booking, kecuali booking saat ini pada mode edit).
 - Satu quotation hanya boleh terhubung ke satu booking (one-to-one operational baseline).
-- Saat create/edit, harga item tampil mengikuti currency aktif user, namun nilai yang disimpan ke DB tetap canonical IDR.
+- Saat create/edit, harga item, Rate, Unit Price, total, dan badge mengikuti `currency_code`, `currency_symbol`, serta `exchange_rate_to_idr` snapshot dari quotation yang dipilih; currency session tidak boleh menimpa konteks quotation.
+- Semua nilai transaksi booking tetap disimpan canonical IDR dan dikonversi saat tampil menggunakan exchange rate snapshot quotation.
 
 ### 12.2 Booking Service Item Workspace
 
