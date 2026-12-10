@@ -2022,7 +2022,15 @@ SVG;
         ]);
 
         $discountType = $validated['global_discount_type'] ?? null;
-        $discountValue = (float) ($validated['global_discount_value'] ?? 0);
+        $discountValueDisplay = max(0, (float) ($validated['global_discount_value'] ?? 0));
+        $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+        $quotationExchangeRate = $quotationCurrencyCode === 'IDR'
+            ? 1.0
+            : max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+        // Fixed discounts arrive in quotation display currency; persist them in canonical IDR.
+        $discountValue = $discountType === 'fixed'
+            ? round($discountValueDisplay * $quotationExchangeRate, 2)
+            : $discountValueDisplay;
 
         if ($discountType === 'percent' && $discountValue > 100) {
             return redirect()->back()->withErrors([
