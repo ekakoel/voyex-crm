@@ -594,7 +594,7 @@
                                     </div>
                                     <div class="sm:col-span-2 flex justify-end gap-2">
                                         <button type="button" class="btn-ghost" x-on:click.prevent="$dispatch('close-modal', '{{ $groupModalName }}')">{{ ui_phrase('Cancel') }}</button>
-                                        <button type="submit" class="btn-primary">{{ ui_phrase('Book :count Items', ['count' => $groupUnbookedItems->count()]) }}</button>
+                                        <button type="submit" class="btn-primary">{{ ui_phrase('Booking') }}</button>
                                     </div>
                                 </form>
                             </div>
