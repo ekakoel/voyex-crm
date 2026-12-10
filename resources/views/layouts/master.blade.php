@@ -776,6 +776,7 @@
         const moneyPattern = /(contract_rate|publish_rate|unit_price|overtime_rate|optional_rate|kick_back|markup|price|amount|fee|cost|discount|total|final_amount|sub_total)/i;
         const fields = root.querySelectorAll('input[data-money-input="1"], input[type="number"], input[inputmode="decimal"], input[inputmode="numeric"], input[type="text"]');
         const currencyBadgeText = window.appCurrencySymbol || window.appCurrency || 'IDR';
+        const badgeTextForField = (field) => String(field?.dataset?.moneyBadgeDefault || currencyBadgeText);
 
         const ensureLeftAffixWrapper = (field) => {
             if (!(field instanceof HTMLInputElement)) {
@@ -789,8 +790,9 @@
                     existingBadge = document.createElement('span');
                     existingBadge.className = 'input-left-affix rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
                     existingBadge.setAttribute('data-money-badge', '1');
-                    existingBadge.setAttribute('data-money-badge-default', currencyBadgeText);
-                    existingBadge.textContent = currencyBadgeText;
+                    const fieldBadgeText = badgeTextForField(field);
+                    existingBadge.setAttribute('data-money-badge-default', fieldBadgeText);
+                    existingBadge.textContent = fieldBadgeText;
                     existingWrapper.appendChild(existingBadge);
                 }
                 return existingBadge;
@@ -810,8 +812,9 @@
             const badge = document.createElement('span');
             badge.className = 'input-left-affix rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
             badge.setAttribute('data-money-badge', '1');
-            badge.setAttribute('data-money-badge-default', currencyBadgeText);
-            badge.textContent = currencyBadgeText;
+            const fieldBadgeText = badgeTextForField(field);
+            badge.setAttribute('data-money-badge-default', fieldBadgeText);
+            badge.textContent = fieldBadgeText;
             wrapper.appendChild(badge);
 
             return badge;
@@ -910,7 +913,7 @@
 
             field.dataset.moneyHintBound = '1';
             field.dataset.moneyFormatBound = '1';
-            field.dataset.moneyCurrency = String(window.appCurrency || 'IDR').toUpperCase();
+            field.dataset.moneyCurrency = String(field.dataset.moneyCurrency || window.appCurrency || 'IDR').toUpperCase();
             field.classList.add('pl-14', 'text-right');
             field.setAttribute('inputmode', 'numeric');
             field.setAttribute('autocomplete', 'off');
