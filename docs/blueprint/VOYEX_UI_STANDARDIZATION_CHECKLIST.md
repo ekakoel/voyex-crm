@@ -34,7 +34,7 @@ Scope: UI documentation and implementation tracking
 - [x] Invoice index/show/edit, payment create/show, and settlement displays inherit quotation currency; invoice edit inputs convert back to canonical IDR.
 - [x] Payment invoice switching refreshes currency badges and invoice summary; payment and settlement aggregation use `amount_idr`, with payment-rate then quotation-rate fallback for legacy records.
 - [x] Aggregate revenue cards/charts across Admin, Sales, Marketing, Finance, Director, and Reservation dashboards explicitly display canonical IDR rather than session currency.
-- [x] Finance Dashboard recent invoice rows display each invoice in its linked quotation currency snapshot, not session currency.
+- [x] Booking detail, reconciliation, settlement, adjustment detail, invoice detail, and payment detail expose the linked quotation currency/rate snapshot for clear auditability.- [x] Finance Dashboard recent invoice rows display each invoice in its linked quotation currency snapshot, not session currency.
 - [ ] Execute end-to-end QA on the configured MySQL testing database and verify browser rendering for at least IDR and one foreign quotation currency.
 
 ## Reusable UI Components
