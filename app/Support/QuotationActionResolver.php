@@ -45,7 +45,7 @@ class QuotationActionResolver
         'create_revision_from_booking_issue' => ['label' => 'Create Revision from Booking Issue', 'icon' => 'fa-code-branch', 'style' => 'primary'],
         'revalidate_replacement_items' => ['label' => 'Revalidate Replacement Items', 'icon' => 'fa-clipboard-check', 'style' => 'secondary'],
         'view_booking' => ['label' => 'View Booking', 'icon' => 'fa-suitcase-rolling', 'style' => 'primary'],
-        'vendor_confirmation' => ['label' => 'Vendor Confirmation', 'icon' => 'fa-handshake', 'style' => 'secondary'],
+        'open_booking' => ['label' => 'Open Booking', 'icon' => 'fa-suitcase-rolling', 'style' => 'secondary'],
         'view_invoice' => ['label' => 'View Invoice', 'icon' => 'fa-file-invoice', 'style' => 'primary'],
         'record_payment' => ['label' => 'Record Payment', 'icon' => 'fa-money-bill-wave', 'style' => 'secondary'],
         'add_operation_adjustment' => ['label' => 'Add Operation Adjustment', 'icon' => 'fa-screwdriver-wrench', 'style' => 'secondary'],
@@ -190,7 +190,7 @@ class QuotationActionResolver
         if ($bookingsModuleEnabled && (in_array($logicalStatus, ['converted_to_booking', 'booking_in_progress'], true) || $bookingStatus === 'in_progress')) {
             if ($booking) {
                 $this->addStandard($actions, $quotation, 'view_booking', 'bookings.show', 'GET', 'primary', null, ['booking' => $booking->id]);
-                $this->addStandard($actions, $quotation, 'vendor_confirmation', 'bookings.show', 'GET', 'secondary', null, ['booking' => $booking->id]);
+                $this->addStandard($actions, $quotation, 'open_booking', 'bookings.show', 'GET', 'secondary', null, ['booking' => $booking->id]);
             }
         }
 

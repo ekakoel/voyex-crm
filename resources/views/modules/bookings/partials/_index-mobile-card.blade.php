@@ -29,6 +29,6 @@
         <div>{{ ui_phrase('Handled By') }}</div>
         <div>{{ $row['handled_by_name'] }}</div>
         <div>{{ ui_phrase('Status') }}</div>
-        <div><x-ui.status-badge :status="$row['status']" size="xs" /></div>
+        <div><x-ui.status-badge :status="$row['display_status']" size="xs" /></div>
     </div>
 </div>

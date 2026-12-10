@@ -10,6 +10,7 @@ use App\Models\Quotation;
 use App\Services\ModuleService;
 use App\Support\Concerns\ResolvesInquiryHandler;
 use App\Support\InquiryDeadlineReminder;
+use App\Support\Workflow\BookingWorkflow;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -31,7 +32,7 @@ class DashboardController extends Controller
         $canQuotations = (bool) $user?->can('module.quotations.access');
         $canBookings = ModuleService::isEnabledStatic('bookings') && (bool) $user?->can('module.bookings.access');
 
-        $activeBookingStatuses = ['created', 'vendor_confirmation', 'voucher_preparation', 'pending_confirmation', 'confirmed', 'awaiting_dp', 'dp_received', 'awaiting_balance', 'ready_to_operate', 'in_operation', 'service_completed', 'reconciliation', 'invoiced', 'completed_unsettled', 'completed_settled'];
+        $activeBookingStatuses = BookingWorkflow::activeStatuses();
         $needValidationStatuses = [Quotation::STATUS_NEED_VALIDATION, Quotation::STATUS_PENDING_VALIDATION];
         $readyToSendStatuses = [Quotation::STATUS_READY_TO_SEND, Quotation::STATUS_VALIDATED];
         $approvedStatuses = [Quotation::STATUS_APPROVED, Quotation::STATUS_CUSTOMER_APPROVED];

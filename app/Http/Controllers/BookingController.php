@@ -18,6 +18,7 @@ use App\Models\ServiceCancellationPolicy;
 use App\Models\TransportUnit;
 use App\Models\User;
 use App\Services\BookingAdjustmentService;
+use App\Services\BookingLifecycleService;
 use App\Services\BookingSnapshotService;
 use App\Services\BookingVoucherService;
 use App\Services\CancellationPolicyService;
@@ -26,9 +27,9 @@ use App\Services\Quotation\QuotationWorkflowService;
 use App\Support\CompanySettingsCache;
 use App\Support\Concerns\ResolvesInquiryHandler;
 use App\Support\BookingServiceDateResolver;
+use App\Support\Workflow\BookingWorkflow;
 use App\Support\Workflow\QuotationStatusNormalizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -44,7 +45,8 @@ class BookingController extends Controller
         private readonly BookingAdjustmentService $bookingAdjustmentService,
         private readonly BookingSnapshotService $bookingSnapshotService,
         private readonly CancellationPolicyService $cancellationPolicyService,
-        private readonly QuotationWorkflowService $quotationWorkflowService
+        private readonly QuotationWorkflowService $quotationWorkflowService,
+        private readonly BookingLifecycleService $bookingLifecycleService
     ) {}
 
     /**
@@ -77,16 +79,8 @@ class BookingController extends Controller
             ->map(fn ($count) => (int) $count)
             ->all();
 
-        $bookingStageGroups = [
-            'needs_confirmation' => ['created', 'vendor_confirmation', 'pending_confirmation'],
-            'voucher_preparation' => ['voucher_preparation'],
-            'ready_to_operate' => ['confirmed', 'awaiting_dp', 'dp_received', 'awaiting_balance', 'ready_to_operate'],
-            'in_operation' => ['in_operation'],
-            'reconciliation' => ['service_completed', 'reconciliation'],
-            'invoiced' => ['invoiced'],
-            'completed' => ['completed_unsettled', 'completed_settled', 'closed'],
-            'cancelled' => ['cancelled'],
-        ];
+        $bookingStageGroups = BookingWorkflow::stageGroups();
+        $bookingStageLabels = BookingWorkflow::stageLabels();
         $bookingTabs = [[
             'key' => 'all',
             'label' => ui_phrase('All'),
@@ -96,17 +90,7 @@ class BookingController extends Controller
         foreach ($bookingStageGroups as $stage => $statuses) {
             $bookingTabs[] = [
                 'key' => $stage,
-                'label' => ui_phrase(match ($stage) {
-                    'needs_confirmation' => 'Needs Confirmation',
-                    'voucher_preparation' => 'Voucher Preparation',
-                    'ready_to_operate' => 'Ready to Operate',
-                    'in_operation' => 'In Operation',
-                    'reconciliation' => 'Reconciliation',
-                    'invoiced' => 'Invoiced',
-                    'completed' => 'Completed',
-                    'cancelled' => 'Cancelled',
-                    default => 'All',
-                }),
+                'label' => ui_phrase($bookingStageLabels[$stage] ?? 'All'),
                 'url' => route('bookings.index', array_merge(request()->except(['status', 'stage', 'page']), ['stage' => $stage])),
                 'count' => array_sum(array_map(fn ($status) => (int) ($bookingStatusCounts[$status] ?? 0), $statuses)),
             ];
@@ -116,9 +100,6 @@ class BookingController extends Controller
         $perPage = (int) request('per_page', 10);
         $perPage = $perPage > 0 && $perPage <= 100 ? $perPage : 10;
 
-        $sidebarQuery = Booking::query();
-        $this->applyBookingIndexFilters($sidebarQuery);
-        $sidebarInfo = $this->buildBookingSidebarInfo($sidebarQuery);
         $bookings = $query->latest()->paginate($perPage)->withQueryString();
         $bookingMetrics = $this->buildBookingIndexMetrics($bookingStatusCounts);
         $bookingRows = $this->buildBookingIndexRows($bookings);
@@ -132,7 +113,6 @@ class BookingController extends Controller
 
         return view('modules.bookings.index', compact(
             'bookings',
-            'sidebarInfo',
             'bookingMetrics',
             'bookingRows',
             'quotationSuggestions',
@@ -236,6 +216,8 @@ class BookingController extends Controller
             'adjustments.generatedInvoice',
             'settlement.reviewer',
             'settlement.finalizer',
+            'activities' => fn ($query) => $query->latest('id')->limit(30),
+            'activities.user',
         ]);
         $booking->quotation?->items?->loadMorph('serviceable', [
             Activity::class => ['vendor'],
@@ -259,18 +241,22 @@ class BookingController extends Controller
         ])->filter(fn ($value) => trim((string) $value) !== '')->implode(', ');
         $companyEmail = trim((string) ($company?->contact_email ?? ''));
 
+        $lifecycle = $this->bookingLifecycleService->snapshot($booking);
+
         return view('modules.bookings.show', compact(
             'booking',
             'sourceUpdatedMap',
             'companyName',
             'companyAddress',
-            'companyEmail'
+            'companyEmail',
+            'lifecycle'
         ));
     }
 
     public function showSpk(Booking $booking)
     {
-        if (! request()->user()?->can('bookings.operation.spk.view')) {
+        $user = request()->user();
+        if (! $user?->can('bookings.operation.spk.view') && ! $user?->can('bookings.operation.spk.print')) {
             abort(403);
         }
 
@@ -443,14 +429,14 @@ class BookingController extends Controller
                 ->with('error', ui_phrase('Booking cannot be cancelled because invoice already has payment records.'));
         }
 
-        if ((string) ($booking->status ?? '') === 'cancelled') {
+        if ($booking->isCancelled()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('success', ui_phrase('Booking is already cancelled.'));
         }
 
         DB::transaction(function () use ($booking): void {
-            $booking->update(['status' => 'cancelled']);
+            $booking->update(['status' => BookingWorkflow::STATUS_CANCELLED]);
 
             $items = $booking->items()->with('voucher')->lockForUpdate()->get();
             foreach ($items as $item) {
@@ -485,15 +471,12 @@ class BookingController extends Controller
             ->with('success', ui_phrase('Booking cancelled successfully.'));
     }
 
-    public function close(Booking $booking)
-    {
-        return redirect()
-            ->route('bookings.settlement.show', $booking)
-            ->with('error', ui_phrase('Close booking is controlled by settlement gate. Review settlement first.'));
-    }
-
     public function generateProformaInvoice(Request $request, Booking $booking)
     {
+        if (! $this->canManageBooking($booking, 'update')) {
+            return $this->denyBookingMutation($booking);
+        }
+
         try {
             $invoice = $this->invoiceService->generateProformaForBooking($booking);
             if (! $invoice) {
@@ -511,6 +494,7 @@ class BookingController extends Controller
             'invoice_id' => $invoice->id,
             'invoice_number' => $invoice->invoice_number,
         ]);
+        $this->bookingLifecycleService->advanceIfReady($booking, 'proforma_generated');
 
         return redirect()
             ->route('invoices.show', $invoice)
@@ -519,6 +503,10 @@ class BookingController extends Controller
 
     public function generateFinalInvoice(Request $request, Booking $booking)
     {
+        if (! $this->canManageBooking($booking, 'update')) {
+            return $this->denyBookingMutation($booking);
+        }
+
         try {
             $invoice = $this->invoiceService->generateFinalForBooking($booking);
             if (! $invoice) {
@@ -532,13 +520,11 @@ class BookingController extends Controller
                 ->with('error', ui_phrase($e->getMessage()));
         }
 
-        if ((string) ($booking->status ?? '') === 'reconciliation') {
-            $booking->update(['status' => 'invoiced']);
-        }
         $booking->logActivity('invoice.final_generated', $booking, [
             'invoice_id' => $invoice->id,
             'invoice_number' => $invoice->invoice_number,
         ]);
+        $this->bookingLifecycleService->advanceIfReady($booking, 'final_invoice_generated');
 
         return redirect()
             ->route('invoices.show', $invoice)
@@ -550,24 +536,30 @@ class BookingController extends Controller
         if (! $request->user()?->can('bookings.operation.prepare')) {
             abort(403);
         }
-        if ($booking->isFinal() || (string) ($booking->status ?? '') === 'cancelled') {
+        if ($booking->isFinal() || $booking->isCancelled()) {
             return redirect()->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be edited.'));
         }
-        if (! in_array((string) ($booking->status ?? ''), ['created', 'vendor_confirmation', 'confirmed', 'awaiting_dp', 'dp_received', 'awaiting_balance'], true)) {
+
+        $currentStatus = (string) ($booking->status ?? '');
+        $normalizedStatus = BookingWorkflow::normalizeStatus($currentStatus);
+        if ($currentStatus === BookingWorkflow::STATUS_READY_TO_OPERATE) {
+            return redirect()->route('bookings.show', $booking)
+                ->with('success', ui_phrase('Booking is already ready to operate.'));
+        }
+        if (! in_array($normalizedStatus, [BookingWorkflow::STATUS_CREATED, BookingWorkflow::STATUS_READY_TO_OPERATE], true)) {
             return redirect()->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking status is not eligible to be marked as ready to operate.'));
         }
-        if (! $this->isOperationPaymentSatisfied($booking)) {
+        if (! $this->bookingLifecycleService->isPaymentSatisfied($booking)) {
             return redirect()->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking cannot be marked ready to operate because payment requirement is not satisfied.'));
         }
 
-        $fromStatus = (string) ($booking->status ?? '');
-        $booking->update(['status' => 'ready_to_operate']);
+        $booking->update(['status' => BookingWorkflow::STATUS_READY_TO_OPERATE]);
         $booking->logActivity('operation.ready_to_operate', $booking, [
-            'from_status' => $fromStatus,
-            'to_status' => 'ready_to_operate',
+            'from_status' => $currentStatus,
+            'to_status' => BookingWorkflow::STATUS_READY_TO_OPERATE,
         ]);
 
         return redirect()->route('bookings.show', $booking)
@@ -579,16 +571,16 @@ class BookingController extends Controller
         if (! $request->user()?->can('bookings.operation.start')) {
             abort(403);
         }
-        if ((string) ($booking->status ?? '') !== 'ready_to_operate') {
+        if ((string) ($booking->status ?? '') !== BookingWorkflow::STATUS_READY_TO_OPERATE) {
             return redirect()->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Only ready to operate booking can start operation.'));
         }
 
         $fromStatus = (string) ($booking->status ?? '');
-        $booking->update(['status' => 'in_operation']);
+        $booking->update(['status' => BookingWorkflow::STATUS_IN_OPERATION]);
         $booking->logActivity('operation.started', $booking, [
             'from_status' => $fromStatus,
-            'to_status' => 'in_operation',
+            'to_status' => BookingWorkflow::STATUS_IN_OPERATION,
         ]);
 
         return redirect()->route('bookings.show', $booking)
@@ -600,20 +592,23 @@ class BookingController extends Controller
         if (! $request->user()?->can('bookings.operation.complete')) {
             abort(403);
         }
-        if ((string) ($booking->status ?? '') !== 'in_operation') {
+        if ((string) ($booking->status ?? '') !== BookingWorkflow::STATUS_IN_OPERATION) {
             return redirect()->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Only in operation booking can be marked as service completed.'));
         }
 
         $fromStatus = (string) ($booking->status ?? '');
-        $booking->update(['status' => 'service_completed']);
+        $booking->update(['status' => BookingWorkflow::STATUS_SERVICE_COMPLETED]);
         $booking->logActivity('operation.service_completed', $booking, [
             'from_status' => $fromStatus,
-            'to_status' => 'service_completed',
+            'to_status' => BookingWorkflow::STATUS_SERVICE_COMPLETED,
         ]);
+        $advancedTo = $this->bookingLifecycleService->advanceIfReady($booking, 'service_completed');
 
         return redirect()->route('bookings.show', $booking)
-            ->with('success', ui_phrase('Booking service marked as completed.'));
+            ->with('success', ui_phrase($advancedTo === BookingWorkflow::STATUS_RECONCILIATION
+                ? 'Booking service marked as completed and moved to reconciliation.'
+                : 'Booking service marked as completed.'));
     }
 
     public function reportOperationIssue(Request $request, Booking $booking)
@@ -1028,7 +1023,7 @@ class BookingController extends Controller
             'contact_channel' => ['required', 'string', 'max:50'],
             'contact_value' => ['required', 'string', 'max:255'],
             'contacted_person_name' => ['required', 'string', 'max:255'],
-            'hotel_confirmation_number' => ['nullable', 'string', 'max:255'],
+            'hotel_confirmation_number' => ['required', 'string', 'max:255'],
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['required', 'integer', 'min:0'],
             'notes' => ['nullable', 'string', 'max:5000'],
@@ -1279,6 +1274,7 @@ class BookingController extends Controller
             $this->voucherService->generateOrRefresh($bookingItem);
         }
         $this->syncProviderContactFromBookingInput($quotationItem, $validated);
+        $this->bookingLifecycleService->advanceIfReady($booking, 'service_item_updated');
 
         return redirect()
             ->route('bookings.edit', $booking)
@@ -1389,6 +1385,8 @@ class BookingController extends Controller
                 ]);
             }
         }
+
+        $this->bookingLifecycleService->advanceIfReady($booking, 'service_item_cancelled');
 
         return redirect()
             ->route('bookings.edit', $booking)
@@ -1522,49 +1520,6 @@ class BookingController extends Controller
                 'sort_order' => (int) ($rule->sort_order ?? 0),
             ])->values()->all(),
         ];
-    }
-
-    private function calculateCancellationFee(BookingItem $bookingItem, $serviceDate): float
-    {
-        if (! $serviceDate) {
-            return 0;
-        }
-
-        $serviceDateValue = $serviceDate instanceof Carbon ? $serviceDate->copy() : Carbon::parse((string) $serviceDate);
-        $today = now()->startOfDay();
-        $daysBefore = $today->diffInDays($serviceDateValue->startOfDay(), false);
-        $rules = collect($bookingItem->cancellation_policy_snapshot['rules'] ?? []);
-        if ($rules->isEmpty()) {
-            return 0;
-        }
-
-        $matchedRule = $rules->first(function (array $rule) use ($daysBefore) {
-            $min = array_key_exists('min_days_before', $rule) && $rule['min_days_before'] !== null ? (int) $rule['min_days_before'] : null;
-            $max = array_key_exists('max_days_before', $rule) && $rule['max_days_before'] !== null ? (int) $rule['max_days_before'] : null;
-
-            if ($min !== null && $daysBefore < $min) {
-                return false;
-            }
-            if ($max !== null && $daysBefore > $max) {
-                return false;
-            }
-
-            return true;
-        });
-
-        if (! is_array($matchedRule)) {
-            return 0;
-        }
-
-        $feeType = strtolower((string) ($matchedRule['fee_type'] ?? 'fixed'));
-        $feeValue = max(0, (float) ($matchedRule['fee_value'] ?? 0));
-        $itemTotal = max(0, (float) ($bookingItem->total ?? 0));
-
-        if ($feeType === 'percent') {
-            return round($itemTotal * ($feeValue / 100), 2);
-        }
-
-        return round($feeValue, 2);
     }
 
     private function buildCancellationSnapshotPayload(BookingItem $bookingItem, Booking $booking, array $policyResult, bool $manualFallback, string $manualFeeType, float $manualFeeValue, float $finalFee): array
@@ -1923,6 +1878,8 @@ class BookingController extends Controller
                 'trigger' => $trigger,
             ]);
         }
+
+        $this->bookingLifecycleService->advanceIfReady($booking, $trigger);
     }
 
     private function syncBookingItemsFromQuotation(Booking $booking, Quotation $quotation): void
@@ -2053,68 +2010,6 @@ class BookingController extends Controller
         }
     }
 
-    private function isOperationPaymentSatisfied(Booking $booking): bool
-    {
-        $booking->loadMissing('invoices.payments');
-        $invoices = $booking->invoices ?? collect();
-        if ($invoices->isEmpty()) {
-            return false;
-        }
-
-        foreach ($invoices as $invoice) {
-            $status = (string) ($invoice->status ?? '');
-            if (in_array($status, ['paid', 'overpaid'], true)) {
-                return true;
-            }
-
-            $hasConfirmedPayment = $invoice->payments->contains(function ($payment) {
-                return (string) ($payment->status ?? '') === 'confirmed';
-            });
-            if ($hasConfirmedPayment) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private function evaluateSettlementReadiness(Booking $booking): array
-    {
-        if (! in_array((string) ($booking->status ?? ''), ['service_completed', 'completed_settled'], true)) {
-            return [
-                'ready' => false,
-                'message' => ui_phrase('Booking can only be closed after service is completed.'),
-            ];
-        }
-
-        $invoiceStatus = (string) ($booking->invoice?->status ?? '');
-        if ($invoiceStatus === '') {
-            return [
-                'ready' => false,
-                'message' => ui_phrase('Booking cannot be closed because invoice is not generated.'),
-            ];
-        }
-        if (! in_array($invoiceStatus, ['paid', 'overpaid'], true)) {
-            return [
-                'ready' => false,
-                'message' => ui_phrase('Booking cannot be closed because invoice is not settled yet.'),
-            ];
-        }
-
-        $hasActiveItems = $booking->items->contains(fn ($item) => (string) ($item->status ?? '') !== BookingItem::STATUS_CANCELLED);
-        if (! $hasActiveItems) {
-            return [
-                'ready' => false,
-                'message' => ui_phrase('Booking cannot be closed because all service items are cancelled.'),
-            ];
-        }
-
-        return [
-            'ready' => true,
-            'message' => '',
-        ];
-    }
-
     private function applyBookingSnapshotPayload(array &$validated): void
     {
         $quotationId = (int) ($validated['quotation_id'] ?? 0);
@@ -2139,123 +2034,6 @@ class BookingController extends Controller
         $validated['itinerary_snapshot'] = $this->bookingSnapshotService->resolveItinerarySnapshot($quotation);
     }
 
-    private function buildBookingSidebarInfo(\Illuminate\Database\Eloquent\Builder $filteredQuery): array
-    {
-        $today = now()->toDateString();
-        $yesterday = now()->subDay()->toDateString();
-        $next7Days = now()->addDays(7)->toDateString();
-
-        $statusCounts = (clone $filteredQuery)
-            ->selectRaw('status, COUNT(*) as aggregate')
-            ->groupBy('status')
-            ->pluck('aggregate', 'status');
-
-        $focus = $this->resolveRoleAwareBookingFocus($filteredQuery, $today, $yesterday);
-
-        return [
-            'total' => (clone $filteredQuery)->count(),
-            'travel_today' => (clone $filteredQuery)->whereDate('travel_date', $today)->count(),
-            'upcoming_7_days' => (clone $filteredQuery)
-                ->whereDate('travel_date', '>', $today)
-                ->whereDate('travel_date', '<=', $next7Days)
-                ->count(),
-            'pending_past_travel_date' => (clone $filteredQuery)
-                ->whereDate('travel_date', '<', $today)
-                ->whereIn('status', ['pending_confirmation', 'awaiting_dp', 'awaiting_balance'])
-                ->count(),
-            'status_counts' => [
-                'pending_confirmation' => (int) ($statusCounts['pending_confirmation'] ?? 0),
-                'confirmed' => (int) ($statusCounts['confirmed'] ?? 0),
-                'awaiting_dp' => (int) ($statusCounts['awaiting_dp'] ?? 0),
-                'ready_to_operate' => (int) ($statusCounts['ready_to_operate'] ?? 0),
-                'cancelled' => (int) ($statusCounts['cancelled'] ?? 0),
-                'closed' => (int) ($statusCounts[Booking::FINAL_STATUS] ?? 0),
-            ],
-            'focus' => $focus,
-        ];
-    }
-
-    private function resolveRoleAwareBookingFocus(\Illuminate\Database\Eloquent\Builder $filteredQuery, string $today, string $yesterday): array
-    {
-        $user = auth()->user();
-        if (! $user) {
-            return [
-                'title' => 'Operational Focus',
-                'items' => [],
-            ];
-        }
-
-        if ($user->can('dashboard.reservation.view')) {
-            return [
-                'title' => 'Reservation Focus',
-                'items' => [
-                    [
-                        'label' => 'Travel Today',
-                        'value' => (clone $filteredQuery)->whereDate('travel_date', $today)->where('status', '!=', Booking::FINAL_STATUS)->count(),
-                    ],
-                    [
-                        'label' => 'Travel H-1',
-                        'value' => (clone $filteredQuery)->whereDate('travel_date', $yesterday)->where('status', '!=', Booking::FINAL_STATUS)->count(),
-                    ],
-                ],
-            ];
-        }
-
-        if ($user->can('dashboard.manager.view')) {
-            return [
-                'title' => 'Manager Focus',
-                'items' => [
-                    [
-                        'label' => 'Pending Aging >= 2 Days',
-                        'value' => (clone $filteredQuery)
-                            ->where('status', 'awaiting_dp')
-                            ->whereDate('updated_at', '<=', now()->subDays(2)->toDateString())
-                            ->count(),
-                    ],
-                    [
-                        'label' => 'Draft Aging >= 2 Days',
-                        'value' => (clone $filteredQuery)
-                            ->where('status', 'pending_confirmation')
-                            ->whereDate('updated_at', '<=', now()->subDays(2)->toDateString())
-                            ->count(),
-                    ],
-                ],
-            ];
-        }
-
-        if ($user->can('dashboard.finance.view')) {
-            return [
-                'title' => 'Finance Focus',
-                'items' => [
-                    [
-                        'label' => 'Not Final Yet',
-                        'value' => (clone $filteredQuery)->where('status', '!=', Booking::FINAL_STATUS)->count(),
-                    ],
-                    [
-                        'label' => 'Approved, Not Final',
-                        'value' => (clone $filteredQuery)
-                            ->where('status', 'ready_to_operate')
-                            ->count(),
-                    ],
-                ],
-            ];
-        }
-
-        return [
-            'title' => 'Operational Focus',
-            'items' => [
-                [
-                    'label' => 'Pending',
-                    'value' => (clone $filteredQuery)->where('status', 'awaiting_dp')->count(),
-                ],
-                [
-                    'label' => 'Not Final Yet',
-                    'value' => (clone $filteredQuery)->where('status', '!=', Booking::FINAL_STATUS)->count(),
-                ],
-            ],
-        ];
-    }
-
     private function applyBookingIndexFilters(\Illuminate\Database\Eloquent\Builder $query, bool $includeStatus = true, bool $includeStage = true): void
     {
         $query->when(request('q'), function ($q) {
@@ -2276,16 +2054,7 @@ class BookingController extends Controller
         });
 
         if ($includeStage) {
-            $stageGroups = [
-                'needs_confirmation' => ['created', 'vendor_confirmation', 'pending_confirmation'],
-                'voucher_preparation' => ['voucher_preparation'],
-                'ready_to_operate' => ['confirmed', 'awaiting_dp', 'dp_received', 'awaiting_balance', 'ready_to_operate'],
-                'in_operation' => ['in_operation'],
-                'reconciliation' => ['service_completed', 'reconciliation'],
-                'invoiced' => ['invoiced'],
-                'completed' => ['completed_unsettled', 'completed_settled', 'closed'],
-                'cancelled' => ['cancelled'],
-            ];
+            $stageGroups = BookingWorkflow::stageGroups();
             $stage = (string) request('stage', '');
             if (isset($stageGroups[$stage])) {
                 $query->whereIn('status', $stageGroups[$stage]);
@@ -2322,13 +2091,19 @@ class BookingController extends Controller
 
     private function buildBookingIndexMetrics(array $statusCount): array
     {
+        $groupSum = function (array $statuses) use ($statusCount): int {
+            return array_sum(array_map(fn ($status) => (int) ($statusCount[$status] ?? 0), $statuses));
+        };
+        $stageGroups = BookingWorkflow::stageGroups();
+
         return [
             'total' => (int) array_sum($statusCount),
-            'vendor_confirmation' => (int) ($statusCount['vendor_confirmation'] ?? 0),
-            'voucher_preparation' => (int) ($statusCount['voucher_preparation'] ?? 0),
-            'in_operation' => (int) ($statusCount['in_operation'] ?? 0),
-            'reconciliation' => (int) ($statusCount['reconciliation'] ?? 0),
-            'invoiced_closed' => (int) ($statusCount['invoiced'] ?? 0) + (int) ($statusCount['closed'] ?? 0),
+            'needs_confirmation' => $groupSum($stageGroups['needs_confirmation']),
+            'ready_to_operate' => $groupSum($stageGroups['ready_to_operate']),
+            'in_operation' => $groupSum($stageGroups['in_operation']),
+            'reconciliation' => $groupSum($stageGroups['reconciliation']),
+            'invoiced' => $groupSum($stageGroups['invoiced']),
+            'completed' => $groupSum($stageGroups['completed']),
         ];
     }
 
@@ -2340,7 +2115,8 @@ class BookingController extends Controller
         return $bookings->getCollection()->values()->map(function (Booking $booking, int $index) use ($user, $firstItem): array {
             $canEdit = (bool) ($user?->can('update', $booking) ?? false) && ! $booking->isFinal();
             $canDelete = (bool) ($user?->can('delete', $booking) ?? false) && ! $booking->isFinal();
-            $canCancel = $canEdit && (string) ($booking->status ?? '') !== 'cancelled';
+            $canCancel = $canEdit && ! $booking->isCancelled();
+            $displayStatus = BookingWorkflow::normalizeStatus((string) ($booking->status ?? ''));
 
             return [
                 'booking' => $booking,
@@ -2354,6 +2130,8 @@ class BookingController extends Controller
                     ? (string) $booking->quotation->inquiry->handledBy->name
                     : '-',
                 'status' => (string) ($booking->status ?? ''),
+                'display_status' => $displayStatus,
+                'stage' => BookingWorkflow::stageForStatus((string) ($booking->status ?? '')),
                 'show_url' => route('bookings.show', $booking),
                 'edit_url' => route('bookings.edit', $booking),
                 'cancel_url' => route('bookings.cancel', $booking),

@@ -12,6 +12,17 @@ class Booking extends Model
 
     public const STATUS_OPTIONS = [
         'created',
+        'ready_to_operate',
+        'in_operation',
+        'service_completed',
+        'reconciliation',
+        'invoiced',
+        'completed_settled',
+        'closed',
+        'cancelled',
+    ];
+
+    public const LEGACY_STATUS_OPTIONS = [
         'vendor_confirmation',
         'voucher_preparation',
         'pending_confirmation',
@@ -19,15 +30,7 @@ class Booking extends Model
         'awaiting_dp',
         'dp_received',
         'awaiting_balance',
-        'ready_to_operate',
-        'in_operation',
-        'service_completed',
-        'reconciliation',
-        'invoiced',
         'completed_unsettled',
-        'completed_settled',
-        'closed',
-        'cancelled',
     ];
 
     public const FINAL_STATUS = 'closed';
@@ -87,5 +90,10 @@ class Booking extends Model
     public function isFinal(): bool
     {
         return $this->status === self::FINAL_STATUS;
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status === 'cancelled';
     }
 }

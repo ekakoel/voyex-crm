@@ -2,6 +2,8 @@
     @php
         $bookingCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
         $bookingExchangeRate = $bookingCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+        $managementStatus = \App\Support\Workflow\BookingWorkflow::normalizeStatus((string) ($booking->status ?? ''));
+        $managementRawStatus = (string) ($booking->status ?? '');
     @endphp
     <div class="module-card p-5 space-y-4">
         <div>
@@ -10,7 +12,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             @can('bookings.operation.prepare')
-                @if (in_array((string) ($booking->status ?? ''), ['confirmed', 'awaiting_dp', 'dp_received', 'awaiting_balance'], true))
+                @if (in_array($managementStatus, ['created', 'ready_to_operate'], true) && $managementRawStatus !== 'ready_to_operate')
                     <form method="POST" action="{{ route('bookings.operation.ready', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Mark Ready to Operate') }}</button></form>
                 @endif
             @endcan
@@ -51,7 +53,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <form method="POST" action="{{ route('bookings.invoices.proforma', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Generate Proforma') }}</button></form>
-            @if ((string) ($booking->status ?? '') === 'reconciliation')
+            @if ($managementStatus === 'reconciliation')
                 <form method="POST" action="{{ route('bookings.invoices.final', $booking) }}">@csrf<button type="submit" class="btn-primary">{{ ui_phrase('Generate Final Invoice') }}</button></form>
             @endif
             @can('booking_adjustments.create')

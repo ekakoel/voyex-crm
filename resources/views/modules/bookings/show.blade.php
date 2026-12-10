@@ -93,17 +93,11 @@
         @endsection
 
         @php
-            $bookingStepperSteps = [
-                ['key' => 'created', 'label' => ui_phrase('Created')],
-                ['key' => 'vendor_confirmation', 'label' => ui_phrase('Vendor Confirmation')],
-                ['key' => 'ready_to_operate', 'label' => ui_phrase('Ready to Operate')],
-                ['key' => 'in_operation', 'label' => ui_phrase('In Operation')],
-                ['key' => 'service_completed', 'label' => ui_phrase('Service Completed')],
-                ['key' => 'reconciliation', 'label' => ui_phrase('Reconciliation')],
-                ['key' => 'invoiced', 'label' => ui_phrase('Invoiced')],
-                ['key' => 'closed', 'label' => ui_phrase('Closed')],
-            ];
-            $bookingStatusCurrent = (string) ($booking->status ?? 'created');
+            $bookingStepperSteps = collect($lifecycle['steps'] ?? [])->map(fn ($step) => [
+                'key' => $step['key'],
+                'label' => ui_phrase($step['label']),
+            ])->all();
+            $bookingStatusCurrent = (string) ($lifecycle['status'] ?? 'created');
             $bookingIsLocked = in_array($bookingStatusCurrent, ['reconciliation', 'closed', 'cancelled'], true);
         @endphp
         <x-ui.workflow-stepper
@@ -114,6 +108,8 @@
         @if ($bookingIsLocked)
             <x-ui.lock-alert :title="ui_phrase('Locked Booking')" :message="ui_phrase('This booking is locked for operational edits in current stage.')" type="warning" />
         @endif
+
+        @include('modules.bookings.partials._next-action', ['lifecycle' => $lifecycle])
 
         <div class="space-y-6">
                 @can('bookings.operation.view')
@@ -174,15 +170,14 @@
                 @php
                     $invoiceCount = $booking->invoices->count();
                     $confirmedPaymentCount = $booking->invoices->sum(fn ($invoice) => $invoice->payments->where('status', 'confirmed')->count());
-                    $paidInvoiceCount = $booking->invoices->whereIn('status', ['paid', 'overpaid'])->count();
-                    $paymentSatisfied = $paidInvoiceCount > 0 || $confirmedPaymentCount > 0;
+                    $paymentSatisfied = (bool) ($lifecycle['payment_satisfied'] ?? false);
                 @endphp
                 <div class="module-card p-6 space-y-3">
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Operation Summary') }}</h3>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Booking Status') }}</p>
-                            <p class="mt-1"><x-ui.status-badge :status="(string) ($booking->status ?? 'pending_confirmation')" size="xs" /></p>
+                            <p class="mt-1"><x-ui.status-badge :status="(string) ($lifecycle['status'] ?? 'created')" size="xs" /></p>
                         </div>
                         <div>
                             <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Payment Eligibility') }}</p>
@@ -744,6 +739,7 @@
                         </table>
                     </div>
                 </div>
+            @include('modules.bookings.partials._timeline', ['lifecycle' => $lifecycle])
             @include('partials._audit-info', ['record' => $booking])
         </div>
     </div>

@@ -10,19 +10,17 @@
 
 @section('content')
     @php
-        $bookingStatusCurrent = (string) ($booking->status ?? 'created');
-        $workflowSteps = [
-            ['key' => 'created', 'label' => ui_phrase('Created')],
-            ['key' => 'vendor_confirmation', 'label' => ui_phrase('Vendor Confirmation')],
-            ['key' => 'voucher_preparation', 'label' => ui_phrase('Voucher Preparation')],
-            ['key' => 'ready_to_operate', 'label' => ui_phrase('Ready to Operate')],
-            ['key' => 'in_operation', 'label' => ui_phrase('In Operation')],
-            ['key' => 'service_completed', 'label' => ui_phrase('Service Completed')],
-            ['key' => 'reconciliation', 'label' => ui_phrase('Reconciliation')],
-            ['key' => 'invoiced', 'label' => ui_phrase('Invoiced')],
-            ['key' => 'closed', 'label' => ui_phrase('Closed')],
-        ];
-        $isLocked = in_array($bookingStatusCurrent, ['reconciliation', 'completed_settled', 'closed', 'cancelled'], true);
+        $bookingStatusCurrent = \App\Support\Workflow\BookingWorkflow::normalizeStatus((string) ($booking->status ?? 'created'));
+        $workflowSteps = collect(\App\Support\Workflow\BookingWorkflow::stepperSteps())->map(fn ($step) => [
+            'key' => $step['key'],
+            'label' => ui_phrase($step['label']),
+        ])->all();
+        $isLocked = in_array($bookingStatusCurrent, [
+            \App\Support\Workflow\BookingWorkflow::STATUS_RECONCILIATION,
+            \App\Support\Workflow\BookingWorkflow::STATUS_SETTLED,
+            \App\Support\Workflow\BookingWorkflow::STATUS_CLOSED,
+            \App\Support\Workflow\BookingWorkflow::STATUS_CANCELLED,
+        ], true);
 
         $items = $booking->items ?? collect();
         $totalItems = (int) $items->count();

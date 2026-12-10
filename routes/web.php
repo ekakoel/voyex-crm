@@ -1136,6 +1136,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::patch('bookings/{booking}/services/{quotationItem}/book', [\App\Http\Controllers\BookingController::class, 'updateServiceItem'])
@@ -1143,6 +1144,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::patch('bookings/{booking}/services/{quotationItem}/cancel', [\App\Http\Controllers\BookingController::class, 'cancelServiceItem'])
@@ -1150,6 +1152,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::post('bookings/{booking}/cancel', [\App\Http\Controllers\BookingController::class, 'cancel'])
@@ -1157,13 +1160,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
-                'module.permission:bookings',
-            ]);
-        Route::post('bookings/{booking}/close', [\App\Http\Controllers\BookingController::class, 'close'])
-            ->name('bookings.close')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::get('bookings/{booking}/settlement', [BookingSettlementController::class, 'show'])
@@ -1312,6 +1309,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::post('bookings/{booking}/reconciliation/finalize', [BookingReconciliationController::class, 'finalize'])
@@ -1319,6 +1317,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::post('bookings/{booking}/invoices/proforma', [\App\Http\Controllers\BookingController::class, 'generateProformaInvoice'])
@@ -1326,6 +1325,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::post('bookings/{booking}/invoices/final', [\App\Http\Controllers\BookingController::class, 'generateFinalInvoice'])
@@ -1333,6 +1333,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::get('booking-items/{bookingItem}/voucher', [\App\Http\Controllers\BookingItemVoucherController::class, 'edit'])
@@ -1347,6 +1348,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::post('booking-items/{bookingItem}/voucher/reissue', [\App\Http\Controllers\BookingItemVoucherController::class, 'reissue'])
@@ -1354,6 +1356,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::match(['post', 'put', 'patch'], 'booking-items/{bookingItem}/voucher', [\App\Http\Controllers\BookingItemVoucherController::class, 'upsert'])
@@ -1361,6 +1364,7 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::get('booking-items/{bookingItem}/voucher/pdf', [\App\Http\Controllers\BookingItemVoucherController::class, 'pdf'])

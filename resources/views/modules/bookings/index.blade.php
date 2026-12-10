@@ -14,8 +14,8 @@
         <div class="module-grid-main" data-service-filter-results>
                 <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
                     <x-ui.metric-card :title="ui_phrase('Total Booking')" :value="(int) ($bookingMetrics['total'] ?? 0)" icon="fa-solid fa-suitcase-rolling" />
-                    <x-ui.metric-card :title="ui_phrase('Vendor Confirmation')" :value="(int) ($bookingMetrics['vendor_confirmation'] ?? 0)" icon="fa-solid fa-phone-volume" />
-                    <x-ui.metric-card :title="ui_phrase('Voucher Preparation')" :value="(int) ($bookingMetrics['voucher_preparation'] ?? 0)" icon="fa-solid fa-file-lines" />
+                    <x-ui.metric-card :title="ui_phrase('Needs Confirmation')" :value="(int) ($bookingMetrics['needs_confirmation'] ?? 0)" icon="fa-solid fa-phone-volume" />
+                    <x-ui.metric-card :title="ui_phrase('Ready to Operate')" :value="(int) ($bookingMetrics['ready_to_operate'] ?? 0)" icon="fa-solid fa-circle-check" />
                     <x-ui.metric-card :title="ui_phrase('In Operation')" :value="(int) ($bookingMetrics['in_operation'] ?? 0)" icon="fa-solid fa-route" />
                 </div>
                 <x-module-status-tabs :tabs="$bookingTabs" :active="$activeBookingStage" />
@@ -120,7 +120,7 @@
                                         <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                                             {{ $row['handled_by_name'] }}</td>
                                         <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
-                                            <x-ui.status-badge :status="$row['status']" size="xs" />
+                                            <x-ui.status-badge :status="$row['display_status']" size="xs" />
                                         </td>
                                         <td class="px-4 py-3 text-right text-sm actions-compact">
                                             @include('modules.bookings.partials._index-actions', [

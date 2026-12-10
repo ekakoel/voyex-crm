@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Booking;
 use App\Models\BookingSettlement;
+use App\Support\Workflow\BookingWorkflow;
 use Illuminate\Support\Facades\DB;
 
 class SettlementService
@@ -139,7 +140,7 @@ class SettlementService
     {
         $blockers = [];
 
-        if (! in_array((string) ($booking->status ?? ''), $this->serviceCompletedStatuses(), true)) {
+        if (! in_array(BookingWorkflow::normalizeStatus((string) ($booking->status ?? '')), $this->serviceCompletedStatuses(), true)) {
             $blockers[] = 'service_not_completed';
         }
         if ((float) ($summary['outstanding_amount'] ?? 0) > 0) {

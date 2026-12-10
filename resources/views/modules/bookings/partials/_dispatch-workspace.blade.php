@@ -38,10 +38,10 @@
                                                                             <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Vendor Confirmed') }}</p>
                                                                             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Use this when the vendor confirms the service.') }}</p>
                                                                         </div>
-                                                                        @if ($dispatchItem->serviceable_type === 'HotelRoom')
+                                                                        @if (class_basename((string) $dispatchItem->serviceable_type) === 'HotelRoom')
                                                                             <div class="min-w-0">
-                                                                                <label for="hotel-confirmation-{{ $dispatchItem->id }}" class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel Confirmation Number') }}</label>
-                                                                                <input id="hotel-confirmation-{{ $dispatchItem->id }}" type="text" name="hotel_confirmation_number" class="app-input w-full min-w-0" placeholder="{{ ui_phrase('Enter hotel confirmation number') }}" value="{{ (string) ($dispatchItem->hotel_confirmation_number ?? '') }}" required>
+                                                                                <label for="hotel-confirmation-{{ $dispatchItem->id }}" class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel Confirmation Number') }} <span class="text-rose-500">*</span></label>
+                                                                                <input id="hotel-confirmation-{{ $dispatchItem->id }}" type="text" name="hotel_confirmation_number" class="app-input w-full min-w-0" placeholder="{{ ui_phrase('Enter hotel confirmation number') }}" value="{{ (string) ($dispatchItem->hotel_confirmation_number ?? $dispatchItem->latestBookingLog?->confirmation_number ?? '') }}" required>
                                                                             </div>
                                                                         @endif
                                                                         <button type="submit" class="btn-primary mt-auto w-full">{{ ui_phrase('Confirm Vendor') }}</button>

@@ -5,14 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Services\BookingAdjustmentService;
+use App\Services\BookingLifecycleService;
 use App\Services\CancellationPolicyService;
+use App\Support\Workflow\BookingWorkflow;
 use Illuminate\Http\Request;
 
 class BookingReconciliationController extends Controller
 {
     public function __construct(
         private readonly BookingAdjustmentService $bookingAdjustmentService,
-        private readonly CancellationPolicyService $cancellationPolicyService
+        private readonly CancellationPolicyService $cancellationPolicyService,
+        private readonly BookingLifecycleService $bookingLifecycleService
     ) {}
 
     public function show(Booking $booking)
@@ -120,9 +123,13 @@ class BookingReconciliationController extends Controller
             }
         }
 
+        $advancedTo = $this->bookingLifecycleService->advanceIfReady($booking, 'reconciliation_item');
+
         return redirect()
             ->route('bookings.reconciliation.show', $booking)
-            ->with('success', ui_phrase('Reconciliation item updated.'));
+            ->with('success', ui_phrase($advancedTo === BookingWorkflow::STATUS_RECONCILIATION
+                ? 'Reconciliation item updated. All services are resolved, booking moved to reconciliation.'
+                : 'Reconciliation item updated.'));
     }
 
     public function finalize(Request $request, Booking $booking)
@@ -134,16 +141,16 @@ class BookingReconciliationController extends Controller
         }
 
         $from = (string) ($booking->status ?? '');
-        if ($from !== 'service_completed') {
+        if ($from !== BookingWorkflow::STATUS_SERVICE_COMPLETED) {
             return redirect()
                 ->route('bookings.reconciliation.show', $booking)
                 ->with('error', ui_phrase('Reconciliation can only be finalized after booking service is completed.'));
         }
 
-        $booking->update(['status' => 'reconciliation']);
+        $booking->update(['status' => BookingWorkflow::STATUS_RECONCILIATION]);
         $booking->logActivity('reconciliation.finalized', $booking, [
             'from_status' => $from,
-            'to_status' => 'reconciliation',
+            'to_status' => BookingWorkflow::STATUS_RECONCILIATION,
             'finalized_by' => auth()->id(),
         ]);
 
@@ -154,6 +161,11 @@ class BookingReconciliationController extends Controller
 
     private function isReconciliationLocked(Booking $booking): bool
     {
-        return in_array((string) ($booking->status ?? ''), ['reconciliation', 'completed_settled', 'closed', 'cancelled'], true);
+        return in_array(BookingWorkflow::normalizeStatus((string) ($booking->status ?? '')), [
+            BookingWorkflow::STATUS_RECONCILIATION,
+            BookingWorkflow::STATUS_SETTLED,
+            BookingWorkflow::STATUS_CLOSED,
+            BookingWorkflow::STATUS_CANCELLED,
+        ], true);
     }
 }

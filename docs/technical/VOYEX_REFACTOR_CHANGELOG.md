@@ -1,5 +1,44 @@
 # VOYEX Refactor Changelog
 
+## 2026-12-10 (Booking Lifecycle, Next Best Action & Permission Hardening)
+- Scope: unify booking pipeline into canonical statuses, expose per-booking blockers and next actions, auto-advance status on operational gates, tighten route permissions, and remove dead booking code.
+- Canonical booking statuses: `created`, `ready_to_operate`, `in_operation`, `service_completed`, `reconciliation`, `invoiced`, `completed_settled`, `closed`, `cancelled`; legacy statuses normalized (`vendor_confirmation`, `voucher_preparation`, `pending_confirmation`, `confirmed`, `awaiting_dp`, `dp_received`, `awaiting_balance`, `completed_unsettled`).
+- Created files:
+  - `app/Services/BookingLifecycleService.php` (snapshot, blockers, next action, timeline, payment gate, auto-advance)
+  - `resources/views/modules/bookings/partials/_next-action.blade.php`
+  - `resources/views/modules/bookings/partials/_timeline.blade.php`
+  - `tests/Unit/Services/BookingLifecycleServiceTest.php`
+- Updated files:
+  - `app/Support/Workflow/BookingWorkflow.php`
+  - `app/Models/Booking.php`
+  - `app/Http/Controllers/BookingController.php`
+  - `app/Http/Controllers/BookingReconciliationController.php`
+  - `app/Http/Controllers/Reservation/DashboardController.php`
+  - `app/Services/PaymentService.php`
+  - `app/Services/SettlementService.php`
+  - `app/Support/QuotationActionResolver.php`
+  - `routes/web.php`
+  - `resources/views/modules/bookings/index.blade.php`
+  - `resources/views/modules/bookings/show.blade.php`
+  - `resources/views/modules/bookings/reconciliation.blade.php`
+  - `resources/views/modules/bookings/partials/_index-mobile-card.blade.php`
+  - `resources/views/modules/bookings/partials/_management-actions.blade.php`
+  - `tests/Unit/Workflow/BookingWorkflowTest.php`
+- Removed:
+  - `app/Support/Workflow/BookingItemWorkflow.php` (unused)
+  - `resources/views/modules/bookings/partials/_index-sidebar.blade.php` (index must follow Customers/Agents baseline)
+  - `BookingController::close()` and `bookings.close` route (closing now goes through settlement)
+- Behavior notes:
+  - booking list tabs, KPI metrics, and status badges use canonical stages while legacy rows remain visible through stage mapping.
+  - detail page shows stepper, next best action, blockers, and merged activity/voucher timeline.
+  - auto-advance: all items booked + vendor confirmed + voucher ready + payment satisfied promotes to `ready_to_operate`; resolved reconciliation items promote to `reconciliation` or `invoiced` when a final invoice exists; legacy `completed_unsettled` is canonicalized to `invoiced`.
+  - mutations on bookings, invoices, vouchers, reconciliation, and operation actions require `permission:module.bookings.update`.
+- Verification:
+  - `php -l` on every modified PHP file.
+  - `php artisan view:cache` and `php artisan route:list --name=bookings`.
+  - `php artisan test tests/Unit/Services/BookingLifecycleServiceTest.php tests/Unit/Workflow/BookingWorkflowTest.php` — 14 tests, 59 assertions passed.
+  - Feature settlement/payment tests cannot run locally: MySQL `voyex_crm_testing` is missing tables (`users`).
+
 ## 2026-06-24 (Vendor Multi-Type Data Model)
 - Scope: expand Vendors/Providers classification from one stored type to multiple selectable types while preserving backward compatibility.
 - Created migration:

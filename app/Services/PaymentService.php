@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 
 class PaymentService
 {
+    public function __construct(private readonly BookingLifecycleService $bookingLifecycleService) {}
+
     public function createPayment(Invoice $invoice, array $payload, ?UploadedFile $proofFile, int $actorId): Payment
     {
         return DB::transaction(function () use ($invoice, $payload, $proofFile, $actorId): Payment {
@@ -57,6 +59,7 @@ class PaymentService
             }
 
             $this->recalculateInvoicePaymentState($invoice->fresh(), $actorId);
+            $this->advanceBookingAfterPayment($invoice, 'payment_created');
             $this->logInvoicePaymentEvent(
                 'payment.created',
                 $invoice,
@@ -93,6 +96,7 @@ class PaymentService
             $payment->save();
 
             $this->recalculateInvoicePaymentState($invoice, $actorId);
+            $this->advanceBookingAfterPayment($invoice, 'payment_confirmed');
             $this->logInvoicePaymentEvent(
                 'payment.confirmed',
                 $invoice,
@@ -212,6 +216,16 @@ class PaymentService
         } while (Payment::query()->where('payment_number', $number)->exists());
 
         return $number;
+    }
+
+    private function advanceBookingAfterPayment(Invoice $invoice, string $trigger): void
+    {
+        $booking = $invoice->fresh()?->booking;
+        if (! $booking) {
+            return;
+        }
+
+        $this->bookingLifecycleService->advanceIfReady($booking, $trigger);
     }
 
     private function logInvoicePaymentEvent(string $action, Invoice $invoice, ?int $actorId, array $properties = []): void
