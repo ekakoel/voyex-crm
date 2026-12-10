@@ -98,7 +98,18 @@ class SettlementService
         $confirmedPayments = $activeInvoices->flatMap(function ($invoice) {
             return $invoice->payments->filter(fn ($payment) => (string) ($payment->status ?? '') === 'confirmed');
         });
-        $totalPaidAmount = (float) $confirmedPayments->sum(fn ($payment) => (float) ($payment->amount ?? 0));
+        $totalPaidAmount = (float) $confirmedPayments->sum(function ($payment): float {
+            if ($payment->amount_idr !== null && $payment->amount_idr !== '') {
+                return (float) $payment->amount_idr;
+            }
+
+            $currencyCode = strtoupper((string) ($payment->currency_code ?? 'IDR'));
+            $exchangeRate = $currencyCode === 'IDR'
+                ? 1.0
+                : max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? 1));
+
+            return (float) ($payment->amount ?? 0) * $exchangeRate;
+        });
 
         $pendingPayments = $activeInvoices->flatMap(function ($invoice) {
             return $invoice->payments->filter(fn ($payment) => in_array((string) ($payment->status ?? ''), ['pending', 'waiting_confirmation'], true));
