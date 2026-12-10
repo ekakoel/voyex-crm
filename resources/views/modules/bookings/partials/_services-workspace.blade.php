@@ -215,7 +215,7 @@
                         $bookingContactDetailValue = trim((string) ($latestBookingLog?->contact_value ?? '')) ?: '-';
                         $prefillCancellationFeeType = 'nominal';
                         $prefillCancellationFeeValue = 0.0;
-                        $activeCurrency = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+                
                         $snapshotRules = collect($item?->cancellation_policy_snapshot['rules'] ?? [])->values();
                         if ($snapshotRules->isEmpty()) {
                             $policyType = (string) ($quotationItem->serviceable_type ?? '');
@@ -663,7 +663,7 @@
                                                             step="0.01"
                                                             required
                                                         />
-                                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">1 {{ $activeCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($bookingExchangeRate, 8, '.', ','), '0'), '.') }}</p>
+                                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($bookingExchangeRate, 8, '.', ','), '0'), '.') }}</p>
                                                     </div>
                                                 </div>
                                             </div>
