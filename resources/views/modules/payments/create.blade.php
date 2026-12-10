@@ -13,7 +13,8 @@
         $paymentCurrencyCode = strtoupper((string) ($selectedInvoice?->booking?->quotation?->currency_code ?? 'IDR'));
         $paymentCurrencySymbol = trim((string) ($selectedInvoice?->booking?->quotation?->currency_symbol ?? '')) ?: $paymentCurrencyCode;
         $paymentExchangeRate = $paymentCurrencyCode === 'IDR' ? 1 : max(0.00000001, (float) ($selectedInvoice?->booking?->quotation?->exchange_rate_to_idr ?? 1));
-        $formatInvoiceCurrencyAmount = static fn ($amount) => $paymentCurrencySymbol.' '.number_format((float) $amount / $paymentExchangeRate, 2, '.', ',').' '.$paymentCurrencyCode;
+        $paymentCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($paymentCurrencyCode);
+        $formatInvoiceCurrencyAmount = static fn ($amount) => $paymentCurrencySymbol.' '.number_format((float) $amount / $paymentExchangeRate, $paymentCurrencyDecimals, '.', ',').' '.$paymentCurrencyCode;
     @endphp
 
     <div class="space-y-6 module-page module-page--payments">
@@ -48,12 +49,12 @@
                         <select id="payment-invoice-select" name="invoice_id" class="mt-1 app-input" required>
                             <option value="">{{ ui_phrase('Select invoice') }}</option>
                             @foreach($invoices as $row)
-                            <option value="{{ $row->id }}" data-currency="{{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-symbol="{{ trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-rate="{{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) === 'IDR' ? 1 : max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)) }}" data-total="{{ (float) ($row->total_amount ?? 0) }}" data-paid="{{ (float) ($row->paid_amount ?? 0) }}" data-balance="{{ (float) ($row->balance_amount ?? 0) }}" data-invoice-number="{{ $row->invoice_number }}" data-booking-number="{{ $row->booking?->booking_number ?? '-' }}" data-customer-name="{{ $row->booking?->quotation?->inquiry?->customer?->name ?? '-' }}" @selected((string) old('invoice_id', $invoice?->id) === (string) $row->id)>
+                            <option value="{{ $row->id }}" data-currency="{{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-symbol="{{ trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-rate="{{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) === 'IDR' ? 1 : max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)) }}" data-decimals="{{ \\App\\Support\\Currency::decimalPlaces((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-total="{{ (float) ($row->total_amount ?? 0) }}" data-paid="{{ (float) ($row->paid_amount ?? 0) }}" data-balance="{{ (float) ($row->balance_amount ?? 0) }}" data-invoice-number="{{ $row->invoice_number }}" data-booking-number="{{ $row->booking?->booking_number ?? '-' }}" data-customer-name="{{ $row->booking?->quotation?->inquiry?->customer?->name ?? '-' }}" @selected((string) old('invoice_id', $invoice?->id) === (string) $row->id)>
                                     {{ $row->invoice_number }}
                                     @if ($bookingsModuleEnabled)
                                         | {{ $row->booking?->booking_number ?? '-' }}
                                     @endif
-                                    | {{ ui_phrase('Balance') }}: {{ trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }} {{ number_format((float) ($row->balance_amount ?? 0) / max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)), 2, '.', ',') }} {{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}
+                                    | {{ ui_phrase('Balance') }}: {{ trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }} {{ number_format((float) ($row->balance_amount ?? 0) / max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)), \\App\\Support\\Currency::decimalPlaces((string) ($row->booking?->quotation?->currency_code ?? 'IDR')), '.', ',') }} {{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}
                                 </option>
                             @endforeach
                         </select>
@@ -123,7 +124,7 @@
 
         const formatInvoiceAmount = (value, currency, symbol, rate) => {
             const safeRate = Math.max(0.00000001, Number(rate) || 1);
-            const decimals = ['USD', 'TWD', 'CNY'].includes(currency) ? 2 : 0;
+            const decimals = Math.max(0, Number(option?.dataset.decimals || 0));
             const locale = ['USD', 'TWD', 'CNY'].includes(currency) ? 'en-US' : 'id-ID';
             const formatted = new Intl.NumberFormat(locale, {
                 minimumFractionDigits: decimals,
