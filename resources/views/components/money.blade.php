@@ -2,6 +2,7 @@
     'amount' => null,
     'currency' => 'IDR',
     'targetCurrency' => null,
+    'targetSymbol' => null,
     'exchangeRate' => null,
 ])
 
@@ -18,7 +19,7 @@
             ? $amountValue / $rate
             : $amountValue;
         $meta = \App\Support\Currency::meta($targetCode);
-        $symbol = trim((string) ($meta['symbol'] ?? '')) ?: $targetCode;
+        $symbol = trim((string) ($targetSymbol ?? '')) ?: (trim((string) ($meta['symbol'] ?? '')) ?: $targetCode);
         $decimals = in_array($targetCode, ['USD', 'TWD', 'CNY'], true) ? 2 : 0;
         $number = number_format($displayValue, $decimals, '.', ',');
         $formattedAmount = $targetCode === 'USD' ? $symbol.$number : $symbol.' '.$number;
