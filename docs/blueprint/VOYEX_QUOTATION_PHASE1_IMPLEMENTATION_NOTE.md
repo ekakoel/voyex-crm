@@ -52,6 +52,11 @@ Missing from the README as physical quotation columns: `send_status`, `approval_
 - Monetary values persisted in quotation and quotation-item records are canonical IDR. The saved `quotation_items.unit_price` is the authoritative transaction unit price; `contract_rate` and `markup` are supporting pricing metadata only.
 - Quotation subtotal and final amount are calculated from `qty × unit_price`, item discounts, and the quotation-level discount in canonical IDR. Detail, index, export, and PDF convert those amounts using the quotation's saved exchange rate.
 - Fixed monetary inputs must be converted when the quotation currency/rate changes; percentage values must remain unchanged.
+- The Final Amount input badge must stay synchronized with the selected quotation currency; existing quotation rows are hydrated from IDR into display currency exactly once.
+- Fixed global discount values received by the quotation endpoint are display-currency inputs and must be normalized to IDR before persistence.
+- Booking Edit hidden item prices are canonical IDR and must not be converted again in BookingController.
+- Payment reconciliation uses amount_idr; legacy fallback converts amount using the payment currency and saved payment rate, with the quotation rate used only when the payment rate is missing.
+- Shared money formatters and custom quotation snapshot formatters use App\\Support\\Currency::decimalPlaces() for configured precision.
 
 ## Current Relation Structure
 
