@@ -416,7 +416,7 @@
 
             const formatMoneyDualFromIdr = (value) => {
                 const quotationAmount = `${formatMoneyFromIdr(value)} ${appCurrency}`;
-                const idrAmount = `IDR ${Math.round(Math.max(0, Number(value || 0))).toLocaleString('id-ID')}`;
+                const idrAmount = `IDR ${new Intl.NumberFormat('id-ID').format(Math.round(Math.max(0, Number(value || 0))))}`;
                 return `<div class="font-semibold">${escapeHtml(quotationAmount)}</div><div class="mt-0.5 text-[10px] font-normal text-gray-500 dark:text-gray-400">${escapeHtml(idrAmount)}</div>`;
             };
 
