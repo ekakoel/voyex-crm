@@ -59,9 +59,9 @@
                     $inv = $payment->invoice;
                 @endphp
                 <div class="space-y-2 text-sm">
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Invoice Total') }}</span><x-ui.money :amount="(float) ($inv->total_amount ?? 0)" currency="IDR" :target-currency="$invoiceCurrencyCode" :exchange-rate="$invoiceExchangeRate" /></div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span><x-ui.money :amount="(float) ($inv->paid_amount ?? 0)" currency="IDR" :target-currency="$invoiceCurrencyCode" :exchange-rate="$invoiceExchangeRate" /></div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span><x-ui.money :amount="(float) ($inv->balance_amount ?? 0)" currency="IDR" :target-currency="$invoiceCurrencyCode" :exchange-rate="$invoiceExchangeRate" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Invoice Total') }}</span><x-ui.money :amount="(float) ($inv->total_amount ?? 0)" currency="IDR"  :target-currency="$invoiceCurrencyCode" :target-symbol="$payment->invoice?->booking?->quotation?->currency_symbol" :exchange-rate="$invoiceExchangeRate" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span><x-ui.money :amount="(float) ($inv->paid_amount ?? 0)" currency="IDR"  :target-currency="$invoiceCurrencyCode" :target-symbol="$payment->invoice?->booking?->quotation?->currency_symbol" :exchange-rate="$invoiceExchangeRate" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span><x-ui.money :amount="(float) ($inv->balance_amount ?? 0)" currency="IDR"  :target-currency="$invoiceCurrencyCode" :target-symbol="$payment->invoice?->booking?->quotation?->currency_symbol" :exchange-rate="$invoiceExchangeRate" /></div>
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Invoice Status') }}</span><x-ui.status-badge :status="(string) ($inv->status ?? 'draft')" size="xs" /></div>
                 </div>
                 @if ($payment->proof_path)
