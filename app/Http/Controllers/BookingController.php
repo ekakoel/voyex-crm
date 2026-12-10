@@ -499,13 +499,8 @@ class BookingController extends Controller
                 if ($item->status !== BookingItem::STATUS_USED && $item->status !== BookingItem::STATUS_NOT_USED) {
                     $item->update([
                         'status' => BookingItem::STATUS_CANCELLED,
-                        'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CANCELLED,
                         'cancelled_at' => $item->cancelled_at ?? now(),
                     ]);
-                }
-
-                if ($item->status === BookingItem::STATUS_CANCELLED && $item->vendor_confirmation_status !== BookingItem::VENDOR_CONFIRMATION_CANCELLED) {
-                    $item->update(['vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CANCELLED]);
                 }
 
                 if ($item->voucher && $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_USED) {
@@ -691,94 +686,6 @@ class BookingController extends Controller
 
         return redirect()->route('bookings.show', $booking)
             ->with('success', ui_phrase('Operation issue has been reported.'));
-    }
-
-    public function confirmItemVendor(Request $request, Booking $booking, BookingItem $bookingItem)
-    {
-        if (! $request->user()?->can('bookings.operation.vendor_confirm')) {
-            abort(403);
-        }
-        if ((int) $bookingItem->booking_id !== (int) $booking->id) {
-            abort(404);
-        }
-        if ($booking->isFinal() || (string) $booking->status === 'cancelled' || $bookingItem->isCancelled()) {
-            return redirect()->route('bookings.edit', $booking)
-                ->with('error', ui_phrase('Vendor confirmation is not allowed for a cancelled service or closed booking.'));
-        }
-
-        $bookingItem->loadMissing('quotationItem');
-        $isHotelService = $bookingItem->quotationItem && $bookingItem->quotationItem->isHotelService();
-
-        $validated = $request->validate([
-            'hotel_confirmation_number' => $isHotelService ? ['required', 'string', 'max:255'] : ['nullable', 'string', 'max:255'],
-        ]);
-
-        $updateData = [
-            'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CONFIRMED,
-            'vendor_confirmed_at' => now(),
-            'vendor_confirmed_by' => auth()->id(),
-            'vendor_unavailable_reason' => null,
-        ];
-
-        if ($isHotelService) {
-            $updateData['hotel_confirmation_number'] = trim((string) ($validated['hotel_confirmation_number'] ?? ''));
-        }
-
-        $bookingItem->update($updateData);
-        $booking->logActivity('operation.item_vendor_confirmed', $booking, [
-            'booking_item_id' => $bookingItem->id,
-            'description' => $bookingItem->description,
-        ]);
-
-        try {
-            $this->syncBookingItemVoucherAndProforma($bookingItem->fresh(), 'vendor_confirmation');
-        } catch (\Throwable $exception) {
-            report($exception);
-
-            return redirect()->route('bookings.edit', $booking)
-                ->with('warning', ui_phrase('Vendor confirmation was saved. Voucher or proforma invoice will need to be retried.'));
-        }
-
-        $message = $bookingItem->fresh()->status === BookingItem::STATUS_BOOKED
-            ? 'Vendor confirmation has been recorded and voucher eligibility has been checked.'
-            : 'Vendor confirmation has been recorded. Voucher will be generated after this service is booked.';
-
-        return redirect()->route('bookings.edit', $booking)
-            ->with('success', ui_phrase($message));
-    }
-
-    public function markItemVendorNotAvailable(Request $request, Booking $booking, BookingItem $bookingItem)
-    {
-        if (! $request->user()?->can('bookings.operation.vendor_confirm')) {
-            abort(403);
-        }
-        if ((int) $bookingItem->booking_id !== (int) $booking->id) {
-            abort(404);
-        }
-        if ($booking->isFinal() || (string) $booking->status === 'cancelled' || $bookingItem->isCancelled()) {
-            return redirect()->route('bookings.show', $booking)
-                ->with('error', ui_phrase('Vendor status cannot be changed for a cancelled service or closed booking.'));
-        }
-
-        $validated = $request->validate([
-            'vendor_unavailable_reason' => ['required', 'string', 'max:2000'],
-        ]);
-
-        $reason = trim((string) ($validated['vendor_unavailable_reason'] ?? ''));
-        $bookingItem->update([
-            'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_NOT_AVAILABLE,
-            'vendor_unavailable_reason' => $reason,
-            'vendor_confirmed_at' => null,
-            'vendor_confirmed_by' => null,
-        ]);
-        $booking->logActivity('operation.item_vendor_not_available', $booking, [
-            'booking_item_id' => $bookingItem->id,
-            'description' => $bookingItem->description,
-            'reason' => $reason,
-        ]);
-
-        return redirect()->route('bookings.show', $booking)
-            ->with('success', ui_phrase('Vendor marked as not available for this item.'));
     }
 
     public function updateItemDispatch(Request $request, Booking $booking, BookingItem $bookingItem)
@@ -1032,10 +939,6 @@ class BookingController extends Controller
         ]);
         $bookingItem->update([
             'status' => BookingItem::STATUS_BOOKED,
-            'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_PENDING,
-            'vendor_confirmed_at' => null,
-            'vendor_confirmed_by' => null,
-            'vendor_unavailable_reason' => null,
             'dispatch_status' => BookingItem::DISPATCH_PENDING,
             'issue_note' => null,
             'cancellation_fee' => 0,
@@ -1056,9 +959,7 @@ class BookingController extends Controller
         }
         $this->syncProviderContactFromBookingInput($quotationItem, $validated);
 
-        $successMessage = $bookingItem->fresh()->isVendorConfirmed()
-            ? 'Service booked and vendor confirmation already exists. Voucher eligibility has been checked.'
-            : 'Service item booked successfully. Voucher will be generated after vendor confirmation.';
+        $successMessage = 'Service item booked successfully and voucher generated.';
 
         return redirect()
             ->route('bookings.edit', $booking)
@@ -1214,11 +1115,7 @@ class BookingController extends Controller
 
                 $bookingItem->update([
                     'status' => BookingItem::STATUS_BOOKED,
-                    'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_PENDING,
-                    'vendor_confirmed_at' => null,
-                    'vendor_confirmed_by' => null,
-                    'vendor_unavailable_reason' => null,
-                    'dispatch_status' => BookingItem::DISPATCH_PENDING,
+                                                    'dispatch_status' => BookingItem::DISPATCH_PENDING,
                     'issue_note' => null,
                     'cancellation_fee' => 0,
                     'cancellation_fee_calculated' => 0,
@@ -1408,11 +1305,7 @@ class BookingController extends Controller
 
                 $bookingItem->update([
                     'status' => BookingItem::STATUS_BOOKED,
-                    'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_PENDING,
-                    'vendor_confirmed_at' => null,
-                    'vendor_confirmed_by' => null,
-                    'vendor_unavailable_reason' => null,
-                    'hotel_confirmation_number' => $hotelConfirmationNumber,
+                                                    'hotel_confirmation_number' => $hotelConfirmationNumber,
                     'dispatch_status' => BookingItem::DISPATCH_PENDING,
                     'issue_note' => null,
                     'cancellation_fee' => 0,
@@ -1526,8 +1419,8 @@ class BookingController extends Controller
         }
 
         $bookingItem->loadMissing(['serviceable', 'booking.items', 'booking.quotation.inquiry.customer', 'booking.quotation.itinerary']);
-        if ($bookingItem->isVendorConfirmed()) {
-            $this->voucherService->generateOrRefresh($bookingItem);
+        if ((string) $bookingItem->status === BookingItem::STATUS_BOOKED) {
+            $this->syncBookingItemVoucherAndProforma($bookingItem->fresh(), 'service_item_updated');
         }
         $this->syncProviderContactFromBookingInput($quotationItem, $validated);
         $this->bookingLifecycleService->advanceIfReady($booking, 'service_item_updated');
@@ -1602,7 +1495,6 @@ class BookingController extends Controller
         DB::transaction(function () use ($booking, $bookingItem, $finalFee, $isManualFallback, $cancelledAt, $policyResult, $feeType, $feeInput): void {
             $bookingItem->update([
                 'status' => BookingItem::STATUS_CANCELLED,
-                'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CANCELLED,
                 'cancellation_fee' => $finalFee,
                 'cancellation_fee_calculated' => $finalFee,
                 'cancellation_fee_overridden' => $isManualFallback,
@@ -2093,18 +1985,12 @@ class BookingController extends Controller
             $booking->items()->createMany($rows->all());
             $booking->load(['items.serviceable', 'quotation.inquiry.customer', 'quotation.itinerary']);
             foreach ($booking->items as $bookingItem) {
-                if ($bookingItem->status === BookingItem::STATUS_BOOKED && $bookingItem->isVendorConfirmed()) {
-                    $this->voucherService->generateOrRefresh($bookingItem);
-                }
             }
         }
     }
 
     /**
-     * Synchronize the service-level booking/vendor-confirmation gates.
-     * A voucher is generated only when BOTH states are satisfied, regardless
-     * of which action happened first. Proforma eligibility is evaluated after
-     * every successful transition.
+     * Generate the voucher and synchronize the proforma invoice after a service booking.
      */
     private function syncBookingItemVoucherAndProforma(BookingItem $bookingItem, string $trigger): void
     {
@@ -2114,7 +2000,6 @@ class BookingController extends Controller
             (string) ($bookingItem->booking?->status ?? '') === 'cancelled'
             || $bookingItem->isCancelled()
             || $bookingItem->status !== BookingItem::STATUS_BOOKED
-            || ! $bookingItem->isVendorConfirmed()
         ) {
             return;
         }
@@ -2166,8 +2051,7 @@ class BookingController extends Controller
                     'markup' => max(0, (float) ($quotationItem->markup ?? 0)),
                     'total' => $qty * $unitPrice,
                     'status' => BookingItem::STATUS_ACTIVE,
-                    'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_PENDING,
-                    'dispatch_status' => BookingItem::DISPATCH_PENDING,
+                            'dispatch_status' => BookingItem::DISPATCH_PENDING,
                     'cancellation_fee' => 0,
                     'cancellation_fee_calculated' => 0,
                     'cancellation_fee_overridden' => false,
