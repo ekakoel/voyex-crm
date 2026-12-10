@@ -1031,6 +1031,7 @@ class BookingController extends Controller
             'hotel_confirmation_number' => ['nullable', 'string', 'max:255'],
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['required', 'integer', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:5000'],
         ]);
 
         $hotelConfirmationNumber = trim((string) ($validated['hotel_confirmation_number'] ?? ''));
