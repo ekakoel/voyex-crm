@@ -45,6 +45,7 @@
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Service Day') }}</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Booking Status') }}</th>
+                    <th class="px-3 py-2 text-left">{{ ui_phrase('Confirmation Number') }}</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Operations') }}</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Qty') }}</th>
                     <th class="px-3 py-2 text-right">{{ ui_phrase('Actions') }}</th>
@@ -79,6 +80,7 @@
                     @php
                         $item = $bookedItemsByQuotationItemId->get($quotationItem->id);
                         $latestBookingLog = $item?->latestBookingLog;
+                        $confirmationNumber = trim((string) ($latestBookingLog?->confirmation_number ?? $item?->hotel_confirmation_number ?? $item?->voucher?->confirmation_code ?? ''));
                         $dispatchStatus = (string) ($item?->dispatch_status ?? 'pending');
                         $dispatchModalName = $item ? 'booking-dispatch-item-' . $item->id : '';
                         $serviceable = $quotationItem->serviceable;
@@ -324,6 +326,13 @@
                                 @if ($isHotelService && $hotelGroupItems->count() > 1)
                                     <p class="mt-1 text-[10px] text-sky-700 dark:text-sky-300">{{ ui_phrase('Part of one grouped hotel booking') }}</p>
                                 @endif
+                            @endif
+                        </td>
+                        <td class="px-3 py-2 align-top">
+                            @if ($item && $confirmationNumber !== '')
+                                <span class="text-xs text-gray-700 dark:text-gray-300">{{ $confirmationNumber }}</span>
+                            @else
+                                <span class="text-xs text-gray-400">-</span>
                             @endif
                         </td>
                         <td class="px-3 py-2 align-top">
@@ -787,7 +796,7 @@
                     @endif
             @empty
                     <tr>
-                        <td colspan="7" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                        <td colspan="8" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                     </tr>
                 @endforelse
             </tbody>
