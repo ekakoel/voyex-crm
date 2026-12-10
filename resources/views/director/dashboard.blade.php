@@ -180,7 +180,7 @@
                                 <div class="mt-2 h-[74px] flex items-end">
                                     <div class="w-full rounded-sm bg-indigo-500/80 dark:bg-indigo-400/70" style="height: {{ $barHeight }}px"></div>
                                 </div>
-                                <p class="mt-2 text-[10px] text-slate-500 dark:text-slate-400"><x-money :amount="$value" currency="IDR" /></p>
+                                <p class="mt-2 text-[10px] text-slate-500 dark:text-slate-400"><x-money :amount="$value" currency="IDR" target-currency="IDR" target-symbol="Rp" /></p>
                             </div>
                         @endforeach
                     </div>
