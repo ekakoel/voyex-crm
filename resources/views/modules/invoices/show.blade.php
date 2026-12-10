@@ -136,7 +136,7 @@
                         <td class="px-3 py-2"><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></td>
                         <td class="px-3 py-2">
                             @php
-                                $paymentCurrencyCode = strtoupper((string) ($payment->currency_code ?: $invoiceCurrencyCode));
+                                $paymentCurrencyCode = strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR';
                                 $paymentExchangeRate = $paymentCurrencyCode === 'IDR'
                                     ? 1.0
                                     : max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? $invoiceExchangeRate));
