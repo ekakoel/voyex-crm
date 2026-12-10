@@ -491,6 +491,7 @@ return [
     'create_a_new_transport_unit_record' => 'Create a new transport unit record.',
     'create_a_new_vendor_provider' => 'Create a new vendor/provider.',
     'create_booking' => 'Create Booking',
+    'generate_booking' => 'Generate Booking',
     'create_currency' => 'Create Currency',
     'create_employee' => 'Create Employee',
     'create_itinerary' => 'Create Itinerary',
