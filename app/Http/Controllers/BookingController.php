@@ -900,7 +900,7 @@ class BookingController extends Controller
             'contact_value' => [$isTouristAttraction ? 'nullable' : 'required', 'string', 'max:255'],
             'contacted_person_name' => [$isTouristAttraction ? 'nullable' : 'required', 'string', 'max:255'],
             'service_date' => ['required', 'date'],
-            'confirmation_number' => ['nullable', 'string', 'max:255'],
+            'confirmation_number' => ['required', 'string', 'max:255'],
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['required', 'integer', 'min:0'],
             'notes' => ['nullable', 'string', 'max:5000'],
@@ -1243,7 +1243,7 @@ class BookingController extends Controller
             'contact_value' => [$isTouristAttraction ? 'nullable' : 'required', 'string', 'max:255'],
             'contacted_person_name' => [$isTouristAttraction ? 'nullable' : 'required', 'string', 'max:255'],
             'service_date' => ['required', 'date'],
-            'confirmation_number' => ['nullable', 'string', 'max:255'],
+            'confirmation_number' => ['required', 'string', 'max:255'],
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['required', 'integer', 'min:0'],
         ]);

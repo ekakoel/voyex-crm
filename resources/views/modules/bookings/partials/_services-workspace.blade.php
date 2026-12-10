@@ -468,7 +468,7 @@
                                     </div>
                                     <div>
                                         <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Confirmation Number') }}</label>
-                                        <input type="text" name="confirmation_number" class="app-input mt-1">
+                                        <input type="text" name="confirmation_number" class="app-input mt-1" required>
                                     </div>
                                     <div>
                                         <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Pax Adult') }}</label>
@@ -545,9 +545,9 @@
                                         <input type="text" name="contacted_person_name" value="{{ old('contacted_person_name', $providerContactName) }}" class="app-input mt-1 w-full" required>
                                     </div>
                                     <div class="sm:col-span-2">
-                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel Confirmation Number') }} <span class="text-rose-500">*</span></label>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Hotel Confirmation Number') }} <span class="text-rose-600">*</span></label>
                                         <input type="text" name="hotel_confirmation_number" value="{{ old('hotel_confirmation_number') }}" class="app-input mt-1 w-full" placeholder="{{ ui_phrase('Enter hotel confirmation number') }}" required>
-                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Required when booking a hotel service. You can update it later in Manage Operations when confirming the vendor.') }}</p>
+                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Hotel confirmation number is required when booking this service.') }}</p>
                                     </div>
                                     <div>
                                         <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Pax Adult') }}</label>
@@ -594,7 +594,7 @@
                                     <div><label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Contact Detail') }}</label><input type="text" name="contact_value" value="{{ old('contact_value', $latestBookingLog->contact_value ?? '') }}" class="app-input mt-1" required></div>
                                     <div><label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Contact Person') }}</label><input type="text" name="contacted_person_name" value="{{ old('contacted_person_name', $latestBookingLog->contacted_person_name ?? '') }}" class="app-input mt-1" required></div>
                                     <div><label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Service Date') }}</label><input type="date" name="service_date" value="{{ old('service_date', optional($latestBookingLog->service_date)->format('Y-m-d')) }}" class="app-input mt-1" required></div>
-                                    <div><label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Confirmation Number') }}</label><input type="text" name="confirmation_number" value="{{ old('confirmation_number', $latestBookingLog->confirmation_number ?? '') }}" class="app-input mt-1"></div>
+                                    <div><label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Confirmation Number') }}</label><input type="text" name="confirmation_number" value="{{ old('confirmation_number', $latestBookingLog->confirmation_number ?? '') }}" class="app-input mt-1" required></div>
                                     <div><label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Pax Adult') }}</label><input type="number" name="pax_adult" min="0" value="{{ old('pax_adult', (int) ($latestBookingLog->pax_adult ?? 0)) }}" class="app-input mt-1" required></div>
                                     <div><label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Pax Child') }}</label><input type="number" name="pax_child" min="0" value="{{ old('pax_child', (int) ($latestBookingLog->pax_child ?? 0)) }}" class="app-input mt-1" required></div>
                                     <div class="sm:col-span-2"><label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Booking Note') }} <span class="text-xs font-normal text-gray-400">({{ ui_phrase('Optional') }})</span></label><textarea name="notes" rows="3" maxlength="5000" class="app-input mt-1 w-full" placeholder="{{ ui_phrase('Enter special requests or additional booking information...') }}">{{ old('notes', $latestBookingLog->notes ?? '') }}</textarea></div>
