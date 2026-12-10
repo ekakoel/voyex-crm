@@ -47,7 +47,7 @@
                         <select id="payment-invoice-select" name="invoice_id" class="mt-1 app-input" required>
                             <option value="">{{ ui_phrase('Select invoice') }}</option>
                             @foreach($invoices as $row)
-                            <option value="{{ $row->id }}" data-currency="{{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-symbol="{{ trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-rate="{{ max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)) }}" data-total="{{ (float) ($row->total_amount ?? 0) }}" data-paid="{{ (float) ($row->paid_amount ?? 0) }}" data-balance="{{ (float) ($row->balance_amount ?? 0) }}" data-invoice-number="{{ $row->invoice_number }}" data-booking-number="{{ $row->booking?->booking_number ?? '-' }}" data-customer-name="{{ $row->booking?->quotation?->inquiry?->customer?->name ?? '-' }}" @selected((string) old('invoice_id', $invoice?->id) === (string) $row->id)>
+                            <option value="{{ $row->id }}" data-currency="{{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-symbol="{{ trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}" data-rate="{{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) === 'IDR' ? 1 : max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)) }}" data-total="{{ (float) ($row->total_amount ?? 0) }}" data-paid="{{ (float) ($row->paid_amount ?? 0) }}" data-balance="{{ (float) ($row->balance_amount ?? 0) }}" data-invoice-number="{{ $row->invoice_number }}" data-booking-number="{{ $row->booking?->booking_number ?? '-' }}" data-customer-name="{{ $row->booking?->quotation?->inquiry?->customer?->name ?? '-' }}" @selected((string) old('invoice_id', $invoice?->id) === (string) $row->id)>
                                     {{ $row->invoice_number }}
                                     @if ($bookingsModuleEnabled)
                                         | {{ $row->booking?->booking_number ?? '-' }}
@@ -133,7 +133,24 @@
 
         const syncInvoiceCurrency = (clearAmount = false) => {
             const option = invoiceSelect.selectedOptions[0];
-            if (!option || !option.value) return;
+            if (!option || !option.value) {
+                currencyInput.value = 'IDR';
+                amountInput.dataset.moneyCurrency = 'IDR';
+                amountInput.dataset.moneyBadgeDefault = 'Rp';
+                if (amountBadge) {
+                    amountBadge.textContent = 'Rp';
+                    amountBadge.dataset.moneyBadgeDefault = 'Rp';
+                }
+                if (clearAmount) {
+                    amountInput.value = '';
+                    amountInput.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                ['invoice', 'total', 'paid', 'balance', 'booking', 'customer'].forEach((key) => {
+                    const node = document.getElementById(`payment-summary-${key}`);
+                    if (node) node.textContent = '-';
+                });
+                return;
+            }
             const currency = String(option.dataset.currency || 'IDR').toUpperCase();
             const symbol = option.dataset.symbol || currency;
             const rate = Number(option.dataset.rate || 1);
