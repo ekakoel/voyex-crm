@@ -561,6 +561,11 @@
                                         <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Pax Child') }}</label>
                                         <input type="number" name="pax_child" min="0" value="{{ $defaultPaxChild }}" class="app-input mt-1 w-full" required>
                                     </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Booking Note') }} <span class="text-xs font-normal text-gray-400">({{ ui_phrase('Optional') }})</span></label>
+                                        <textarea name="notes" rows="3" maxlength="5000" class="app-input mt-1 w-full" placeholder="{{ ui_phrase('Enter special requests or additional booking information...') }}">{{ old('notes') }}</textarea>
+                                    </div>
+                                    </div>
                                     <div class="sm:col-span-2 flex justify-end gap-2">
                                         <button type="button" class="btn-ghost" x-on:click.prevent="$dispatch('close-modal', '{{ $hotelGroupModalName }}')">{{ ui_phrase('Cancel') }}</button>
                                         <button type="submit" class="btn-primary">Booking</button>
