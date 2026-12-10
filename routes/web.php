@@ -1146,6 +1146,14 @@ Route::middleware('auth')->group(function () {
                 'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
+        Route::post('bookings/{booking}/service-groups/{quotationItem}/book', [\\App\\Http\\Controllers\\BookingController::class, 'bookServiceGroup'])
+            ->name('bookings.services.book-group')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'permission:module.bookings.update',
+                'module.permission:bookings',
+            ]);
         Route::patch('bookings/{booking}/services/{quotationItem}/book', [\App\Http\Controllers\BookingController::class, 'updateServiceItem'])
             ->name('bookings.services.update')
             ->middleware([
