@@ -75,7 +75,7 @@ class QuotationActionResolver
         $booking = $this->latestBooking($quotation);
         $invoice = $booking ? $this->latestInvoice((int) $booking->id) : null;
 
-        if ($bookingsModuleEnabled && $booking) {
+        if ($bookingsModuleEnabled && $booking && (! $user || $user->can('module.bookings.access'))) {
             $bookingNumber = trim((string) ($booking->booking_number ?? '')) ?: ui_phrase('Open Booking');
             $this->add(
                 $actions,
