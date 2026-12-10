@@ -10,6 +10,10 @@
         if (! $selectedInvoice && old('invoice_id')) {
             $selectedInvoice = $invoices->firstWhere('id', (int) old('invoice_id'));
         }
+        $paymentCurrencyCode = strtoupper((string) ($selectedInvoice?->booking?->quotation?->currency_code ?? 'IDR'));
+        $paymentCurrencySymbol = trim((string) ($selectedInvoice?->booking?->quotation?->currency_symbol ?? '')) ?: $paymentCurrencyCode;
+        $paymentExchangeRate = $paymentCurrencyCode === 'IDR' ? 1 : max(0.00000001, (float) ($selectedInvoice?->booking?->quotation?->exchange_rate_to_idr ?? 1));
+        $formatInvoiceCurrencyAmount = static fn ($amount) => $paymentCurrencySymbol.' '.number_format((float) $amount / $paymentExchangeRate, 2, '.', ',');
     @endphp
 
     <div class="space-y-6 module-page module-page--payments">
@@ -23,9 +27,9 @@
             <x-ui.section-card :title="ui_phrase('Invoice Summary')">
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-3 text-sm">
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p>{{ $selectedInvoice->invoice_number }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Total') }}</p><p><x-ui.money :amount="(float) ($selectedInvoice->total_amount ?? 0)" /></p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Paid') }}</p><p><x-ui.money :amount="(float) ($selectedInvoice->paid_amount ?? 0)" /></p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Balance') }}</p><p><x-ui.money :amount="(float) ($selectedInvoice->balance_amount ?? 0)" /></p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Total') }}</p><p>{{ $formatInvoiceCurrencyAmount($selectedInvoice->total_amount ?? 0) }}</p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Paid') }}</p><p>{{ $formatInvoiceCurrencyAmount($selectedInvoice->paid_amount ?? 0) }}</p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Balance') }}</p><p>{{ $formatInvoiceCurrencyAmount($selectedInvoice->balance_amount ?? 0) }}</p></div>
                     @if ($bookingsModuleEnabled)
                         <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p>{{ $selectedInvoice->booking?->booking_number ?? '-' }}</p></div>
                     @endif
@@ -48,7 +52,7 @@
                                     @if ($bookingsModuleEnabled)
                                         | {{ $row->booking?->booking_number ?? '-' }}
                                     @endif
-                                    | {{ ui_phrase('Balance') }}: {{ \App\Support\Currency::format((float) ($row->balance_amount ?? 0), \App\Support\Currency::current()) }}
+                                    | {{ ui_phrase('Balance') }}: {{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }} {{ number_format((float) ($row->balance_amount ?? 0) / max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)), 2, '.', ',') }}
                                 </option>
                             @endforeach
                         </select>
@@ -67,11 +71,11 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Amount') }} *</label>
-                        <x-money-input name="amount" :value="old('amount')" min="0.01" step="0.01" required class="mt-1 app-input" />
+                        <x-money-input name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" min="0.01" step="0.01" required class="mt-1 app-input" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Currency') }} *</label>
-                        <input type="text" name="currency_code" value="{{ old('currency_code', (string) (\App\Support\Currency::current() ?: 'IDR')) }}" class="mt-1 app-input" required>
+                        <input type="text" name="currency_code" value="{{ old('currency_code', $paymentCurrencyCode) }}" class="mt-1 app-input" readonly required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Method') }}</label>
