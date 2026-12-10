@@ -1,6 +1,6 @@
 # VOYEX I18N & Currency UI Standard
 
-Last Updated: 2026-05-22
+Last Updated: 2026-12-10
 Scope: Global UI foundation for multilingual, multi-currency, and theme-safe rendering
 
 ## 1. Standar Multi Language
@@ -17,10 +17,14 @@ Scope: Global UI foundation for multilingual, multi-currency, and theme-safe ren
 - Gunakan sistem existing project, jangan membuat sistem currency baru.
 - Untuk transaksi yang terhubung ke quotation, currency display wajib mengikuti snapshot quotation (`currency_code`, `currency_symbol`, `exchange_rate_to_idr)); currency session tidak boleh override.
 - Booking, booking adjustment, invoice, payment, settlement, quotation detail/validation/PDF, dan halaman turunan lainnya wajib memakai snapshot quotation yang sama.
-- Semua nominal transaksi disimpan canonical IDR. Input display dikonversi memakai exchange rate snapshot quotation; output IDR dikonversi kembali memakai snapshot tersebut.
-- Payment menyediakan `amount_idr` untuk agregasi dan settlement lintas currency.
+- Semua nominal transaksi quotation-linked disimpan canonical IDR. Input display dikonversi memakai exchange-rate snapshot quotation; output IDR dikonversi kembali memakai snapshot yang sama.
+- Pengecualian struktur Payment: `payments.amount` menyimpan nominal dalam currency quotation/payment, sedangkan `payments.amount_idr` menyimpan nilai canonical IDR untuk rekonsiliasi, invoice balance, dan settlement.
+- Booking edit mengirim hidden item price dalam canonical IDR; controller tidak boleh mengalikan nominal tersebut dengan exchange rate lagi. Input yang memang terlihat dan dapat diedit tetap dikonversi dari currency quotation.
+- Fixed global discount yang dikirim melalui endpoint quotation dalam display currency wajib dikonversi ke IDR sebelum disimpan. Percentage discount tidak dikonversi.
+- Payment legacy tanpa `amount_idr` harus direkonsiliasi memakai payment `currency_code` dan `exchange_rate_to_idr`; jika rate legacy tidak tersedia, gunakan quotation snapshot sebagai fallback. Currency IDR selalu memakai rate 1.
 - Dashboard/report agregat lintas quotation wajib menghitung/menampilkan canonical IDR; jangan menjumlahkan mata uang berbeda secara langsung.
 - Currency session/master rate hanya berlaku pada halaman non-transaksi yang tidak memiliki quotation sebagai sumber currency.
+- Presisi tampilan uang harus mengikuti `currencies.decimal_places` melalui `App\\Support\\Currency::decimalPlaces()`; jangan membuat daftar currency hardcoded di setiap halaman.
 - Formatting amount wajib melalui formatter existing:
   - `<x-money ... />` atau wrapper standar `<x-ui.money ... />`.
   - `\App\Support\Currency::format(...)` untuk kasus non-Blade bila diperlukan.
@@ -102,6 +106,9 @@ Scope: Global UI foundation for multilingual, multi-currency, and theme-safe ren
 - Semua amount/price/rate/total/balance/paid/discount/markup/cancellation fee memakai komponen/formatter currency existing.
 - Tidak ada `number_format` manual untuk nominal uang di Blade halaman yang disentuh.
 - Currency symbol/format konsisten antar table, card, summary, dan detail.
+- Seluruh badge input quotation/booking/invoice/payment/adjustment mengikuti quotation snapshot, termasuk badge Final Amount dan field yang dibuat secara dinamis.
+- Semua konversi UI ke IDR hanya dilakukan sekali; hidden payload canonical IDR tidak boleh dikonversi ulang.
+- Presisi formatter mengikuti `Currency::decimalPlaces()`, bukan daftar kode currency hardcoded.
 - Nilai null/empty nominal fallback aman (`-` atau 0 via formatter).
 - Tidak ada query database baru di komponen UI money wrapper.
 
