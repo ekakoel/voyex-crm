@@ -19,7 +19,8 @@
                 $invoiceCurrencyCode = strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'));
                 $invoiceCurrencySymbol = trim((string) ($invoice->booking?->quotation?->currency_symbol ?? '')) ?: $invoiceCurrencyCode;
                 $invoiceExchangeRate = $invoiceCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1));
-                $invoiceDisplayAmount = static fn ($amount) => round((float) $amount / $invoiceExchangeRate, 2);
+                $invoiceCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($invoiceCurrencyCode);
+                $invoiceDisplayAmount = static fn ($amount) => round((float) $amount / $invoiceExchangeRate, $invoiceCurrencyDecimals);
             @endphp
             <x-ui.section-card :title="ui_phrase('Invoice Form')">
                 <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Currency') }}: {{ $invoiceCurrencyCode }} · 1 {{ $invoiceCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($invoiceExchangeRate, 8, '.', ','), '0'), '.') }}</p>
