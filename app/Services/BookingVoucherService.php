@@ -34,6 +34,8 @@ class BookingVoucherService
         ]);
         $this->assertVoucherEligible($bookingItem);
 
+        $this->assertPdfRenderingAvailable();
+
         $voucher = $bookingItem->voucher;
         $isReplacement = $voucher && (string) $voucher->status === BookingItemVoucher::STATUS_CANCELLED;
 
@@ -193,14 +195,17 @@ class BookingVoucherService
         return $this->buildPayloadFromSources($bookingItem);
     }
 
-    public function assertVoucherEligible(BookingItem $bookingItem): void
+    public function assertPdfRenderingAvailable(): void
     {
         if (! extension_loaded('gd')) {
             throw ValidationException::withMessages([
                 'booking_item_id' => ui_phrase('Voucher PDF cannot be generated because the PHP GD extension is not enabled. Enable GD before issuing vouchers.'),
             ]);
         }
+    }
 
+    public function assertVoucherEligible(BookingItem $bookingItem): void
+    {
         if ($bookingItem->isCancelled() || (string) ($bookingItem->status ?? '') !== BookingItem::STATUS_BOOKED) {
             throw ValidationException::withMessages([
                 'booking_item_id' => ui_phrase('Voucher can only be generated for a booked service item.'),
