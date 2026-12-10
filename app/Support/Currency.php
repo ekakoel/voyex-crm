@@ -72,6 +72,13 @@ class Currency
             ->first(fn (array $currency): bool => $currency['code'] === strtoupper($code));
     }
 
+    public static function decimalPlaces(string $code): int
+    {
+        $meta = static::meta($code);
+
+        return max(0, (int) ($meta['decimal_places'] ?? 0));
+    }
+
     public static function format(?float $amount, string $fromCurrency = 'IDR', ?string $toCurrency = null): string
     {
         if ($amount === null) {
@@ -82,7 +89,7 @@ class Currency
         $value = static::convert((float) $amount, $fromCurrency, $target);
         $meta = static::meta($target);
         $symbol = $meta['symbol'] ?? ($target === 'USD' ? '$' : 'Rp');
-        $decimals = 0;
+        $decimals = static::decimalPlaces($target);
 
         if ($target === 'USD') {
             return trim((string) $symbol).number_format($value, $decimals, '.', ',');
