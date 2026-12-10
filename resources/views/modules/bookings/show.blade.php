@@ -246,6 +246,7 @@
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Type') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Confirmation Number') }}</th>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Confirmation Number') }}</th>
                                     <th class="px-3 py-2 text-right">{{ ui_phrase('Total') }}</th>
                                     <th class="px-3 py-2 text-right">{{ ui_phrase('Paid') }}</th>
                                     <th class="px-3 py-2 text-right">{{ ui_phrase('Balance') }}</th>
