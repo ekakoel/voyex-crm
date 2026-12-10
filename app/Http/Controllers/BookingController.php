@@ -1280,7 +1280,6 @@ class BookingController extends Controller
                     ]);
                 }
 
-                $dayNumber = max(1, (int) ($hotelQuotationItem->day_number ?? 1));
                 $serviceDate = BookingServiceDateResolver::resolve(
                     $booking->travel_date,
                     $hotelQuotationItem->day_number,
@@ -1303,7 +1302,7 @@ class BookingController extends Controller
 
                 $bookingItem->update([
                     'status' => BookingItem::STATUS_BOOKED,
-                                                    'hotel_confirmation_number' => $hotelConfirmationNumber,
+                    'hotel_confirmation_number' => $hotelConfirmationNumber,
                     'dispatch_status' => BookingItem::DISPATCH_PENDING,
                     'issue_note' => null,
                     'cancellation_fee' => 0,
