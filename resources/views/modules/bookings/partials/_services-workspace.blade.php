@@ -6,6 +6,7 @@
         $bookedItemsByQuotationItemId = $booking->items->filter(fn ($item) => !empty($item->quotation_item_id))->keyBy('quotation_item_id');
         $quotationItems = ($booking->quotation?->items ?? collect())
             ->filter(fn ($item) => (string) ($item->itinerary_item_type ?? '') !== 'manual')
+            ->sortBy(fn ($item) => sprintf('%08d-%012d', (int) ($item->day_number ?? 0), (int) $item->id))
             ->values();
         $activeCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
         $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
