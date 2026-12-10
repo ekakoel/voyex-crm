@@ -500,7 +500,9 @@
                     });
                     document.querySelectorAll(`[data-markup-display="${itemId}"], [data-mobile-markup-display="${itemId}"]`).forEach((el) => {
                         if (markupType === 'percent') {
-                            el.textContent = `${Number(displayMarkup || 0).toLocaleString(appDisplayLocale, { maximumFractionDigits: 2 })}%`;
+                            const markupPerPaxIdr = toIdrInteger((displayRate * displayMarkup) / 100);
+                            const percentLabel = `${Number(displayMarkup || 0).toLocaleString(appDisplayLocale, { maximumFractionDigits: 2 })}%`;
+                            el.innerHTML = `<div>${formatMoneyDualFromIdr(markupPerPaxIdr)}</div><div class="mt-0.5 text-[10px] font-normal text-gray-500 dark:text-gray-400">${escapeHtml(percentLabel)}</div>`;
                         } else {
                             el.innerHTML = formatMoneyDualFromIdr(toIdrInteger(displayMarkup));
                         }
@@ -1086,7 +1088,9 @@
                     canonicalRateInput.value = formatIntegerDisplay(fromIdrToDisplayInteger(item.contract_rate));
                 }
                 if (canonicalMarkupInput && item.markup !== undefined) {
-                    canonicalMarkupInput.value = formatIntegerDisplay(fromIdrToDisplayInteger(item.markup));
+                    canonicalMarkupInput.value = formatIntegerDisplay(nextMarkupType === 'percent'
+                        ? item.markup
+                        : fromIdrToDisplayInteger(item.markup));
                 }
                 if (canonicalQtyInput && item.qty !== undefined) {
                     canonicalQtyInput.value = String(Math.max(1, Number.parseInt(String(item.qty || 1), 10) || 1));
@@ -1116,7 +1120,9 @@
                 });
                 markupDisplays.forEach((el) => {
                     if (nextMarkupType === 'percent') {
-                        el.textContent = `${Number(item.markup || 0).toLocaleString(appDisplayLocale, { maximumFractionDigits: 2 })}%`;
+                        const markupPerPaxIdr = Math.round((nextContractRate * nextMarkupValue) / 100);
+                        const percentLabel = `${Number(item.markup || 0).toLocaleString(appDisplayLocale, { maximumFractionDigits: 2 })}%`;
+                        el.innerHTML = `<div>${formatMoneyDualFromIdr(markupPerPaxIdr)}</div><div class="mt-0.5 text-[10px] font-normal text-gray-500 dark:text-gray-400">${escapeHtml(percentLabel)}</div>`;
                     } else {
                         el.innerHTML = formatMoneyDualFromIdr(item.markup || 0);
                     }
