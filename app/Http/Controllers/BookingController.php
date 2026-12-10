@@ -1342,7 +1342,7 @@ class BookingController extends Controller
                 ? round($itemTotal * ($feeInput / 100), 2)
                 : round($feeInput * $bookingExchangeRate, 2));
 
-        DB::transaction(function () use ($bookingItem, $finalFee, $isManualFallback, $cancelledAt, $policyResult, $feeType, $feeInput): void {
+        DB::transaction(function () use ($booking, $bookingItem, $finalFee, $isManualFallback, $cancelledAt, $policyResult, $feeType, $feeInput): void {
             $bookingItem->update([
                 'status' => BookingItem::STATUS_CANCELLED,
                 'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CANCELLED,
