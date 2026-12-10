@@ -22,6 +22,17 @@ Last Updated: 2026-06-15
 - Inquiry create/edit form must load only the selector fields it needs (`customers.id`, `customers.name`, `customers.code`, handler `id`, `name`) and centralize validation plus assignment normalization to keep the screen responsive and the ownership flow consistent.
 - Complex index Blade views with separate desktop/mobile layouts should precompute per-row presentation data once and reuse it in both layouts, instead of rebuilding badge/action arrays inside multiple nested loops.
 
+## Quotation Currency & Exchange Rate
+
+- Quotation is the source of truth for transaction currency. Save a snapshot of `currency_code`, `currency_symbol`, and `exchange_rate_to_idr` on the quotation.
+- All quotation-linked screens and processes (create/edit, Additional Service Rate/Unit Price, detail, validation, PDF, booking, reconciliation, adjustments, invoice, payment, settlement, and quotation pipeline cards) must use that same snapshot.
+- Currency badges on money inputs must show the quotation currency symbol; they must never fall back to the user's session/global currency when a quotation context exists.
+- Persist transaction monetary values in canonical IDR. Convert quotation display inputs to IDR using the quotation's saved exchange rate, and convert IDR values back to display currency using that same saved rate.
+- Fixed markup, fixed discount, and fixed cancellation fees are monetary values and follow the quotation exchange-rate snapshot. Percentage markup/discount/fees remain percentages and must not be FX-converted.
+- Payment records keep both the amount in payment currency and `amount_idr` calculated from the quotation exchange-rate snapshot. Settlement and cross-currency aggregation must use `amount_idr`.
+- Aggregate dashboards/reports that combine multiple quotations must display canonical IDR, not a single quotation currency or arbitrary session currency.
+- Master service rates without a linked quotation remain in canonical IDR and follow the master-data currency input standard.
+
 ## Data Relationship
 - One `Inquiry` can have exactly one `Quotation` (`1:1`).
 - Every `Quotation` must link to exactly one `Inquiry` (`quotations.inquiry_id` NOT NULL).
