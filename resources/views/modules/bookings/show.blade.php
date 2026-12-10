@@ -391,7 +391,6 @@
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Service Date') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Vendor Confirmation') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Dispatch Status') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Issues') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Qty') }}</th>
@@ -405,7 +404,6 @@
                                         $latestBookingLog = $item?->latestBookingLog;
                                         $displayBookingLog = $latestBookingLog;
                                         $isBooked = $latestBookingLog !== null;
-                                        $vendorStatus = (string) ($item?->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING);
                                         $dispatchStatus = (string) ($item?->dispatch_status ?? 'pending');
                                         $issueCount = (int) ($item?->issues?->count() ?? 0);
                                         $qty = $isBooked ? (int) ($item->qty ?? 0) : (int) ($quotationItem->qty ?? 0);
