@@ -1,6 +1,6 @@
 # Quotation Module Standard
 
-Last Updated: 2026-06-15
+Last Updated: 2026-12-10
 
 ## Cross-Module UI Note
 - Itinerary index `Duration` column should show only the main duration summary and must not append `Break Time` text in either desktop or mobile card layouts.
@@ -28,6 +28,9 @@ Last Updated: 2026-06-15
 - All quotation-linked screens and processes (create/edit, Additional Service Rate/Unit Price, detail, validation, PDF, booking, reconciliation, adjustments, invoice, payment, settlement, and quotation pipeline cards) must use that same snapshot.
 - Currency badges on money inputs must show the quotation currency symbol; they must never fall back to the user's session/global currency when a quotation context exists.
 - Persist transaction monetary values in canonical IDR. Convert quotation display inputs to IDR using the quotation's saved exchange rate, and convert IDR values back to display currency using that same saved rate.
+- `quotation_items.unit_price` is the authoritative saved transaction unit price in IDR. Quotation totals must calculate from `qty × unit_price`, then apply the saved item discount; `contract_rate` and `markup` are supporting pricing metadata and must not override the saved transaction unit price during summary, index, detail, or PDF calculations.
+- `quotations.sub_total`, fixed `discount_value`, `quotations.final_amount`, and quotation-item monetary values are canonical IDR in storage. Every quotation-facing display (form Final Amount, detail, index, export, and PDF) converts those values using that quotation's saved `exchange_rate_to_idr`; never divide twice or mix display-currency values with IDR values.
+- When the user changes quotation currency or exchange rate before saving, every fixed monetary input—including item-level fixed discounts—must be converted from the previous display currency to the new display currency. Percentage markup and percentage discounts remain unchanged.
 - Fixed markup, fixed discount, and fixed cancellation fees are monetary values and follow the quotation exchange-rate snapshot. Percentage markup/discount/fees remain percentages and must not be FX-converted.
 - Payment records keep both the amount in payment currency and `amount_idr` calculated from the quotation exchange-rate snapshot. Settlement and cross-currency aggregation must use `amount_idr`.
 - Aggregate dashboards/reports that combine multiple quotations must display canonical IDR, not a single quotation currency or arbitrary session currency.
