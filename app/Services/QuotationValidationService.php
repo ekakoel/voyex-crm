@@ -812,6 +812,10 @@ class QuotationValidationService
                 sourceSnapshot: $logSourceSnapshot
             );
         }
+
+        if ($hasRateChange || $hasQtyChange) {
+            $this->syncQuotationTotals($quotation);
+        }
     }
 
     private function createServiceItemValidationLog(
@@ -1762,6 +1766,52 @@ class QuotationValidationService
         }
 
         return max(0, $contractRate + $markup);
+    }
+
+    public function calculateQuotationTotals(iterable $items, ?string $discountType, float $discountValue): array
+    {
+        $subTotal = 0.0;
+
+        foreach ($items as $item) {
+            $qty = max(1, (int) data_get($item, 'qty', 1));
+            $unitPrice = max(0, (float) data_get($item, 'unit_price', 0));
+            $itemDiscountType = $this->normalizeMarkupType((string) data_get($item, 'discount_type', 'fixed'));
+            $itemDiscount = max(0, (float) data_get($item, 'discount', 0));
+
+            $subTotal += $this->computeItemTotal($qty, $unitPrice, $itemDiscountType, $itemDiscount);
+        }
+
+        $subTotal = round($subTotal, 2);
+        $globalDiscountType = $this->normalizeMarkupType($discountType ?? 'fixed');
+        $globalDiscountValue = max(0, $discountValue);
+        $globalDiscountAmount = $globalDiscountType === 'percent'
+            ? $subTotal * (min(100, $globalDiscountValue) / 100)
+            : $globalDiscountValue;
+        $globalDiscountAmount = min($subTotal, max(0, $globalDiscountAmount));
+
+        return [
+            'sub_total' => $subTotal,
+            'global_discount_amount' => round($globalDiscountAmount, 2),
+            'final_amount' => round(max(0, $subTotal - $globalDiscountAmount), 2),
+        ];
+    }
+
+    private function syncQuotationTotals(Quotation $quotation): void
+    {
+        $items = QuotationItem::query()
+            ->where('quotation_id', $quotation->id)
+            ->get(['qty', 'unit_price', 'discount_type', 'discount']);
+
+        $totals = $this->calculateQuotationTotals(
+            $items,
+            $quotation->discount_type,
+            (float) ($quotation->discount_value ?? 0)
+        );
+
+        $quotation->forceFill([
+            'sub_total' => $totals['sub_total'],
+            'final_amount' => $totals['final_amount'],
+        ])->save();
     }
 
     private function computeItemTotal(int $qty, float $unitPrice, string $discountType, float $discount): float
