@@ -1239,7 +1239,7 @@ class BookingController extends Controller
         foreach ($bookedItems as $bookingItem) {
             try {
                 $this->syncBookingItemVoucherAndProforma($bookingItem->fresh(), 'service_group_booking');
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
                 $voucherRetryNeeded = true;
             }
