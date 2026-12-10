@@ -162,9 +162,16 @@ class BookingController extends Controller
             $this->assertBookingEligibility($lockedQuotation);
             $this->assertNoActiveBookingInRevisionChain($lockedQuotation);
 
+            $travelDate = optional($lockedQuotation->service_date)->format('Y-m-d');
+            if (! $travelDate) {
+                throw ValidationException::withMessages([
+                    'quotation_id' => ui_phrase('Quotation service date is required to generate a booking.'),
+                ]);
+            }
+
             $validated = [
                 'quotation_id' => (int) $lockedQuotation->id,
-                'travel_date' => optional($lockedQuotation->service_date)->format('Y-m-d') ?? now()->toDateString(),
+                'travel_date' => $travelDate,
                 'pax_adult' => (int) ($lockedQuotation->pax_adult ?? 0),
                 'pax_child' => (int) ($lockedQuotation->pax_child ?? 0),
             ];
