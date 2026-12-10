@@ -26,7 +26,7 @@ class BookingLifecycleServiceTest extends TestCase
     {
         $items = collect([
             $this->item(['status' => BookingItem::STATUS_ACTIVE]),
-            $this->item(['vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_PENDING]),
+            $this->item(['status' => BookingItem::STATUS_BOOKED]),
             $this->item(['dispatch_status' => BookingItem::DISPATCH_PENDING]),
             $this->item(['status' => BookingItem::STATUS_CANCELLED]),
         ]);
@@ -41,7 +41,6 @@ class BookingLifecycleServiceTest extends TestCase
         $this->assertSame(4, $snapshot['counts']['items']);
         $this->assertSame(3, $snapshot['counts']['active_items']);
         $this->assertSame(1, $snapshot['counts']['unbooked']);
-        $this->assertSame(1, $snapshot['counts']['pending_vendor']);
         $this->assertSame(1, $snapshot['counts']['voucher_missing']);
         $this->assertSame(1, $snapshot['counts']['dispatch_pending']);
         $this->assertFalse($snapshot['payment_satisfied']);
@@ -50,7 +49,7 @@ class BookingLifecycleServiceTest extends TestCase
 
         $blockerKeys = array_column($snapshot['blockers'], 'key');
         $this->assertSame(
-            ['items_unbooked', 'vendors_pending', 'vouchers_missing', 'payment_required'],
+            ['items_unbooked', 'vouchers_missing', 'payment_required'],
             $blockerKeys
         );
     }
@@ -158,7 +157,6 @@ class BookingLifecycleServiceTest extends TestCase
         $item = new BookingItem(array_merge([
             'description' => 'City tour',
             'status' => BookingItem::STATUS_BOOKED,
-            'vendor_confirmation_status' => BookingItem::VENDOR_CONFIRMATION_CONFIRMED,
             'dispatch_status' => BookingItem::DISPATCH_READY,
         ], $attributes));
         $item->id = random_int(1, 9999);
