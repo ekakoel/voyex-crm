@@ -9,16 +9,13 @@ use Tests\TestCase;
 
 class BookingVoucherServiceGuardTest extends TestCase
 {
-    public function test_voucher_generation_requires_vendor_confirmed_for_booked_service(): void
+    public function test_voucher_generation_allows_booked_service_without_vendor_confirmation(): void
     {
         $service = new BookingVoucherService;
         $bookingItem = new BookingItem;
         $bookingItem->status = BookingItem::STATUS_BOOKED;
-        $bookingItem->vendor_confirmation_status = BookingItem::VENDOR_CONFIRMATION_PENDING;
 
-        $this->expectException(ValidationException::class);
-
-        $service->assertVendorConfirmed($bookingItem);
+        $service->assertVoucherEligible($bookingItem);
     }
 
     public function test_voucher_generation_requires_service_to_be_booked(): void
@@ -26,11 +23,10 @@ class BookingVoucherServiceGuardTest extends TestCase
         $service = new BookingVoucherService;
         $bookingItem = new BookingItem;
         $bookingItem->status = BookingItem::STATUS_ACTIVE;
-        $bookingItem->vendor_confirmation_status = BookingItem::VENDOR_CONFIRMATION_CONFIRMED;
 
         $this->expectException(ValidationException::class);
 
-        $service->assertVendorConfirmed($bookingItem);
+        $service->assertVoucherEligible($bookingItem);
     }
 
     public function test_cancelled_service_cannot_generate_voucher(): void
@@ -38,10 +34,9 @@ class BookingVoucherServiceGuardTest extends TestCase
         $service = new BookingVoucherService;
         $bookingItem = new BookingItem;
         $bookingItem->status = BookingItem::STATUS_CANCELLED;
-        $bookingItem->vendor_confirmation_status = BookingItem::VENDOR_CONFIRMATION_CONFIRMED;
 
         $this->expectException(ValidationException::class);
 
-        $service->assertVendorConfirmed($bookingItem);
+        $service->assertVoucherEligible($bookingItem);
     }
 }
