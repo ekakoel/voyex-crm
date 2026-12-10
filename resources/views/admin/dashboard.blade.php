@@ -314,15 +314,12 @@
                                     label += @json(': ');
                                 }
                                 if (context.parsed.y !== null) {
-                                    const currency = window.appCurrency || 'IDR';
-                                    const rate = window.appCurrencyRateToIdr || 1;
-                                    const value = currency === 'IDR' ? context.parsed.y : (context.parsed.y / rate);
-                                    label += new Intl.NumberFormat(currency === 'USD' ? 'en-US' : 'id-ID', {
+                                    label += new Intl.NumberFormat('id-ID', {
                                         style: 'currency',
-                                        currency: currency,
-                                        minimumFractionDigits: window.appCurrencyDecimals ?? 0,
-                                        maximumFractionDigits: window.appCurrencyDecimals ?? 0
-                                    }).format(value);
+                                        currency: 'IDR',
+                                        minimumFractionDigits: 0,
+                                        maximumFractionDigits: 0
+                                    }).format(context.parsed.y);
                                 }
                                 return label;
                             }
@@ -334,16 +331,13 @@
                         beginAtZero: true,
                         ticks: {
                             callback: function(value) {
-                                const currency = window.appCurrency || 'IDR';
-                                const rate = window.appCurrencyRateToIdr || 1;
-                                const val = currency === 'IDR' ? value : (value / rate);
-                                return new Intl.NumberFormat(currency === 'USD' ? 'en-US' : 'id-ID', {
+                                return new Intl.NumberFormat('id-ID', {
                                     style: 'currency',
-                                    currency: currency,
+                                    currency: 'IDR',
                                     notation: 'compact',
                                     minimumFractionDigits: 0,
                                     maximumFractionDigits: 1
-                                }).format(val);
+                                }).format(value);
                             }
                         },
                         grid: {
