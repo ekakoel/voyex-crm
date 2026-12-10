@@ -18,6 +18,7 @@ Scope: UI documentation and implementation tracking
 - [x] Quotation Create/Edit: Rate, Unit Price, Additional Service, totals, and left currency badges follow the selected quotation currency and saved exchange rate.
 - [x] Quotation Final Amount, detail summary, index amount, and PDF summary calculate from saved `unit_price` values in canonical IDR, then display using the quotation's saved exchange-rate snapshot.
 - [x] Quotation Create/Edit renders the initial Final Amount in the selected quotation currency, including after validation re-render; currency changes convert fixed discounts and preserve percentage values.
+- [x] Quotation Validation and automatic master-rate synchronization persist recalculated subtotal/final amount after item rate or quantity changes.
 - [x] Final Amount left badge is included in quotation currency synchronization and updates when the selected currency changes.
 - [x] Fixed global discount submitted through the quotation endpoint is normalized from quotation display currency to canonical IDR; percentage discount remains unchanged.
 - [x] Booking Edit hidden item prices remain canonical IDR end-to-end and are not multiplied by quotation exchange rate a second time.
