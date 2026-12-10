@@ -926,7 +926,8 @@
                     return;
                 }
                 const isPercent = markupTypeSelect && String(markupTypeSelect.value || 'fixed').toLowerCase() === 'percent';
-                badge.textContent = isPercent ? '%' : currencyBadgeText;
+                const fieldCurrencyBadge = badge.dataset.moneyBadgeDefault || currencyBadgeText;
+                badge.textContent = isPercent ? '%' : fieldCurrencyBadge;
             };
 
             const applyFormat = () => {
