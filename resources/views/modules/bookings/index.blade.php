@@ -14,7 +14,7 @@
         <div class="module-grid-main" data-service-filter-results>
                 <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
                     <x-ui.metric-card :title="ui_phrase('Total Booking')" :value="(int) ($bookingMetrics['total'] ?? 0)" icon="fa-solid fa-suitcase-rolling" />
-                    <x-ui.metric-card :title="ui_phrase('Needs Confirmation')" :value="(int) ($bookingMetrics['needs_confirmation'] ?? 0)" icon="fa-solid fa-phone-volume" />
+                    <x-ui.metric-card :title="ui_phrase('Booking Preparation')" :value="(int) ($bookingMetrics['needs_confirmation'] ?? 0)" icon="fa-solid fa-phone-volume" />
                     <x-ui.metric-card :title="ui_phrase('Ready to Operate')" :value="(int) ($bookingMetrics['ready_to_operate'] ?? 0)" icon="fa-solid fa-circle-check" />
                     <x-ui.metric-card :title="ui_phrase('In Operation')" :value="(int) ($bookingMetrics['in_operation'] ?? 0)" icon="fa-solid fa-route" />
                 </div>
