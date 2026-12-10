@@ -2621,3 +2621,17 @@ ormal, high
 - Outcome:
   - hotel index has a smaller Blade error surface
   - desktop/mobile index rendering now shares one action metadata source of truth
+## 2026-12-10 (Quotation Currency Final Amount Consistency)
+- Scope: correct quotation summary amounts that could diverge from persisted service prices and keep fixed discounts aligned when quotation currency/rate changes.
+- Updated files:
+  - `app/Http/Controllers/Sales/QuotationController.php`
+  - `resources/views/modules/quotations/_form.blade.php`
+  - `tests/Unit/QuotationCurrencySummaryTest.php`
+  - `docs/standards/quotation-standard.md`
+  - `VOYEX_CRM_SYSTEM_ROADMAP.md`
+  - `docs/blueprint/VOYEX_UI_STANDARDIZATION_CHECKLIST.md`
+- Changes:
+  - quotation KPI subtotal/final amount now use persisted `quotation_items.unit_price` as canonical IDR transaction price; contract-rate and markup fields remain metadata and cannot silently replace the saved price during summary calculation
+  - quotation currency/rate changes now convert fixed item discounts alongside other fixed monetary inputs; percentage discounts are preserved
+  - added a regression test covering a saved unit price that differs from its contract-rate/markup metadata
+- Currency rule: stored transaction amounts remain canonical IDR; quotation-facing values are displayed using the saved quotation currency snapshot.
