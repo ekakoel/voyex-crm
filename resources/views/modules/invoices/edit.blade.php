@@ -15,7 +15,14 @@
             @csrf
             @method('PATCH')
 
+            @php
+                $invoiceCurrencyCode = strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'));
+                $invoiceCurrencySymbol = trim((string) ($invoice->booking?->quotation?->currency_symbol ?? '')) ?: $invoiceCurrencyCode;
+                $invoiceExchangeRate = $invoiceCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1));
+                $invoiceDisplayAmount = static fn ($amount) => round((float) $amount / $invoiceExchangeRate, 2);
+            @endphp
             <x-ui.section-card :title="ui_phrase('Invoice Form')">
+                <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Currency') }}: {{ $invoiceCurrencyCode }} · 1 {{ $invoiceCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($invoiceExchangeRate, 8, '.', ','), '0'), '.') }}</p>
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Invoice Number') }}</label>
@@ -39,19 +46,19 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Subtotal') }}</label>
-                        <input type="number" step="0.01" min="0" name="subtotal" value="{{ old('subtotal', (float) ($invoice->subtotal ?? 0)) }}" class="mt-1 app-input">
+                        <x-money-input name="subtotal" :value="old('subtotal', $invoiceDisplayAmount($invoice->subtotal ?? 0))" :currency="$invoiceCurrencyCode" :badge="$invoiceCurrencySymbol" min="0" step="0.01" required />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Discount Amount') }}</label>
-                        <input type="number" step="0.01" min="0" name="discount_amount" value="{{ old('discount_amount', (float) ($invoice->discount_amount ?? 0)) }}" class="mt-1 app-input">
+                        <x-money-input name="discount_amount" :value="old('discount_amount', $invoiceDisplayAmount($invoice->discount_amount ?? 0))" :currency="$invoiceCurrencyCode" :badge="$invoiceCurrencySymbol" min="0" step="0.01" required />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Tax Amount') }}</label>
-                        <input type="number" step="0.01" min="0" name="tax_amount" value="{{ old('tax_amount', (float) ($invoice->tax_amount ?? 0)) }}" class="mt-1 app-input">
+                        <x-money-input name="tax_amount" :value="old('tax_amount', $invoiceDisplayAmount($invoice->tax_amount ?? 0))" :currency="$invoiceCurrencyCode" :badge="$invoiceCurrencySymbol" min="0" step="0.01" required />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Paid Amount') }}</label>
-                        <div class="mt-2"><x-ui.money :amount="(float) ($invoice->paid_amount ?? 0)" /></div>
+                        <div class="mt-2"><x-ui.money :amount="(float) ($invoice->paid_amount ?? 0)" currency="IDR" :target-currency="$invoiceCurrencyCode" :target-symbol="$invoiceCurrencySymbol" :exchange-rate="$invoiceExchangeRate" /></div>
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Notes') }}</label>
