@@ -71,7 +71,7 @@
                                 <td class="px-3 py-2">{{ $bookingInvoice->invoice_number }}</td>
                                 <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($bookingInvoice->invoice_type ?? 'proforma')" size="xs" /></td>
                                 <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($bookingInvoice->status ?? 'draft')" size="xs" /></td>
-                                <td class="px-3 py-2 text-right"><x-ui.money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" currency="IDR" :target-currency="$bookingCurrencyCode" :exchange-rate="$bookingExchangeRate" /></td>
+                                <td class="px-3 py-2 text-right"><x-ui.money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
                                 <td class="px-3 py-2 text-right whitespace-nowrap">
                                     <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
                                     @can('payments.create')
