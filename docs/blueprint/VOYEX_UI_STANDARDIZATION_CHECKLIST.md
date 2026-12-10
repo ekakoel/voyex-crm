@@ -23,7 +23,7 @@ Scope: UI documentation and implementation tracking
 - [x] Booking Edit hidden item prices remain canonical IDR end-to-end and are not multiplied by quotation exchange rate a second time.
 - [x] Payment recalculation and invoice payment history handle legacy rows without amount_idr using payment currency/rate, then quotation-rate fallback when needed.
 - [x] Shared money formatter, quotation/PDF/dashboard labels, invoice, payment, adjustment, and reconciliation precision use configured currencies.decimal_places.
-- [x] Fixed item discounts convert when quotation currency/rate changes; percentage discounts remain percentages.
+- [x] Existing rate-based quotation rows hydrate fixed discounts from IDR to quotation display currency and preserve them on submit.- [x] Fixed item discounts convert when quotation currency/rate changes; percentage discounts remain percentages.
 - [x] Quotation detail, validation, PDF, index, itinerary-linked quotation cards, and approval queues use quotation currency snapshots.
 - [x] Booking Create/Edit dynamically updates currency labels and badges when the selected quotation changes.
 - [x] Booking service item Rate and Total both display left-side badges from the selected quotation snapshot, including dynamically generated rows.
