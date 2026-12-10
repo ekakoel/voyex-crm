@@ -415,6 +415,7 @@ class BookingLifecycleService
             'booking.updated' => 'Booking updated',
             'booking.cancelled' => 'Booking cancelled',
             'booking.auto_advanced' => 'Status advanced automatically',
+            'operation.item_vendor_confirmed' => 'Vendor confirmed',
             'operation.item_vendor_not_available' => 'Vendor unavailable',
             'operation.hotel_stay_booked' => 'Hotel services booked',
             'operation.ready_to_operate' => 'Ready to operate',
