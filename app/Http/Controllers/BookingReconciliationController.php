@@ -40,6 +40,7 @@ class BookingReconciliationController extends Controller
                 ->with('error', ui_phrase('Reconciliation has been finalized. Booking items are locked.'));
         }
 
+        $booking->loadMissing('quotation');
         $validated = $request->validate([
             'action' => ['required', 'in:mark_used,mark_not_used,cancel_free,cancel_with_charge'],
             'cancellation_fee' => ['nullable', 'numeric', 'min:0'],
@@ -83,7 +84,12 @@ class BookingReconciliationController extends Controller
                 'reason' => $reason !== '' ? $reason : null,
             ]);
         } else {
-            $fee = (float) ($validated['cancellation_fee'] ?? 0);
+            $feeInput = (float) ($validated['cancellation_fee'] ?? 0);
+            $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+            $exchangeRate = $currencyCode === 'IDR'
+                ? 1.0
+                : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+            $fee = $feeInput > 0 ? round($feeInput * $exchangeRate, 2) : 0;
             if ($fee <= 0) {
                 $resolved = $this->cancellationPolicyService->resolveCancellation($bookingItem, now());
                 $fee = max(0, (float) ($resolved['fee'] ?? 0));
