@@ -46,7 +46,6 @@ class PermissionSeeder extends Seeder
         'bookings.operation.complete',
         'bookings.operation.issue',
         'bookings.operation.dispatch',
-        'bookings.operation.vendor_confirm',
         'bookings.operation.assign_driver',
         'bookings.operation.assign_guide',
         'bookings.operation.spk.view',
