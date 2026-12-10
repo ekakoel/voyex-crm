@@ -126,7 +126,17 @@ class InvoiceController extends Controller
                 ->with('error', ui_phrase('Issued/paid/void/cancelled invoice cannot be edited directly.'));
         }
 
+        $invoice->loadMissing('booking.quotation');
+        $currencyCode = strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'));
+        $exchangeRate = $currencyCode === 'IDR'
+            ? 1.0
+            : max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1));
+
         $validated = $request->validated();
+        foreach (['subtotal', 'discount_amount', 'tax_amount'] as $amountField) {
+            $validated[$amountField] = round(max(0, (float) ($validated[$amountField] ?? 0)) * $exchangeRate, 2);
+        }
+
         $amounts = $this->invoiceService->computeAmounts(
             (float) ($validated['subtotal'] ?? 0),
             (float) ($validated['discount_amount'] ?? 0),
