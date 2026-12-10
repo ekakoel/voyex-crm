@@ -22,7 +22,13 @@
                         <td>{{ $adj->adjustment_number }}</td>
                         <td>{{ ui_phrase($adj->adjustment_type) }}</td>
                         <td>{{ ui_phrase($adj->impact_type) }}</td>
-                        <td>{{ $adj->currency_code ?: 'IDR' }} {{ number_format((float)$adj->amount, 2) }}</td>
+                        <td>
+                            @if (data_get($adj->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adj->currency_code ?? 'IDR')) === 'IDR')
+                                <x-ui.money :amount="(float) ($adj->amount ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1))" />
+                            @else
+                                <x-money :amount="(float) ($adj->amount ?? 0)" :currency="strtoupper((string) $adj->currency_code)" />
+                            @endif
+                        </td>
                         <td><x-status-badge :status="(string) $adj->status" size="xs" /></td>
                         <td><a class="btn-outline-sm" href="{{ route('booking-adjustments.show', $adj) }}">{{ ui_phrase('View') }}</a></td>
                     </tr>
