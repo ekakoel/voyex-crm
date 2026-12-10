@@ -23,7 +23,6 @@ class BookingReconciliationController extends Controller
         $booking->load([
             'quotation.inquiry.customer',
             'items.voucher',
-            'items.vendorConfirmer',
             'items.adjustments',
             'adjustments',
         ]);
