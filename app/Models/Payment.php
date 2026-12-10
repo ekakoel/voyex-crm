@@ -37,6 +37,8 @@ class Payment extends Model
         'amount',
         'amount_idr',
         'currency_code',
+        'currency_symbol',
+        'exchange_rate_to_idr',
         'method',
         'reference_number',
         'proof_path',
@@ -54,6 +56,7 @@ class Payment extends Model
         'payment_date' => 'date',
         'amount' => 'decimal:2',
         'amount_idr' => 'decimal:2',
+        'exchange_rate_to_idr' => 'decimal:8',
         'confirmed_at' => 'datetime',
         'rejected_at' => 'datetime',
     ];
