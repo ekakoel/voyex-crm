@@ -40,6 +40,8 @@ class PaymentService
                 'amount' => $paymentAmount,
                 'amount_idr' => round($paymentAmount * $exchangeRateToIdr, 2),
                 'currency_code' => $currencyCode,
+                'currency_symbol' => trim((string) ($quotation?->currency_symbol ?? '')) ?: $currencyCode,
+                'exchange_rate_to_idr' => $exchangeRateToIdr,
                 'method' => $payload['method'] ?? null,
                 'reference_number' => $payload['reference_number'] ?? null,
                 'proof_path' => $proofPath,
