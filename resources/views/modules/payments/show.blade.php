@@ -6,7 +6,8 @@
 @section('content')
     @php
         $invoiceCurrencyCode = strtoupper((string) ($payment->invoice?->booking?->quotation?->currency_code ?? 'IDR'));
-        $invoiceExchangeRate = $invoiceCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? $payment->invoice?->booking?->quotation?->exchange_rate_to_idr ?? 1));
+        // Invoice impact always follows the linked quotation snapshot.
+        $invoiceExchangeRate = $invoiceCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($payment->invoice?->booking?->quotation?->exchange_rate_to_idr ?? 1));
         $paymentCurrencySymbol = trim((string) ($payment->currency_symbol ?? $payment->invoice?->booking?->quotation?->currency_symbol ?? '')) ?: $invoiceCurrencyCode;
     @endphp
     @php
