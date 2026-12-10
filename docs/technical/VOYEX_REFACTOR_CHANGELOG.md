@@ -12,7 +12,7 @@
 - Dispatch management, driver/guide assignment, issue reporting, and per-service booking logs remain available.
 - Hotel Confirmation Number remains mandatory during hotel stay booking and is copied into each booked hotel item voucher.
 - Voucher issuance checks PDF rendering prerequisites first; when PHP GD is unavailable, the service booking is retained but voucher issuance is blocked until GD is enabled.
-- Updated booking lifecycle, voucher guard, invoice eligibility tests, and workflow documentation.
+- Updated booking lifecycle and voucher guard tests; invoice eligibility now follows booked-item and generated-voucher state. Workflow documentation was aligned.
 - Verification: source-level review completed; PHPUnit and browser/UAT execution have not yet been run for this change.
 
 ## 2026-12-10 (Booking Lifecycle, Next Best Action & Permission Hardening)
