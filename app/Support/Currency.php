@@ -22,15 +22,6 @@ class Currency
         $currencies = static::allMeta();
 
         if ($currencies->isNotEmpty()) {
-            $session = session('currency');
-            if (is_string($session)) {
-                $sessionCode = strtoupper($session);
-                $active = $currencies->first(fn (array $currency): bool => $currency['code'] === $sessionCode && $currency['is_active']);
-                if ($active) {
-                    return $sessionCode;
-                }
-            }
-
             $default = $currencies->first(fn (array $currency): bool => $currency['is_default'] && $currency['is_active']);
             if (is_array($default) && ! empty($default['code'])) {
                 return (string) $default['code'];
