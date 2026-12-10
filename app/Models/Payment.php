@@ -35,6 +35,7 @@ class Payment extends Model
         'payment_type',
         'payment_date',
         'amount',
+        'amount_idr',
         'currency_code',
         'method',
         'reference_number',
@@ -52,6 +53,7 @@ class Payment extends Model
     protected $casts = [
         'payment_date' => 'date',
         'amount' => 'decimal:2',
+        'amount_idr' => 'decimal:2',
         'confirmed_at' => 'datetime',
         'rejected_at' => 'datetime',
     ];
