@@ -393,6 +393,7 @@
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Service Date') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Confirmation Number') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Dispatch Status') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Issues') }}</th>
                                     <th class="px-3 py-2 text-left">{{ ui_phrase('Qty') }}</th>
