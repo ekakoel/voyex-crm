@@ -1146,7 +1146,7 @@ Route::middleware('auth')->group(function () {
                 'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
-        Route::post('bookings/{booking}/service-groups/{quotationItem}/book', [\App\Http\\Controllers\\BookingController::class, 'bookServiceGroup'])
+        Route::post('bookings/{booking}/service-groups/{quotationItem}/book', [\App\Http\Controllers\\BookingController::class, 'bookServiceGroup'])
             ->name('bookings.services.book-group')
             ->middleware([
                 'module:bookings',
