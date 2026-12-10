@@ -9,12 +9,19 @@
 
 @section('content')
     <div class="space-y-6 module-page">
+        @php
+            $settlementCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+            $settlementCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? '')) ?: $settlementCurrencyCode;
+            $settlementExchangeRate = $settlementCurrencyCode === 'IDR' ? 1 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+        @endphp
         <div class="module-card p-6 space-y-4">
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Summary') }}</h3>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-5">
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Booking No') }}</p><p>{{ $booking->booking_number }}</p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Status') }}</p><p><x-status-badge :status="(string) ($booking->status ?? 'confirmed')" size="xs" /></p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Settlement Status') }}</p><p><x-status-badge :status="(string) ($settlement?->status ?? 'pending_review')" size="xs" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Quotation Currency') }}</p><p>{{ $settlementCurrencySymbol }} {{ $settlementCurrencyCode }}</p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $settlementCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($settlementExchangeRate, 8, '.', ','), '0'), '.') }}</p></div>
             </div>
         </div>
 
