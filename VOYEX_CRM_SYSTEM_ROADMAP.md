@@ -147,7 +147,7 @@ CSV Export | DONE | Export from bookings
 Participant Management | TODO | Not implemented
 Document Upload | TODO | Not implemented
 Operational Checklist | TODO | Not implemented
-Vendor Confirmation Tracking | TODO | Not implemented
+Vendor Confirmation Tracking | REPLACED | Vendor contact and confirmation details are recorded during service booking; no separate confirmation workflow.
 
 ----------------------------------------------------------------------------------------------------
 
