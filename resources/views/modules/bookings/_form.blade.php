@@ -17,6 +17,7 @@
         $selectedQuotationId = $bookingModel->quotation_id;
     }
     $existingItems = old('items');
+    $existingItemsFromOldInput = is_array($existingItems);
     if (! is_array($existingItems)) {
         $existingItems = $editing && $bookingModel->relationLoaded('items')
             ? $bookingModel->items->map(fn ($item) => [
@@ -263,7 +264,9 @@
                         @forelse ($existingItems as $i => $item)
                             @php
                                 $qty = max(1, (int) ($item['qty'] ?? 1));
-                                $unitPrice = $toDisplayMoney(max(0, (float) ($item['unit_price'] ?? 0)), $selectedQuotationRate);
+                                $unitPrice = ($existingItemsFromOldInput && $readonlyGeneratedFlow)
+                                    ? max(0, (float) ($item['unit_price'] ?? 0))
+                                    : $toDisplayMoney(max(0, (float) ($item['unit_price'] ?? 0)), $selectedQuotationRate);
                             @endphp
                             <tr class="booking-item-row">
                                 <td class="px-3 py-2">
@@ -318,7 +321,15 @@
                 <input type="hidden" name="items[{{ $i }}][quotation_item_id]" value="{{ $item['quotation_item_id'] ?? '' }}">
                 <input type="hidden" name="items[{{ $i }}][description]" value="{{ $item['description'] ?? '' }}">
                 <input type="hidden" name="items[{{ $i }}][qty]" value="{{ max(1, (int) ($item['qty'] ?? 1)) }}">
-                <input type="hidden" name="items[{{ $i }}][unit_price]" value="{{ (float) ($item['unit_price'] ?? 0) }}">
+                @php
+                    // Stored booking item prices are IDR. The update controller accepts
+                    // quotation-currency display values and converts them back to IDR.
+                    // Old input is already in display currency after a failed submission.
+                    $hiddenUnitPrice = $existingItemsFromOldInput
+                        ? max(0, (float) ($item['unit_price'] ?? 0))
+                        : $toDisplayMoney(max(0, (float) ($item['unit_price'] ?? 0)), $selectedQuotationRate);
+                @endphp
+                <input type="hidden" name="items[{{ $i }}][unit_price]" value="{{ $hiddenUnitPrice }}">
                 <input type="hidden" name="items[{{ $i }}][serviceable_type]" value="{{ $item['serviceable_type'] ?? '' }}">
                 <input type="hidden" name="items[{{ $i }}][serviceable_id]" value="{{ $item['serviceable_id'] ?? '' }}">
                 <input type="hidden" name="items[{{ $i }}][day_number]" value="{{ $item['day_number'] ?? '' }}">
