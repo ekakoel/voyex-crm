@@ -47,7 +47,9 @@ class BookingAdjustmentController extends Controller
     public function store(StoreBookingAdjustmentRequest $request, Booking $booking)
     {
         try {
-            $adjustment = $this->adjustmentService->createDraft($booking, $request->validated(), (int) (auth()->id() ?? 0));
+            $booking->loadMissing('quotation');
+            $payload = $this->normalizeAmountToQuotationIdr($request->validated(), $booking);
+            $adjustment = $this->adjustmentService->createDraft($booking, $payload, (int) (auth()->id() ?? 0));
         } catch (Throwable $e) {
             return back()->withInput()->withErrors(['adjustment' => ui_phrase($e->getMessage())]);
         }
@@ -79,7 +81,10 @@ class BookingAdjustmentController extends Controller
     public function update(UpdateBookingAdjustmentRequest $request, BookingAdjustment $adjustment)
     {
         try {
-            $adjustment = $this->adjustmentService->updateDraft($adjustment, $request->validated(), (int) (auth()->id() ?? 0));
+            $adjustment->loadMissing('booking.quotation');
+            $payload = $this->normalizeAmountToQuotationIdr($request->validated(), $adjustment->booking);
+            $payload['metadata'] = array_merge((array) ($adjustment->metadata ?? []), (array) ($payload['metadata'] ?? []));
+            $adjustment = $this->adjustmentService->updateDraft($adjustment, $payload, (int) (auth()->id() ?? 0));
         } catch (Throwable $e) {
             return back()->withInput()->withErrors(['adjustment' => ui_phrase($e->getMessage())]);
         }
@@ -145,6 +150,25 @@ class BookingAdjustmentController extends Controller
         }
 
         return redirect()->route('booking-adjustments.show', $adjustment)->with('success', ui_phrase('Adjustment cancelled.'));
+    }
+
+    private function normalizeAmountToQuotationIdr(array $payload, Booking $booking): array
+    {
+        $quotation = $booking->quotation;
+        $currencyCode = strtoupper((string) ($quotation?->currency_code ?? 'IDR'));
+        $exchangeRate = $currencyCode === 'IDR'
+            ? 1.0
+            : max(0.00000001, (float) ($quotation?->exchange_rate_to_idr ?? 1));
+
+        $payload['amount'] = round(max(0, (float) ($payload['amount'] ?? 0)) * $exchangeRate, 2);
+        $payload['currency_code'] = $currencyCode;
+        $payload['metadata'] = array_merge((array) ($payload['metadata'] ?? []), [
+            'amount_storage_currency' => 'IDR',
+            'quotation_currency_code' => $currencyCode,
+            'quotation_exchange_rate_to_idr' => $exchangeRate,
+        ]);
+
+        return $payload;
     }
 
     private function authorizeAction(string $permission): void
