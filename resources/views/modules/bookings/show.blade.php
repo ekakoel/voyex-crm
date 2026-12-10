@@ -310,7 +310,13 @@
                                             </td>
                                             <td class="px-3 py-2">{{ ui_phrase((string) ($adjustment->type ?: $adjustment->adjustment_type)) }}</td>
                                             <td class="px-3 py-2"><x-ui.status-badge :status="(string) $adjustment->status" size="xs" /></td>
-                                            <td class="px-3 py-2 text-right"><x-ui.money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
+                                            <td class="px-3 py-2 text-right">
+                                                @if (data_get($adjustment->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adjustment->currency_code ?? 'IDR')) === 'IDR')
+                                                    <x-ui.money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" currency="IDR" :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" />
+                                                @else
+                                                    <x-money :amount="(float) ($adjustment->amount ?? 0)" :currency="strtoupper((string) $adjustment->currency_code)" :target-currency="strtoupper((string) $adjustment->currency_code)" :exchange-rate="1" />
+                                                @endif
+                                            </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
