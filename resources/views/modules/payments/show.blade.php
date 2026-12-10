@@ -5,6 +5,10 @@
 
 @section('content')
     @php
+        $invoiceCurrencyCode = strtoupper((string) ($payment->invoice?->booking?->quotation?->currency_code ?? 'IDR'));
+        $invoiceExchangeRate = $invoiceCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($payment->invoice?->booking?->quotation?->exchange_rate_to_idr ?? 1));
+    @endphp
+    @php
         $bookingsModuleEnabled = \App\Services\ModuleService::isEnabledStatic('bookings');
     @endphp
     <div class="space-y-6 module-page module-page--payments">
@@ -36,7 +40,7 @@
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Status') }}</p><p><x-ui.status-badge :status="(string) $payment->status" size="xs" /></p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Type') }}</p><p>{{ ui_phrase((string) $payment->payment_type) }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Date') }}</p><p><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.money :amount="(float) ($payment->amount ?? 0)" :currency="(string) ($payment->currency_code ?? 'IDR')" /></p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.money :amount="(float) ($payment->amount ?? 0)"  :currency="(string) ($payment->currency_code ?? 'IDR')" :target-currency="(string) ($payment->currency_code ?? 'IDR')" :exchange-rate="1" /></p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method ?? '-' }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p>{{ $payment->reference_number ?? '-' }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p>{{ $payment->invoice?->invoice_number ?? '-' }}</p></div>
@@ -55,9 +59,9 @@
                     $inv = $payment->invoice;
                 @endphp
                 <div class="space-y-2 text-sm">
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Invoice Total') }}</span><x-ui.money :amount="(float) ($inv->total_amount ?? 0)" /></div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span><x-ui.money :amount="(float) ($inv->paid_amount ?? 0)" /></div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span><x-ui.money :amount="(float) ($inv->balance_amount ?? 0)" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Invoice Total') }}</span><x-ui.money :amount="(float) ($inv->total_amount ?? 0)" currency="IDR" :target-currency="$invoiceCurrencyCode" :exchange-rate="$invoiceExchangeRate" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span><x-ui.money :amount="(float) ($inv->paid_amount ?? 0)" currency="IDR" :target-currency="$invoiceCurrencyCode" :exchange-rate="$invoiceExchangeRate" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span><x-ui.money :amount="(float) ($inv->balance_amount ?? 0)" currency="IDR" :target-currency="$invoiceCurrencyCode" :exchange-rate="$invoiceExchangeRate" /></div>
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Invoice Status') }}</span><x-ui.status-badge :status="(string) ($inv->status ?? 'draft')" size="xs" /></div>
                 </div>
                 @if ($payment->proof_path)
