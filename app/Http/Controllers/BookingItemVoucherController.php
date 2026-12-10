@@ -75,7 +75,7 @@ class BookingItemVoucherController extends Controller
                 ->whereKey($bookingItem->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
-            $this->voucherService->assertVendorConfirmed($lockedBookingItem);
+            $this->voucherService->assertVoucherEligible($lockedBookingItem);
 
             $voucher = $lockedBookingItem->voucher()->lockForUpdate()->first();
             if (! $voucher) {
