@@ -146,7 +146,7 @@
                     amountInput.value = '';
                     amountInput.dispatchEvent(new Event('input', { bubbles: true }));
                 }
-                ['invoice', 'total', 'paid', 'balance', 'booking', 'customer'].forEach((key) => {
+                ['invoice', 'total', 'paid', 'balance', 'exchange-rate', 'booking', 'customer'].forEach((key) => {
                     const node = document.getElementById(`payment-summary-${key}`);
                     if (node) node.textContent = '-';
                 });
@@ -173,7 +173,7 @@
                 total: formatInvoiceAmount(option.dataset.total, currency, symbol, rate),
                 paid: formatInvoiceAmount(option.dataset.paid, currency, symbol, rate),
                 balance: formatInvoiceAmount(option.dataset.balance, currency, symbol, rate),
-                exchangeRate: `1 ${currency} = IDR ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 }).format(rate)}`,
+                'exchange-rate': `1 ${currency} = IDR ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 }).format(rate)}`,
                 booking: option.dataset.bookingNumber || '-',
                 customer: option.dataset.customerName || '-'
             };
