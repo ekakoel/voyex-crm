@@ -113,15 +113,15 @@
                                             :date="$invoice->due_date" format="Y-m-d" /></td>
                                     <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200"><x-ui.money
                                             :amount="(float) ($invoice->total_amount ?? 0)" currency="IDR"
-                                            :target-currency="strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'))"
+                                             :target-currency="strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'))" :target-symbol="$invoice->booking?->quotation?->currency_symbol"
                                             :exchange-rate="max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1))" /></td>
                                     <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200"><x-ui.money
                                             :amount="(float) ($invoice->paid_amount ?? 0)" currency="IDR"
-                                            :target-currency="strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'))"
+                                             :target-currency="strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'))" :target-symbol="$invoice->booking?->quotation?->currency_symbol"
                                             :exchange-rate="max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1))" /></td>
                                     <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200"><x-ui.money
                                             :amount="(float) ($invoice->balance_amount ?? 0)" currency="IDR"
-                                            :target-currency="strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'))"
+                                             :target-currency="strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'))" :target-symbol="$invoice->booking?->quotation?->currency_symbol"
                                             :exchange-rate="max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1))" /></td>
                                     <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200"><x-ui.status-badge
                                             :status="(string) $invoice->status" size="xs" /></td>
@@ -176,7 +176,7 @@
                             <div>{{ ui_phrase('Due Date') }}</div>
                             <div><x-ui.date-display :date="$invoice->due_date" format="Y-m-d" /></div>
                             <div>{{ ui_phrase('Balance') }}</div>
-                            <div><x-ui.money :amount="(float) ($invoice->balance_amount ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'))" :exchange-rate="max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1))" /></div>
+                            <div><x-ui.money :amount="(float) ($invoice->balance_amount ?? 0)" currency="IDR"  :target-currency="strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'))" :target-symbol="$invoice->booking?->quotation?->currency_symbol" :exchange-rate="max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1))" /></div>
                             <div>{{ ui_phrase('Status') }}</div>
                             <div><x-ui.status-badge :status="(string) $invoice->status" size="xs" /></div>
                         </div>
