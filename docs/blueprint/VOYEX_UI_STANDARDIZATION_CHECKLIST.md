@@ -20,8 +20,9 @@ Scope: UI documentation and implementation tracking
 - [x] Booking Create/Edit dynamically updates currency labels and badges when the selected quotation changes.
 - [x] Booking cancellation and reconciliation fees use the booking quotation exchange-rate snapshot; policy defaults remain canonical IDR.
 - [x] Booking adjustments display and accept the linked quotation currency while persisting canonical IDR.
-- [x] Invoice, payment, and settlement displays inherit quotation currency; payment settlement aggregation uses `amount_idr`.
-- [x] Aggregate admin revenue chart displays canonical IDR rather than session currency.
+- [x] Invoice index/show/edit, payment create/show, and settlement displays inherit quotation currency; invoice edit inputs convert back to canonical IDR.
+- [x] Payment invoice switching refreshes currency badges and invoice summary; settlement aggregation uses `amount_idr` with quotation-rate fallback for legacy payments.
+- [x] Aggregate admin and marketing revenue cards/charts display canonical IDR rather than session currency.
 - [ ] Execute end-to-end QA on the configured MySQL testing database and verify browser rendering for at least IDR and one foreign quotation currency.
 
 ## Reusable UI Components
