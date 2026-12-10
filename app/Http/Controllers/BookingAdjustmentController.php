@@ -19,6 +19,7 @@ class BookingAdjustmentController extends Controller
     public function index(Request $request, Booking $booking)
     {
         $this->authorizeAction('booking_adjustments.view');
+        $booking->loadMissing('quotation');
 
         $validated = $request->validate([
             'status' => ['nullable', Rule::in(BookingAdjustment::STATUS_OPTIONS)],
