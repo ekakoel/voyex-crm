@@ -22,7 +22,7 @@ Scope: Global UI foundation for multilingual, multi-currency, and theme-safe ren
 - Booking edit mengirim hidden item price dalam canonical IDR; controller tidak boleh mengalikan nominal tersebut dengan exchange rate lagi. Input yang memang terlihat dan dapat diedit tetap dikonversi dari currency quotation.
 - Fixed global discount yang dikirim melalui endpoint quotation dalam display currency wajib dikonversi ke IDR sebelum disimpan. Percentage discount tidak dikonversi.
 - Payment legacy tanpa `amount_idr` harus direkonsiliasi memakai payment `currency_code` dan `exchange_rate_to_idr`; jika rate legacy tidak tersedia, gunakan quotation snapshot sebagai fallback. Currency IDR selalu memakai rate 1.
-- Dashboard/report agregat lintas quotation wajib menghitung/menampilkan canonical IDR; jangan menjumlahkan mata uang berbeda secara langsung.
+- Dashboard/report agregat lintas quotation wajib menghitung/menampilkan canonical IDR; jangan menjumlahkan mata uang berbeda secara langsung. Ringkasan invoice per transaksi tetap memakai currency snapshot quotation invoice tersebut.
 - Currency session/master rate hanya berlaku pada halaman non-transaksi yang tidak memiliki quotation sebagai sumber currency.
 - Presisi tampilan uang harus mengikuti `currencies.decimal_places` melalui `App\Support\Currency::decimalPlaces()`; jangan membuat daftar currency hardcoded di setiap halaman.
 - Formatting amount wajib melalui formatter existing:
