@@ -1,5 +1,42 @@
 # VOYEX UI Refactor Changelog
 
+## 2026-12-10 (Quotation Currency Snapshot Alignment & Cross-Module Audit)
+- Scope: align quotation-linked money inputs, badges, displays, and downstream calculations with the currency/exchange-rate snapshot saved on each quotation.
+- Updated:
+  - `resources/views/modules/quotations/_form.blade.php`
+  - `resources/views/layouts/master.blade.php`
+  - `resources/views/modules/bookings/_form.blade.php`
+  - `resources/views/modules/bookings/partials/_services-workspace.blade.php`
+  - `resources/views/modules/bookings/reconciliation.blade.php`
+  - `resources/views/modules/booking-adjustments/_form.blade.php`
+  - `resources/views/modules/booking-adjustments/index.blade.php`
+  - `resources/views/modules/booking-adjustments/show.blade.php`
+  - `resources/views/modules/booking-settlements/show.blade.php`
+  - `resources/views/modules/payments/create.blade.php`
+  - `resources/views/modules/invoices/show.blade.php`
+  - `resources/views/admin/dashboard.blade.php`
+  - `app/Http/Controllers/BookingController.php`
+  - `app/Http/Controllers/BookingReconciliationController.php`
+  - `app/Http/Controllers/BookingAdjustmentController.php`
+  - `app/Services/BookingAdjustmentService.php`
+  - `app/Services/SettlementService.php`
+  - `tests/Feature/Settlement/SettlementServiceTest.php`
+- Changes:
+  - all quotation form money inputs now receive explicit quotation currency/symbol; the manual Additional Service rows are included in currency synchronization and mutation observation.
+  - shared money-input enhancement preserves explicit currency metadata instead of overwriting it with the session currency.
+  - booking currency context and badges now update when a different quotation is selected.
+  - booking cancellation and reconciliation nominal fees convert with the booking quotation's saved exchange rate, not the global/session rate.
+  - adjustment input/display follows the booking quotation; new adjustment values are normalized to canonical IDR.
+  - settlement totals convert confirmed payments using `amount_idr` (with a safe legacy fallback) so mixed-currency payments reconcile against IDR invoice balances.
+  - invoice exchange-rate display preserves the quotation snapshot precision; payment summaries and invoice options show the inherited currency symbol/code.
+  - aggregate admin revenue chart now displays canonical IDR.
+  - project guidelines, quotation standard, currency standard, and UI checklist now define quotation snapshot currency as the transaction source of truth.
+- Verification:
+  - GitHub file updates completed successfully.
+  - A settlement regression test was added for a USD payment whose `amount_idr` matches an IDR invoice.
+  - Automated test suite and browser QA have not yet been executed in this environment.
+
+
 ## 2026-06-29 (Quotation PDF User-Language Rendering)
 - Scope: make quotation PDF follow the active user language and render Chinese labels with registered CJK fonts.
 - Updated files:
