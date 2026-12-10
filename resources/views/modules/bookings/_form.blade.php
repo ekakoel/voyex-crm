@@ -145,6 +145,9 @@
         @error('quotation_id')
             <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
         @enderror
+        <p id="booking-currency-rate-summary" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            {{ ui_phrase('Currency') }}: {{ $activeCurrencyCode }} · {{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($selectedQuotationRate, 8, '.', ','), '0'), '.') }}
+        </p>
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -330,6 +333,7 @@
                 const quotationCurrencyMap = @json($quotationCurrencyMap);
                 let activeCurrencyCode = @json($activeCurrencyCode);
                 let activeCurrencyLabel = @json($activeCurrencyLabel);
+                let activeCurrencyRate = @json($selectedQuotationRate);
                 const tbody = document.getElementById('booking-items-body');
                 const select = document.getElementById('booking-quotation-id');
                 const generateBtn = document.getElementById('booking-generate-items');
@@ -353,6 +357,12 @@
                     if (context) {
                         activeCurrencyCode = String(context.code || 'IDR').toUpperCase();
                         activeCurrencyLabel = String(context.symbol || activeCurrencyCode);
+                        activeCurrencyRate = Math.max(0.00000001, Number(context.rate || 1));
+                    }
+                    const rateSummary = document.getElementById('booking-currency-rate-summary');
+                    if (rateSummary) {
+                        const formattedRate = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 }).format(activeCurrencyRate);
+                        rateSummary.textContent = `Currency: ${activeCurrencyCode} · Exchange Rate: 1 ${activeCurrencyCode} = IDR ${formattedRate}`;
                     }
                     tbody.querySelectorAll('.booking-item-rate').forEach((input) => {
                         input.dataset.moneyCurrency = activeCurrencyCode;
