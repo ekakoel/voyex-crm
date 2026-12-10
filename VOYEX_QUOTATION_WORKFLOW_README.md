@@ -51,7 +51,7 @@ Inquiry → Itinerary / Direct Quotation → Quotation → Validation → Send �
 The existing blueprint already defines the core sales process as:
 
 ```text
-Inquiry Received → Data Entry → Assign to Agent → Follow-up → Create Quotation → Send to Customer → Revision/Approval → Convert to Booking → Confirm Services → Generate Invoice → Payment Processing → Document Preparation → Departure
+Inquiry Received → Data Entry → Assign to Agent → Follow-up → Create Quotation → Send to Customer → Revision/Approval → Convert to Booking → Book Services & Generate Vouchers → Generate Invoice → Payment Processing → Document Preparation → Departure
 ```
 
 This refactor must improve that flow without breaking existing features.
