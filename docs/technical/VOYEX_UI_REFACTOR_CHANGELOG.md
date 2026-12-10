@@ -57,6 +57,7 @@
   - Quotation Validation and master-rate synchronization now recalculate persisted quotation subtotal/final amount after rate or quantity changes, keeping dashboard/export values aligned with detail and PDF summaries.
   - existing rate-based quotation rows now hydrate fixed item discounts from canonical IDR into display currency and preserve those discounts during submit; percentage discounts remain unchanged.
   - quotation Final Amount badge now participates in dynamic currency synchronization; fixed global discount endpoint input is normalized from quotation display currency to canonical IDR.
+  - Booking detail, reconciliation, settlement, adjustment detail, and Payment Detail now visibly show the quotation currency/rate snapshot used by their amounts.
   - payment invoice history converts legacy rows without `amount_idr` using payment currency and saved rate; Payment Detail invoice impact always uses the quotation currency/rate snapshot.
   - shared money formatting and custom transaction labels now use configured `currencies.decimal_places` through `Currency::decimalPlaces()`, replacing hardcoded currency-code precision lists.
   - aggregate revenue dashboard cards/charts explicitly target IDR, while Finance Dashboard invoice rows target each invoice's linked quotation snapshot; this prevents the global/session currency from changing aggregate or transaction-specific values.
