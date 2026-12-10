@@ -7,9 +7,9 @@
         $quotationItems = ($booking->quotation?->items ?? collect())
             ->filter(fn ($item) => (string) ($item->itinerary_item_type ?? '') !== 'manual')
             ->values();
-        $activeCurrencyCode = strtoupper((string) (\App\Support\Currency::current() ?: 'IDR'));
+        $activeCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
         $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
-        $activeCurrencySymbol = trim((string) (is_array($activeCurrencyMeta) ? ($activeCurrencyMeta['symbol'] ?? '') : ''));
+        $activeCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? (is_array($activeCurrencyMeta) ? ($activeCurrencyMeta['symbol'] ?? '') : '')));
         $cancelFeeCurrencyBadge = $activeCurrencySymbol !== '' ? $activeCurrencySymbol : $activeCurrencyCode;
         $totalServiceItems = $quotationItems->count();
         $bookedStatuses = [
@@ -214,7 +214,7 @@
                         $bookingContactDetailValue = trim((string) ($latestBookingLog?->contact_value ?? '')) ?: '-';
                         $prefillCancellationFeeType = 'nominal';
                         $prefillCancellationFeeValue = 0.0;
-                        $activeCurrency = strtoupper((string) (\App\Support\Currency::current() ?: 'IDR'));
+                        $activeCurrency = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
                         $snapshotRules = collect($item?->cancellation_policy_snapshot['rules'] ?? [])->values();
                         if ($snapshotRules->isEmpty()) {
                             $policyType = (string) ($quotationItem->serviceable_type ?? '');
