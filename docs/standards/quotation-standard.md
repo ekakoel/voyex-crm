@@ -257,7 +257,7 @@ Last Updated: 2026-12-10
 - `revision_requested`: Start Revision, add follow-up, and review the customer response trail.
 - `under_revision`: edit quotation, validate changed/new items when pending, or Finish Revision when validation is complete.
 - `need_revalidation`: validate changed/new items, allow edit, and show Finish Revision when validation is complete.
-- `approved`: create booking and preview/download PDF; no edit, revision, or validation without a future official reopen flow.
+- `approved`: generate booking directly and preview/download PDF; when a booking already exists, show its booking number as the direct link to Booking Edit. No edit, revision, or validation without a future official reopen flow.
 - `converted_to_booking` / `booking_in_progress`: show linked booking actions.
 - Cancelled/lost/completed quotations must not show primary mutation actions.
 
