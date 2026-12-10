@@ -54,6 +54,7 @@
   - payment invoice switching refreshes the payment badge, currency code, and invoice summary from the selected invoice's quotation snapshot.
   - payment recalculation and settlement use `amount_idr`; legacy payments fall back to their own currency/rate snapshot, then the linked quotation rate only when the payment rate is unavailable.
   - aggregate revenue displays across Admin, Sales, Marketing, Finance, Director, and Reservation dashboards use canonical IDR; transaction-level invoice rows follow their quotation snapshot.
+  - Quotation Validation and master-rate synchronization now recalculate persisted quotation subtotal/final amount after rate or quantity changes, keeping dashboard/export values aligned with detail and PDF summaries.
   - existing rate-based quotation rows now hydrate fixed item discounts from canonical IDR into display currency and preserve those discounts during submit; percentage discounts remain unchanged.
   - quotation Final Amount badge now participates in dynamic currency synchronization; fixed global discount endpoint input is normalized from quotation display currency to canonical IDR.
   - payment invoice history converts legacy rows without `amount_idr` using payment currency and saved rate; Payment Detail invoice impact always uses the quotation currency/rate snapshot.
