@@ -43,7 +43,7 @@
     $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
     $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
     $quotationExchangeRateDisplay = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
-    $quotationCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($quotationCurrencyCode);
+    $quotationCurrencyDecimals = \App\Support\Currency::decimalPlaces($quotationCurrencyCode);
     $formatQuotationMoney = static function ($idrAmount) use ($quotationExchangeRate, $quotationCurrencySymbol, $quotationCurrencyCode, $quotationCurrencyDecimals): string {
         $amount = max(0, (float) $idrAmount) / $quotationExchangeRate;
         $formatted = number_format($amount, $quotationCurrencyDecimals, '.', ',');
