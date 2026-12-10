@@ -58,7 +58,6 @@
                     <th>#</th>
                     <th>{{ ui_phrase('Description') }}</th>
                     <th>{{ ui_phrase('Service Date') }}</th>
-                    <th>{{ ui_phrase('Vendor Confirmation') }}</th>
                     <th>{{ ui_phrase('Dispatch Status') }}</th>
                 </tr>
             </thead>
@@ -72,12 +71,11 @@
                         <td>{{ $index + 1 }}</td>
                         <td>{{ $item->description }}</td>
                         <td>{{ $serviceDate }}</td>
-                        <td>{{ ui_phrase((string) ($item->vendor_confirmation_status ?? \App\Models\BookingItem::VENDOR_CONFIRMATION_PENDING)) }}</td>
                         <td>{{ ui_phrase((string) ($item->dispatch_status ?? 'pending')) }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                        <td colspan="4">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                     </tr>
                 @endforelse
             </tbody>
