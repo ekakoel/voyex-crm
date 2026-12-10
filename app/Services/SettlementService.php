@@ -76,7 +76,7 @@ class SettlementService
 
     public function calculateSettlementSummary(Booking $booking): array
     {
-        $booking->loadMissing(['invoices.payments', 'adjustments']);
+        $booking->loadMissing(['quotation', 'invoices.payments', 'adjustments']);
 
         $activeInvoices = $booking->invoices
             ->filter(fn ($invoice) => ! in_array((string) ($invoice->status ?? ''), ['void', 'cancelled'], true))
