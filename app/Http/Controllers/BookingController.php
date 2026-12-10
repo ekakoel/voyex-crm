@@ -1254,11 +1254,9 @@ class BookingController extends Controller
                 report($exception);
                 $voucherRetryNeeded = true;
             }
-            $source = $groupItems->firstWhere('id', (int) $bookingItem->quotation_item_id);
-            if ($source) {
-                $this->syncProviderContactFromBookingInput($source, $validated);
-            }
         }
+
+        $this->syncProviderContactFromBookingInput($groupItems->first(), $validated);
 
         $message = $bookedItems->count() . ' service item(s) booked together in one vendor booking.';
         return redirect()->route('bookings.edit', $booking)
