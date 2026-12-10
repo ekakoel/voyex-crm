@@ -176,26 +176,6 @@
             'itinerary_item_type' => $item->itinerary_item_type,
         ];
     })->toArray() : []);
-    // Persisted and flashed quotation item amounts are canonical IDR.
-    // Convert them back to the selected quotation display currency before rendering
-    // editable inputs, otherwise saving an existing foreign-currency quotation
-    // would multiply its already-IDR values by the exchange rate a second time.
-    $quotationDisplayRate = max(0.00000001, (float) $initialExchangeRate);
-    foreach ($allItems as &$quotationItemRow) {
-        $quotationItemRow['contract_rate'] = round(max(0, (float) ($quotationItemRow['contract_rate'] ?? 0)) / $quotationDisplayRate, 0);
-        $quotationItemRow['unit_price'] = round(max(0, (float) ($quotationItemRow['unit_price'] ?? 0)) / $quotationDisplayRate, 0);
-        if (array_key_exists('rate', $quotationItemRow)) {
-            $quotationItemRow['rate'] = round(max(0, (float) ($quotationItemRow['rate'] ?? 0)) / $quotationDisplayRate, 0);
-        }
-        if (($quotationItemRow['markup_type'] ?? 'fixed') !== 'percent') {
-            $quotationItemRow['markup'] = round(max(0, (float) ($quotationItemRow['markup'] ?? 0)) / $quotationDisplayRate, 0);
-        }
-        if (($quotationItemRow['discount_type'] ?? 'fixed') !== 'percent') {
-            $quotationItemRow['discount'] = round(max(0, (float) ($quotationItemRow['discount'] ?? 0)) / $quotationDisplayRate, 0);
-        }
-    }
-    unset($quotationItemRow);
-
     $allItems = array_values($allItems);
     usort($allItems, function (array $left, array $right): int {
         $leftSortOrder = (int) ($left['sort_order'] ?? 0);
