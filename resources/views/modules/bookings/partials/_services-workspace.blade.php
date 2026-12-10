@@ -652,13 +652,6 @@
                                                     x-text="isPercent ? `${baseLabel} (%)` : baseLabel"
                                                 >{{ old('cancellation_fee_type', $prefillCancellationFeeType) === 'percent' ? ui_phrase('Cancellation Fee') . ' (%)' : ui_phrase('Cancellation Fee') }}</label>
                                                 <div class="relative">
-                                                    <span
-                                                        id="cancel-fee-badge-{{ $quotationItem->id }}"
-                                                        class="input-left-affix pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                                        data-cancel-fee-badge
-                                                        data-currency-badge="{{ $cancelFeeCurrencyBadge }}"
-                                                        x-text="isPercent ? '%' : currencyBadge"
-                                                    >{{ old('cancellation_fee_type', $prefillCancellationFeeType) === 'percent' ? '%' : $cancelFeeCurrencyBadge }}</span>
                                                     <div x-effect="const badge = $el.querySelector('[data-money-badge]'); if (badge) { badge.textContent = isPercent ? '%' : currencyBadge; badge.dataset.moneyBadgeDefault = currencyBadge; }">
                                                         <x-money-input
                                                             id="cancel-fee-{{ $quotationItem->id }}"
@@ -701,11 +694,15 @@
                 const syncCancellationField = (select) => {
                     const itemId = select?.dataset?.itemId;
                     if (!itemId) return;
-                    const badge = document.getElementById(`cancel-fee-badge-${itemId}`);
+                    const form = select.closest('form');
+                    const badge = form?.querySelector('[data-money-badge="1"]');
                     const label = document.getElementById(`cancel-fee-label-${itemId}`);
                     const currency = select.dataset.currencyBadge || 'IDR';
                     const isPercent = String(select.value || '').toLowerCase() === 'percent';
-                    if (badge) badge.textContent = isPercent ? '%' : currency;
+                    if (badge) {
+                        badge.textContent = isPercent ? '%' : currency;
+                        badge.dataset.moneyBadgeDefault = currency;
+                    }
                     if (label) label.textContent = isPercent ? `${baseLabel} (%)` : baseLabel;
                 };
 
