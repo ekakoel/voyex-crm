@@ -43,7 +43,7 @@
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Status') }}</p><p><x-ui.status-badge :status="(string) $payment->status" size="xs" /></p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Type') }}</p><p>{{ ui_phrase((string) $payment->payment_type) }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Date') }}</p><p><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.money :amount="(float) ($payment->amount ?? 0)"  :currency="(string) ($payment->currency_code ?? 'IDR')"  :target-currency="(string) ($payment->currency_code ?? 'IDR')" :target-symbol="$paymentCurrencySymbol" :exchange-rate="1" /></p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.money :amount="(float) ($payment->amount ?? 0)" :currency="(string) ($payment->currency_code ?? 'IDR')" :target-currency="(string) ($payment->currency_code ?? 'IDR')" :target-symbol="$paymentCurrencySymbol" :exchange-rate="1" /> <span class="text-xs text-gray-500">{{ strtoupper((string) ($payment->currency_code ?? 'IDR')) }}</span></p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method ?? '-' }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p>{{ $payment->reference_number ?? '-' }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p>{{ $payment->invoice?->invoice_number ?? '-' }}</p></div>
