@@ -42,6 +42,7 @@ class QuotationActionResolverTest extends TestCase
         Schema::create('bookings', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('quotation_id')->nullable();
+            $table->string('booking_number')->nullable();
             $table->string('status', 80)->nullable();
             $table->timestamps();
         });
@@ -123,7 +124,7 @@ class QuotationActionResolverTest extends TestCase
         $this->assertContains('edit_quotation', $keys);
         $this->assertContains('submit_validation', $keys);
         $this->assertNotContains('mark_as_sent', $keys);
-        $this->assertNotContains('create_booking', $keys);
+        $this->assertNotContains('generate_booking', $keys);
     }
 
     public function test_pending_validation_shows_validate_quotation(): void
@@ -169,7 +170,7 @@ class QuotationActionResolverTest extends TestCase
         $this->assertContains('set_pending', $keys);
         $this->assertNotContains('mark_lost', $keys);
         $this->assertNotContains('mark_cancelled', $keys);
-        $this->assertNotContains('create_booking', $keys);
+        $this->assertNotContains('generate_booking', $keys);
     }
 
     public function test_sent_hides_follow_up_when_already_followed_up_today(): void
@@ -192,7 +193,7 @@ class QuotationActionResolverTest extends TestCase
 
         $this->assertContains('start_revision', $keys);
         $this->assertSame('Start Revision', (string) collect($actions)->firstWhere('key', 'start_revision')['label']);
-        $this->assertNotContains('create_booking', $keys);
+        $this->assertNotContains('generate_booking', $keys);
         $startAction = collect($actions)->firstWhere('key', 'start_revision');
         $this->assertSame(route('quotations.request-revision', $quotation), (string) ($startAction['route'] ?? ''));
         $this->assertSame('POST', (string) ($startAction['method'] ?? 'GET'));
@@ -225,7 +226,7 @@ class QuotationActionResolverTest extends TestCase
         $this->assertContains('edit_quotation', $keys);
     }
 
-    public function test_approved_shows_create_booking(): void
+    public function test_approved_shows_generate_booking(): void
     {
         $quotation = $this->quotation(['status' => 'customer_approved', 'approval_status' => 'approved', 'validation_status' => 'valid']);
         DB::table('quotation_items')->insert([
@@ -237,11 +238,38 @@ class QuotationActionResolverTest extends TestCase
 
         $keys = $this->keys($quotation);
 
-        $this->assertContains('create_booking', $keys);
+        $this->assertContains('generate_booking', $keys);
+        $generateAction = collect(app(QuotationActionResolver::class)->availableActions($quotation))->firstWhere('key', 'generate_booking');
+        $this->assertSame('Generate Booking', (string) ($generateAction['label'] ?? ''));
+        $this->assertSame('POST', (string) ($generateAction['method'] ?? ''));
+        $this->assertSame(route('bookings.generate-from-quotation', $quotation), (string) ($generateAction['route'] ?? ''));
         $this->assertNotContains('create_revision', $keys);
         $this->assertNotContains('start_revision', $keys);
         $this->assertNotContains('validate_quotation', $keys);
         $this->assertContains('preview_download_pdf', $keys);
+    }
+
+    public function test_existing_booking_number_links_directly_to_booking_edit(): void
+    {
+        $quotation = $this->quotation([
+            'status' => 'converted_to_booking',
+            'validation_status' => 'valid',
+        ]);
+        $bookingId = DB::table('bookings')->insertGetId([
+            'quotation_id' => $quotation->id,
+            'booking_number' => 'BK-20261210-1234',
+            'status' => 'created',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $action = collect(app(QuotationActionResolver::class)->availableActions($quotation))
+            ->firstWhere('key', 'open_booking');
+
+        $this->assertNotNull($action);
+        $this->assertSame('BK-20261210-1234', (string) $action['label']);
+        $this->assertSame('GET', (string) $action['method']);
+        $this->assertSame(route('bookings.edit', ['booking' => $bookingId]), (string) $action['route']);
     }
 
     public function test_booking_actions_are_hidden_when_bookings_module_is_disabled(): void
@@ -272,7 +300,7 @@ class QuotationActionResolverTest extends TestCase
             ])
         );
 
-        $this->assertNotContains('create_booking', $approvedKeys);
+        $this->assertNotContains('generate_booking', $approvedKeys);
         $this->assertNotContains('view_booking', $bookingKeys);
         $this->assertNotContains('vendor_confirmation', $bookingKeys);
         $this->assertSame('create_revision', (string) collect($bookingIssueActions)->first()['key']);
@@ -316,9 +344,9 @@ class QuotationActionResolverTest extends TestCase
         $lost = $this->keys($this->quotation(['status' => 'lost']));
 
         $this->assertNotContains('mark_as_sent', $cancelled);
-        $this->assertNotContains('create_booking', $cancelled);
+        $this->assertNotContains('generate_booking', $cancelled);
         $this->assertNotContains('mark_as_sent', $lost);
-        $this->assertNotContains('create_booking', $lost);
+        $this->assertNotContains('generate_booking', $lost);
     }
 
     public function test_missing_route_does_not_throw_error(): void
