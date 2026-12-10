@@ -103,7 +103,7 @@ class SettlementService
                 return (float) $payment->amount_idr;
             }
 
-            $currencyCode = strtoupper((string) ($payment->currency_code ?? 'IDR'));
+            $currencyCode = strtoupper(trim((string) ($payment->currency_code ?? 'IDR'))) ?: 'IDR';
             $exchangeRate = $currencyCode === 'IDR'
                 ? 1.0
                 : max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? $booking->quotation?->exchange_rate_to_idr ?? 1));
