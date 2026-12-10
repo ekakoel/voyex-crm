@@ -60,15 +60,11 @@ Last Updated: 2026-05-25
 - cancelled
 
 ## Booking Item
-- pending_vendor
-- confirmed_by_vendor
-- voucher_generated
+- active
+- booked
 - used
 - not_used
-- cancelled_free
-- cancelled_with_charge
-- replaced
-- completed
+- cancelled
 
 ## Voucher
 - draft
