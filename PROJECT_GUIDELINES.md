@@ -100,7 +100,7 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 10. Hidden payload booking edit yang membawa harga item tersimpan harus tetap canonical IDR dan tidak boleh dikonversi ulang oleh controller. Hanya input yang benar-benar tampil dalam currency quotation yang dikonversi ke IDR.
 11. Endpoint global discount quotation menerima fixed amount dalam currency display quotation dan wajib menormalisasikannya ke IDR sebelum penyimpanan; percentage tidak dikonversi.
 12. Badge Final Amount dan semua badge nominal dinamis harus mengikuti quotation currency snapshot ketika currency/rate berubah. Konversi existing quotation rows dari IDR ke display hanya boleh dilakukan satu kali.
-13. Presisi formatter mengikuti `currencies.decimal_places` melalui `App\\Support\\Currency::decimalPlaces()`; hindari daftar currency hardcoded pada tiap halaman.
+13. Presisi formatter mengikuti `currencies.decimal_places` melalui `App\Support\Currency::decimalPlaces()`; hindari daftar currency hardcoded pada tiap halaman.
 
 ## 4d. Database Safety (Wajib)
 
