@@ -43,7 +43,7 @@
                         <p>{{ $card['label'] }}</p>
                         <b>
                             @if(($card['format'] ?? null) === 'money')
-                                <x-money :amount="$card['value']" currency="IDR" />
+                                <x-money :amount="$card['value']" currency="IDR" target-currency="IDR" target-symbol="Rp" />
                             @else
                                 {{ number_format($card['value']) }}{{ $card['suffix'] ?? '' }}
                             @endif
