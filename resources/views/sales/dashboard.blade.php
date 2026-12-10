@@ -21,7 +21,7 @@
                         <div class="flex items-center justify-between h-full relative">
                             <div class="data-card">
                                 <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ ui_phrase('Monthly Revenue') }}</p>
-                                <p class="mt-2 text-2xl font-semibold text-gray-900"><x-money :amount="$monthlyRevenue ?? 0" currency="IDR" /></p>
+                                <p class="mt-2 text-2xl font-semibold text-gray-900"><x-money :amount="$monthlyRevenue ?? 0" currency="IDR" target-currency="IDR" target-symbol="Rp" /></p>
                             </div>
                             <div class="icon-kpi icon-kpi--emerald">
                                 <i class="fa-solid fa-wallet"></i>
