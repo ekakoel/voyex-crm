@@ -82,7 +82,7 @@
                 <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ $card['label'] }}</p>
                 <b class="mt-1 block text-xl text-slate-900 dark:text-slate-100">
                     @if(($card['format'] ?? null) === 'money')
-                        <x-money :amount="$card['value']" currency="IDR" />
+                        <x-money :amount="$card['value']" currency="IDR" target-currency="IDR" target-symbol="Rp" />
                     @else
                         {{ number_format((float) $card['value'], (int) ($card['decimals'] ?? 0), '.', ',') }}{{ $card['suffix'] ?? '' }}
                     @endif
