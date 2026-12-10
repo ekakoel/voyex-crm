@@ -697,8 +697,7 @@
 
                 setConfirmFieldValue('item-type', itemType);
                 setConfirmFieldValue('item-name', combinedItemName);
-                setConfirmFieldValue('vendor-name', (!isVendorOwnedItem && isDuplicateVendorName) ? '' : vendorName);
-                setConfirmFieldValue('contact-person', contactPerson);
+                setConfirmFieldValue('vendor-name', (!isVendorOwnedItem && isDuplicateVendorName) ? '' : vendorName);                setConfirmFieldValue('contact-person', contactPerson);
                 setConfirmFieldValue('contact-phone', contactPhone);
                 setConfirmFieldValue('contact-email', contactEmail);
                 setConfirmFieldValue('contact-website', contactWebsite);
@@ -1087,6 +1086,7 @@
                 if (canonicalRateInput && item.contract_rate !== undefined) {
                     canonicalRateInput.value = formatIntegerDisplay(fromIdrToDisplayInteger(item.contract_rate));
                 }
+                const nextMarkupType = String(item.markup_type || canonicalMarkupTypeInput?.value || 'fixed').toLowerCase() === 'percent' ? 'percent' : 'fixed';
                 if (canonicalMarkupInput && item.markup !== undefined) {
                     canonicalMarkupInput.value = formatIntegerDisplay(nextMarkupType === 'percent'
                         ? item.markup
@@ -1109,7 +1109,6 @@
                 contractRateDisplays.forEach((el) => {
                     el.innerHTML = formatMoneyDualFromIdr(item.contract_rate || 0);
                 });
-                const nextMarkupType = String(item.markup_type || canonicalMarkupTypeInput?.value || 'fixed').toLowerCase() === 'percent' ? 'percent' : 'fixed';
                 const nextContractRate = Math.max(0, Number(item.contract_rate || 0));
                 const nextMarkupValue = Math.max(0, Number(item.markup || 0));
                 const nextPublicRate = nextMarkupType === 'percent'
@@ -1397,8 +1396,7 @@
                             $dayText = $groupDayNumber > 0 ? (ui_phrase('Day') . ' ' . $groupDayNumber) : ui_phrase('Without Day');
                         @endphp
                         <div class="responsive-group-card">
-                            <div class="responsive-group-header">
-                                {{ $dayText }}
+                            <div class="responsive-group-header">                                {{ $dayText }}
                             </div>
                             <div class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @foreach ($dayItems as $item)
