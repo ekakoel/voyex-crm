@@ -289,10 +289,15 @@
                                     />
                                 </td>
                                 <td class="px-3 py-2">
-                                    <div class="input-with-left-affix">
-                                        <input type="text" value="{{ number_format($qty * $unitPrice, 0, ',', '.') }}" data-money-currency="{{ $activeCurrencyCode }}" class="app-input booking-item-rate booking-item-total booking-item-total-value pl-14 text-right bg-gray-50 dark:bg-gray-900/30" readonly>
-                                        <span class="input-left-affix" data-money-badge="1" data-money-badge-default="{{ $activeCurrencyLabel }}">{{ $activeCurrencyLabel }}</span>
-                                    </div>
+                                    <x-money-input
+                                        :value="number_format($qty * $unitPrice, 0, '.', '')"
+                                        :currency="$activeCurrencyCode"
+                                        :badge="$activeCurrencyLabel"
+                                        type="text"
+                                        input-class="booking-item-rate booking-item-total booking-item-total-value bg-gray-50 dark:bg-gray-900/30"
+                                        readonly
+                                        compact
+                                    />
                                 </td>
                             </tr>
                         @empty
@@ -330,6 +335,16 @@
             input-class="booking-item-rate"
             required
             :readonly="$readonlyGeneratedFlow"
+            compact
+        />
+    </template>
+    <template id="booking-item-total-input-template">
+        <x-money-input
+            :currency="$activeCurrencyCode"
+            :badge="$activeCurrencyLabel"
+            type="text"
+            input-class="booking-item-rate booking-item-total booking-item-total-value bg-gray-50 dark:bg-gray-900/30"
+            readonly
             compact
         />
     </template>
@@ -445,12 +460,7 @@
                         </td>
                         <td class="px-3 py-2"><input type="number" min="1" name="items[${idx}][qty]" value="${qty}" class="app-input booking-item-qty" required ${readonlyGeneratedFlow ? 'readonly' : ''}></td>
                         <td class="px-3 py-2" data-booking-rate-cell></td>
-                        <td class="px-3 py-2">
-                            <div class="input-with-left-affix">
-                                <input type="text" value="${formatThousands(Math.round(qty * unitPrice))}" data-money-currency="${activeCurrencyCode}" class="app-input booking-item-rate booking-item-total booking-item-total-value pl-14 text-right bg-gray-50 dark:bg-gray-900/30" readonly>
-                                <span class="input-left-affix" data-money-badge="1" data-money-badge-default="${activeCurrencyLabel}">${activeCurrencyLabel}</span>
-                            </div>
-                        </td>
+                        <td class="px-3 py-2" data-booking-total-cell></td>
                     `;
                     const rateCell = tr.querySelector('[data-booking-rate-cell]');
                     const rateTemplate = document.getElementById('booking-item-rate-input-template');
@@ -464,6 +474,16 @@
                         rateInput.required = true;
                         rateInput.readOnly = Boolean(readonlyGeneratedFlow);
                         rateCell?.appendChild(rateWrapper);
+                    }
+                    const totalCell = tr.querySelector('[data-booking-total-cell]');
+                    const totalTemplate = document.getElementById('booking-item-total-input-template');
+                    const totalWrapper = totalTemplate?.content?.firstElementChild?.cloneNode(true);
+                    const totalInput = totalWrapper?.querySelector('input[data-money-input="1"]');
+                    if (totalInput) {
+                        totalInput.value = formatThousands(Math.round(qty * unitPrice));
+                        totalInput.dataset.moneyCurrency = activeCurrencyCode;
+                        totalInput.dataset.moneyBadgeDefault = activeCurrencyLabel;
+                        totalCell?.appendChild(totalWrapper);
                     }
                     tbody.appendChild(tr);
                 };
