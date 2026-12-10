@@ -1042,10 +1042,10 @@
                             isPlaceholder: index === 0,
                     }))
                     : [];
-                let currencyCode = String(document.getElementById('quotation-currency-code')?.value || window.appCurrency || 'IDR').toUpperCase();
+                let currencyCode = String(document.getElementById('quotation-currency-code')?.value || 'IDR').toUpperCase();
                 const parseExchangeRate = (value) => Number.parseInt(String(value ?? '').replace(/[^0-9]/g, ''), 10) || 0;
                 const formatExchangeRate = (value) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.max(0, Math.round(Number(value) || 0)));
-                let rateToIdr = parseExchangeRate(document.getElementById('quotation-exchange-rate')?.value || window.appCurrencyRateToIdr || 1);
+                let rateToIdr = parseExchangeRate(document.getElementById('quotation-exchange-rate')?.value || 1);
                 const i18n = {
                     selectItineraryFirst: @json(ui_phrase('Please select an itinerary first.')),
                     durationGuardMessage: @json(ui_phrase('Duration cannot be shorter than the last assigned service day. Remove or move services first.')),
