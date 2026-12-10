@@ -162,7 +162,7 @@ class BookingWorkflow
     public static function stageLabels(): array
     {
         return [
-            'needs_confirmation' => 'Needs Confirmation',
+            'needs_confirmation' => 'Booking Preparation',
             'ready_to_operate' => 'Ready to Operate',
             'in_operation' => 'In Operation',
             'reconciliation' => 'Reconciliation',
