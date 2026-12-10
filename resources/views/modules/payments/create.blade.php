@@ -13,7 +13,7 @@
         $paymentCurrencyCode = strtoupper((string) ($selectedInvoice?->booking?->quotation?->currency_code ?? 'IDR'));
         $paymentCurrencySymbol = trim((string) ($selectedInvoice?->booking?->quotation?->currency_symbol ?? '')) ?: $paymentCurrencyCode;
         $paymentExchangeRate = $paymentCurrencyCode === 'IDR' ? 1 : max(0.00000001, (float) ($selectedInvoice?->booking?->quotation?->exchange_rate_to_idr ?? 1));
-        $formatInvoiceCurrencyAmount = static fn ($amount) => $paymentCurrencySymbol.' '.number_format((float) $amount / $paymentExchangeRate, 2, '.', ',');
+        $formatInvoiceCurrencyAmount = static fn ($amount) => $paymentCurrencySymbol.' '.number_format((float) $amount / $paymentExchangeRate, 2, '.', ',').' '.$paymentCurrencyCode;
     @endphp
 
     <div class="space-y-6 module-page module-page--payments">
@@ -52,7 +52,7 @@
                                     @if ($bookingsModuleEnabled)
                                         | {{ $row->booking?->booking_number ?? '-' }}
                                     @endif
-                                    | {{ ui_phrase('Balance') }}: {{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }} {{ number_format((float) ($row->balance_amount ?? 0) / max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)), 2, '.', ',') }}
+                                    | {{ ui_phrase('Balance') }}: {{ trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }} {{ number_format((float) ($row->balance_amount ?? 0) / max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)), 2, '.', ',') }} {{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}
                                 </option>
                             @endforeach
                         </select>
