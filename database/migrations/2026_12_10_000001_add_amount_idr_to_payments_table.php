@@ -18,7 +18,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('payments', function (Blueprint $table): void {
-            $table->dropColumn('amount_idr');
+            $table->dropColumn(['amount_idr', 'currency_symbol', 'exchange_rate_to_idr']);
         });
     }
 };
