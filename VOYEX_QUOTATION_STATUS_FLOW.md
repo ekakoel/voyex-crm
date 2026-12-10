@@ -497,14 +497,15 @@ booking_in_progress
 
 Kondisi:
 - Booking dibuat dari approved quotation.
-- Reservation mulai menghubungi vendor/provider.
-- Booking item dibuat dari quotation item.
+- Reservation menghubungi vendor/provider dan mencatat detail konfirmasi saat melakukan booking setiap service item.
+- Setiap service item yang berhasil dibooking langsung menghasilkan voucher.
+- Booking item tetap dibuat terpisah sesuai service day untuk kebutuhan operasional.
 
 Action yang tersedia:
 ```text
 View Booking
-Vendor Confirmation
-View Voucher
+Book Service Items
+View Generated Vouchers
 ```
 
 Next status:
@@ -883,7 +884,7 @@ auto_status_reason = service_date_passed_without_approval
 | `under_revision` | Revise Quotation, View Requested Changes, Submit Revalidation |
 | `pending_revalidation` | Revalidate Quotation, Edit Quotation |
 | `customer_approved` / `approved` | Create Booking, Preview/Download PDF, Create Revision |
-| `booking_created` / `booking_in_progress` | View Booking, Vendor Confirmation |
+| `booking_created` / `booking_in_progress` | View Booking, Book Service Items, View Generated Vouchers |
 | `booking_issue` | Create Revision from Booking Issue, Revalidate Replacement Items |
 | `invoiced` | View Invoice, Send Invoice, Record Payment |
 | `waiting_payment` | View Invoice, Record Payment, Send Payment Reminder |
