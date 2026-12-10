@@ -503,33 +503,11 @@
                     </div>
                 </div>
 
-                <!-- Currency Switch -->
-                <div class="hidden sm:flex items-center gap-2">
-                    <form method="POST" action="{{ route('currency.set') }}">
-                        @csrf
-                        <div class="relative">
-                            <select
-                                name="currency"
-                                onchange="this.form.submit()"
-                                class="nav-currency-select h-9 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm font-medium uppercase tracking-wide text-gray-700 transition hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-indigo-600 dark:focus:ring-indigo-700/40"
-                            >
-                                @if(($currencyOptions ?? collect())->isNotEmpty())
-                                    @foreach (($currencyOptions ?? collect()) as $currencyOption)
-                                        <option value="{{ $currencyOption->code }}" @selected(($currentCurrency ?? 'IDR') === $currencyOption->code)>{{ $currencyOption->code }}</option>
-                                    @endforeach
-                                @else
-                                    <option value="IDR" selected>{{ ui_phrase('IDR') }}</option>
-                                @endif
-                            </select>
-                            
-                        </div>
-                    </form>
-                    @can('module.currencies.access')
-                        <a href="{{ route('currencies.index') }}"  class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-gray-700 dark:text-gray-200">
-                            <i class="fa-solid fa-coins"></i>
-                        </a>
-                    @endcan
-                </div>
+                @can('module.currencies.access')
+                    <a href="{{ route('currencies.index') }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-gray-700 dark:text-gray-200" title="{{ ui_phrase('Currencies') }}">
+                        <i class="fa-solid fa-coins"></i>
+                    </a>
+                @endcan
 
                 <button
                     type="button"
