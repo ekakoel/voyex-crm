@@ -5,7 +5,7 @@ Last Updated: 2026-12-10
 
 Latest implementation note (2026-12-10):
 - Quotation totals now use persisted `quotation_items.unit_price` as the transaction source of truth (canonical IDR per unit), rather than recalculating from `contract_rate + markup`; this keeps the quotation summary, index amount, detail, and PDF consistent with the saved item prices.
-- Changing quotation currency or exchange rate now converts fixed item discounts with the other monetary inputs while leaving percentage discounts unchanged.
+- Changing quotation currency or exchange rate now converts fixed item discounts with the other monetary inputs while leaving percentage discounts unchanged; the server-rendered Final Amount field also converts its initial canonical IDR value using the selected quotation rate.
 - Added a regression test for quotation summary calculations when saved unit price differs from master contract-rate/markup metadata.
 - Booking service item `Rate` now uses the shared `x-money-input` component and displays the selected quotation's currency badge in both existing and dynamically generated rows; the `Total` badge stays synchronized with the same quotation snapshot.
 - Invoice detail payment rows now render canonical `amount_idr` (with a legacy exchange-rate fallback) using the linked quotation's currency code, symbol, and saved exchange rate.
