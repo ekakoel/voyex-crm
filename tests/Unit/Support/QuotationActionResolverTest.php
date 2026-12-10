@@ -252,7 +252,8 @@ class QuotationActionResolverTest extends TestCase
     public function test_existing_booking_number_links_directly_to_booking_edit(): void
     {
         $quotation = $this->quotation([
-            'status' => 'converted_to_booking',
+            'status' => 'approved',
+            'approval_status' => 'approved',
             'validation_status' => 'valid',
         ]);
         $bookingId = DB::table('bookings')->insertGetId([
