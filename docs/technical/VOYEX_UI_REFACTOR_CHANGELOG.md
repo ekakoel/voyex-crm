@@ -2633,5 +2633,6 @@ ormal, high
 - Changes:
   - quotation KPI subtotal/final amount now use persisted `quotation_items.unit_price` as canonical IDR transaction price; contract-rate and markup fields remain metadata and cannot silently replace the saved price during summary calculation
   - quotation currency/rate changes now convert fixed item discounts alongside other fixed monetary inputs; percentage discounts are preserved
+  - the initial server-rendered Final Amount value is converted from canonical IDR using the selected quotation exchange-rate snapshot, preventing an IDR flash/value on foreign-currency quotations
   - added a regression test covering a saved unit price that differs from its contract-rate/markup metadata
 - Currency rule: stored transaction amounts remain canonical IDR; quotation-facing values are displayed using the saved quotation currency snapshot.
