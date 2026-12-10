@@ -10,6 +10,8 @@ return new class extends Migration
     {
         Schema::table('payments', function (Blueprint $table): void {
             $table->decimal('amount_idr', 20, 2)->nullable()->after('amount');
+            $table->string('currency_symbol', 10)->nullable()->after('currency_code');
+            $table->decimal('exchange_rate_to_idr', 20, 8)->nullable()->after('currency_symbol');
         });
     }
 
