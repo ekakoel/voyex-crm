@@ -3335,51 +3335,11 @@ SVG;
 
     private function computeQuotationKpiSummary(Quotation $quotation): array
     {
-        $subTotal = 0.0;
-        $itemDiscountTotal = 0.0;
-
-        foreach ($quotation->items as $item) {
-            $qty = max(0, (int) ($item->qty ?? 0));
-            // unit_price is the persisted transaction price (canonical IDR per unit).
-            // contract_rate and markup are pricing metadata and must never override it
-            // when calculating quotation totals after the item has been saved.
-            $unitPrice = max(0, (float) ($item->unit_price ?? 0));
-            $baseAmount = $qty * $unitPrice;
-
-            $itemDiscountType = (string) (($item->discount_type ?? 'fixed') === 'percent' ? 'percent' : 'fixed');
-            $itemDiscountValue = max(0, (float) ($item->discount ?? 0));
-            $itemDiscountAmount = $itemDiscountType === 'percent'
-                ? ($baseAmount * (min(100, $itemDiscountValue) / 100))
-                : $itemDiscountValue;
-
-            $rowTotal = max(0, $baseAmount - $itemDiscountAmount);
-            $appliedItemDiscount = $baseAmount - $rowTotal;
-
-            $subTotal += $rowTotal;
-            $itemDiscountTotal += $appliedItemDiscount;
-        }
-
-        $globalDiscountType = (string) ($quotation->discount_type ?? '');
-        $globalDiscountValue = max(0, (float) ($quotation->discount_value ?? 0));
-        $globalDiscountAmount = 0.0;
-
-        if ($globalDiscountType === 'percent') {
-            $globalDiscountAmount = $subTotal * (min(100, $globalDiscountValue) / 100);
-        } elseif ($globalDiscountType === 'fixed') {
-            $globalDiscountAmount = $globalDiscountValue;
-        }
-
-        $appliedGlobalDiscount = min($subTotal, $globalDiscountAmount);
-        $finalAmount = max(0, $subTotal - $appliedGlobalDiscount);
-
-        return [
-            'sub_total' => $subTotal,
-            'item_discount_total' => $itemDiscountTotal,
-            'global_discount_type' => $globalDiscountType,
-            'global_discount_value' => $globalDiscountValue,
-            'global_discount_amount' => $appliedGlobalDiscount,
-            'final_amount' => $finalAmount,
-        ];
+        return (new QuotationValidationService())->calculateQuotationTotals(
+            $quotation->items,
+            $quotation->discount_type,
+            (float) ($quotation->discount_value ?? 0)
+        );
     }
 
     private function assertPricingPermission(array $validated): void
