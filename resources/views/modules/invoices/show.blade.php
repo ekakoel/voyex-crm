@@ -135,8 +135,17 @@
                         <td class="px-3 py-2">{{ $payment->payment_number }}</td>
                         <td class="px-3 py-2"><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></td>
                         <td class="px-3 py-2">
+                            @php
+                                $paymentCurrencyCode = strtoupper((string) ($payment->currency_code ?: $invoiceCurrencyCode));
+                                $paymentExchangeRate = $paymentCurrencyCode === 'IDR'
+                                    ? 1.0
+                                    : max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? $invoiceExchangeRate));
+                                $paymentAmountIdr = $payment->amount_idr !== null
+                                    ? (float) $payment->amount_idr
+                                    : (float) ($payment->amount ?? 0) * $paymentExchangeRate;
+                            @endphp
                             <x-ui.money
-                                :amount="(float) ($payment->amount_idr ?? ((float) ($payment->amount ?? 0) * max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? $invoiceExchangeRate))))"
+                                :amount="$paymentAmountIdr"
                                 currency="IDR"
                                 :target-currency="$invoiceCurrencyCode"
                                 :target-symbol="$invoiceCurrencySymbol"
