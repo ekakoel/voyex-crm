@@ -285,7 +285,7 @@ class BookingLifecycleService
                 return $this->action('book_items', 'Book remaining services', $counts['unbooked'].' service item(s) still need a booking record.', route('bookings.edit', $booking), 'GET', 'module.bookings.update');
             }
             if ($counts['voucher_missing'] > 0) {
-                return $this->action('prepare_vouchers', 'Complete voucher preparation', $counts['voucher_missing'].' confirmed item(s) have no voucher yet.', route('bookings.edit', $booking), 'GET', 'module.bookings.update');
+                return $this->action('prepare_vouchers', 'Complete voucher preparation', $counts['voucher_missing'].' booked item(s) have no voucher yet.', route('bookings.edit', $booking), 'GET', 'module.bookings.update');
             }
             if (! $flags['has_proforma']) {
                 return $this->action('generate_proforma', 'Generate proforma invoice', 'Proforma invoice is required before payment can be recorded.', route('bookings.invoices.proforma', $booking), 'POST', 'module.bookings.update');
