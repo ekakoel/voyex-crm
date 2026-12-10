@@ -40,6 +40,13 @@
   - `app/Http/Controllers/BookingReconciliationController.php`
   - `app/Http/Controllers/BookingAdjustmentController.php`
   - `app/Services/BookingAdjustmentService.php`
+  - `app/Services/QuotationValidationService.php`
+  - `app/Http/Controllers/Sales/QuotationController.php`
+  - `app/Http/Controllers/Finance/DashboardController.php`
+  - `resources/views/modules/bookings/show.blade.php`
+  - `resources/views/modules/invoices/index.blade.php`
+  - `resources/views/modules/payments/index.blade.php`
+  - `tests/Unit/QuotationCurrencySummaryTest.php`
   - `app/Services/SettlementService.php`
   - `tests/Feature/Settlement/SettlementServiceTest.php`
 - Changes:
@@ -55,6 +62,8 @@
   - payment recalculation and settlement use `amount_idr`; legacy payments fall back to their own currency/rate snapshot, then the linked quotation rate only when the payment rate is unavailable.
   - aggregate revenue displays across Admin, Sales, Marketing, Finance, Director, and Reservation dashboards use canonical IDR; transaction-level invoice rows follow their quotation snapshot.
   - Quotation Validation and master-rate synchronization now recalculate persisted quotation subtotal/final amount after rate or quantity changes, keeping dashboard/export values aligned with detail and PDF summaries.
+  - quotation detail/index/PDF summary now share the same persisted-unit-price calculator; validation/master-rate updates persist the same canonical IDR subtotal/final amount. Fixed global discount endpoint input is converted from quotation display currency to IDR.
+  - currency decimal precision is centralized through `Currency::decimalPlaces()` and `currencies.decimal_places`; transaction lists also display the currency code beside ambiguous symbols.
   - existing rate-based quotation rows now hydrate fixed item discounts from canonical IDR into display currency and preserve those discounts during submit; percentage discounts remain unchanged.
   - quotation Final Amount badge now participates in dynamic currency synchronization; fixed global discount endpoint input is normalized from quotation display currency to canonical IDR.
   - Booking detail, reconciliation, settlement, adjustment detail, and Payment Detail now visibly show the quotation currency/rate snapshot used by their amounts.
