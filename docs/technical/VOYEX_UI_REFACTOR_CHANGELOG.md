@@ -3,52 +3,46 @@
 ## 2026-12-10 (Quotation Currency Snapshot Alignment & Cross-Module Audit)
 - Scope: align quotation-linked money inputs, badges, displays, and downstream calculations with the currency/exchange-rate snapshot saved on each quotation.
 - Updated:
+  - `app/Http/Controllers/Sales/QuotationController.php`
+  - `app/Http/Controllers/BookingController.php`
+  - `app/Http/Controllers/BookingAdjustmentController.php`
+  - `app/Http/Controllers/BookingReconciliationController.php`
+  - `app/Http/Controllers/Finance/InvoiceController.php`
+  - `app/Http/Controllers/Finance/DashboardController.php`
+  - `app/Services/QuotationValidationService.php`
+  - `app/Services/PaymentService.php`
+  - `app/Services/SettlementService.php`
+  - `app/Services/BookingAdjustmentService.php`
+  - `app/Support/Currency.php`
+  - `resources/views/components/money.blade.php`
+  - `resources/views/layouts/master.blade.php`
   - `resources/views/modules/quotations/_form.blade.php`
   - `resources/views/modules/quotations/show.blade.php`
   - `resources/views/pdf/quotation.blade.php`
-  - `resources/views/components/money.blade.php`
-  - `app/Support/Currency.php`
-  - `app/Services/PaymentService.php`
-  - `tests/Feature/Finance/PaymentServiceTest.php`
-  - `resources/views/layouts/master.blade.php`
   - `resources/views/modules/bookings/_form.blade.php`
+  - `resources/views/modules/bookings/show.blade.php`
   - `resources/views/modules/bookings/partials/_services-workspace.blade.php`
   - `resources/views/modules/bookings/reconciliation.blade.php`
   - `resources/views/modules/booking-adjustments/_form.blade.php`
   - `resources/views/modules/booking-adjustments/index.blade.php`
   - `resources/views/modules/booking-adjustments/show.blade.php`
   - `resources/views/modules/booking-settlements/show.blade.php`
-  - `resources/views/modules/payments/create.blade.php`
-  - `resources/views/modules/payments/show.blade.php`
+  - `resources/views/modules/invoices/index.blade.php`
   - `resources/views/modules/invoices/show.blade.php`
   - `resources/views/modules/invoices/edit.blade.php`
-  - `resources/views/director/dashboard.blade.php`
-  - `resources/views/manager/dashboard.blade.php`
-  - `resources/views/reservation/dashboard.blade.php`
-  - `resources/views/modules/itineraries/show.blade.php`
+  - `resources/views/modules/payments/index.blade.php`
+  - `resources/views/modules/payments/create.blade.php`
+  - `resources/views/modules/payments/show.blade.php`
   - `resources/views/admin/dashboard.blade.php`
   - `resources/views/sales/dashboard.blade.php`
   - `resources/views/marketing/dashboard.blade.php`
   - `resources/views/finance/dashboard.blade.php`
   - `resources/views/director/dashboard.blade.php`
   - `resources/views/reservation/dashboard.blade.php`
-  - `app/Http/Controllers/Finance/DashboardController.php`
-  - `resources/views/admin/dashboard.blade.php`
-  - `resources/views/marketing/dashboard.blade.php`
-  - `app/Http/Controllers/BookingController.php`
-  - `app/Http/Controllers/Finance/InvoiceController.php`
-  - `app/Http/Controllers/BookingReconciliationController.php`
-  - `app/Http/Controllers/BookingAdjustmentController.php`
-  - `app/Services/BookingAdjustmentService.php`
-  - `app/Services/QuotationValidationService.php`
-  - `app/Http/Controllers/Sales/QuotationController.php`
-  - `app/Http/Controllers/Finance/DashboardController.php`
-  - `resources/views/modules/bookings/show.blade.php`
-  - `resources/views/modules/invoices/index.blade.php`
-  - `resources/views/modules/payments/index.blade.php`
-  - `tests/Unit/QuotationCurrencySummaryTest.php`
-  - `app/Services/SettlementService.php`
+  - `resources/views/modules/itineraries/show.blade.php`
+  - `tests/Feature/Finance/PaymentServiceTest.php`
   - `tests/Feature/Settlement/SettlementServiceTest.php`
+  - `tests/Unit/QuotationCurrencySummaryTest.php`
 - Changes:
   - all quotation form money inputs now receive explicit quotation currency/symbol; the manual Additional Service rows are included in currency synchronization and mutation observation.
   - shared money-input enhancement preserves explicit currency metadata instead of overwriting it with the session currency.
