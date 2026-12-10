@@ -228,7 +228,15 @@
                                                     @method('PATCH')
                                                     <input type="hidden" name="action" value="cancel_with_charge">
                                                     <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">{{ ui_phrase('Cancellation Fee') }}</label>
-                                                    <input type="number" step="0.01" min="0" name="cancellation_fee" class="app-input w-full" placeholder="{{ ui_phrase('Enter fee; leave blank to use policy') }}">
+                                                    <x-money-input
+                                                        name="cancellation_fee"
+                                                        :currency="$displayCurrency"
+                                                        :badge="$displayCurrencySymbol"
+                                                        min="0"
+                                                        step="0.01"
+                                                        placeholder="{{ ui_phrase('Enter fee; leave blank to use policy') }}"
+                                                        wrapper-class="w-full"
+                                                    />
                                                     <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">{{ ui_phrase('Reason (Optional)') }}</label>
                                                     <textarea name="reason" rows="2" class="app-input w-full" placeholder="{{ ui_phrase('Add cancellation reason') }}"></textarea>
                                                     <button type="submit" class="btn-secondary w-full justify-center">{{ ui_phrase('Cancel With Charge') }}</button>
