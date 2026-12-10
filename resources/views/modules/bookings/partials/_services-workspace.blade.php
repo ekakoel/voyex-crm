@@ -69,7 +69,7 @@
                     $groupUnbookedItems = $serviceGroup->filter(function ($groupItem) use ($bookedItemsByQuotationItemId, $bookedStatuses) {
                         $groupBookingItem = $bookedItemsByQuotationItemId->get($groupItem->id);
                         return ! $groupBookingItem
-                            || (string) $groupBookingItem->status === \\App\\Models\\BookingItem::STATUS_CANCELLED
+                            || (string) $groupBookingItem->status === \App\Models\\BookingItem::STATUS_CANCELLED
                             || (
                                 ! $groupBookingItem->latestBookingLog
                                 && ! in_array((string) $groupBookingItem->status, $bookedStatuses, true)
@@ -550,7 +550,7 @@
                                         @foreach ($groupUnbookedItems as $groupItem)
                                             @php
                                                 $groupDayNumber = (int) ($groupItem->day_number ?? 0);
-                                                $groupDate = \\App\\Support\\BookingServiceDateResolver::resolve(
+                                                $groupDate = \App\Support\\BookingServiceDateResolver::resolve(
                                                     $booking->travel_date,
                                                     $groupDayNumber,
                                                     $groupItem->service_date
