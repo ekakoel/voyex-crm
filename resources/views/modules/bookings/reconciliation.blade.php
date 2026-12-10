@@ -41,9 +41,12 @@
             ->sum(fn ($adj) => (float) ($adj->calculated_amount ?? $adj->amount ?? 0));
         $finalPreviewTotal = $usedItemsTotal + $cancellationTotal + $addedItemsTotal + $adjustmentTotal - abs($discountRefundTotal);
         $invoiceStatus = (string) ($booking->invoices->sortByDesc('id')->first()?->status ?? '-');
-        $displayCurrency = (string) ($currentCurrency ?? \App\Support\Currency::current() ?? 'IDR');
-        $adjustmentTotalLabel = \App\Support\Currency::format($adjustmentTotal, $displayCurrency);
-        $finalPreviewTotalLabel = \App\Support\Currency::format($finalPreviewTotal, $displayCurrency);
+        $displayCurrency = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+        $displayCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? '')) ?: $displayCurrency;
+        $bookingExchangeRate = $displayCurrency === 'IDR' ? 1.0 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+        $formatBookingAmount = static fn ($amount) => $displayCurrencySymbol.' '.number_format((float) $amount / $bookingExchangeRate, 2, '.', ',');
+        $adjustmentTotalLabel = $formatBookingAmount($adjustmentTotal);
+        $finalPreviewTotalLabel = $formatBookingAmount($finalPreviewTotal);
     @endphp
 
     <div class="space-y-5 module-page module-page--bookings min-w-0">
