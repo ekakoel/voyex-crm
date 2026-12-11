@@ -1,7 +1,14 @@
 # VOYEX CRM -- SYSTEM ROADMAP
 
 Version: 1.5  
-Last Updated: 2026-12-10
+Last Updated: 2026-12-11
+
+Latest implementation note (2026-12-11 — Transaction Currency Display Contract):
+- Added `docs/technical/TRANSACTION_CURRENCY_DISPLAY_STANDARD.md` as the mandatory specification for quotation snapshot display, canonical IDR conversion, shared transaction-money component usage, precision, symbol spacing, percentage handling, and regression QA.
+- Dual-currency display contract: quotation currency on line one and equivalent IDR on line two; symbol and amount separated by exactly one space (examples: `$ 100` / `Rp 1.880.000`, `¥ 100` / `Rp 280.000`, `NT$ 100` / `Rp 60.000`).
+- Quotation detail coverage explicitly includes Contract Rate, fixed Markup, Unit Price, Total, Sub Total, fixed Discount, and Final Amount. Percentage markup/discount remain percentages.
+- Synchronized this contract into `PROJECT_GUIDELINES.md`, `PROJECT_KNOWLEDGE_BASE.md`, and `docs/blueprint/VOYEX_I18N_CURRENCY_UI_STANDARD.md`.
+- Documentation-only update; browser rendering and runtime behavior are not certified by this documentation commit.
 
 Latest implementation note (2026-12-10):
 - Quotation Validation now recalculates and persists quotation subtotal/final amount after validator rate/quantity changes and after automatic master-rate synchronization; detail, dashboard, export, and PDF therefore read consistent totals.
