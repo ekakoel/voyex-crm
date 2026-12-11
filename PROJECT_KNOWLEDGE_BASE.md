@@ -403,3 +403,6 @@ Lanjutan wajib:
 - If linked quotation `currency_code` is `IDR`, show only one amount prefixed by `Rp`; never show a second currency/dual line. This takes precedence even when `dual=true` is passed to `x-ui.transaction-money`.
 - For non-IDR quotations, retain dual display: quotation currency first, canonical IDR second.
 - See `docs/technical/TRANSACTION_CURRENCY_DISPLAY_STANDARD.md`.
+- Quotation index (including Passed and Final tabs) uses the shared `<x-ui.transaction-money>` component for its final amount on desktop and mobile; controller-level duplicate currency labels/formatting are not used.
+- Quotation detail uses the same shared component for all item and summary amounts. For IDR quotations, the nonessential exchange-rate context is hidden so the detail displays only `Rp` amounts.
+
