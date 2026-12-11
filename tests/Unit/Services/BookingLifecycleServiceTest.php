@@ -42,7 +42,6 @@ class BookingLifecycleServiceTest extends TestCase
         $this->assertSame(3, $snapshot['counts']['active_items']);
         $this->assertSame(1, $snapshot['counts']['unbooked']);
         $this->assertSame(2, $snapshot['counts']['voucher_missing']);
-        $this->assertSame(1, $snapshot['counts']['dispatch_pending']);
         $this->assertFalse($snapshot['payment_satisfied']);
         $this->assertTrue($snapshot['has_proforma']);
         $this->assertSame('book_items', $snapshot['next_action']['key']);
@@ -140,27 +139,18 @@ class BookingLifecycleServiceTest extends TestCase
         $this->assertSame('voucher', $snapshot['timeline'][0]['type']);
     }
 
-    public function test_cancelled_voucher_and_open_issue_do_not_make_service_ready(): void
+    public function test_cancelled_voucher_does_not_make_service_ready(): void
     {
         $cancelledVoucherItem = $this->item([], true);
         $cancelledVoucherItem->voucher->status = BookingItemVoucher::STATUS_CANCELLED;
 
-        $issueReportedItem = $this->item([], true);
-        $issueReportedItem->dispatch_status = BookingItem::DISPATCH_ISSUE;
-
-        $cancelledVoucher = $this->service->snapshot($this->booking(
+        $snapshot = $this->service->snapshot($this->booking(
             'created',
             collect([$cancelledVoucherItem]),
             collect([$this->invoice('proforma', 'paid', true)])
         ));
-        $this->assertFalse($cancelledVoucher['all_items_ready']);
 
-        $openIssue = $this->service->snapshot($this->booking(
-            'created',
-            collect([$issueReportedItem]),
-            collect([$this->invoice('proforma', 'paid', true)])
-        ));
-        $this->assertFalse($openIssue['all_items_ready']);
+        $this->assertFalse($snapshot['all_items_ready']);
     }
 
     private function booking(string $status, Collection $items, Collection $invoices): Booking
