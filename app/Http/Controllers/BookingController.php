@@ -2019,9 +2019,6 @@ class BookingController extends Controller
         $booking->items()->delete();
         if ($rows->isNotEmpty()) {
             $booking->items()->createMany($rows->all());
-            $booking->load(['items.serviceable', 'quotation.inquiry.customer', 'quotation.itinerary']);
-            foreach ($booking->items as $bookingItem) {
-            }
         }
     }
 
