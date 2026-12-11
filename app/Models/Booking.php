@@ -77,6 +77,11 @@ class Booking extends Model
         return $this->hasMany(BookingItem::class);
     }
 
+    public function additionalCharges()
+    {
+        return $this->hasMany(BookingAdditionalCharge::class)->orderBy('id');
+    }
+
     public function adjustments()
     {
         return $this->hasMany(BookingAdjustment::class);
