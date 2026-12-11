@@ -57,8 +57,10 @@ class BookingController extends Controller
     {
         $query = Booking::query()
             ->withCount([
-                'items',
-                'items as items_with_voucher_count' => fn ($itemQuery) => $itemQuery->whereHas('voucher'),
+                'items' => fn ($itemQuery) => $itemQuery->whereDoesntHave('quotationItem', fn ($quotationQuery) => $quotationQuery->where('itinerary_item_type', 'manual')),
+                'items as items_with_voucher_count' => fn ($itemQuery) => $itemQuery
+                    ->whereHas('voucher')
+                    ->whereDoesntHave('quotationItem', fn ($quotationQuery) => $quotationQuery->where('itinerary_item_type', 'manual')),
             ])
             ->with([
                 'quotation' => function ($quotationQuery) {
@@ -266,6 +268,7 @@ class BookingController extends Controller
             'quotation.itinerary.destination',
             'quotation.items',
             'items.serviceable',
+            'items.quotationItem',
             'items.voucher',
             'items.latestBookingLog.creator',
             'items.issues',
