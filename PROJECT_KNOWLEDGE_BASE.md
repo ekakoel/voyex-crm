@@ -1,3 +1,13 @@
+## Additional Services & Charges — Booking and Invoice Rule (2026-12-11)
+
+- Additional Services & Charges are informational billable quotation items; they are not operational booking items.
+- The booking UI is display-only: no Add, Edit, Delete, Include/Exclude/Pending status, or other per-charge actions.
+- Display columns are #, Description, Qty, Amount (unit price), and Total, followed by the aggregate total.
+- Every recorded additional charge is included automatically in Proforma and Final Invoice calculations.
+- Legacy database status values are retained for compatibility but ignored by application billing logic.
+- These rows never create Booking Items, vendor booking requests, vouchers, or dispatch tasks.
+- All displayed amounts use the linked quotation currency and exchange-rate snapshot; stored values remain canonical IDR.
+
 # Voyex CRM - Project Knowledge Base
 
 Last Updated: 2026-06-29
