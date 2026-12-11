@@ -379,34 +379,7 @@
                                             </button>
                                         </form>
                                     @endif
-                                    <button
-                                        type="button"
-                                        class="btn-secondary-sm"
-                                        title="{{ ui_phrase('View Voucher') }}"
-                                        x-on:click.prevent="openVoucherModal($el)"
-                                        data-voucher-number="{{ $item->voucher->voucher_number }}"
-                                        data-voucher-item="{{ $displayDescription }}"
-                                        data-booking-summary="{{ ui_phrase(':service was booked by :user on :datetime.', ['service' => $voucherToName, 'user' => ui_user_name($latestBookingLog?->creator, 'Unknown user'), 'datetime' => (optional($latestBookingLog?->created_at)->format('Y-m-d (H:i)') ?? '-')]) }}"
-                                        data-booking-at="{{ $bookingAtValue }}"
-                                        data-booking-channel="{{ $bookingChannelValue }}"
-                                        data-booking-contacted="{{ $bookingContactedValue }}"
-                                        data-booking-contact-detail="{{ $bookingContactDetailValue }}"
-                                        data-voucher-customer="{{ $booking->quotation?->inquiry?->customer?->company_name ?: $booking->quotation?->inquiry?->customer?->name ?: '-' }}"
-                                        data-voucher-tour-name="{{ $tourName !== '' ? $tourName : '-' }}"
-                                        data-voucher-qty="{{ $latestBookingLog ? ((int) ($latestBookingLog->pax_adult ?? 0) + (int) ($latestBookingLog->pax_child ?? 0)) : $qty }}"
-                                        data-voucher-service-date="{{ $voucherServiceDate }}"
-                                        data-voucher-issue-date="{{ optional($item->voucher->issued_at)->format('Y-m-d') ?? '-' }}"
-                                        data-voucher-service-time="{{ $item->voucher->service_time ?? '-' }}"
-                                        data-voucher-pickup="{{ $item->voucher->pickup_location ?? '-' }}"
-                                        data-voucher-vendor-name="{{ $voucherToName }}"
-                                        data-voucher-vendor-phone="{{ $item->voucher->vendor_contact_phone ?: $providerContactPhone ?: '-' }}"
-                                        data-voucher-vendor-email="{{ $item->voucher->vendor_contact_email ?: $providerContactEmail ?: '-' }}"
-                                        data-voucher-to-location="-"
-                                        data-voucher-to-contact="{{ $voucherToContact }}"
-                                        data-voucher-confirmation="{{ trim((string) ($latestBookingLog?->confirmation_number ?? $item->voucher->confirmation_code ?? '-')) }}"
-                                    >
-                                        <i class="fa-solid fa-eye"></i>
-                                    </button>
+
                                     <a href="{{ route('booking-items.voucher.pdf', $item) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('Preview Voucher PDF') }}">
                                         <i class="fa-solid fa-file-pdf"></i>
                                     </a>
