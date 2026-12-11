@@ -808,46 +808,6 @@ class BookingController extends Controller
             ->with('success', ui_phrase('Dispatch information has been updated.'));
     }
 
-    public function markItemDispatchReady(Request $request, Booking $booking, BookingItem $bookingItem)
-    {
-        if (! $request->user()?->can('bookings.operation.dispatch')) {
-            abort(403);
-        }
-        if ((int) $bookingItem->booking_id !== (int) $booking->id) {
-            abort(404);
-        }
-
-        $bookingItem->update([
-            'dispatch_status' => BookingItem::DISPATCH_READY,
-        ]);
-        $booking->logActivity('operation.item_ready', $booking, [
-            'booking_item_id' => $bookingItem->id,
-        ]);
-
-        return redirect()->route('bookings.show', $booking)
-            ->with('success', ui_phrase('Booking item marked as ready.'));
-    }
-
-    public function markItemDispatchCompleted(Request $request, Booking $booking, BookingItem $bookingItem)
-    {
-        if (! $request->user()?->can('bookings.operation.dispatch')) {
-            abort(403);
-        }
-        if ((int) $bookingItem->booking_id !== (int) $booking->id) {
-            abort(404);
-        }
-
-        $bookingItem->update([
-            'dispatch_status' => BookingItem::DISPATCH_COMPLETED,
-        ]);
-        $booking->logActivity('operation.item_completed', $booking, [
-            'booking_item_id' => $bookingItem->id,
-        ]);
-
-        return redirect()->route('bookings.show', $booking)
-            ->with('success', ui_phrase('Booking item marked as completed.'));
-    }
-
     public function reportItemDispatchIssue(Request $request, Booking $booking, BookingItem $bookingItem)
     {
         if (! $request->user()?->can('bookings.operation.dispatch')) {
