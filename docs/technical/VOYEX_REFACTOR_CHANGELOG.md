@@ -1,3 +1,12 @@
+## 2026-12-11 (Additional Services & Charges — Display Only)
+- Replaced billing decision cards/actions with a read-only list showing #, Description, Qty, Amount (unit price), and Total, including the aggregate total.
+- Removed the additional-charge status update endpoint and route; removed the Manage Charges link from Booking Detail.
+- Proforma and Final Invoice calculations now sum all booking additional charges. Invoice detail displays all charge rows without Include/Exclude/Pending status.
+- Preserved the legacy database status column and existing values for production compatibility; billing logic ignores them.
+- Additional charges remain separate from operational Booking Items and do not generate vendor bookings, vouchers, or dispatch.
+- Amounts continue to use quotation currency/rate snapshots and canonical IDR storage.
+- Verification status: source edits committed; automated tests and browser/viewport QA have not yet been run.
+
 ## 2026-12-11 (Remove Manage Operations from Edit Booking)
 - Removed the per-service Manage Operations button, dispatch/issue status column, and modal workspace from Edit Booking.
 - Removed the related issue-reporting UI from booking detail and lifecycle actions.
