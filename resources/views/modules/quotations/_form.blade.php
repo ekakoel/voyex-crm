@@ -496,7 +496,7 @@
                     @foreach (collect($currencyOptions ?? []) as $currencyOption)
                         <option value="{{ $currencyOption->code }}"
                             data-rate="{{ $currencyOption->code === 'IDR' ? 1 : ($currencyOption->market_rate_to_idr ?: $currencyOption->rate_to_idr) }}"
-                            data-symbol="{{ $currencyOption->code === $selectedCurrencyCode ? $selectedCurrencySymbol : $currencyOption->symbol }}" data-decimals="{{ \App\Support\Currency::decimalPlaces($currencyOption->code) }}"
+                            data-symbol="{{ \App\Support\Currency::symbol($currencyOption->code, $currencyOption->code === $selectedCurrencyCode ? $selectedCurrencySymbol : $currencyOption->symbol) }}" data-decimals="{{ \App\Support\Currency::decimalPlaces($currencyOption->code) }}"
                             @selected($selectedCurrencyCode === $currencyOption->code)>
                             {{ $currencyOption->code }} - {{ $currencyOption->name }}
                         </option>
