@@ -101,7 +101,7 @@
         return [(string) $quotation->id => [
             'code' => $code,
             'symbol' => $symbol,
-            'rate' => $code === 'IDR' ? 1 : max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1)),
+            'rate' => $code === 'IDR' ? 1 : \App\Support\Currency::snapshotRate($code, $quotation->exchange_rate_to_idr),
             'decimals' => \App\Support\Currency::decimalPlaces($code),
         ]];
     })->all();
