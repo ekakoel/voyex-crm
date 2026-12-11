@@ -218,17 +218,14 @@
                     <div class="app-card p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Additional Services & Charges') }}</h3>
-                            @can('update', $booking)
-                                <a href="{{ route('bookings.edit', $booking) }}#booking-additional-charges" class="btn-outline-sm">{{ ui_phrase('Manage Charges') }}</a>
-                            @endcan
-                        </div>
+</div>
                         <div class="overflow-x-auto">
                             <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
                                 <thead class="table-header"><tr>
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
                                     <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
                                     <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
-                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Billing Decision') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
                                 </tr></thead>
                                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                     @foreach ($booking->additionalCharges as $charge)
