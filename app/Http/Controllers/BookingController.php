@@ -356,6 +356,7 @@ class BookingController extends Controller
             'items.issues.reviewer',
             'items.issues.resolver',
             'items.issues.closer',
+            'additionalCharges',
             'invoices.payments',
             'adjustments.generatedInvoice',
             'settlement.reviewer',
