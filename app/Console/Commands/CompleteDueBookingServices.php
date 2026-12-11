@@ -34,6 +34,7 @@ class CompleteDueBookingServices extends Command
                 $query->whereIn('dispatch_status', [
                     BookingItem::DISPATCH_PENDING,
                     BookingItem::DISPATCH_READY,
+                    'issue_reported',
                 ])->orWhereNull('dispatch_status');
             })
             ->chunkById(200, function ($items) use ($today, &$completed, &$ready): void {
@@ -53,7 +54,6 @@ class CompleteDueBookingServices extends Command
                     if ($serviceDate->toDateString() < $today) {
                         $item->update([
                             'dispatch_status' => BookingItem::DISPATCH_COMPLETED,
-                            'issue_note' => null,
                         ]);
                         $item->booking?->logActivity('operation.item_auto_completed', $item->booking, [
                             'booking_item_id' => $item->id,
@@ -67,7 +67,6 @@ class CompleteDueBookingServices extends Command
                     if ((string) $item->dispatch_status !== BookingItem::DISPATCH_READY) {
                         $item->update([
                             'dispatch_status' => BookingItem::DISPATCH_READY,
-                            'issue_note' => null,
                         ]);
                         $ready++;
                     }
