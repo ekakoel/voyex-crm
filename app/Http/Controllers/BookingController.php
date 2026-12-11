@@ -2118,7 +2118,7 @@ class BookingController extends Controller
                     'description' => trim((string) $item->description),
                     'qty' => $qty,
                     'unit_price' => $unitPrice,
-                    'total' => round($qty * $unitPrice, 2),
+                    'total' => round(max(0, (float) ($item->total ?? ($qty * $unitPrice))), 2),
                     'currency_code' => strtoupper((string) ($quotation->currency_code ?? 'IDR')),
                     'status' => BookingAdditionalCharge::STATUS_INCLUDED,
                     'metadata' => [
