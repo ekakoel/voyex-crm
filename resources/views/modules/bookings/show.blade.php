@@ -220,6 +220,37 @@
                     </div>
                 </div>
 
+                @if ($booking->additionalCharges->isNotEmpty())
+                    <div class="module-card p-6 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Additional Services & Charges') }}</h3>
+                            @can('update', $booking)
+                                <a href="{{ route('bookings.edit', $booking) }}#booking-additional-charges" class="btn-outline-sm">{{ ui_phrase('Manage Charges') }}</a>
+                            @endcan
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="app-table w-full text-sm">
+                                <thead><tr>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
+                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
+                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Amount') }}</th>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Billing Decision') }}</th>
+                                </tr></thead>
+                                <tbody>
+                                    @foreach ($booking->additionalCharges as $charge)
+                                        <tr>
+                                            <td class="px-3 py-2">{{ $charge->description }}</td>
+                                            <td class="px-3 py-2 text-right">{{ (int) $charge->qty }}</td>
+                                            <td class="px-3 py-2 text-right"><x-ui.money :amount="(float) $charge->total" currency="IDR" :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
+                                            <td class="px-3 py-2"><x-ui.status-badge :status="(string) $charge->status" size="xs" /></td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+
                 <div class="module-card p-6 space-y-3">
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Invoice Summary') }}</h3>
                     @php
