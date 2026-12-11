@@ -2178,3 +2178,11 @@ Completed in this cycle:
   - itinerary create/edit Day Planner connector durations now auto-fill only while still unmodified, and any manual connector duration entered by the user is preserved on later recalculation
   - itinerary Day Planner connector changes no longer auto-clear selected F&B service items; recalculation now preserves the selection and only surfaces compatibility guidance when meal slots shift
   - hotel index now follows the controller-first row payload pattern and no longer carries unused stats/index duplication in its Blade results flow
+
+
+## 2026-12-11 — Multi-Currency Standardization
+- Shared currency formatting now reads symbols and decimal precision from currency master metadata; runtime no longer forces USD precision.
+- Currency conversion no longer guesses a USD/IDR fallback rate when registered metadata is missing or invalid.
+- Automatic FX synchronization is driven by active currency records and provider-supported quotes rather than a hardcoded USD/CNY/TWD list.
+- Quotation-linked transaction display continues to use the immutable quotation currency/rate snapshot; canonical IDR storage and payment `amount_idr` semantics are preserved.
+- Verification pending: local PHP syntax checks, focused currency tests, full MariaDB suite, browser QA across quotation/booking/invoice/payment and real FX provider sync.
