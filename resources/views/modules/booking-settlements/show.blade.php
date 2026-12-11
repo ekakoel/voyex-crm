@@ -12,7 +12,7 @@
         @php
             $settlementCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
             $settlementCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? '')) ?: $settlementCurrencyCode;
-            $settlementExchangeRate = $settlementCurrencyCode === 'IDR' ? 1 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+            $settlementExchangeRate = $settlementCurrencyCode === 'IDR' ? 1 : \App\Support\Currency::snapshotRate($settlementCurrencyCode, $booking->quotation?->exchange_rate_to_idr);
         @endphp
         <div class="module-card p-6 space-y-4">
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Summary') }}</h3>
