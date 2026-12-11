@@ -190,7 +190,6 @@
                             <p class="text-sm text-gray-800 dark:text-gray-100">{{ (int) $confirmedPaymentCount }}</p>
                         </div>
                     </div>
-                    @can('bookings.operation.issue')<p class="text-xs text-gray-500">{{ ui_phrase('Operational issue reporting is available in Booking Management.') }} <a class="text-primary-600" href="{{ route('bookings.edit', $booking) }}#booking-actions">{{ ui_phrase('Open Management') }}</a></p>@endcan
                 </div>
 
 
@@ -420,9 +419,7 @@
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Confirmation Number') }}</th>
-                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Dispatch Status') }}</th>
-                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Issues') }}</th>
-                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
+                                                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
                                     <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 actions-compact">{{ ui_phrase('Actions') }}</th>
                                 </tr>
                             </thead>
@@ -433,8 +430,6 @@
                                         $latestBookingLog = $item?->latestBookingLog;
                                         $displayBookingLog = $latestBookingLog;
                                         $isBooked = $latestBookingLog !== null;
-                                        $dispatchStatus = (string) ($item?->dispatch_status ?? 'pending');
-                                        $issueCount = (int) ($item?->issues?->count() ?? 0);
                                         $qty = $isBooked ? (int) ($item->qty ?? 0) : (int) ($quotationItem->qty ?? 0);
                                         $dayNumber = (int) ($quotationItem->day_number ?? 0);
                                         $serviceDate = \App\Support\BookingServiceDateResolver::resolve(
@@ -698,14 +693,6 @@
                                             @endif
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $voucherConfirmation !== '' ? $voucherConfirmation : '-' }}</td>
-                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="$dispatchStatus" size="xs" /></td>
-                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
-                                            @if ($issueCount > 0)
-                                                <span class="text-rose-600 dark:text-rose-400">{{ $issueCount }}</span>
-                                            @else
-                                                <span class="text-gray-400">0</span>
-                                            @endif
-                                        </td>
                                         <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $qty }}</td>
                                         <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                             <div class="flex items-center justify-end gap-2">
