@@ -9,13 +9,26 @@ return new class extends Migration
     /**
      * Remove the legacy one-invoice-per-booking constraint.
      *
-     * The invoice lifecycle now stores multiple invoice types for one booking
-     * (proforma, final, and other billing documents).
+     * The invoice lifecycle stores multiple invoice types for one booking.
      */
     public function up(): void
     {
         if (! Schema::hasTable('invoices') || DB::getDriverName() !== 'mysql') {
             return;
+        }
+
+        // Create a replacement index FIRST. InnoDB will not drop the old
+        // booking_id index while it is the only index supporting its FK.
+        $hasBookingTypeIndex = collect(DB::select('SHOW INDEX FROM `invoices`'))
+            ->contains(fn ($index) => (string) $index->Key_name === 'invoices_booking_invoice_type_index');
+
+        if (! $hasBookingTypeIndex) {
+            Schema::table('invoices', function ($table): void {
+                $table->index(
+                    ['booking_id', 'invoice_type'],
+                    'invoices_booking_invoice_type_index'
+                );
+            });
         }
 
         $indexes = collect(DB::select('SHOW INDEX FROM `invoices`'))
@@ -30,31 +43,17 @@ return new class extends Migration
 
             $isUnique = (int) $rows->first()->Non_unique === 0;
 
-            // Drop only a single-column UNIQUE index on booking_id.
+            // Remove only the legacy single-column UNIQUE booking_id index.
             // Keep invoice_number uniqueness and all unrelated indexes intact.
             if ($isUnique && $orderedColumns === ['booking_id']) {
                 $safeName = str_replace('`', '``', (string) $name);
                 DB::statement('ALTER TABLE `invoices` DROP INDEX `'.$safeName.'`');
             }
         }
-
-        $hasBookingTypeIndex = collect(DB::select('SHOW INDEX FROM `invoices`'))
-            ->contains(fn ($index) => (string) $index->Key_name === 'invoices_booking_invoice_type_index');
-
-        if (! $hasBookingTypeIndex) {
-            Schema::table('invoices', function ($table): void {
-                $table->index(
-                    ['booking_id', 'invoice_type'],
-                    'invoices_booking_invoice_type_index'
-                );
-            });
-        }
     }
 
     /**
      * Do not restore the obsolete unique constraint on rollback.
-     *
-     * Restoring it would make valid multi-invoice bookings unusable again.
      */
     public function down(): void
     {
