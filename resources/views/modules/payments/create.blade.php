@@ -125,7 +125,7 @@
         const formatInvoiceAmount = (value, currency, symbol, rate, decimals = 0) => {
             const safeRate = Math.max(0.00000001, Number(rate) || 1);
             const precision = Math.max(0, Number(decimals) || 0);
-            const locale = ['USD', 'TWD', 'CNY'].includes(currency) ? 'en-US' : 'id-ID';
+            const locale = String(currency).toUpperCase() === 'IDR' ? 'id-ID' : 'en-US';
             const formatted = new Intl.NumberFormat(locale, {
                 minimumFractionDigits: precision,
                 maximumFractionDigits: precision
