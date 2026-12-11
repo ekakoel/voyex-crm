@@ -1218,11 +1218,13 @@
                     const selectedCurrency = String(currencySelect?.value || 'IDR').toUpperCase();
                     const selectedSymbol = String(selectedOption?.dataset.symbol || selectedCurrency);
                     currencyDecimals = Math.max(0, Number(selectedOption?.dataset.decimals || 0));
+                    const moneyInputStep = currencyDecimals > 0 ? (1 / (10 ** currencyDecimals)).toFixed(currencyDecimals) : '1';
                     const moneyFields = document.querySelectorAll(
                         '#quotation-items-section input[data-money-input="1"], #quotation-manual-items-section input[data-money-input="1"], #quotation-service-items-section input[data-money-input="1"], #quotation-item-row-template input[data-money-input="1"], #quotation-final-amount'
                     );
                     moneyFields.forEach((field) => {
                         field.dataset.moneyCurrency = selectedCurrency;
+                        field.step = moneyInputStep;
                         const badge = field.closest('.input-with-left-affix')?.querySelector('[data-money-badge="1"]');
                         if (!badge) return;
                         if (badge.dataset.moneyBadgeDefault !== selectedSymbol) {
