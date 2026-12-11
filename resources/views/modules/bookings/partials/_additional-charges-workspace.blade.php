@@ -23,7 +23,7 @@
         </div>
         <div class="overflow-x-auto">
             <table class="app-table w-full text-sm">
-                <thead>
+                <thead class="table-header">
                     <tr>
                         <th class="px-3 py-2 text-left">#</th>
                         <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
