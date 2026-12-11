@@ -28,10 +28,12 @@ class CompleteDueBookingServices extends Command
             ]))
             ->whereHas('booking', fn ($query) => $query->whereNotIn('status', ['cancelled', 'closed']))
             ->whereDoesntHave('quotationItem', fn ($query) => $query->where('itinerary_item_type', 'manual'))
-            ->whereIn('dispatch_status', [
-                BookingItem::DISPATCH_PENDING,
-                BookingItem::DISPATCH_READY,
-            ])
+            ->where(function ($query): void {
+                $query->whereIn('dispatch_status', [
+                    BookingItem::DISPATCH_PENDING,
+                    BookingItem::DISPATCH_READY,
+                ])->orWhereNull('dispatch_status');
+            })
             ->chunkById(200, function ($items) use ($today, &$completed, &$ready): void {
                 foreach ($items as $item) {
                     $serviceDate = BookingServiceDateResolver::resolve(
