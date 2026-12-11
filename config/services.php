@@ -33,7 +33,7 @@ return [
 
     'fx' => [
         'url' => env('FX_API_URL', 'https://api.frankfurter.dev/v2/rates'),
-        'base' => env('FX_BASE_CURRENCY', 'USD'),
+        'base' => env('FX_BASE_CURRENCY', 'IDR'),
         'timeout' => (int) env('FX_TIMEOUT', 10),
     ],
 
