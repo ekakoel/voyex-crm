@@ -2665,3 +2665,12 @@ ormal, high
   - the initial server-rendered Final Amount value is converted from canonical IDR using the selected quotation exchange-rate snapshot, preventing an IDR flash/value on foreign-currency quotations
   - added a regression test covering a saved unit price that differs from its contract-rate/markup metadata
 - Currency rule: stored transaction amounts remain canonical IDR; quotation-facing values are displayed using the saved quotation currency snapshot.
+
+
+## 2026-12-11 — Multi-Currency Runtime Standardization
+- Centralized generic amount formatting in `App\\Support\\Currency::formatValue()` using currency-master symbol and `decimal_places` metadata.
+- Removed runtime USD precision overrides and hardcoded USD fallback exchange rate from the currency support layer.
+- Updated `x-money` and `x-ui.transaction-money` to use the shared formatter and quotation snapshot.
+- Changed automatic FX synchronization to evaluate active registered currencies using IDR as the base and to skip provider-unsupported currencies without overwriting their previous rates.
+- Updated booking, payment, and quotation-validation currency display logic to avoid currency-code allowlists and special-case symbol spacing.
+- Updated project guidelines and currency/UI standards. PHP execution, MariaDB tests, browser QA and scheduled FX provider verification remain pending; repository commits alone do not establish runtime verification.
