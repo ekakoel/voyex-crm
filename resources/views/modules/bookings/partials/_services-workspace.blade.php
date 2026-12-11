@@ -46,7 +46,6 @@
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Booking Status') }}</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Confirmation Number') }}</th>
-                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Operations') }}</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
                     <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 actions-compact">{{ ui_phrase('Actions') }}</th>
                 </tr>
@@ -79,12 +78,8 @@
                     @endphp
                     @php
                         $item = $bookedItemsByQuotationItemId->get($quotationItem->id);
-                        // Keep the operations badge independent from removed manual Ready/Completed actions.
-                        // Legacy records and unbooked quotation items safely display as Pending.
-                        $dispatchStatus = (string) ($item?->dispatch_status ?? \App\Models\BookingItem::DISPATCH_PENDING);
                         $latestBookingLog = $item?->latestBookingLog;
                         $confirmationNumber = trim((string) ($latestBookingLog?->confirmation_number ?? $item?->hotel_confirmation_number ?? $item?->voucher?->confirmation_code ?? ''));
-                        $dispatchModalName = $item ? 'booking-dispatch-item-' . $item->id : '';
                         $serviceable = $quotationItem->serviceable;
                         $serviceCancellationPolicyText = '';
                         $hotelCancellationPolicyText = '';
@@ -335,21 +330,6 @@
                         <td class="px-4 py-3 text-sm align-middle">
                             @if ($item && $confirmationNumber !== '')
                                 <span class="text-xs text-gray-700 dark:text-gray-300">{{ $confirmationNumber }}</span>
-                            @else
-                                <span class="text-xs text-gray-400">-</span>
-                            @endif
-                        </td>
-                        <td class="px-4 py-3 text-sm align-middle">
-                            @if ($item)
-                                <x-ui.status-badge :status="$dispatchStatus" size="xs" />
-                                @if ($item->issues->isNotEmpty())
-                                    <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $item->issues->count() }} {{ ui_phrase('Issue(s)') }}</p>
-                                @endif
-                                @can('bookings.operation.dispatch')
-                                    <button type="button" class="btn-outline-sm mt-2 whitespace-nowrap" x-on:click.prevent="$dispatch('open-modal', '{{ $dispatchModalName }}')">
-                                        {{ ui_phrase('Manage Operations') }}
-                                    </button>
-                                @endcan
                             @else
                                 <span class="text-xs text-gray-400">-</span>
                             @endif
