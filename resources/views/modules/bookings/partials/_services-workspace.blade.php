@@ -1,4 +1,4 @@
-<div class="module-card p-6">
+<div class="module-card p-6 space-y-4 mb-3">
     <h3 class="mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
     <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage service booking, voucher, dispatch progress, and issue follow-up from this single list.') }}</p>
     <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Hotel services at the same property can be booked together. One Hotel Confirmation Number is required for all included nights.') }}</p>
@@ -38,8 +38,8 @@
         {{ ui_phrase('Cancelled') }}: {{ $cancelledServiceItems }}
     </p>
     <div class="overflow-x-auto">
-        <table class="app-table w-full text-sm">
-            <thead>
+        <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+            <thead class="table-header">
                 <tr>
                     <th class="px-3 py-2 text-left">#</th>
                     <th class="px-3 py-2 text-left">{{ ui_phrase('Service Day') }}</th>

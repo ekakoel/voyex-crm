@@ -43,7 +43,7 @@
                                 @if ($proformaIssued || $booking->isFinal() || $booking->isCancelled())
                                     <x-ui.status-badge :status="(string) $charge->status" size="xs" />
                                 @else
-                                    <form method="POST" action="{{ route('bookings.additional-charges.update', [$booking, $charge]) }}" class="flex flex-wrap items-center gap-2">
+                                    <form method="POST" action="{{ route('bookings.additional-charges.update', [$booking, $charge]) }}" class="flex flex-nowrap items-center gap-2">
                                         @csrf
                                         @method('PATCH')
                                         <select name="status" class="app-input min-w-32 text-xs">
@@ -51,7 +51,7 @@
                                             <option value="excluded" @selected($charge->status === 'excluded')>{{ ui_phrase('Exclude') }}</option>
                                             <option value="pending" @selected($charge->status === 'pending')>{{ ui_phrase('Pending') }}</option>
                                         </select>
-                                        <button type="submit" class="btn-outline-sm">{{ ui_phrase('Save') }}</button>
+                                        <button type="submit" class="btn-outline-sm p-3">{{ ui_phrase('Save') }}</button>
                                     </form>
                                 @endif
                             </td>
