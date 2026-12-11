@@ -81,7 +81,6 @@
                         $item = $bookedItemsByQuotationItemId->get($quotationItem->id);
                         $latestBookingLog = $item?->latestBookingLog;
                         $confirmationNumber = trim((string) ($latestBookingLog?->confirmation_number ?? $item?->hotel_confirmation_number ?? $item?->voucher?->confirmation_code ?? ''));
-                        $dispatchStatus = (string) ($item?->dispatch_status ?? 'pending');
                         $dispatchModalName = $item ? 'booking-dispatch-item-' . $item->id : '';
                         $serviceable = $quotationItem->serviceable;
                         $serviceCancellationPolicyText = '';
