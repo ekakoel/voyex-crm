@@ -87,7 +87,6 @@
                                 <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
                                 <th class="px-3 py-2 text-right">{{ ui_phrase('Unit Price') }}</th>
                                 <th class="px-3 py-2 text-right">{{ ui_phrase('Total') }}</th>
-                                <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -97,7 +96,6 @@
                                     <td class="px-3 py-2 text-right">{{ (int) ($charge->qty ?? 0) }}</td>
                                     <td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="$charge->unit_price ?? 0" :quotation="$sourceQuotation" /></td>
                                     <td class="px-3 py-2 text-right font-semibold"><x-ui.transaction-money :amount="$charge->total ?? 0" :quotation="$sourceQuotation" /></td>
-                                    <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($charge->status ?? 'included')" size="xs" /></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -110,7 +108,6 @@
                                         :quotation="$sourceQuotation"
                                     />
                                 </td>
-                                <td></td>
                             </tr>
                         </tfoot>
                     </table>
