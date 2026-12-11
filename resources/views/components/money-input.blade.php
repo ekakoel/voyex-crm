@@ -4,7 +4,7 @@
     'value' => null,
     'id' => null,
     'type' => 'number',
-    'step' => '1',
+    'step' => null,
     'min' => 0,
     'required' => false,
     'readonly' => false,
@@ -24,6 +24,8 @@
     $activeCurrencySymbol = is_array($activeCurrencyMeta) && !empty($activeCurrencyMeta['symbol'])
         ? (string) $activeCurrencyMeta['symbol']
         : ($activeCurrencyCode === 'IDR' ? 'Rp' : $activeCurrencyCode);
+    $activeCurrencyDecimals = \App\Support\Currency::decimalPlaces($activeCurrencyCode);
+    $resolvedStep = $step ?? number_format(1 / (10 ** $activeCurrencyDecimals), $activeCurrencyDecimals, '.', '');
     $badgeText = $badge ?? $activeCurrencySymbol;
     $wrapperClass = $wrapperClass ?? ($compact ? '' : 'space-y-1');
     $baseInputClass = $compact
@@ -47,7 +49,7 @@
             @if ($id) id="{{ $id }}" @endif
             type="{{ $type }}"
             @if ($value !== null) value="{{ $value }}" @endif
-            @if ($step !== null) step="{{ $step }}" @endif
+            @if ($resolvedStep !== null) step="{{ $resolvedStep }}" @endif
             @if ($min !== null) min="{{ $min }}" @endif
             @if ($required) required @endif
             @if ($readonly) readonly @endif
