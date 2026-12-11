@@ -1,5 +1,13 @@
 # VOYEX CRM -- SYSTEM ROADMAP
 
+Latest implementation note (2026-12-11 — Hotel Booking Grouping by Exact Room):
+- Edit Booking > Booking Services & Operations now groups hotel nights only when both `hotels_id` and `HotelRoom` `serviceable_id` match.
+- Different rooms at the same hotel receive separate booking actions/modals and separate Hotel Confirmation Number submissions.
+- `BookingController::bookHotelStay()` applies the same hotel + room filter server-side and records `hotel_room_id` in the operation activity metadata.
+- Updated the booking manual and mandatory project rules/knowledge base. Existing booking item/log/voucher history is not rewritten retroactively.
+- Source review completed; PHPUnit and browser QA were not run for this remote source update.
+
+
 Version: 1.5  
 Last Updated: 2026-12-11
 
