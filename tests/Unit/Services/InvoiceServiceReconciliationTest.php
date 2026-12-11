@@ -120,15 +120,15 @@ class InvoiceServiceReconciliationTest extends TestCase
         $invoicedAdjIgnored->generated_invoice_id = 99;
 
         $includedCharge = new BookingAdditionalCharge;
-        $includedCharge->status = BookingAdditionalCharge::STATUS_INCLUDED;
+        $includedCharge->status = 'included';
         $includedCharge->total = 75_000;
 
         $excludedCharge = new BookingAdditionalCharge;
-        $excludedCharge->status = BookingAdditionalCharge::STATUS_EXCLUDED;
+        $excludedCharge->status = 'excluded';
         $excludedCharge->total = 30_000;
 
         $pendingCharge = new BookingAdditionalCharge;
-        $pendingCharge->status = BookingAdditionalCharge::STATUS_PENDING;
+        $pendingCharge->status = 'pending';
         $pendingCharge->total = 20_000;
 
         $booking->setRelation('items', new Collection([$usedItem, $notUsedItem]));
