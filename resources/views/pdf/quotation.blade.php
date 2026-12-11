@@ -40,12 +40,7 @@
     @php
         $groupedItemsByDay = $groupedItemsByDay ?? collect();
     $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
-    $quotationExchangeRate = $quotationCurrencyCode === 'IDR'
-        ? 1.0
-        : (float) ($quotation->exchange_rate_to_idr ?? 0);
-    if (! is_finite($quotationExchangeRate) || $quotationExchangeRate <= 0) {
-        throw new \InvalidArgumentException("Invalid quotation exchange-rate snapshot for {$quotationCurrencyCode}.");
-    }
+    $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
     $quotationCurrencyMeta = \App\Support\Currency::meta($quotationCurrencyCode) ?? [];
     $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? ''))
         ?: (string) ($quotationCurrencyMeta['symbol'] ?? $quotationCurrencyCode);
