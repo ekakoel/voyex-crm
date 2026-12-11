@@ -1,7 +1,7 @@
 <div class="app-card p-4 space-y-4 mb-3">
     <h3 class="mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
     <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage service booking, voucher, dispatch progress, and issue follow-up from this single list.') }}</p>
-    <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Hotel services at the same property can be booked together. One Hotel Confirmation Number is required for all included nights.') }}</p>
+    <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Only hotel services with the same hotel and the same room can be booked together. Different rooms at the same hotel must be booked separately. One Hotel Confirmation Number is required for each room booking.') }}</p>
     @php
         $bookedItemsByQuotationItemId = $booking->items->filter(fn ($item) => !empty($item->quotation_item_id))->keyBy('quotation_item_id');
         $quotationItems = ($booking->quotation?->items ?? collect())
@@ -185,12 +185,14 @@
                         $hotelGroupItems = collect();
                         $hotelGroupUnbookedItems = collect();
                         $hotelGroupActionItemId = null;
-                        $hotelGroupModalName = 'book-hotel-stay-modal-edit-' . (int) ($serviceable?->hotels_id ?? 0);
-                        if ($isHotelService && (int) ($serviceable?->hotels_id ?? 0) > 0) {
-                            $hotelGroupId = (int) $serviceable->hotels_id;
+                        $hotelGroupId = (int) ($serviceable?->hotels_id ?? 0);
+                        $hotelRoomId = (int) ($quotationItem->serviceable_id ?? 0);
+                        $hotelGroupModalName = 'book-hotel-stay-modal-edit-' . $hotelGroupId . '-' . $hotelRoomId;
+                        if ($isHotelService && $hotelGroupId > 0 && $hotelRoomId > 0) {
                             $hotelGroupItems = $quotationItems->filter(fn ($groupItem) =>
                                 $groupItem->isHotelService()
                                 && (int) ($groupItem->serviceable?->hotels_id ?? 0) === $hotelGroupId
+                                && (int) ($groupItem->serviceable_id ?? 0) === $hotelRoomId
                             )->sortBy(fn ($groupItem) => sprintf('%08d-%08d', (int) ($groupItem->day_number ?? 0), (int) $groupItem->id))->values();
                             $hotelGroupUnbookedItems = $hotelGroupItems->filter(function ($groupItem) use ($bookedItemsByQuotationItemId) {
                                 $groupBookingItem = $bookedItemsByQuotationItemId->get($groupItem->id);
@@ -326,7 +328,7 @@
                             @else
                                 <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">{{ ui_phrase('Unbooked') }}</span>
                                 @if ($isHotelService && $hotelGroupItems->count() > 1)
-                                    <p class="mt-1 text-[10px] text-sky-700 dark:text-sky-300">{{ ui_phrase('Part of one grouped hotel booking') }}</p>
+                                    <p class="mt-1 text-[10px] text-sky-700 dark:text-sky-300">{{ ui_phrase('Grouped with the same hotel room only') }}</p>
                                 @endif
                             @endif
                         </td>
