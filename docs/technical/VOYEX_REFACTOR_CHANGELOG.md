@@ -1,3 +1,11 @@
+## 2026-12-11 (Hotel Booking Grouping by Exact Room)
+- Booking Services & Operations now groups hotel nights only by the exact hotel and room combination.
+- Same hotel with different room IDs creates separate booking actions and requires separate Hotel Confirmation Number submissions.
+- Enforced the same condition in `BookingController::bookHotelStay()`; activity metadata now includes the room ID.
+- Updated the in-app booking manual and project-level booking standards.
+- No database migration; existing booking logs and vouchers remain unchanged.
+- Verification: source-level review completed; PHPUnit and browser QA were not run for this remote source update.
+
 # VOYEX Refactor Changelog
 
 ## 2026-12-11 (Quotation Additional Charges Separation)
