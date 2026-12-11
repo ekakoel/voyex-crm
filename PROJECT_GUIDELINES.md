@@ -115,6 +115,7 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 25. Gunakan `<x-ui.transaction-money :amount="$canonicalIdrAmount" :quotation="$quotation" dual` untuk nominal canonical IDR yang perlu ditampilkan dalam quotation currency + IDR. Komponen wajib menggunakan snapshot quotation; jangan mengulang konversi atau membuat formatter per halaman.
 26. Jangan menampilkan currency code, exchange-rate text, atau metadata tambahan di dalam cell amount jika tidak diminta; hierarki default hanya dua baris nominal.
 27. Detail implementasi dan contoh wajib mengikuti `docs/technical/TRANSACTION_CURRENCY_DISPLAY_STANDARD.md`.
+28. Jika `quotation.currency_code = IDR`, tampilkan hanya satu nominal dengan prefix `Rp`; jangan tampilkan baris currency kedua atau currency lain, termasuk ketika komponen dipanggil dengan `dual=true`.
 
 ## 4d. Database Safety (Wajib)
 
