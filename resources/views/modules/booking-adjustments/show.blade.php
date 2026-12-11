@@ -35,7 +35,7 @@
                 <span class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</span>
                 @php
                     $adjustmentQuoteCurrency = strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? 'IDR'));
-                    $adjustmentQuoteRate = $adjustmentQuoteCurrency === 'IDR' ? 1 : max(0.00000001, (float) ($adjustment->booking?->quotation?->exchange_rate_to_idr ?? 1));
+                    $adjustmentQuoteRate = \App\Support\Currency::snapshotRate($adjustmentQuoteCurrency, $adjustment->booking?->quotation?->exchange_rate_to_idr);
                 @endphp
                 <p>1 {{ $adjustmentQuoteCurrency }} = IDR {{ rtrim(rtrim(number_format($adjustmentQuoteRate, 8, '.', ','), '0'), '.') }}</p>
             </div>
