@@ -30,7 +30,7 @@
                                     : strtoupper((string) ($adj->currency_code ?? 'IDR'));
                             @endphp
                             @if ($adjustmentIsIdr)
-                                <x-ui.money :amount="(float) ($adj->amount ?? 0)" currency="IDR" :target-currency="$adjustmentDisplayCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1))" />
+                                <x-ui.money :amount="(float) ($adj->amount ?? 0)" currency="IDR" :target-currency="$adjustmentDisplayCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate($adjustmentDisplayCurrency, $booking->quotation?->exchange_rate_to_idr)" />
                             @else
                                 <x-money :amount="(float) ($adj->amount ?? 0)" :currency="$adjustmentDisplayCurrency" :target-currency="$adjustmentDisplayCurrency" :exchange-rate="1" />
                             @endif
