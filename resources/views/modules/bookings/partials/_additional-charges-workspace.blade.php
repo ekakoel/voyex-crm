@@ -6,7 +6,7 @@
         'pending' => (float) $additionalCharges->where('status', 'pending')->sum('total'),
     ];
     $additionalChargeCurrency = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
-    $additionalChargeRate = $additionalChargeCurrency === 'IDR' ? 1.0 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+    $additionalChargeRate = $additionalChargeCurrency === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($additionalChargeCurrency, $booking->quotation?->exchange_rate_to_idr);
     $proformaIssued = $booking->invoices->contains(fn ($invoice) => (string) $invoice->invoice_type === 'proforma' && ! in_array((string) $invoice->status, ['draft', 'void', 'cancelled'], true));
 @endphp
 
