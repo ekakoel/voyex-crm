@@ -22,14 +22,14 @@
             <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700"><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Pending') }}</p><p class="text-sm font-semibold"><x-ui.money :amount="$additionalChargeTotals['pending']" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></p></div>
         </div>
         <div class="overflow-x-auto">
-            <table class="app-table w-full text-sm">
+            <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="table-header">
                     <tr>
-                        <th class="px-3 py-2 text-left">#</th>
-                        <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
-                        <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
-                        <th class="px-3 py-2 text-right">{{ ui_phrase('Amount') }}</th>
-                        <th class="px-3 py-2 text-left">{{ ui_phrase('Billing Decision') }}</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">#</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
+                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
+                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Billing Decision') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -51,7 +51,7 @@
                                             <option value="excluded" @selected($charge->status === 'excluded')>{{ ui_phrase('Exclude') }}</option>
                                             <option value="pending" @selected($charge->status === 'pending')>{{ ui_phrase('Pending') }}</option>
                                         </select>
-                                        <button type="submit" class="btn-outline-sm min-h-[31px] px-3 py-1.5 whitespace-nowrap">{{ ui_phrase('Save') }}</button>
+                                        <button type="submit" class="btn-outline-sm min-h-[31px] px-3 py-3 whitespace-nowrap">{{ ui_phrase('Save') }}</button>
                                     </form>
                                 @endif
                             </td>

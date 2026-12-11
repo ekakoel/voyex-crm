@@ -40,7 +40,7 @@
     <div class="overflow-x-auto">
         <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="table-header">
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
+                <tr>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">#</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Service Day') }}</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
