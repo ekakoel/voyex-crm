@@ -47,7 +47,8 @@
             const appCurrencyRateToIdr = Number(quotationCurrencyContext?.getAttribute('data-exchange-rate') || 1);
             const appCurrencySymbol = String(quotationCurrencyContext?.getAttribute('data-currency-symbol') || appCurrency);
             const currencyBadgeText = appCurrencySymbol || appCurrency;
-            const appDisplayLocale = ['USD', 'TWD', 'CNY'].includes(appCurrency) ? 'en-US' : 'id-ID';
+            const appCurrencyDecimals = Math.max(0, Number(quotationCurrencyContext?.getAttribute('data-currency-decimals') || 0));
+            const appDisplayLocale = appCurrency === 'IDR' ? 'id-ID' : 'en-US';
             const validationDetailModalName = 'validation-item-detail-modal';
             const i18n = {
                 day: @json(ui_phrase('Day')),
