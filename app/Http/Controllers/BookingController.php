@@ -540,16 +540,28 @@ class BookingController extends Controller
             'status' => ['required', 'in:included,excluded,pending'],
         ]);
 
-        $hasIssuedProforma = $booking->invoices()
-            ->where('invoice_type', 'proforma')
-            ->whereNotIn('status', ['draft', 'void', 'cancelled'])
+        $hasLockedInvoice = $booking->invoices()
+            ->where(function ($query) {
+                $query->where('invoice_type', 'final')
+                    ->orWhere(function ($proformaQuery) {
+                        $proformaQuery->where('invoice_type', 'proforma')
+                            ->whereNotIn('status', ['draft', 'void', 'cancelled']);
+                    });
+            })
             ->exists();
-        if ($hasIssuedProforma) {
+        if ($hasLockedInvoice) {
             return redirect()->route('bookings.edit', $booking)
-                ->with('error', ui_phrase('Additional charges are locked after the Proforma invoice is issued.'));
+                ->with('error', ui_phrase('Additional charges are locked after a Proforma is issued or a Final Invoice is generated.'));
         }
 
         $additionalCharge->update(['status' => $validated['status']]);
+        $hasDraftProforma = $booking->invoices()
+            ->where('invoice_type', 'proforma')
+            ->where('status', 'draft')
+            ->exists();
+        if ($hasDraftProforma) {
+            $this->invoiceService->generateProformaForBooking($booking->fresh());
+        }
         $booking->logActivity('booking.additional_charge_updated', $additionalCharge, [
             'description' => $additionalCharge->description,
             'status' => $validated['status'],
