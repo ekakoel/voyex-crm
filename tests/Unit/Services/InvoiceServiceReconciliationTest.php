@@ -11,6 +11,67 @@ use PHPUnit\Framework\TestCase;
 
 class InvoiceServiceReconciliationTest extends TestCase
 {
+    public function test_proforma_subtotal_requires_vouchers_only_for_operational_items_and_includes_selected_charges(): void
+    {
+        $bookedItem = new BookingItem;
+        $bookedItem->status = BookingItem::STATUS_BOOKED;
+        $bookedItem->total = 100_000;
+        $generatedVoucher = new BookingItemVoucher;
+        $generatedVoucher->status = BookingItemVoucher::STATUS_GENERATED;
+        $bookedItem->setRelation('voucher', $generatedVoucher);
+
+        $usedItem = new BookingItem;
+        $usedItem->status = BookingItem::STATUS_USED;
+        $usedItem->total = 50_000;
+        $usedVoucher = new BookingItemVoucher;
+        $usedVoucher->status = BookingItemVoucher::STATUS_USED;
+        $usedItem->setRelation('voucher', $usedVoucher);
+
+        $includedCharge = new BookingAdditionalCharge;
+        $includedCharge->status = BookingAdditionalCharge::STATUS_INCLUDED;
+        $includedCharge->total = 20_000;
+
+        $excludedCharge = new BookingAdditionalCharge;
+        $excludedCharge->status = BookingAdditionalCharge::STATUS_EXCLUDED;
+        $excludedCharge->total = 30_000;
+
+        $pendingCharge = new BookingAdditionalCharge;
+        $pendingCharge->status = BookingAdditionalCharge::STATUS_PENDING;
+        $pendingCharge->total = 40_000;
+
+        $service = new InvoiceService;
+
+        $this->assertSame(
+            170_000.0,
+            $service->calculateProformaSubtotal(
+                new Collection([$bookedItem, $usedItem]),
+                new Collection([$includedCharge, $excludedCharge, $pendingCharge])
+            )
+        );
+        $this->assertSame(
+            20_000.0,
+            $service->calculateProformaSubtotal([], new Collection([$includedCharge, $excludedCharge]))
+        );
+
+        $unbookedItem = new BookingItem;
+        $unbookedItem->status = BookingItem::STATUS_ACTIVE;
+        $unbookedItem->total = 10_000;
+        $unbookedItem->setRelation('voucher', $generatedVoucher);
+
+        $this->assertNull(
+            $service->calculateProformaSubtotal(new Collection([$unbookedItem]), new Collection([$includedCharge]))
+        );
+
+        $missingVoucherItem = new BookingItem;
+        $missingVoucherItem->status = BookingItem::STATUS_BOOKED;
+        $missingVoucherItem->total = 10_000;
+        $missingVoucherItem->setRelation('voucher', null);
+
+        $this->assertNull(
+            $service->calculateProformaSubtotal(new Collection([$missingVoucherItem]), new Collection([$includedCharge]))
+        );
+    }
+
     public function test_compute_final_amount_from_reconciliation_uses_used_items_and_approved_adjustments(): void
     {
         $booking = new Booking;
