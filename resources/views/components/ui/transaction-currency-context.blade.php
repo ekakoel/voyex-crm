@@ -12,9 +12,9 @@
         ? 1.0
         : (float) ($quotation?->exchange_rate_to_idr ?? 0);
     if (! is_finite($transactionExchangeRate) || $transactionExchangeRate <= 0) {
-        throw new \\InvalidArgumentException("Invalid quotation exchange-rate snapshot for {$transactionCurrencyCode}.");
+        throw new \InvalidArgumentException("Invalid quotation exchange-rate snapshot for {$transactionCurrencyCode}.");
     }
-    $transactionCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($transactionCurrencyCode);
+    $transactionCurrencyDecimals = \App\Support\Currency::decimalPlaces($transactionCurrencyCode);
     $transactionExchangeRateLabel = rtrim(rtrim(number_format($transactionExchangeRate, 8, '.', ','), '0'), '.');
 @endphp
 
