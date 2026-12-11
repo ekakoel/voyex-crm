@@ -101,6 +101,11 @@ class InvoiceServiceReconciliationTest extends TestCase
         $discountAdj->type = 'discount';
         $discountAdj->calculated_amount = 50_000;
 
+        $refundAdj = new BookingAdjustment;
+        $refundAdj->status = 'approved';
+        $refundAdj->type = 'refund';
+        $refundAdj->calculated_amount = 25_000;
+
         $draftAdjIgnored = new BookingAdjustment;
         $draftAdjIgnored->status = 'draft';
         $draftAdjIgnored->type = 'extra_charge';
@@ -125,7 +130,7 @@ class InvoiceServiceReconciliationTest extends TestCase
         $pendingCharge->total = 20_000;
 
         $booking->setRelation('items', new Collection([$usedItem, $notUsedItem]));
-        $booking->setRelation('adjustments', new Collection([$addItemAdj, $cancelFeeAdj, $discountAdj, $draftAdjIgnored, $invoicedAdjIgnored]));
+        $booking->setRelation('adjustments', new Collection([$addItemAdj, $cancelFeeAdj, $discountAdj, $refundAdj, $draftAdjIgnored, $invoicedAdjIgnored]));
         $booking->setRelation('additionalCharges', new Collection([$includedCharge, $excludedCharge, $pendingCharge]));
 
         $service = new InvoiceService;
@@ -136,7 +141,15 @@ class InvoiceServiceReconciliationTest extends TestCase
         $this->assertSame(75_000.0, (float) $result['additional_charges_amount']);
         $this->assertSame(100_000.0, (float) $result['cancellation_fee_amount']);
         $this->assertSame(50_000.0, (float) $result['discount_amount']);
+        $this->assertSame(25_000.0, (float) $result['refund_amount']);
+        $this->assertSame(75_000.0, (float) $result['discount_total']);
         $this->assertSame(1_375_000.0, (float) $result['subtotal']);
-        $this->assertSame(1_325_000.0, (float) $result['total']);
+        $this->assertSame(1_300_000.0, (float) $result['total']);
+
+        $invoiceAmounts = $service->computeAmounts(
+            (float) $result['subtotal'],
+            (float) $result['discount_total']
+        );
+        $this->assertSame((float) $result['total'], (float) $invoiceAmounts['total_amount']);
     }
 }
