@@ -140,6 +140,29 @@ class BookingLifecycleServiceTest extends TestCase
         $this->assertSame('voucher', $snapshot['timeline'][0]['type']);
     }
 
+    public function test_cancelled_voucher_and_open_issue_do_not_make_service_ready(): void
+    {
+        $cancelledVoucherItem = $this->item([], true);
+        $cancelledVoucherItem->voucher->status = BookingItemVoucher::STATUS_CANCELLED;
+
+        $issueReportedItem = $this->item([], true);
+        $issueReportedItem->dispatch_status = BookingItem::DISPATCH_ISSUE;
+
+        $cancelledVoucher = $this->service->snapshot($this->booking(
+            'created',
+            collect([$cancelledVoucherItem]),
+            collect([$this->invoice('proforma', 'paid', true)])
+        ));
+        $this->assertFalse($cancelledVoucher['all_items_ready']);
+
+        $openIssue = $this->service->snapshot($this->booking(
+            'created',
+            collect([$issueReportedItem]),
+            collect([$this->invoice('proforma', 'paid', true)])
+        ));
+        $this->assertFalse($openIssue['all_items_ready']);
+    }
+
     private function booking(string $status, Collection $items, Collection $invoices): Booking
     {
         $booking = new Booking(['status' => $status]);
@@ -162,7 +185,7 @@ class BookingLifecycleServiceTest extends TestCase
         $item->id = random_int(1, 9999);
         $item->setRelation('latestBookingLog', null);
         $item->setRelation('voucher', $withVoucher
-            ? new BookingItemVoucher(['voucher_number' => 'VCH-'.$item->id])
+            ? new BookingItemVoucher(['voucher_number' => 'VCH-'.$item->id, 'status' => BookingItemVoucher::STATUS_GENERATED])
             : null);
 
         return $item;
