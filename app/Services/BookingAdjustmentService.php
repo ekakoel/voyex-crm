@@ -113,7 +113,7 @@ class BookingAdjustmentService
         $payload['metadata'] = array_merge((array) ($payload['metadata'] ?? []), [
             'amount_storage_currency' => 'IDR',
             'quotation_currency_code' => $payload['currency_code'],
-            'quotation_exchange_rate_to_idr' => (float) ($booking->quotation?->exchange_rate_to_idr ?? 1),
+            'quotation_exchange_rate_to_idr' => \App\Support\Currency::snapshotRate($payload['currency_code'], $booking->quotation?->exchange_rate_to_idr),
         ]);
         $payload['created_by'] = auth()->id();
 
