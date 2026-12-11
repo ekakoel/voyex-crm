@@ -87,6 +87,17 @@ class Currency
         return $rate;
     }
 
+    public static function symbol(string $code, ?string $symbolOverride = null): string
+    {
+        $code = strtoupper(trim($code)) ?: 'IDR';
+        $override = trim((string) ($symbolOverride ?? ''));
+        $metadataSymbol = trim((string) (static::meta($code)['symbol'] ?? ''));
+
+        return $override !== ''
+            ? $override
+            : ($metadataSymbol !== '' ? $metadataSymbol : ($code === 'IDR' ? 'Rp' : $code));
+    }
+
     public static function decimalPlaces(string $code): int
     {
         $meta = static::meta($code);
@@ -106,9 +117,7 @@ class Currency
 
         $code = strtoupper(trim($currency)) ?: 'IDR';
         $meta = static::meta($code);
-        $resolvedSymbol = trim((string) ($symbol ?? ''))
-            ?: trim((string) ($meta['symbol'] ?? ''))
-            ?: ($code === 'IDR' ? 'Rp' : $code);
+        $resolvedSymbol = static::symbol($code, $symbol);
         $decimals = static::decimalPlaces($code);
         $isIdr = $code === 'IDR';
         $number = number_format(
