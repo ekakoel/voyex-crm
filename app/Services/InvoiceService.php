@@ -63,10 +63,9 @@ class InvoiceService
         }
         $operationalSubtotal = (float) $operationalItems->sum(fn ($item) => (float) ($item->total ?? 0));
         $additionalChargesSubtotal = (float) $booking->additionalCharges
-            ->where('status', BookingAdditionalCharge::STATUS_INCLUDED)
             ->sum(fn ($charge) => (float) ($charge->total ?? 0));
         $proformaNotes = sprintf(
-            'Proforma basis (IDR storage): operational services=%.2f; included additional charges=%.2f.',
+            'Proforma basis (IDR storage): operational services=%.2f; additional services and charges=%.2f.',
             $operationalSubtotal,
             $additionalChargesSubtotal
         );
@@ -97,7 +96,7 @@ class InvoiceService
     }
 
     /**
-     * Resolve the Proforma subtotal from booked operational items and included quotation charges.
+     * Resolve the Proforma subtotal from booked operational items and all quotation additional charges.
      * Additional charges never require operational booking status or voucher records.
      */
     public function calculateProformaSubtotal(iterable $operationalItems, iterable $additionalCharges): ?float
@@ -123,7 +122,6 @@ class InvoiceService
 
         $operationalSubtotal = (float) $items->sum(fn ($item) => (float) ($item->total ?? 0));
         $additionalChargesSubtotal = (float) collect($additionalCharges)
-            ->where('status', BookingAdditionalCharge::STATUS_INCLUDED)
             ->sum(fn ($charge) => (float) ($charge->total ?? 0));
         $subtotal = round($operationalSubtotal + $additionalChargesSubtotal, 2);
 
