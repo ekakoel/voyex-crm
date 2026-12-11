@@ -132,7 +132,8 @@ class InvoiceServiceReconciliationTest extends TestCase
         $result = $service->computeFinalAmountFromReconciliation($booking);
 
         $this->assertSame(1_000_000.0, (float) $result['used_items_total']);
-        $this->assertSame(275_000.0, (float) $result['added_items_amount']);\n        $this->assertSame(75_000.0, (float) $result['additional_charges_amount']);
+        $this->assertSame(275_000.0, (float) $result['added_items_amount']);
+        $this->assertSame(75_000.0, (float) $result['additional_charges_amount']);
         $this->assertSame(100_000.0, (float) $result['cancellation_fee_amount']);
         $this->assertSame(50_000.0, (float) $result['discount_amount']);
         $this->assertSame(1_375_000.0, (float) $result['subtotal']);
