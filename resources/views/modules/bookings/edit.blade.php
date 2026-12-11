@@ -73,10 +73,10 @@
                 </x-ui.section-card>
                 </div>
 
-                <nav class="module-card flex flex-wrap gap-2 p-3" aria-label="{{ ui_phrase('Booking management sections') }}">
-                    <a href="#booking-information" class="btn-outline-sm">{{ ui_phrase('Booking Information') }}</a>
-                    <a href="#booking-services" class="btn-outline-sm">{{ ui_phrase('Services & Operations') }}</a>
-                    <a href="#booking-actions" class="btn-outline-sm">{{ ui_phrase('Operations & Finance') }}</a>
+                <nav class="module-card flex flex-wrap items-center gap-2 p-4" aria-label="{{ ui_phrase('Booking management sections') }}">
+                    <a href="#booking-information" class="btn-outline-sm min-h-[31px]">{{ ui_phrase('Booking Information') }}</a>
+                    <a href="#booking-services" class="btn-outline-sm min-h-[31px]">{{ ui_phrase('Services & Operations') }}</a>
+                    <a href="#booking-actions" class="btn-outline-sm min-h-[31px]">{{ ui_phrase('Operations & Finance') }}</a>
                 </nav>
                 <div id="booking-services">
                     @include('modules.bookings.partials._services-workspace', [
@@ -161,7 +161,7 @@
             </div>
             <p class="mt-2 text-xs text-gray-700 dark:text-gray-300">{{ ui_phrase('This voucher not valid unless officially signed & stamp. Please attach original voucher for billing.') }}</p>
             <div class="mt-3 flex justify-end">
-                <button type="button" class="btn-ghost px-2 py-1 text-xs" x-on:click.prevent="$dispatch('close-modal', 'booking-voucher-modal-edit')">{{ ui_phrase('Close') }}</button>
+                <button type="button" class="btn-ghost min-h-[31px] px-3 py-1.5 text-xs" x-on:click.prevent="$dispatch('close-modal', 'booking-voucher-modal-edit')">{{ ui_phrase('Close') }}</button>
             </div>
         </div>
     </x-modal>
