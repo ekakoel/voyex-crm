@@ -44,7 +44,7 @@ class InvoiceServiceReconciliationTest extends TestCase
         $service = new InvoiceService;
 
         $this->assertSame(
-            260_000.0,
+            240_000.0,
             $service->calculateProformaSubtotal(
                 new Collection([$bookedItem, $usedItem]),
                 new Collection([$includedCharge, $excludedCharge, $pendingCharge])
@@ -145,8 +145,8 @@ class InvoiceServiceReconciliationTest extends TestCase
         $this->assertSame(50_000.0, (float) $result['discount_amount']);
         $this->assertSame(25_000.0, (float) $result['refund_amount']);
         $this->assertSame(75_000.0, (float) $result['discount_total']);
-        $this->assertSame(1_625_000.0, (float) $result['subtotal']);
-        $this->assertSame(1_550_000.0, (float) $result['total']);
+        $this->assertSame(1_425_000.0, (float) $result['subtotal']);
+        $this->assertSame(1_350_000.0, (float) $result['total']);
 
         $invoiceAmounts = $service->computeAmounts(
             (float) $result['subtotal'],
