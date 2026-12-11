@@ -298,13 +298,13 @@
                     @endphp
                     <tr>
                         <td class="px-4 py-3 text-sm">{{ $index + 1 }}</td>
-                        <td class="px-3 py-2">
+                        <td class="px-4 py-3 text-sm">
                             <div class="leading-tight">
                                 <div class="font-semibold">{{ $serviceDayLabel }}</div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">{{ $serviceDate }}</div>
                             </div>
                         </td>
-                        <td class="px-3 py-2">
+                        <td class="px-4 py-3 text-sm">
                             <div class="font-medium">{{ $displayDescription }}</div>
                             @if (filled($quotationItem->description) && trim((string) $quotationItem->description) !== trim((string) $displayDescription))
                                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $quotationItem->description }}</p>
@@ -316,7 +316,7 @@
                                 </div>
                             @endif
                         </td>
-                        <td class="px-3 py-2">
+                        <td class="px-4 py-3 text-sm">
                             @if ($isCancelled)
                                 <span class="inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">{{ ui_phrase('Cancelled') }}</span>
                             @elseif ($isBooked)
@@ -328,14 +328,14 @@
                                 @endif
                             @endif
                         </td>
-                        <td class="px-3 py-2 align-top">
+                        <td class="px-4 py-3 text-sm align-middle">
                             @if ($item && $confirmationNumber !== '')
                                 <span class="text-xs text-gray-700 dark:text-gray-300">{{ $confirmationNumber }}</span>
                             @else
                                 <span class="text-xs text-gray-400">-</span>
                             @endif
                         </td>
-                        <td class="px-3 py-2 align-top">
+                        <td class="px-4 py-3 text-sm align-middle">
                             @if ($item)
                                 <x-ui.status-badge :status="$dispatchStatus" size="xs" />
                                 @if ($item->issues->isNotEmpty())
@@ -350,8 +350,8 @@
                                 <span class="text-xs text-gray-400">-</span>
                             @endif
                         </td>
-                        <td class="px-3 py-2">{{ $qty }}</td>
-                        <td class="min-w-[220px] px-3 py-2 text-right align-top">
+                        <td class="px-4 py-3 text-sm">{{ $qty }}</td>
+                        <td class="min-w-[300px] px-4 py-3 text-right text-sm actions-compact align-middle">
                             <div class="flex flex-nowrap items-center justify-end gap-2 whitespace-nowrap">
                                 @if ($isBooked && $item && ! $isCancelled && $item->voucher && (string) $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_CANCELLED)
                                     <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900/30 dark:text-slate-200">
@@ -796,7 +796,7 @@
                     @endif
             @empty
                     <tr>
-                        <td colspan="8" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                        <td colspan="8" class="px-4 py-6 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                     </tr>
                 @endforelse
             </tbody>
