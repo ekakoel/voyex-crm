@@ -1280,14 +1280,6 @@ Route::middleware('auth')->group(function () {
         Route::patch('bookings/{booking}/issues/{issue}', [\App\Http\Controllers\BookingItemIssueController::class, 'update'])
             ->name('bookings.issues.update')
             ->middleware(['module:bookings', 'permission:module.bookings.access', 'permission:bookings.operation.dispatch', 'module.permission:bookings']);
-        Route::post('bookings/{booking}/items/{bookingItem}/dispatch/issue', [\App\Http\Controllers\BookingController::class, 'reportItemDispatchIssue'])
-            ->name('bookings.items.dispatch.issue')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:bookings.operation.dispatch',
-                'module.permission:bookings',
-            ]);
         Route::get('bookings/{booking}/reconciliation', [BookingReconciliationController::class, 'show'])
             ->name('bookings.reconciliation.show')
             ->middleware([
