@@ -282,3 +282,6 @@ Components created/standardized:
 
 - [x] Quotation create/edit and booking forms use metadata-driven decimal precision and update numeric input step when the selected quotation currency changes.
 - [x] Quotation exchange-rate input accepts fractional rates rather than stripping all decimal separators.
+
+- [x] Saved quotation exchange rates are resolved through `Currency::snapshotRate()`; missing/invalid foreign rates no longer silently become 1 in the audited transaction flows.
+- [x] Added `CurrencySnapshotRateTest` covering IDR base rate and rejection of missing/invalid foreign rates (execution pending CI/local verification).
