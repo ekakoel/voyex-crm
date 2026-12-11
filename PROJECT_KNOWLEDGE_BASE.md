@@ -330,6 +330,15 @@ Jika terjadi konflik dokumen, urutan prioritas:
 - Controller harus menerapkan filter hotel + room yang sama sebagai otoritas server-side; pembatasan UI saja tidak cukup.
 - Setiap `BookingItem` dan booking log tetap terpisah per quotation item/tanggal; grouping hanya menyatukan proses konfirmasi vendor untuk nights pada room yang sama.
 
+### 12.2.2 Manage Operations Removal
+
+- Edit Booking no longer provides the per-service `Manage Operations` modal or dispatch/issue follow-up workspace.
+- Removed the related dispatch update endpoint, issue-report endpoints, controller/model/view, eager-loaded issue relations, and obsolete permissions for dispatch, driver/guide assignment, and operation issue reporting.
+- The Booking Services table no longer displays dispatch/issue management controls or columns. Booking detail no longer displays issue counts or dispatch-status columns.
+- Booking lifecycle actions, voucher generation/preview, automatic service-date completion, SPK, invoice, reconciliation, adjustment, and settlement workflows remain independent and must continue to work.
+- `dispatch_status` is retained only as an internal state used by voucher readiness and automatic due-service completion; it is not a user-managed dispatch feature.
+- Legacy `booking_item_issues` table and old dispatch-related columns are intentionally retained to avoid destructive loss of historical records. No active application code reads or writes issue records; do not restore the removed UI/routes without a new product decision.
+
 ### 12.3 Booking Log & Voucher
 
 - Edit Booking > Services & Operations must expose only `Preview Voucher PDF` for viewing a generated voucher. Do not add a separate View Voucher action or duplicate HTML voucher modal.
