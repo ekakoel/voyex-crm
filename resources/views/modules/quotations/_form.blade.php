@@ -925,7 +925,7 @@
                 name="final_amount"
                 id="quotation-final-amount"
                 step="0.01"
-                :value="max(0, (float) old('final_amount', $quotation->final_amount ?? 0) / max(0.00000001, $initialExchangeRate))"
+                :value="max(0, (float) old('final_amount', $quotation->final_amount ?? 0) / $initialExchangeRate)"
                 readonly
             />
             @error('final_amount')
