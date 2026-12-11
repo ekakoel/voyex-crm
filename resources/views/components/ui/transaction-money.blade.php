@@ -6,7 +6,9 @@
 
 @php
     $transactionCurrencyCode = strtoupper((string) ($quotation?->currency_code ?? 'IDR')) ?: 'IDR';
-    $transactionCurrencySymbol = \App\Support\Currency::symbol($transactionCurrencyCode, $quotation?->currency_symbol);
+    $transactionCurrencySymbol = $transactionCurrencyCode === 'IDR'
+        ? 'Rp'
+        : \App\Support\Currency::symbol($transactionCurrencyCode, $quotation?->currency_symbol);
     $transactionExchangeRate = \App\Support\Currency::snapshotRate($transactionCurrencyCode, $quotation?->exchange_rate_to_idr);
     $transactionAmountIdr = (float) ($amount ?? 0);
     $transactionAmountLabel = \App\Support\Currency::formatValue(
