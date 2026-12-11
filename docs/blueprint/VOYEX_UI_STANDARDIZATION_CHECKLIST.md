@@ -284,4 +284,4 @@ Components created/standardized:
 - [x] Quotation exchange-rate input accepts fractional rates rather than stripping all decimal separators.
 
 - [x] Saved quotation exchange rates are resolved through `Currency::snapshotRate()`; missing/invalid foreign rates no longer silently become 1 in the audited transaction flows.
-- [x] Added `CurrencySnapshotRateTest` covering IDR base rate and rejection of missing/invalid foreign rates (execution pending CI/local verification).
+- [x] Added and executed `CurrencySnapshotRateTest`; CI reports this focused unit test passed. Full Laravel suite remains blocked by missing `activity_logs` and migration foreign-key cleanup failures.
