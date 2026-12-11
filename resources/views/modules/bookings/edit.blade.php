@@ -20,6 +20,7 @@
                 tourName: '-',
                 qty: '-',
                 serviceDate: '-',
+                issueDate: '-',
                 serviceTime: '-',
                 pickup: '-',
                 vendorName: '-',
@@ -46,6 +47,7 @@
                 this.voucher.tourName = text(el.dataset.voucherTourName);
                 this.voucher.qty = text(el.dataset.voucherQty);
                 this.voucher.serviceDate = text(el.dataset.voucherServiceDate);
+                this.voucher.issueDate = text(el.dataset.voucherIssueDate);
                 this.voucher.serviceTime = text(el.dataset.voucherServiceTime);
                 this.voucher.pickup = text(el.dataset.voucherPickup);
                 this.voucher.vendorName = text(el.dataset.voucherVendorName);
@@ -145,7 +147,7 @@
                     </div>
                     <div class="col-span-3 p-2">
                         <p class="font-semibold">{{ ui_phrase('Issuing Date') }} :</p>
-                        <p>{{ now()->format('Y-m-d') }}</p>
+                        <p x-text="voucher.issueDate">-</p>
                     </div>
                 </div>
                 <div class="grid grid-cols-12 border-b border-gray-900 text-sm">
