@@ -808,32 +808,6 @@ class BookingController extends Controller
             ->with('success', ui_phrase('Dispatch information has been updated.'));
     }
 
-    public function reportItemDispatchIssue(Request $request, Booking $booking, BookingItem $bookingItem)
-    {
-        if (! $request->user()?->can('bookings.operation.dispatch')) {
-            abort(403);
-        }
-        if ((int) $bookingItem->booking_id !== (int) $booking->id) {
-            abort(404);
-        }
-
-        $validated = $request->validate([
-            'issue_note' => ['required', 'string', 'max:5000'],
-        ]);
-
-        $bookingItem->update([
-            'dispatch_status' => BookingItem::DISPATCH_ISSUE,
-            'issue_note' => trim((string) $validated['issue_note']),
-        ]);
-        $booking->logActivity('operation.item_issue_reported', $booking, [
-            'booking_item_id' => $bookingItem->id,
-            'issue_note' => $bookingItem->issue_note,
-        ]);
-
-        return redirect()->route('bookings.show', $booking)
-            ->with('success', ui_phrase('Booking item issue has been reported.'));
-    }
-
     public function bookServiceItem(Request $request, Booking $booking, QuotationItem $quotationItem)
     {
         if (! $this->canManageBooking($booking, 'update')) {
