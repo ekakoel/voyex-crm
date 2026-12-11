@@ -2026,7 +2026,7 @@ SVG;
         $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
         $quotationExchangeRate = $quotationCurrencyCode === 'IDR'
             ? 1.0
-            : max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+            : \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
         // Fixed discounts arrive in quotation display currency; persist them in canonical IDR.
         $discountValue = $discountType === 'fixed'
             ? round($discountValueDisplay * $quotationExchangeRate, 2)
