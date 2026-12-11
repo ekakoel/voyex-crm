@@ -1,4 +1,4 @@
-<div class="module-card p-6 space-y-4 mb-3">
+<div class="app-card p-4 space-y-4 mb-3">
     <h3 class="mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
     <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage service booking, voucher, dispatch progress, and issue follow-up from this single list.') }}</p>
     <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Hotel services at the same property can be booked together. One Hotel Confirmation Number is required for all included nights.') }}</p>
@@ -38,20 +38,20 @@
         {{ ui_phrase('Cancelled') }}: {{ $cancelledServiceItems }}
     </p>
     <div class="overflow-x-auto">
-        <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+        <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="table-header">
-                <tr>
-                    <th class="px-3 py-2 text-left">#</th>
-                    <th class="px-3 py-2 text-left">{{ ui_phrase('Service Day') }}</th>
-                    <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
-                    <th class="px-3 py-2 text-left">{{ ui_phrase('Booking Status') }}</th>
-                    <th class="px-3 py-2 text-left">{{ ui_phrase('Confirmation Number') }}</th>
-                    <th class="px-3 py-2 text-left">{{ ui_phrase('Operations') }}</th>
-                    <th class="px-3 py-2 text-left">{{ ui_phrase('Qty') }}</th>
-                    <th class="px-3 py-2 text-right">{{ ui_phrase('Actions') }}</th>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">#</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Service Day') }}</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Booking Status') }}</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Confirmation Number') }}</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Operations') }}</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 actions-compact">{{ ui_phrase('Actions') }}</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                 @forelse ($quotationItems as $index => $quotationItem)
                     @php
                         $serviceType = trim((string) ($quotationItem->serviceable_type ?? ''));
@@ -297,7 +297,7 @@
                         $hasCancellationPolicyReference = $snapshotRules->isNotEmpty() || $serviceCancellationPolicyText !== '';
                     @endphp
                     <tr>
-                        <td class="px-3 py-2">{{ $index + 1 }}</td>
+                        <td class="px-4 py-3 text-sm">{{ $index + 1 }}</td>
                         <td class="px-3 py-2">
                             <div class="leading-tight">
                                 <div class="font-semibold">{{ $serviceDayLabel }}</div>
@@ -352,7 +352,7 @@
                         </td>
                         <td class="px-3 py-2">{{ $qty }}</td>
                         <td class="min-w-[220px] px-3 py-2 text-right align-top">
-                            <div class="flex flex-wrap items-center justify-end gap-2">
+                            <div class="flex flex-nowrap items-center justify-end gap-2 whitespace-nowrap">
                                 @if ($isBooked && $item && ! $isCancelled && $item->voucher && (string) $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_CANCELLED)
                                     <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900/30 dark:text-slate-200">
                                         {{ ui_phrase('Voucher') }}: {{ ui_phrase((string) ($item->voucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)) }}
