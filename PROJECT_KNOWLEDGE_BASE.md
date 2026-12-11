@@ -332,9 +332,8 @@ Jika terjadi konflik dokumen, urutan prioritas:
 
 ### 12.3 Booking Log & Voucher
 
-- The Edit Booking > View Voucher modal must present the complete voucher snapshot: voucher number, vendor/provider contact details, customer/tour name, pax, persisted voucher issue date (`issued_at`), service date/time, pickup location, service description, confirmation number, booking confirmation/contact details, Tour Guide, and Remarks.
-- The modal's Official Stamp must render the existing `public/assets/images/stempel_bali_kami.png` asset, with an explicit missing-asset fallback; Authorized Signature must remain visibly reserved for signing.
-- Voucher preview data must come from the persisted booking-item voucher and latest booking-log/provider snapshot; do not fabricate missing values.
+- Edit Booking > Services & Operations must expose only `Preview Voucher PDF` for viewing a generated voucher. Do not add a separate View Voucher action or duplicate HTML voucher modal.
+- The PDF preview is the single voucher presentation source and uses the persisted booking-item voucher snapshot and official Bali Kami voucher template.
 
 
 - `booking_items` menyimpan linkage item quotation ke booking.
