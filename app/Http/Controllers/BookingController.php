@@ -1152,10 +1152,11 @@ class BookingController extends Controller
     private function bookHotelStay(Request $request, Booking $booking, QuotationItem $quotationItem)
     {
         $hotelId = (int) ($quotationItem->serviceable?->hotels_id ?? 0);
-        if ($hotelId <= 0) {
+        $hotelRoomId = (int) ($quotationItem->serviceable_id ?? 0);
+        if ($hotelId <= 0 || $hotelRoomId <= 0 || ! $quotationItem->isHotelService()) {
             return redirect()
                 ->route('bookings.edit', $booking)
-                ->with('error', ui_phrase('Hotel information is missing for this service item.'));
+                ->with('error', ui_phrase('Hotel and room information are required to book this service.'));
         }
 
         $validated = $request->validate([
@@ -1177,7 +1178,8 @@ class BookingController extends Controller
             ->with('serviceable.hotel')
             ->get()
             ->filter(fn (QuotationItem $item) => $item->isHotelService()
-                && (int) ($item->serviceable?->hotels_id ?? 0) === $hotelId)
+                && (int) ($item->serviceable?->hotels_id ?? 0) === $hotelId
+                && (int) ($item->serviceable_id ?? 0) === $hotelRoomId)
             ->sortBy(fn (QuotationItem $item) => sprintf('%08d-%08d', (int) ($item->day_number ?? 0), (int) $item->id))
             ->values();
 
@@ -1206,7 +1208,7 @@ class BookingController extends Controller
         if ($itemsToBook->isEmpty()) {
             return redirect()
                 ->route('bookings.edit', $booking)
-                ->with('success', ui_phrase('All services for this hotel have already been booked.'));
+                ->with('success', ui_phrase('All services for this hotel room have already been booked.'));
         }
 
         $createdBookingItems = DB::transaction(function () use (
@@ -1305,6 +1307,7 @@ class BookingController extends Controller
 
             $booking->logActivity('operation.hotel_stay_booked', $booking, [
                 'hotel_id' => (int) ($itemsToBook->first()?->serviceable?->hotels_id ?? 0),
+                'hotel_room_id' => (int) ($itemsToBook->first()?->serviceable_id ?? 0),
                 'hotel_confirmation_number' => $hotelConfirmationNumber,
                 'booking_item_ids' => $booked->pluck('id')->all(),
                 'service_count' => $booked->count(),
@@ -1329,7 +1332,7 @@ class BookingController extends Controller
             }
         }
 
-        $message = $createdBookingItems->count() . ' hotel service item(s) booked successfully with one Hotel Confirmation Number.';
+        $message = $createdBookingItems->count() . ' hotel room service item(s) booked successfully with one Hotel Confirmation Number.';
         return redirect()
             ->route('bookings.edit', $booking)
             ->with($voucherRetryNeeded ? 'warning' : 'success', ui_phrase($voucherRetryNeeded
