@@ -2000,7 +2000,14 @@ class BookingController extends Controller
 
     private function syncBookingItems(Booking $booking, array $items): void
     {
+        $manualQuotationItemIds = $booking->quotation?->items()
+            ->where('itinerary_item_type', 'manual')
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all() ?? [];
+
         $rows = collect($items)
+            ->reject(fn ($item) => in_array((int) ($item['quotation_item_id'] ?? 0), $manualQuotationItemIds, true))
             ->map(function ($item): array {
                 $qty = max(1, (int) ($item['qty'] ?? 1));
                 // Booking edit submits hidden persisted values in canonical IDR.
