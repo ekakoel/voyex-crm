@@ -522,6 +522,42 @@ class BookingController extends Controller
             ->with('success', ui_phrase('Booking cancelled successfully.'));
     }
 
+    public function updateAdditionalCharge(Request $request, Booking $booking, BookingAdditionalCharge $additionalCharge)
+    {
+        if (! $this->canManageBooking($booking, 'update')) {
+            return $this->denyBookingMutation($booking);
+        }
+        if ((int) $additionalCharge->booking_id !== (int) $booking->id) {
+            abort(404);
+        }
+        if ($booking->isFinal() || $booking->isCancelled()) {
+            return redirect()->route('bookings.edit', $booking)
+                ->with('error', ui_phrase('Additional charges cannot be changed after booking is finalized.'));
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:included,excluded,pending'],
+        ]);
+
+        $hasIssuedProforma = $booking->invoices()
+            ->where('invoice_type', 'proforma')
+            ->whereNotIn('status', ['draft', 'void', 'cancelled'])
+            ->exists();
+        if ($hasIssuedProforma) {
+            return redirect()->route('bookings.edit', $booking)
+                ->with('error', ui_phrase('Additional charges are locked after the Proforma invoice is issued.'));
+        }
+
+        $additionalCharge->update(['status' => $validated['status']]);
+        $booking->logActivity('booking.additional_charge_updated', $additionalCharge, [
+            'description' => $additionalCharge->description,
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()->route('bookings.edit', $booking)
+            ->with('success', ui_phrase('Additional charge updated successfully.'));
+    }
+
     public function generateProformaInvoice(Request $request, Booking $booking)
     {
         if (! $this->canManageBooking($booking, 'update')) {
