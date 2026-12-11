@@ -44,7 +44,7 @@
     $selectedCurrencySymbol = $storedQuotationCurrencyCode === $selectedCurrencyCode && filled($quotation->currency_symbol ?? null)
         ? trim((string) $quotation->currency_symbol)
         : (trim((string) ($selectedCurrencyOption->symbol ?? '')) ?: ($selectedCurrencyCode === 'IDR' ? 'Rp' : $selectedCurrencyCode));
-    $selectedCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($selectedCurrencyCode);
+    $selectedCurrencyDecimals = \App\Support\Currency::decimalPlaces($selectedCurrencyCode);
     $referenceExchangeRate = $selectedCurrencyCode === 'IDR' ? 1 : (float) ($selectedCurrencyOption->market_rate_to_idr ?? $selectedCurrencyOption->rate_to_idr ?? 1);
     $initialExchangeRate = $selectedCurrencyCode === 'IDR'
         ? 1
@@ -498,7 +498,7 @@
                     @foreach (collect($currencyOptions ?? []) as $currencyOption)
                         <option value="{{ $currencyOption->code }}"
                             data-rate="{{ $currencyOption->code === 'IDR' ? 1 : ($currencyOption->market_rate_to_idr ?: $currencyOption->rate_to_idr) }}"
-                            data-symbol="{{ $currencyOption->code === $selectedCurrencyCode ? $selectedCurrencySymbol : $currencyOption->symbol }}" data-decimals="{{ \\App\\Support\\Currency::decimalPlaces($currencyOption->code) }}"
+                            data-symbol="{{ $currencyOption->code === $selectedCurrencyCode ? $selectedCurrencySymbol : $currencyOption->symbol }}" data-decimals="{{ \App\Support\Currency::decimalPlaces($currencyOption->code) }}"
                             @selected($selectedCurrencyCode === $currencyOption->code)>
                             {{ $currencyOption->code }} - {{ $currencyOption->name }}
                         </option>
