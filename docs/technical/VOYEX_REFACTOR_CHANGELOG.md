@@ -6,6 +6,13 @@
 - No database migration; existing booking logs and vouchers remain unchanged.
 - Verification: source-level review completed; PHPUnit and browser QA were not run for this remote source update.
 
+### 2026-12-11
+## 2026-12-11 (Complete Voucher Preview on Edit Booking)
+- Expanded the Edit Booking View Voucher modal to expose customer, vendor contact, service date/time, pickup location, confirmation number, and booking confirmation/contact details.
+- Added the official `stempel_bali_kami.png` stamp and a visible Authorized Signature area.
+- Preview values are sourced from the persisted booking voucher and latest booking log/provider snapshot; no schema migration or history mutation.
+- Verification: source-level review only; PHPUnit and browser QA were not run.
+
 # VOYEX Refactor Changelog
 
 ## 2026-12-11 (Quotation Additional Charges Separation)
