@@ -17,8 +17,9 @@ Scope: Quotation and every downstream transaction linked to a quotation.
 
 For quotation-linked detail and transaction views, display both values when the UI calls for dual-currency presentation:
 
-- First line: amount in the quotation currency, formatted with the quotation's saved currency symbol and configured decimal precision.
-- Second line: the equivalent canonical IDR amount, prefixed by `Rp`, formatted with Indonesian thousands separators and no unnecessary decimal places.
+- If `quotation.currency_code` is `IDR`, display exactly one amount only: `Rp` + IDR amount. Do not render a second line or another currency.
+- For non-IDR quotations, first line: amount in the quotation currency, formatted with the quotation's saved currency symbol and configured decimal precision.
+- For non-IDR quotations, second line: the equivalent canonical IDR amount, prefixed by `Rp`, formatted with Indonesian thousands separators and no unnecessary decimal places.
 - Put exactly one space between the currency symbol and the number, including symbols such as `$`, `¥`, and `NT$`.
 - Do not append currency code, exchange-rate text, or explanatory metadata inside the amount cell unless the user explicitly requests it.
 
@@ -30,7 +31,7 @@ Examples (illustrative saved quotation snapshots):
 | CNY | 2,800 | `¥ 100` | `Rp 280.000` |
 | TWD | 600 | `NT$ 100` | `Rp 60.000` |
 
-The examples define the visual contract, not a hardcoded supported-currency list. Actual decimal precision must follow `currencies.decimal_places`.
+The examples define the visual contract, not a hardcoded supported-currency list. Actual decimal precision must follow `currencies.decimal_places`. For an IDR quotation, the only display is `Rp [amount]`.
 
 ## 3. Quotation detail requirements
 
@@ -68,7 +69,7 @@ The same display contract applies to quotation index tabs (including Passed and 
 - Use `App\\Support\\Currency::formatValue()` for formatting an amount already expressed in the named currency.
 - Use `App\\Support\\Currency::snapshotRate()` to validate and resolve a persisted quotation exchange-rate snapshot.
 - Use shared Blade components: `<x-money>`, `<x-ui.money>`, and `<x-ui.transaction-money>` as appropriate.
-- `<x-ui.transaction-money>` receives a canonical IDR amount and the linked quotation model/snapshot; it renders quotation currency first and IDR second when `dual=true`.
+- `<x-ui.transaction-money>` receives a canonical IDR amount and the linked quotation model/snapshot. If quotation currency is IDR, it always renders only `Rp [amount]`, even when `dual=true`. For non-IDR quotations, it renders quotation currency first and IDR second when `dual=true`.
 - Do not create page-specific money formatters, duplicate conversion logic in Blade, or use manual `number_format()` for transaction currency.
 - Shared formatting must own symbol spacing and separators. Do not implement per-currency spacing branches in views or JavaScript.
 - UI money components must not introduce database queries; use cached/shared currency metadata.
@@ -78,7 +79,7 @@ The same display contract applies to quotation index tabs (including Passed and 
 Before closing a currency-related change, verify:
 
 - [ ] Quotation snapshot wins over session currency and current master rate.
-- [ ] IDR quotation displays IDR correctly without a duplicate foreign line.
+- [ ] IDR quotation displays only `Rp [amount]`; no foreign-currency line, duplicate IDR line, or alternate symbol is shown.
 - [ ] Foreign quotation displays symbol + space + amount on line one and `Rp` IDR equivalent on line two.
 - [ ] USD, CNY, TWD, and at least one additional registered currency are tested; the additional currency should have non-zero decimal precision when supported.
 - [ ] Precision comes from `currencies.decimal_places`.
