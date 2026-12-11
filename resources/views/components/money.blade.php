@@ -8,23 +8,22 @@
 
 @php
     $amountValue = $amount !== null ? (float) $amount : null;
-    $targetCode = strtoupper((string) ($targetCurrency ?: ''));
-    $rate = is_numeric($exchangeRate) ? (float) $exchangeRate : 0.0;
+    $sourceCode = strtoupper(trim((string) $currency)) ?: 'IDR';
+    $targetCode = strtoupper(trim((string) ($targetCurrency ?: '')));
 
     if ($amountValue === null) {
         $formattedAmount = '-';
-    } elseif ($targetCode !== '' && $rate > 0) {
-        $sourceCode = strtoupper((string) $currency);
+    } elseif ($targetCode !== '' && is_numeric($exchangeRate) && (float) $exchangeRate > 0) {
+        $rate = (float) $exchangeRate;
         $displayValue = $sourceCode === 'IDR'
             ? $amountValue / $rate
-            : $amountValue;
-        $meta = \App\Support\Currency::meta($targetCode);
-        $symbol = trim((string) ($targetSymbol ?? '')) ?: (trim((string) ($meta['symbol'] ?? '')) ?: $targetCode);
-        $decimals = \App\Support\Currency::decimalPlaces($targetCode);
-        $number = number_format($displayValue, $decimals, '.', ',');
-        $formattedAmount = $targetCode === 'USD' ? $symbol.$number : $symbol.' '.$number;
+            : ($sourceCode === $targetCode ? $amountValue : \App\Support\Currency::convert($amountValue, $sourceCode, $targetCode));
+        $formattedAmount = \App\Support\Currency::formatValue($displayValue, $targetCode, $targetSymbol);
     } else {
-        $formattedAmount = \App\Support\Currency::format($amountValue, (string) $currency);
+        $formattedAmount = \App\Support\Currency::formatValue(
+            \App\Support\Currency::convert($amountValue, $sourceCode, $targetCode ?: null),
+            $targetCode ?: \App\Support\Currency::current()
+        );
     }
 @endphp
 
