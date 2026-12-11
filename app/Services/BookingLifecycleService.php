@@ -26,11 +26,13 @@ class BookingLifecycleService
      */
     public function snapshot(Booking $booking): array
     {
-        $booking->loadMissing(['items.voucher', 'items.latestBookingLog', 'invoices.payments', 'settlement']);
+        $booking->loadMissing(['items.voucher', 'items.quotationItem', 'items.latestBookingLog', 'invoices.payments', 'settlement']);
 
         $rawStatus = (string) ($booking->status ?? '');
         $status = BookingWorkflow::normalizeStatus($rawStatus);
-        $items = $booking->items ?? collect();
+        $items = ($booking->items ?? collect())
+            ->reject(fn (BookingItem $item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
+            ->values();
         $invoices = $booking->invoices ?? collect();
 
         $totalItems = $items->count();
