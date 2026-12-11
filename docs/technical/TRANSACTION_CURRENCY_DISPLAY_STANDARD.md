@@ -52,6 +52,8 @@ Percent-based markup and discount are percentages, not money. Keep them as perce
 
 The same display contract applies to quotation index tabs (including Passed and Final), quotation validation, quotation PDF/export, booking, booking adjustment/reconciliation, invoice, payment, settlement, and quotation-linked dashboard detail wherever dual-currency values are shown.
 
+Quotation index implementation requirement: every tab (including Passed and Final), desktop table, and mobile card must use `<x-ui.transaction-money>` for Final Amount. Do not generate preformatted dual-currency labels in the controller. On quotation detail, use the shared component for all item and summary amounts; hide the redundant exchange-rate context when the quotation currency is IDR.
+
 ## 4. Storage and conversion contract
 
 1. Quotation item monetary values and quotation-linked business amounts remain canonical IDR in storage unless a field's documented schema explicitly defines another currency.
