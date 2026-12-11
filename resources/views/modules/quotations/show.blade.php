@@ -15,11 +15,6 @@
         $subTotal = (float) ($kpiSummary['sub_total'] ?? 0);
         $globalDiscountAmount = (float) ($kpiSummary['global_discount_amount'] ?? 0);
         $finalAmount = (float) ($kpiSummary['final_amount'] ?? 0);
-        $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
-        $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
-        $quotationCurrencySymbol = \App\Support\Currency::symbol($quotationCurrencyCode, $quotation->currency_symbol);
-        $quotationExchangeRateDisplay = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
-
         $workflowNotice = $workflowOverview['notice'] ?? null;
         $displayQuotationStatus = (string) ($quotation->status ?? 'draft');
         if (! ($bookingsModuleEnabled ?? false) && in_array($displayQuotationStatus, ['converted_to_booking', 'booking_created', 'booking_in_progress', 'booking_issue'], true)) {
@@ -166,7 +161,9 @@
                 <div class="app-card p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                         <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Services') }}</h3>
-                        <x-ui.transaction-currency-context :quotation="$quotation" />
+                        @if (strtoupper((string) ($quotation->currency_code ?? 'IDR')) !== 'IDR')
+                            <x-ui.transaction-currency-context :quotation="$quotation" />
+                        @endif
                     </div>
                     @php
                         $groupedItemsByDay = $groupedItemsByDay ?? collect();
