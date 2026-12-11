@@ -11,7 +11,7 @@
     <div class="space-y-6 module-page">
         @php
             $settlementCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
-            $settlementCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? '')) ?: $settlementCurrencyCode;
+            $settlementCurrencySymbol = \App\Support\Currency::symbol($settlementCurrencyCode, $booking->quotation?->currency_symbol);
             $settlementExchangeRate = $settlementCurrencyCode === 'IDR' ? 1 : \App\Support\Currency::snapshotRate($settlementCurrencyCode, $booking->quotation?->exchange_rate_to_idr);
         @endphp
         <div class="module-card p-6 space-y-4">
