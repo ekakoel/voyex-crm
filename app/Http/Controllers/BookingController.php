@@ -6,6 +6,7 @@ use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
 use App\Models\Activity;
 use App\Models\Booking;
+use App\Models\BookingAdditionalCharge;
 use App\Models\BookingItem;
 use App\Models\FoodBeverage;
 use App\Models\Hotel;
@@ -223,6 +224,7 @@ class BookingController extends Controller
 
             $booking = Booking::query()->create($validated);
             $this->syncBookingItemsFromQuotation($booking, $quotation);
+            $this->syncAdditionalChargesFromQuotation($booking, $quotation);
 
             $actorId = (int) (auth()->id() ?? 0) ?: null;
             $this->quotationWorkflowService->transition(
@@ -2023,6 +2025,7 @@ class BookingController extends Controller
     private function syncBookingItemsFromQuotation(Booking $booking, Quotation $quotation): void
     {
         $rows = $quotation->items
+            ->reject(fn (QuotationItem $quotationItem) => (string) ($quotationItem->itinerary_item_type ?? '') === 'manual')
             ->map(function (QuotationItem $quotationItem) use ($booking): array {
                 $qty = max(1, (int) ($quotationItem->qty ?? 1));
                 $sellPrice = max(0, (float) ($quotationItem->unit_price ?? 0));
@@ -2064,6 +2067,36 @@ class BookingController extends Controller
         $booking->items()->delete();
         if ($rows->isNotEmpty()) {
             $booking->items()->createMany($rows->all());
+        }
+    }
+
+    private function syncAdditionalChargesFromQuotation(Booking $booking, Quotation $quotation): void
+    {
+        $charges = $quotation->items
+            ->filter(fn (QuotationItem $item) => (string) ($item->itinerary_item_type ?? '') === 'manual')
+            ->filter(fn (QuotationItem $item) => trim((string) ($item->description ?? '')) !== '')
+            ->map(function (QuotationItem $item) use ($quotation): array {
+                $qty = max(1, (int) ($item->qty ?? 1));
+                $unitPrice = max(0, (float) ($item->unit_price ?? 0));
+
+                return [
+                    'quotation_item_id' => (int) $item->id,
+                    'description' => trim((string) $item->description),
+                    'qty' => $qty,
+                    'unit_price' => $unitPrice,
+                    'total' => round($qty * $unitPrice, 2),
+                    'currency_code' => strtoupper((string) ($quotation->currency_code ?? 'IDR')),
+                    'status' => BookingAdditionalCharge::STATUS_INCLUDED,
+                    'metadata' => [
+                        'source' => 'approved_quotation',
+                        'amount_storage_currency' => 'IDR',
+                    ],
+                ];
+            })
+            ->values();
+
+        if ($charges->isNotEmpty()) {
+            $booking->additionalCharges()->createMany($charges->all());
         }
     }
 
