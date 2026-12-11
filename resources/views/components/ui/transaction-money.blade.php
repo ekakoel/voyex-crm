@@ -6,15 +6,15 @@
 
 @php
     $transactionCurrencyCode = strtoupper((string) ($quotation?->currency_code ?? 'IDR')) ?: 'IDR';
-    $transactionCurrencySymbol = \\App\\Support\\Currency::symbol($transactionCurrencyCode, $quotation?->currency_symbol);
-    $transactionExchangeRate = \\App\\Support\\Currency::snapshotRate($transactionCurrencyCode, $quotation?->exchange_rate_to_idr);
+    $transactionCurrencySymbol = \App\Support\Currency::symbol($transactionCurrencyCode, $quotation?->currency_symbol);
+    $transactionExchangeRate = \App\Support\Currency::snapshotRate($transactionCurrencyCode, $quotation?->exchange_rate_to_idr);
     $transactionAmountIdr = (float) ($amount ?? 0);
-    $transactionAmountLabel = \\App\\Support\\Currency::formatValue(
+    $transactionAmountLabel = \App\Support\Currency::formatValue(
         $transactionCurrencyCode === 'IDR' ? $transactionAmountIdr : $transactionAmountIdr / $transactionExchangeRate,
         $transactionCurrencyCode,
         $transactionCurrencySymbol
     );
-    $transactionAmountIdrLabel = \\App\\Support\\Currency::formatValue($transactionAmountIdr, 'IDR', 'Rp');
+    $transactionAmountIdrLabel = \App\Support\Currency::formatValue($transactionAmountIdr, 'IDR', 'Rp');
 @endphp
 
 @if ($dual && $transactionCurrencyCode !== 'IDR')
