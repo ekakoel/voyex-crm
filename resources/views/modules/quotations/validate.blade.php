@@ -372,35 +372,42 @@
                 return `${map.year}-${map.month}-${map.day} (${map.hour}:${map.minute})`;
             };
 
+            const roundCurrencyValue = (value, precision = appCurrencyDecimals) => {
+                const factor = 10 ** Math.max(0, Number(precision) || 0);
+                return Math.round((Number(value) || 0) * factor) / factor;
+            };
+
             const parseIntegerFromDisplay = (value) => {
-                const digits = String(value ?? '').replace(/[^\d]/g, '');
-                if (digits === '') return 0;
-                return Number.parseInt(digits, 10) || 0;
+                let normalized = String(value ?? '').trim().replace(/[^0-9,.-]/g, '');
+                if (appDisplayLocale === 'id-ID') {
+                    normalized = normalized.replace(/\./g, '').replace(',', '.');
+                } else {
+                    normalized = normalized.replace(/,/g, '');
+                }
+                const parsed = Number(normalized);
+                return Number.isFinite(parsed) ? parsed : 0;
             };
 
             const fromIdrToDisplayInteger = (value) => {
                 const idrValue = Math.max(0, Number(value || 0));
                 if (!Number.isFinite(idrValue)) return 0;
-                if (appCurrency === 'IDR' || !Number.isFinite(appCurrencyRateToIdr) || appCurrencyRateToIdr <= 0) {
-                    return Math.round(idrValue);
-                }
-
-                return Math.round(idrValue / appCurrencyRateToIdr);
+                const displayValue = appCurrency === 'IDR' ? idrValue : idrValue / appCurrencyRateToIdr;
+                return roundCurrencyValue(displayValue);
             };
 
             const toIdrInteger = (displayValue) => {
                 const numericDisplay = Math.max(0, Number(displayValue || 0));
                 if (!Number.isFinite(numericDisplay)) return 0;
-                if (appCurrency === 'IDR' || !Number.isFinite(appCurrencyRateToIdr) || appCurrencyRateToIdr <= 0) {
-                    return Math.round(numericDisplay);
-                }
-
-                return Math.round(numericDisplay * appCurrencyRateToIdr);
+                const idrValue = appCurrency === 'IDR' ? numericDisplay : numericDisplay * appCurrencyRateToIdr;
+                return roundCurrencyValue(idrValue, 2);
             };
 
             const formatIntegerDisplay = (value) => {
                 const num = parseIntegerFromDisplay(value);
-                return num.toLocaleString(appDisplayLocale);
+                return num.toLocaleString(appDisplayLocale, {
+                    minimumFractionDigits: appCurrencyDecimals,
+                    maximumFractionDigits: appCurrencyDecimals,
+                });
             };
 
             const formatMoneyFromIdr = (value) => {
