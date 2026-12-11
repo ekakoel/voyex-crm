@@ -377,3 +377,14 @@ Optimasi aktif:
 Lanjutan wajib:
 - hindari query DB dalam loop Blade,
 - gunakan map/precompute di controller untuk data turunan berat.
+
+
+## Currency Architecture — Mandatory Project Memory (2026-12-11)
+- Currency master is dynamic in `currencies`; the available SQL master snapshot lists IDR, USD, CNY, and TWD, but application code must not hardcode that list. Verify live database records before stating the active count.
+- IDR is the canonical transaction-storage currency and master-rate base. `rate_to_idr` means IDR per one unit of currency.
+- Quotation currency snapshot (`currency_code`, `currency_symbol`, `exchange_rate_to_idr`) is authoritative for all quotation-linked downstream displays and calculations. Never override it with session currency or a newer master rate.
+- Runtime precision comes from `currencies.decimal_places`; symbols come from currency metadata or the quotation snapshot. No USD-only precision/formatting branches.
+- Use `App\\Support\\Currency::formatValue()` / shared `<x-money>`, `<x-ui.money>`, and `<x-ui.transaction-money>` components. Do not build page-specific currency formatters or hardcoded currency-code allowlists.
+- Missing/invalid rates must not silently fall back to guessed rates or 1. FX sync iterates active registered currencies and skips provider-unsupported currencies without replacing their saved rates.
+- Preserve canonical IDR storage and payment `amount_idr` reconciliation semantics.
+- Persistent implementation record: `09 - Projects/Bali Kami CRM/Voyex CRM — Multi-Currency Engineering Standard.md` in the BKT Obsidian/Engram vault.
