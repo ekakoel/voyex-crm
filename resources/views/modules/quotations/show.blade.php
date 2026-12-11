@@ -17,7 +17,7 @@
         $finalAmount = (float) ($kpiSummary['final_amount'] ?? 0);
         $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
         $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
-        $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
+        $quotationCurrencySymbol = \App\Support\Currency::symbol($quotationCurrencyCode, $quotation->currency_symbol);
         $quotationExchangeRateDisplay = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
 
         $workflowNotice = $workflowOverview['notice'] ?? null;
