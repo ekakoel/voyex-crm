@@ -390,3 +390,11 @@ Lanjutan wajib:
 - Persistent implementation record: `09 - Projects/Bali Kami CRM/Voyex CRM — Multi-Currency Engineering Standard.md` in the BKT Obsidian/Engram vault.
 - `App\\Support\\Currency::symbol()` is the shared symbol resolver; explicit quotation snapshot symbol wins, then currency master metadata, then code fallback (`Rp` for IDR).
 - `App\\Support\\Currency::snapshotRate()` is mandatory for persisted quotation exchange rates. IDR resolves to 1; invalid foreign snapshot rates throw and must not be replaced with 1 or guessed rates.
+
+
+## Transaction Currency Display Contract (2026-12-11)
+- The dedicated mandatory specification is `docs/technical/TRANSACTION_CURRENCY_DISPLAY_STANDARD.md`.
+- In dual display, line 1 is quotation currency; line 2 is equivalent canonical IDR. Use one space between symbol and number (for example `$ 100`, `¥ 100`, `NT$ 100`; IDR example `Rp 1.880.000`).
+- Quotation detail dual display covers Contract Rate, fixed Markup, Unit Price, Total, Sub Total, fixed Discount, and Final Amount. Percentage markup/discount remain percentages.
+- Shared `<x-ui.transaction-money>` accepts canonical IDR amount plus the quotation snapshot and performs display conversion exactly once. Do not duplicate currency logic in individual views.
+- This is a generic dynamic-currency contract. Symbols and precision come from saved quotation/currency metadata; never hardcode USD/CNY/TWD behavior.
