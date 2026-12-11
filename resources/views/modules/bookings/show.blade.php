@@ -208,9 +208,9 @@
                         $voucherSummary = [
                             'total_items' => $operationalBookingItems->count(),
                             'with_voucher' => $operationalBookingItems->filter(fn ($i) => $i->voucher !== null)->count(),
-                            'generated' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \\App\\Models\\BookingItemVoucher::STATUS_GENERATED)->count(),
-                            'reissued' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \\App\\Models\\BookingItemVoucher::STATUS_REISSUED)->count(),
-                            'used' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \\App\\Models\\BookingItemVoucher::STATUS_USED)->count(),
+                            'generated' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \App\Models\BookingItemVoucher::STATUS_GENERATED)->count(),
+                            'reissued' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \App\Models\BookingItemVoucher::STATUS_REISSUED)->count(),
+                            'used' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \App\Models\BookingItemVoucher::STATUS_USED)->count(),
                         ];                    @endphp
                     <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
                         <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Items') }}</p><p>{{ (int) $voucherSummary['total_items'] }}</p></div>
