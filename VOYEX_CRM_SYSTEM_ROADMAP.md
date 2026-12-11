@@ -276,6 +276,15 @@ Kebijakan ini wajib untuk setiap update code (penambahan, perubahan, pengurangan
 
 # CHANGELOG (LATEST)
 
+- 2026-12-11
+  - Removed the per-service Manage Operations feature from Edit Booking, including its modal, dispatch/issue workspace, and obsolete action controls/columns.
+  - Removed dispatch update and operation issue routes/controller methods, issue controller/model/relation, related eager loading, and dispatch/driver/guide/issue permissions.
+  - Kept booking lifecycle transitions, voucher readiness, automatic due-service completion, SPK, invoices, reconciliation, adjustments, and settlement intact.
+  - Kept legacy issue table and dispatch-related columns in the database to preserve historical records; active application code no longer uses issue tracking. Internal dispatch status remains only for automatic service completion.
+  - Updated the in-app manual, project knowledge base, and technical changelog.
+  - QA: source-level reference audit completed; PHPUnit and browser QA not run.
+
+
 - 2026-06-25
   - Filter halaman index Vendors / Providers distandarisasi ulang: filter aktif kini hanya `q`, `service_type`, `status`, dan `per_page`.
   - Input `Vendor Type` dihapus karena sudah diwakili oleh `Service Type` untuk kebutuhan filtering operasional.
