@@ -90,7 +90,7 @@ class BookingReconciliationController extends Controller
             $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
             $exchangeRate = $currencyCode === 'IDR'
                 ? 1.0
-                : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+                : \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
             $fee = $feeInput > 0 ? round($feeInput * $exchangeRate, 2) : 0;
             if ($fee <= 0) {
                 $resolved = $this->cancellationPolicyService->resolveCancellation($bookingItem, now());
