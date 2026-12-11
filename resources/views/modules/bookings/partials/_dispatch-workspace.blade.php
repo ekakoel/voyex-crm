@@ -20,20 +20,6 @@
                                                 </div>
 
                                                 <div class="space-y-5 p-5">
-                                                    <section class="module-card p-4">
-                                                        <h4 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Dispatch Progress') }}</h4>
-                                                        <div class="flex flex-wrap gap-2">
-                                                            <form method="POST" action="{{ route('bookings.items.dispatch.ready', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
-                                                                @csrf
-                                                                <button type="submit" class="btn-outline-sm min-h-[31px]">{{ ui_phrase('Mark Item Ready') }}</button>
-                                                            </form>
-                                                            <form method="POST" action="{{ route('bookings.items.dispatch.complete', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
-                                                                @csrf
-                                                                <button type="submit" class="btn-outline-sm min-h-[31px]">{{ ui_phrase('Mark Item Completed') }}</button>
-                                                            </form>
-                                                        </div>
-                                                    </section>
-
                                                     <section class="rounded-lg border border-rose-200 bg-rose-50/50 p-4 dark:border-rose-900/60 dark:bg-rose-950/10">
                                                         <div class="mb-3">
                                                             <h4 class="text-sm font-semibold text-rose-700 dark:text-rose-300">{{ ui_phrase('Report a Problem') }}</h4>
