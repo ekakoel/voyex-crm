@@ -5,7 +5,7 @@
         $managementStatus = \App\Support\Workflow\BookingWorkflow::normalizeStatus((string) ($booking->status ?? ''));
         $managementRawStatus = (string) ($booking->status ?? '');
     @endphp
-    <div class="module-card p-5 space-y-4">
+    <div class="module-card p-6 space-y-4">
         <div>
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Lifecycle & Operations') }}</h3>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage operational progress and booking lifecycle actions from this workspace.') }}</p>
@@ -66,7 +66,7 @@
         @if ($booking->invoices->isNotEmpty())
             <div class="overflow-x-auto">
                 <table class="app-table w-full text-sm">
-                    <thead><tr><th class="px-3 py-2 text-left">{{ ui_phrase('Invoice') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Type') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th><th class="px-3 py-2 text-right">{{ ui_phrase('Balance') }}</th><th class="px-3 py-2 text-right">{{ ui_phrase('Actions') }}</th></tr></thead>
+                    <thead class="table-header"><tr><th class="px-3 py-2 text-left">{{ ui_phrase('Invoice') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Type') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th><th class="px-3 py-2 text-right">{{ ui_phrase('Balance') }}</th><th class="px-3 py-2 text-right">{{ ui_phrase('Actions') }}</th></tr></thead>
                     <tbody>
                         @foreach ($booking->invoices as $bookingInvoice)
                             <tr>
