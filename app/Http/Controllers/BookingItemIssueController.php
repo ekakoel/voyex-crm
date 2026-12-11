@@ -95,7 +95,11 @@ class BookingItemIssueController extends Controller
             ]);
             if ($next === BookingItemIssue::STATUS_CLOSED) {
                 $item = BookingItem::query()->with('voucher')->find($issue->booking_item_id);
-                if ($item && $item->dispatch_status === BookingItem::DISPATCH_ISSUE) {
+                $hasOpenIssues = $item?->issues()
+                    ->where('status', '!=', BookingItemIssue::STATUS_CLOSED)
+                    ->exists() ?? false;
+
+                if ($item && ! $hasOpenIssues && $item->dispatch_status === BookingItem::DISPATCH_ISSUE) {
                     $item->update([
                         'dispatch_status' => $item->voucher
                             ? BookingItem::DISPATCH_READY
