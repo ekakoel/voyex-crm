@@ -269,6 +269,7 @@ class BookingController extends Controller
             'items.voucher',
             'items.latestBookingLog.creator',
             'items.issues',
+            'additionalCharges',
             'invoices.payments',
             'adjustments.generatedInvoice',
             'settlement.reviewer',
