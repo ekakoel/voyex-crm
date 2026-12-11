@@ -41,9 +41,7 @@
         $groupedItemsByDay = $groupedItemsByDay ?? collect();
     $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
     $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
-    $quotationCurrencyMeta = \App\Support\Currency::meta($quotationCurrencyCode) ?? [];
-    $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? ''))
-        ?: (string) ($quotationCurrencyMeta['symbol'] ?? $quotationCurrencyCode);
+    $quotationCurrencySymbol = \App\Support\Currency::symbol($quotationCurrencyCode, $quotation->currency_symbol);
     $quotationExchangeRateDisplay = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
     $formatQuotationMoney = static function ($idrAmount) use ($quotationExchangeRate, $quotationCurrencySymbol, $quotationCurrencyCode): string {
         $amount = (float) $idrAmount / $quotationExchangeRate;
