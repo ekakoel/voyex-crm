@@ -116,7 +116,6 @@ class Currency
         }
 
         $code = strtoupper(trim($currency)) ?: 'IDR';
-        $meta = static::meta($code);
         $resolvedSymbol = static::symbol($code, $symbol);
         $decimals = static::decimalPlaces($code);
         $isIdr = $code === 'IDR';
