@@ -107,7 +107,7 @@ class SettlementService
             $currencyCode = strtoupper(trim((string) ($payment->currency_code ?? 'IDR'))) ?: 'IDR';
             $exchangeRate = $currencyCode === 'IDR'
                 ? 1.0
-                : max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? $booking->quotation?->exchange_rate_to_idr ?? 1));
+                : \App\Support\Currency::snapshotRate($currencyCode, $payment->exchange_rate_to_idr ?? $booking->quotation?->exchange_rate_to_idr);
 
             return (float) ($payment->amount ?? 0) * $exchangeRate;
         });
