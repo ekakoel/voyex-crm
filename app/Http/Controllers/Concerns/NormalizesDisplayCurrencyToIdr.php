@@ -11,10 +11,6 @@ trait NormalizesDisplayCurrencyToIdr
         $activeCurrency = strtoupper((string) Currency::current());
         $displayToIdrRate = (float) Currency::rate($activeCurrency, 'IDR');
 
-        if (! is_finite($displayToIdrRate) || $displayToIdrRate <= 0) {
-            $displayToIdrRate = 1.0;
-        }
-
         return $amount * $displayToIdrRate;
     }
 }
