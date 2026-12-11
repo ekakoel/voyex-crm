@@ -26,7 +26,7 @@ class PaymentService
             $currencyCode = strtoupper((string) ($quotation?->currency_code ?? 'IDR'));
             $exchangeRateToIdr = $currencyCode === 'IDR'
                 ? 1.0
-                : max(0.00000001, (float) ($quotation?->exchange_rate_to_idr ?? 1));
+                : \App\Support\Currency::snapshotRate($currencyCode, $quotation?->exchange_rate_to_idr);
             $paymentAmount = (float) ($payload['amount'] ?? 0);
 
             $proofPath = null;
