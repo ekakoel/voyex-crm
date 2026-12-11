@@ -44,9 +44,15 @@
     $selectedCurrencySymbol = \App\Support\Currency::symbol($selectedCurrencyCode, $storedQuotationCurrencyCode === $selectedCurrencyCode ? $quotation->currency_symbol : $selectedCurrencyOption->symbol);
     $selectedCurrencyDecimals = \App\Support\Currency::decimalPlaces($selectedCurrencyCode);
     $referenceExchangeRate = \App\Support\Currency::snapshotRate($selectedCurrencyCode, $selectedCurrencyCode === 'IDR' ? 1 : ($selectedCurrencyOption->market_rate_to_idr ?: $selectedCurrencyOption->rate_to_idr));
+    $defaultExchangeRate = filled($quotation->exchange_rate_to_idr ?? null)
+        ? (float) $quotation->exchange_rate_to_idr
+        : $referenceExchangeRate;
+    $submittedExchangeRate = (float) old('exchange_rate_to_idr', $defaultExchangeRate);
     $initialExchangeRate = $selectedCurrencyCode === 'IDR'
-        ? 1
-        : (float) old('exchange_rate_to_idr', $quotation->exchange_rate_to_idr ?? $referenceExchangeRate);
+        ? 1.0
+        : (is_finite($submittedExchangeRate) && $submittedExchangeRate > 0
+            ? $submittedExchangeRate
+            : \App\Support\Currency::snapshotRate($selectedCurrencyCode, $defaultExchangeRate));
 @endphp
 
 @php
