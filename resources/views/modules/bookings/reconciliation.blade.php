@@ -42,10 +42,6 @@
         $displayCurrency = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
         $displayCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? '')) ?: $displayCurrency;
         $bookingExchangeRate = $displayCurrency === 'IDR' ? 1.0 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
-        $bookingCurrencyDecimals = \App\Support\Currency::decimalPlaces($displayCurrency);
-        $formatBookingAmount = static fn ($amount) => $displayCurrencySymbol.' '.number_format((float) $amount / $bookingExchangeRate, $bookingCurrencyDecimals, '.', ',');
-        $adjustmentTotalLabel = $formatBookingAmount($adjustmentTotal);
-        $finalPreviewTotalLabel = $formatBookingAmount($finalPreviewTotal);
     @endphp
 
     <div class="space-y-5 module-page module-page--bookings min-w-0">
@@ -61,8 +57,12 @@
             <x-ui.metric-card :title="ui_phrase('Total Booking Items')" :value="$totalItems" icon="fa-solid fa-list" />
             <x-ui.metric-card :title="ui_phrase('Used Items')" :value="$usedItems" icon="fa-solid fa-circle-check" />
             <x-ui.metric-card :title="ui_phrase('Cancelled Items')" :value="$cancelledItems" icon="fa-solid fa-ban" />
-            <x-ui.metric-card :title="ui_phrase('Adjustment Total')" :value="$adjustmentTotalLabel" icon="fa-solid fa-sliders" />
-            <x-ui.metric-card :title="ui_phrase('Final Invoice Preview')" :value="$finalPreviewTotalLabel" icon="fa-solid fa-file-invoice-dollar" />
+            <x-ui.metric-card :title="ui_phrase('Adjustment Total')" icon="fa-solid fa-sliders">
+                <x-slot:value><x-ui.transaction-money :amount="$adjustmentTotal" :quotation="$booking->quotation" /></x-slot:value>
+            </x-ui.metric-card>
+            <x-ui.metric-card :title="ui_phrase('Final Invoice Preview')" icon="fa-solid fa-file-invoice-dollar">
+                <x-slot:value><x-ui.transaction-money :amount="$finalPreviewTotal" :quotation="$booking->quotation" /></x-slot:value>
+            </x-ui.metric-card>
         </div>
 
         <x-ui.section-card :title="ui_phrase('Booking Summary')">
@@ -91,13 +91,8 @@
                     <p class="text-xs text-gray-500">{{ ui_phrase('Invoice Status') }}</p>
                     <p><x-ui.status-badge :status="$invoiceStatus" size="xs" /></p>
                 </div>
-                <div>
-                    <p class="text-xs text-gray-500">{{ ui_phrase('Quotation Currency') }}</p>
-                    <p class="font-semibold text-gray-800 dark:text-gray-100">{{ $displayCurrencySymbol }} {{ $displayCurrency }}</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p>
-                    <p class="font-semibold text-gray-800 dark:text-gray-100">1 {{ $displayCurrency }} = IDR {{ rtrim(rtrim(number_format($bookingExchangeRate, 8, '.', ','), '0'), '.') }}</p>
+                <div class="sm:col-span-2 xl:col-span-3">
+                    <x-ui.transaction-currency-context :quotation="$booking->quotation" class="w-full" />
                 </div>
             </div>
         </x-ui.section-card>
