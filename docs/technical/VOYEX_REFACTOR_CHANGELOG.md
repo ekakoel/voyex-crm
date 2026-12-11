@@ -5,7 +5,7 @@
 - Preserved the legacy database status column and existing values for production compatibility; billing logic ignores them.
 - Additional charges remain separate from operational Booking Items and do not generate vendor bookings, vouchers, or dispatch.
 - Amounts continue to use quotation currency/rate snapshots and canonical IDR storage.
-- Verification status: source edits committed; automated tests and browser/viewport QA have not yet been run.
+- Verification: Date Format Guard passed; focused `InvoiceServiceReconciliationTest` passed. The full Laravel suite reported 74 failures caused by missing `activity_logs` table in the CI test database (136 passed); no failure was reported for the focused invoice reconciliation test. Browser and 3-viewport QA were not run.
 
 ## 2026-12-11 (Remove Manage Operations from Edit Booking)
 - Removed the per-service Manage Operations button, dispatch/issue status column, and modal workspace from Edit Booking.
