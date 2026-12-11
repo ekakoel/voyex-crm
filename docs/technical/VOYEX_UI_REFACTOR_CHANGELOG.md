@@ -2674,3 +2674,4 @@ ormal, high
 - Changed automatic FX synchronization to evaluate active registered currencies using IDR as the base and to skip provider-unsupported currencies without overwriting their previous rates.
 - Updated booking, payment, and quotation-validation currency display logic to avoid currency-code allowlists and special-case symbol spacing.
 - Updated project guidelines and currency/UI standards. PHP execution, MariaDB tests, browser QA and scheduled FX provider verification remain pending; repository commits alone do not establish runtime verification.
+- Follow-up currency precision pass: quotation PDF output and payment invoice-balance labels now use the shared metadata formatter; booking form input parsing, displayed unit prices and totals preserve configured currency decimal places; quotation validation exposes and uses the quotation currency precision. Runtime/browser verification remains pending.
