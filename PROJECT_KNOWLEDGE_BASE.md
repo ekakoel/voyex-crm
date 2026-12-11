@@ -388,3 +388,5 @@ Lanjutan wajib:
 - Missing/invalid rates must not silently fall back to guessed rates or 1. FX sync iterates active registered currencies and skips provider-unsupported currencies without replacing their saved rates.
 - Preserve canonical IDR storage and payment `amount_idr` reconciliation semantics.
 - Persistent implementation record: `09 - Projects/Bali Kami CRM/Voyex CRM — Multi-Currency Engineering Standard.md` in the BKT Obsidian/Engram vault.
+- `App\\Support\\Currency::symbol()` is the shared symbol resolver; explicit quotation snapshot symbol wins, then currency master metadata, then code fallback (`Rp` for IDR).
+- `App\\Support\\Currency::snapshotRate()` is mandatory for persisted quotation exchange rates. IDR resolves to 1; invalid foreign snapshot rates throw and must not be replaced with 1 or guessed rates.
