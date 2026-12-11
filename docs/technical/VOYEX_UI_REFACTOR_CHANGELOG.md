@@ -2681,3 +2681,5 @@ ormal, high
 - Added `Currency::snapshotRate()` as the single strict resolver for saved quotation rates; applied it to payment, settlement, invoice, booking, adjustment, quotation export, dashboard and PDF paths to remove guessed rate-1 fallbacks. Added a focused pure unit test for IDR and foreign-currency snapshot validation.
 
 - Added `Currency::symbol()` so quotation, booking, invoice, payment, PDF, and shared money components resolve currency symbols from the same metadata/snapshot rule. Explicit quotation symbols remain authoritative; metadata is the fallback; unknown IDR symbol falls back to `Rp`.
+
+- CI verification (2026-12-11): `CurrencySnapshotRateTest` passed and Date Format Guard passed. The overall Laravel suite remains failing (74 failed, 136 passed) because the test database lacks `activity_logs` and migration cleanup hits foreign-key drop errors; these are existing test-environment/schema failures, not failures from the new snapshot-rate unit test. Browser QA is still pending.
