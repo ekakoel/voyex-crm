@@ -96,8 +96,7 @@
     $currencyQuotationRows = collect($quotations ?? [])->push($selectedQuotation)->filter()->unique('id')->values();
     $quotationCurrencyMap = $currencyQuotationRows->mapWithKeys(function ($quotation): array {
         $code = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
-        $meta = \App\Support\Currency::meta($code);
-        $symbol = trim((string) ($quotation->currency_symbol ?? '')) ?: (string) ($meta['symbol'] ?? $code);
+        $symbol = \App\Support\Currency::symbol($code, $quotation->currency_symbol);
         return [(string) $quotation->id => [
             'code' => $code,
             'symbol' => $symbol,
