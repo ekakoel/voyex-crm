@@ -240,18 +240,18 @@
                                                 <x-ui.status-badge :status="(string) ($item->status ?? 'active')" size="xs" />
                                             </td>
                                             <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200">
-                                                <x-ui.transaction-money :amount="$item->contract_rate ?? 0" :quotation="$quotation" />
+                                                <x-ui.transaction-money :amount="$item->contract_rate ?? 0" :quotation="$quotation" :dual="true" />
                                             </td>
                                             <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200">
                                                 @if (($item->markup_type ?? 'fixed') === 'percent')
                                                     {{ number_format($item->markup ?? 0, 2, ',', '.') }}%
                                                 @else
-                                                    <x-ui.transaction-money :amount="$item->markup ?? 0" :quotation="$quotation" />
+                                                    <x-ui.transaction-money :amount="$item->markup ?? 0" :quotation="$quotation" :dual="true" />
                                                 @endif
                                             </td>
-                                            <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="$item->unit_price ?? 0" :quotation="$quotation" /></td>
+                                            <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="$item->unit_price ?? 0" :quotation="$quotation" :dual="true" /></td>
                                             <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200">{{ $item->qty }}</td>
-                                            <td class="px-3 py-2 text-right font-medium text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="$item->total ?? 0" :quotation="$quotation" /></td>
+                                            <td class="px-3 py-2 text-right font-medium text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="$item->total ?? 0" :quotation="$quotation" :dual="true" /></td>
                                         </tr>
                                     @endforeach
                                 @empty
@@ -338,18 +338,18 @@
                                         @endif
                                         </div>
                                         <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
-                                        <div>{{ ui_phrase('Contract Rate') }}</div><div class="text-right"><x-ui.transaction-money :amount="$item->contract_rate ?? 0" :quotation="$quotation" /></div>
+                                        <div>{{ ui_phrase('Contract Rate') }}</div><div class="text-right"><x-ui.transaction-money :amount="$item->contract_rate ?? 0" :quotation="$quotation" :dual="true" /></div>
                                         <div>{{ ui_phrase('Markup') }}</div>
                                         <div class="text-right">
                                             @if (($item->markup_type ?? 'fixed') === 'percent')
                                                 {{ number_format($item->markup ?? 0, 2, ',', '.') }}%
                                             @else
-                                                <x-ui.transaction-money :amount="$item->markup ?? 0" :quotation="$quotation" />
+                                                <x-ui.transaction-money :amount="$item->markup ?? 0" :quotation="$quotation" :dual="true" />
                                             @endif
                                         </div>
-                                        <div>{{ ui_phrase('Unit Price') }}</div><div class="text-right"><x-ui.transaction-money :amount="$item->unit_price ?? 0" :quotation="$quotation" /></div>
+                                        <div>{{ ui_phrase('Unit Price') }}</div><div class="text-right"><x-ui.transaction-money :amount="$item->unit_price ?? 0" :quotation="$quotation" :dual="true" /></div>
                                         <div>{{ ui_phrase('Qty') }}</div><div class="text-right">{{ $item->qty }}</div>
-                                        <div class="font-semibold">{{ ui_phrase('Total') }}</div><div class="text-right font-semibold"><x-ui.transaction-money :amount="$item->total ?? 0" :quotation="$quotation" /></div>
+                                        <div class="font-semibold">{{ ui_phrase('Total') }}</div><div class="text-right font-semibold"><x-ui.transaction-money :amount="$item->total ?? 0" :quotation="$quotation" :dual="true" /></div>
                                     </div>
                                 </div>
                             @endforeach
