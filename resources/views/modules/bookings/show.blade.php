@@ -203,14 +203,15 @@
                 <div class="module-card p-6 space-y-3">
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Voucher Status Summary') }}</h3>
                     @php
+                        $operationalBookingItems = $booking->items
+                            ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual');
                         $voucherSummary = [
-                            'total_items' => $booking->items->count(),
-                            'with_voucher' => $booking->items->filter(fn ($i) => $i->voucher !== null)->count(),
-                            'generated' => $booking->items->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \App\Models\BookingItemVoucher::STATUS_GENERATED)->count(),
-                            'reissued' => $booking->items->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \App\Models\BookingItemVoucher::STATUS_REISSUED)->count(),
-                            'used' => $booking->items->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \App\Models\BookingItemVoucher::STATUS_USED)->count(),
-                        ];
-                    @endphp
+                            'total_items' => $operationalBookingItems->count(),
+                            'with_voucher' => $operationalBookingItems->filter(fn ($i) => $i->voucher !== null)->count(),
+                            'generated' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \\App\\Models\\BookingItemVoucher::STATUS_GENERATED)->count(),
+                            'reissued' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \\App\\Models\\BookingItemVoucher::STATUS_REISSUED)->count(),
+                            'used' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \\App\\Models\\BookingItemVoucher::STATUS_USED)->count(),
+                        ];                    @endphp
                     <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
                         <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Items') }}</p><p>{{ (int) $voucherSummary['total_items'] }}</p></div>
                         <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('With Voucher') }}</p><p>{{ (int) $voucherSummary['with_voucher'] }}</p></div>
