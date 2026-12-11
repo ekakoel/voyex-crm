@@ -1684,7 +1684,7 @@
                             const val = Number(normalizedRow?.[field]);
                             const idrValue = Number.isFinite(val) ? val : 0;
                             const displayValue = idrToDisplay(idrValue);
-                            setValue(input, String(Math.max(0, Math.round(displayValue))), '0');
+                            setMoneyInputDisplay(input, displayValue);
                             return;
                         }
                         if (field === 'markup_type') {
