@@ -176,7 +176,7 @@
                                 $paymentCurrencyCode = strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR';
                                 $paymentExchangeRate = $paymentCurrencyCode === 'IDR'
                                     ? 1.0
-                                    : max(0.00000001, (float) ($payment->exchange_rate_to_idr ?? $invoiceExchangeRate));
+                                    : \App\Support\Currency::snapshotRate($paymentCurrencyCode, $payment->exchange_rate_to_idr ?? $invoiceExchangeRate);
                                 $paymentAmountIdr = $payment->amount_idr !== null
                                     ? (float) $payment->amount_idr
                                     : (float) ($payment->amount ?? 0) * $paymentExchangeRate;
