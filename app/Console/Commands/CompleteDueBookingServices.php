@@ -23,6 +23,8 @@ class CompleteDueBookingServices extends Command
             ->where('status', BookingItem::STATUS_BOOKED)
             ->whereHas('voucher', fn ($query) => $query->whereIn('status', [
                 \App\Models\BookingItemVoucher::STATUS_GENERATED,
+                \App\Models\BookingItemVoucher::STATUS_SENT_TO_VENDOR,
+                \App\Models\BookingItemVoucher::STATUS_CONFIRMED_BY_VENDOR,
                 \App\Models\BookingItemVoucher::STATUS_REISSUED,
                 \App\Models\BookingItemVoucher::STATUS_USED,
             ]))
