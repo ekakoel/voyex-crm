@@ -81,10 +81,12 @@ class InvoiceServiceReconciliationTest extends TestCase
         $usedItem = new BookingItem;
         $usedItem->status = BookingItem::STATUS_USED;
         $usedItem->total = 1_000_000;
+        $usedItem->setRelation('quotationItem', null);
 
         $notUsedItem = new BookingItem;
         $notUsedItem->status = BookingItem::STATUS_NOT_USED;
         $notUsedItem->total = 400_000;
+        $notUsedItem->setRelation('quotationItem', null);
 
         $addItemAdj = new BookingAdjustment;
         $addItemAdj->status = 'approved';
