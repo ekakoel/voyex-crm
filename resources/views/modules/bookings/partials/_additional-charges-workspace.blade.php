@@ -17,9 +17,9 @@
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Quotation additional services are not operational bookings and do not require vendor booking or vouchers. Confirm whether each charge is included in customer billing.') }}</p>
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Included') }}</p><p class="text-sm font-semibold"><x-ui.money :amount="$additionalChargeTotals['included']" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></p></div>
-            <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Excluded') }}</p><p class="text-sm font-semibold"><x-ui.money :amount="$additionalChargeTotals['excluded']" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></p></div>
-            <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Pending') }}</p><p class="text-sm font-semibold"><x-ui.money :amount="$additionalChargeTotals['pending']" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></p></div>
+            <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700"><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Included') }}</p><p class="text-sm font-semibold"><x-ui.money :amount="$additionalChargeTotals['included']" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></p></div>
+            <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700"><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Excluded') }}</p><p class="text-sm font-semibold"><x-ui.money :amount="$additionalChargeTotals['excluded']" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></p></div>
+            <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700"><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Pending') }}</p><p class="text-sm font-semibold"><x-ui.money :amount="$additionalChargeTotals['pending']" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></p></div>
         </div>
         <div class="overflow-x-auto">
             <table class="app-table w-full text-sm">
@@ -46,12 +46,12 @@
                                     <form method="POST" action="{{ route('bookings.additional-charges.update', [$booking, $charge]) }}" class="flex flex-nowrap items-center gap-2">
                                         @csrf
                                         @method('PATCH')
-                                        <select name="status" class="app-input min-w-32 text-xs">
+                                        <select name="status" class="app-input min-w-32 min-h-[31px] text-xs">
                                             <option value="included" @selected($charge->status === 'included')>{{ ui_phrase('Include') }}</option>
                                             <option value="excluded" @selected($charge->status === 'excluded')>{{ ui_phrase('Exclude') }}</option>
                                             <option value="pending" @selected($charge->status === 'pending')>{{ ui_phrase('Pending') }}</option>
                                         </select>
-                                        <button type="submit" class="btn-outline-sm p-3">{{ ui_phrase('Save') }}</button>
+                                        <button type="submit" class="btn-outline-sm min-h-[31px] px-3 py-1.5 whitespace-nowrap">{{ ui_phrase('Save') }}</button>
                                     </form>
                                 @endif
                             </td>
