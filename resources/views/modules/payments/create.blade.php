@@ -12,7 +12,7 @@
         }
         $paymentCurrencyCode = strtoupper((string) ($selectedInvoice?->booking?->quotation?->currency_code ?? 'IDR'));
         $paymentCurrencySymbol = trim((string) ($selectedInvoice?->booking?->quotation?->currency_symbol ?? '')) ?: $paymentCurrencyCode;
-        $paymentExchangeRate = $paymentCurrencyCode === 'IDR' ? 1 : max(0.00000001, (float) ($selectedInvoice?->booking?->quotation?->exchange_rate_to_idr ?? 1));
+        $paymentExchangeRate = $paymentCurrencyCode === 'IDR' ? 1 : \App\Support\Currency::snapshotRate($paymentCurrencyCode, $selectedInvoice?->booking?->quotation?->exchange_rate_to_idr);
         $paymentCurrencyDecimals = \App\Support\Currency::decimalPlaces($paymentCurrencyCode);
         $formatInvoiceCurrencyAmount = static fn ($amount) => $paymentCurrencySymbol.' '.number_format((float) $amount / $paymentExchangeRate, $paymentCurrencyDecimals, '.', ',').' '.$paymentCurrencyCode;
     @endphp
