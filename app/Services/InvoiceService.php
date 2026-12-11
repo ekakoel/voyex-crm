@@ -201,7 +201,6 @@ class InvoiceService
         };
 
         $additionalChargesAmount = (float) $booking->additionalCharges
-            ->where('status', BookingAdditionalCharge::STATUS_INCLUDED)
             ->sum(fn ($charge) => (float) ($charge->total ?? 0));
         $addedItemsAmount = $sumByType(['add_item', 'additional_service']) + $additionalChargesAmount;
         $cancellationFeeAmount = $sumByType(['cancellation_fee']);
