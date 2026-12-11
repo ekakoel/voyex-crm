@@ -9,12 +9,7 @@
     $transactionCurrencyMeta = \App\Support\Currency::meta($transactionCurrencyCode);
     $transactionCurrencySymbol = trim((string) ($quotation?->currency_symbol ?? ''))
         ?: (string) ($transactionCurrencyMeta['symbol'] ?? $transactionCurrencyCode);
-    $transactionExchangeRate = $transactionCurrencyCode === 'IDR'
-        ? 1.0
-        : (float) ($quotation?->exchange_rate_to_idr ?? 0);
-    if (! is_finite($transactionExchangeRate) || $transactionExchangeRate <= 0) {
-        throw new \InvalidArgumentException("Invalid quotation exchange-rate snapshot for {$transactionCurrencyCode}.");
-    }
+    $transactionExchangeRate = \App\Support\Currency::snapshotRate($transactionCurrencyCode, $quotation?->exchange_rate_to_idr);
     $transactionAmountIdr = (float) ($amount ?? 0);
 @endphp
 
