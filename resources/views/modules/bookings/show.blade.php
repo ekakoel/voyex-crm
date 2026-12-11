@@ -233,8 +233,8 @@
                             <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
                                 <thead class="table-header"><tr>
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
-                                    <th class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ ui_phrase('Qty') }}</th>
-                                    <th class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ ui_phrase('Amount') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Billing Decision') }}</th>
                                 </tr></thead>
                                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -277,10 +277,10 @@
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Invoice') }}</th>
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Type') }}</th>
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
-                                    <th class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ ui_phrase('Total') }}</th>
-                                    <th class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ ui_phrase('Paid') }}</th>
-                                    <th class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ ui_phrase('Balance') }}</th>
-                                    <th class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ ui_phrase('Actions') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Paid') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Balance') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -298,7 +298,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" class="px-3 py-4 text-center text-sm text-gray-500">
+                                        <td colspan="7" class="px-4 py-6 text-sm text-gray-500">
                                             {{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Invoices')]) }}
                                         </td>
                                     </tr>
@@ -342,7 +342,7 @@
                                         <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Number') }}</th>
                                         <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Type') }}</th>
                                         <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
-                                        <th class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ ui_phrase('Amount') }}</th>
+                                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -427,7 +427,7 @@
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Dispatch Status') }}</th>
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Issues') }}</th>
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
-                                    <th class="px-3 py-2 text-right actions-compact">{{ ui_phrase('Actions') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 actions-compact">{{ ui_phrase('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -763,7 +763,7 @@
 
                                 @empty
                                     <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                                        <td colspan="9" class="px-4 py-6 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                                        <td colspan="9" class="px-4 py-6 text-sm text-gray-500 dark:text-gray-400">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                                     </tr>
                                 @endforelse
                             </tbody>
