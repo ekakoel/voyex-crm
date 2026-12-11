@@ -89,7 +89,7 @@ class Currency
         $meta = static::meta($code);
         $resolvedSymbol = trim((string) ($symbol ?? ''))
             ?: trim((string) ($meta['symbol'] ?? ''))
-            ?: $code;
+            ?: ($code === 'IDR' ? 'Rp' : $code);
         $decimals = static::decimalPlaces($code);
         $isIdr = $code === 'IDR';
         $number = number_format(
