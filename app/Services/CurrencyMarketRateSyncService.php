@@ -137,7 +137,7 @@ class CurrencyMarketRateSyncService
     {
         $currencies = Currency::query()
             ->where('is_active', true)
-            ->whereIn('code', self::TARGET_CURRENCIES)
+            ->whereRaw('UPPER(code) != ?', ['IDR'])
             ->orderBy('code')
             ->get(['id', 'code', 'rate_to_idr', 'market_rate_to_idr', 'market_rate_synced_at']);
 
@@ -157,8 +157,7 @@ class CurrencyMarketRateSyncService
                 ->retry(2, 300)
                 ->acceptJson()
                 ->get((string) config('services.fx.url', 'https://api.frankfurter.dev/v2/rates'), [
-                    'base' => 'USD',
-                    'quotes' => 'IDR,CNY,TWD',
+                    'base' => 'IDR',
                 ]);
         } catch (Throwable $exception) {
             Log::warning('Currency market rate sync failed: provider connection error.', [
@@ -176,41 +175,35 @@ class CurrencyMarketRateSyncService
             return ['updated' => 0, 'skipped' => $currencies->count(), 'fetched_at' => null];
         }
 
-        $rows = collect($response->json() ?? [])
-            ->filter(fn ($row) => is_array($row) && isset($row['quote'], $row['rate']))
+        $rates = collect($response->json() ?? [])
+            ->filter(fn ($row) => is_array($row)
+                && strtoupper((string) ($row['base'] ?? '')) === 'IDR'
+                && isset($row['quote'], $row['rate'])
+                && is_numeric($row['rate'])
+                && (float) $row['rate'] > 0)
             ->keyBy(fn (array $row) => strtoupper((string) $row['quote']));
-
-        $idrPerUsd = (float) data_get($rows->get('IDR'), 'rate', 0);
-        $cnyPerUsd = (float) data_get($rows->get('CNY'), 'rate', 0);
-        $twdPerUsd = (float) data_get($rows->get('TWD'), 'rate', 0);
-
-        if ($idrPerUsd <= 0 || $cnyPerUsd <= 0 || $twdPerUsd <= 0) {
-            Log::warning('Currency market rate sync failed: Frankfurter response is incomplete or contains invalid rates.', [
-                'available_quotes' => $rows->keys()->all(),
-            ]);
-
-            return ['updated' => 0, 'skipped' => $currencies->count(), 'fetched_at' => null];
-        }
-
-        $ratesToIdr = [
-            'USD' => $idrPerUsd,
-            'CNY' => $idrPerUsd / $cnyPerUsd,
-            'TWD' => $idrPerUsd / $twdPerUsd,
-        ];
 
         $now = now();
         $updated = 0;
+        $skippedCodes = [];
 
-        DB::transaction(function () use ($currencies, $ratesToIdr, $now, &$updated): void {
+        DB::transaction(function () use ($currencies, $rates, $now, &$updated, &$skippedCodes): void {
             foreach ($currencies as $currency) {
-                $rate = $ratesToIdr[strtoupper((string) $currency->code)] ?? null;
-                if (! is_numeric($rate) || (float) $rate <= 0) {
+                $code = strtoupper((string) $currency->code);
+                $currencyPerIdr = (float) data_get($rates->get($code), 'rate', 0);
+
+                if (! is_finite($currencyPerIdr) || $currencyPerIdr <= 0) {
+                    $skippedCodes[] = $code;
                     continue;
                 }
 
-                $newRate = round((float) $rate, 6);
-                $oldRate = (float) $currency->rate_to_idr;
+                $newRate = round(1 / $currencyPerIdr, 6);
+                if (! is_finite($newRate) || $newRate <= 0) {
+                    $skippedCodes[] = $code;
+                    continue;
+                }
 
+                $oldRate = (float) $currency->rate_to_idr;
                 $currency->forceFill([
                     'rate_to_idr' => $newRate,
                     'market_rate_to_idr' => $newRate,
@@ -230,9 +223,17 @@ class CurrencyMarketRateSyncService
             }
         });
 
+        \App\Support\Currency::flushCache();
+
+        if ($skippedCodes !== []) {
+            Log::info('Some registered currencies were not returned by the FX provider.', [
+                'skipped_codes' => $skippedCodes,
+            ]);
+        }
+
         return [
             'updated' => $updated,
-            'skipped' => max(0, $currencies->count() - $updated),
+            'skipped' => count($skippedCodes),
             'fetched_at' => $now,
         ];
     }
