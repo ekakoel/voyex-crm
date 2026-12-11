@@ -124,7 +124,7 @@
                                         <div class="min-w-0">
                                             <p class="font-semibold text-gray-900 dark:text-gray-100">{{ $item->description }}</p>
                                             <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Service Date') }}: <x-ui.date-display :date="$item->service_date" format="Y-m-d" /> <span class="mx-1">·</span> {{ ui_phrase('Qty') }}: {{ (int) ($item->qty ?? 0) }}</p>
-                                            <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Adjustment') }}: <x-ui.money :amount="$itemAdjustmentAmount" currency="IDR"  :target-currency="$displayCurrency" :target-symbol="$displayCurrencySymbol" :exchange-rate="$bookingExchangeRate" /></p>
+                                            <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Adjustment') }}: <x-ui.transaction-money :amount="$itemAdjustmentAmount" :quotation="$booking->quotation" /></p>
                                         </div>
                                     </div>
                                 </div>
@@ -148,7 +148,7 @@
                                     <p class="mb-1 text-[10px] uppercase tracking-wide text-gray-500 md:hidden">{{ ui_phrase('Reconciliation Status') }}</p>
                                     <x-ui.status-badge :status="$itemStatus" size="xs" />
                                     @if ((float) ($item->cancellation_fee ?? 0) > 0)
-                                        <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Cancellation Fee') }}: <x-ui.money :amount="(float) $item->cancellation_fee" currency="IDR"  :target-currency="$displayCurrency" :target-symbol="$displayCurrencySymbol" :exchange-rate="$bookingExchangeRate" /></p>
+                                        <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Cancellation Fee') }}: <x-ui.transaction-money :amount="(float) $item->cancellation_fee" :quotation="$booking->quotation" /></p>
                                     @endif
                                 </div>
 
@@ -187,7 +187,7 @@
                                             </div>
                                             <div class="col-span-2 rounded-lg bg-gray-50 p-2 dark:bg-gray-800 sm:col-span-1">
                                                 <p class="text-gray-500">{{ ui_phrase('Cancellation Fee') }}</p>
-                                                <p class="mt-1 font-medium text-gray-800 dark:text-gray-100"><x-ui.money :amount="(float) ($item->cancellation_fee ?? 0)" currency="IDR"  :target-currency="$displayCurrency" :target-symbol="$displayCurrencySymbol" :exchange-rate="$bookingExchangeRate" /></p>
+                                                <p class="mt-1 font-medium text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) ($item->cancellation_fee ?? 0)" :quotation="$booking->quotation" /></p>
                                             </div>
                                         </div>
 
@@ -265,7 +265,7 @@
                         @foreach ($groupedAdjustment as $type => $rows)
                             <div class="flex items-center justify-between gap-2">
                                 <span>{{ ui_phrase($type !== '' ? $type : 'adjustment') }}</span>
-                                <x-ui.money :amount="(float) $rows->sum(fn ($adj) => (float) ($adj->calculated_amount ?? $adj->amount ?? 0))" currency="IDR"  :target-currency="$displayCurrency" :target-symbol="$displayCurrencySymbol" :exchange-rate="$bookingExchangeRate" />
+                                <x-ui.transaction-money :amount="(float) $rows->sum(fn ($adj) => (float) ($adj->calculated_amount ?? $adj->amount ?? 0))" :quotation="$booking->quotation" />
                             </div>
                         @endforeach
                     </div>
@@ -278,24 +278,24 @@
                 <div class="space-y-2 text-sm">
                     <div class="flex items-center justify-between gap-2">
                         <span>{{ ui_phrase('Used Items Total') }}</span>
-                        <x-ui.money :amount="$usedItemsTotal" currency="IDR"  :target-currency="$displayCurrency" :target-symbol="$displayCurrencySymbol" :exchange-rate="$bookingExchangeRate" />
+                        <x-ui.transaction-money :amount="$usedItemsTotal" :quotation="$booking->quotation" />
                     </div>
                     <div class="flex items-center justify-between gap-2">
                         <span>{{ ui_phrase('Cancellation Charges') }}</span>
-                        <x-ui.money :amount="$cancellationTotal" currency="IDR"  :target-currency="$displayCurrency" :target-symbol="$displayCurrencySymbol" :exchange-rate="$bookingExchangeRate" />
+                        <x-ui.transaction-money :amount="$cancellationTotal" :quotation="$booking->quotation" />
                     </div>
                     <div class="flex items-center justify-between gap-2">
                         <span>{{ ui_phrase('Added Items') }}</span>
-                        <x-ui.money :amount="$addedItemsTotal" currency="IDR"  :target-currency="$displayCurrency" :target-symbol="$displayCurrencySymbol" :exchange-rate="$bookingExchangeRate" />
+                        <x-ui.transaction-money :amount="$addedItemsTotal" :quotation="$booking->quotation" />
                     </div>
                     <div class="flex items-center justify-between gap-2">
                         <span>{{ ui_phrase('Discount / Refund') }}</span>
-                        <x-ui.money :amount="abs($discountRefundTotal)" currency="IDR"  :target-currency="$displayCurrency" :target-symbol="$displayCurrencySymbol" :exchange-rate="$bookingExchangeRate" />
+                        <x-ui.transaction-money :amount="abs($discountRefundTotal)" :quotation="$booking->quotation" />
                     </div>
                     <div class="my-2 border-t border-gray-200 dark:border-gray-700"></div>
                     <div class="flex items-center justify-between gap-2 font-semibold">
                         <span>{{ ui_phrase('Grand Total') }}</span>
-                        <x-ui.money :amount="$finalPreviewTotal" currency="IDR"  :target-currency="$displayCurrency" :target-symbol="$displayCurrencySymbol" :exchange-rate="$bookingExchangeRate" />
+                        <x-ui.transaction-money :amount="$finalPreviewTotal" :quotation="$booking->quotation" />
                     </div>
                 </div>
             </x-ui.section-card>
