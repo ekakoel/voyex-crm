@@ -323,6 +323,13 @@ Jika terjadi konflik dokumen, urutan prioritas:
   - Voucher preview/PDF (setelah booked).
 - Detail booking tetap menjadi halaman review/preview, bukan pusat mutasi item.
 
+### 12.2.1 Hotel Booking Grouping Rule
+
+- Aksi `Book Hotel Stay` pada `Booking Services & Operations` hanya menggabungkan quotation items yang memiliki hotel (`hotels_id`) dan room (`serviceable_id`/HotelRoom ID) yang sama.
+- Room berbeda pada hotel yang sama wajib menampilkan grup/aksi booking terpisah dan menggunakan Hotel Confirmation Number masing-masing.
+- Controller harus menerapkan filter hotel + room yang sama sebagai otoritas server-side; pembatasan UI saja tidak cukup.
+- Setiap `BookingItem` dan booking log tetap terpisah per quotation item/tanggal; grouping hanya menyatukan proses konfirmasi vendor untuk nights pada room yang sama.
+
 ### 12.3 Booking Log & Voucher
 
 - `booking_items` menyimpan linkage item quotation ke booking.
