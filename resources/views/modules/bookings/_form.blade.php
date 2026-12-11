@@ -561,10 +561,8 @@
 
                 function formatMoney(value) {
                     const normalized = formatThousands(value);
-                    if (String(activeCurrencyCode || '').toUpperCase() === 'USD') {
-                        return `${activeCurrencyLabel}${normalized}`;
-                    }
-                    return `${activeCurrencyLabel} ${normalized}`;
+                    const needsSpace = /[A-Za-z]/u.test(String(activeCurrencyLabel || ''));
+                    return `${activeCurrencyLabel}${needsSpace ? ' ' : ''}${normalized}`;
                 }
 
                 if (generateBtn) {
