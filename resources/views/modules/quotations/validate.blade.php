@@ -406,13 +406,11 @@
             const formatMoneyFromIdr = (value) => {
                 const displayValue = fromIdrToDisplayInteger(value);
                 const formattedValue = Number(displayValue).toLocaleString(appDisplayLocale, {
-                    maximumFractionDigits: 0,
+                    minimumFractionDigits: appCurrencyDecimals,
+                    maximumFractionDigits: appCurrencyDecimals,
                 });
-                if (appCurrency === 'USD') {
-                    return `${appCurrencySymbol}${formattedValue}`;
-                }
-
-                return `${appCurrencySymbol} ${formattedValue}`;
+                const needsSpace = /[A-Za-z]/u.test(appCurrencySymbol);
+                return `${appCurrencySymbol}${needsSpace ? ' ' : ''}${formattedValue}`;
             };
 
             const formatMoneyDualFromIdr = (value) => {
