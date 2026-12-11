@@ -20,12 +20,12 @@
                                                 </div>
 
                                                 <div class="space-y-5 p-5">
-                                                    <section class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                                                    <section class="module-card p-4">
                                                         <h4 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Dispatch Progress') }}</h4>
                                                         <div class="flex flex-wrap gap-2">
                                                             <form method="POST" action="{{ route('bookings.items.dispatch.ready', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
                                                                 @csrf
-                                                                <button type="submit" class="btn-outline-sm">{{ ui_phrase('Mark Item Ready') }}</button>
+                                                                <button type="submit" class="btn-outline-sm min-h-[31px]">{{ ui_phrase('Mark Item Ready') }}</button>
                                                             </form>
                                                             <form method="POST" action="{{ route('bookings.items.dispatch.complete', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
                                                                 @csrf
@@ -42,7 +42,7 @@
                                                         <form method="POST" action="{{ route('bookings.items.issues.store', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}" class="space-y-2">
                                                             @csrf
                                                             <textarea name="description" rows="2" class="app-input w-full" placeholder="{{ ui_phrase('Describe the problem...') }}" required></textarea>
-                                                            <button type="submit" class="btn-danger w-full sm:w-auto">{{ ui_phrase('Submit Problem Report') }}</button>
+                                                            <button type="submit" class="btn-danger min-h-[31px] w-full sm:w-auto">{{ ui_phrase('Submit Problem Report') }}</button>
                                                         </form>
                                                     </section>
 
@@ -54,7 +54,7 @@
                                                                     $issueLabels = ['reported' => 'Reported', 'reviewing' => 'Under Review', 'in_progress' => 'Being Handled', 'resolved' => 'Resolved', 'closed' => 'Closed'];
                                                                     $issueLabel = $issueLabels[$issue->status] ?? str($issue->status)->replace('_', ' ')->title();
                                                                 @endphp
-                                                                <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                                                <div class="module-card p-4">
                                                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                                                         <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ $issueLabel }}</span>
                                                                         <span class="text-xs text-gray-500">{{ optional($issue->created_at)->format('d M Y H:i') }}</span>
@@ -101,7 +101,7 @@
                                                                                 <label class="mb-1 block text-xs font-medium">{{ ui_phrase('How was it resolved?') }}</label>
                                                                                 <textarea name="resolution_note" rows="2" class="app-input w-full" placeholder="{{ ui_phrase('Describe the solution before marking it resolved or closed.') }}">{{ $issue->resolution_note }}</textarea>
                                                                             </div>
-                                                                            <button type="submit" class="btn-primary w-full sm:w-auto">{{ ui_phrase('Save Follow-up') }}</button>
+                                                                            <button type="submit" class="btn-primary min-h-[31px] w-full sm:w-auto">{{ ui_phrase('Save Follow-up') }}</button>
                                                                         </form>
                                                                     @endif
                                                                 </div>
