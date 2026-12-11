@@ -1338,7 +1338,7 @@
 
             <x-ui.section-card :title="ui_phrase('Quotation Detail')">
                 <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    <div class="rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs dark:border-sky-800 dark:bg-sky-900/10 sm:col-span-2 xl:col-span-4" data-quotation-currency-context data-currency-code="{{ $quotationCurrencyCode }}" data-exchange-rate="{{ $quotationExchangeRate }}" data-currency-symbol="{{ $quotationCurrencySymbol }}">
+                    <div class="rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs dark:border-sky-800 dark:bg-sky-900/10 sm:col-span-2 xl:col-span-4" data-quotation-currency-context data-currency-code="{{ $quotationCurrencyCode }}" data-exchange-rate="{{ $quotationExchangeRate }}" data-currency-symbol="{{ $quotationCurrencySymbol }}" data-currency-decimals="{{ \\App\\Support\\Currency::decimalPlaces($quotationCurrencyCode) }}">
                         <div class="font-semibold text-sky-900 dark:text-sky-200">{{ ui_phrase('Quotation Currency') }}: {{ $quotationCurrencyCode }}</div>
                         <div class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</div>
                         <p class="mt-1 text-sky-800 dark:text-sky-300">{{ ui_phrase('Quotation prices use this saved rate. Vendor contract rates are reviewed separately.') }}</p>
