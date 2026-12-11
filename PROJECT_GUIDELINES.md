@@ -109,6 +109,12 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 19. Auto FX sync harus mengambil seluruh currency aktif yang didukung provider berdasarkan tabel `currencies`, lalu mencatat currency yang tidak didukung sebagai skipped tanpa mengubah rate lama.
 20. Presisi nominal pada PHP dan JavaScript harus mengikuti `currencies.decimal_places`; jangan memaksa seluruh foreign currency menjadi integer.
 21. Currency snapshot dan canonical IDR storage tidak boleh diubah oleh refactor formatter. Payment tetap menggunakan `amount_idr` untuk rekonsiliasi agregat.
+22. Untuk tampilan dual currency pada transaksi quotation-linked, baris pertama wajib menampilkan nominal currency quotation dan baris kedua ekuivalen canonical IDR dengan prefix `Rp`.
+23. Format simbol wajib memiliki tepat satu spasi antara simbol dan angka: contoh `$ 100`, `¥ 100`, `NT$ 100`; baris IDR contoh `Rp 1.880.000`. Aturan berlaku generik untuk semua currency, bukan cabang kode currency.
+24. Quotation detail wajib konsisten untuk Contract Rate, fixed Markup, Unit Price, Total, Sub Total, fixed Discount, dan Final Amount pada desktop/tablet/mobile. Markup/discount percent tetap persentase dan tidak dikonversi.
+25. Gunakan `<x-ui.transaction-money :amount="$canonicalIdrAmount" :quotation="$quotation" dual` untuk nominal canonical IDR yang perlu ditampilkan dalam quotation currency + IDR. Komponen wajib menggunakan snapshot quotation; jangan mengulang konversi atau membuat formatter per halaman.
+26. Jangan menampilkan currency code, exchange-rate text, atau metadata tambahan di dalam cell amount jika tidak diminta; hierarki default hanya dua baris nominal.
+27. Detail implementasi dan contoh wajib mengikuti `docs/technical/TRANSACTION_CURRENCY_DISPLAY_STANDARD.md`.
 
 ## 4d. Database Safety (Wajib)
 
