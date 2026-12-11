@@ -309,10 +309,12 @@ Rules:
 - Vendor/provider availability and service confirmation are handled as part of the service booking interaction; there is no separate post-booking vendor confirmation step.
 - Each successfully booked operational service item receives its voucher automatically.
 - Manual quotation items are copied to Booking as Additional Services & Charges, not as operational booking items.
-- Approved quotation additional charges default to Include. They can be changed to Exclude or Pending before Proforma is issued.
-- Additional charges do not require vendor booking, dispatch, or vouchers.
-- Proforma includes booked operational services with valid vouchers plus Included additional charges. Excluded and Pending charges are omitted.
-- Final Invoice includes used operational services, Included additional charges, and approved reconciliation adjustments.
+- Additional Services & Charges are display-only billable quotation items; no Add/Edit/Delete or Include/Exclude/Pending actions are available in Booking.
+- Every recorded additional charge is automatically included in Proforma and Final Invoice calculations, regardless of legacy status values.
+- Additional charges do not create operational Booking Items and never require vendor booking, confirmation, dispatch, or vouchers.
+- Proforma includes eligible booked operational services with valid vouchers plus all additional charges. Final Invoice includes used operational services, all additional charges, and approved reconciliation adjustments.
+- Legacy additional-charge status values remain stored for backward compatibility but are ignored by billing logic.
+- Amount display and invoice calculations follow the linked quotation currency/rate snapshot; persisted amounts remain canonical IDR.
 - Voucher generation belongs in the Booking module.
 
 ---
