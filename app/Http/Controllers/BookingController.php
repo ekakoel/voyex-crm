@@ -1670,7 +1670,7 @@ class BookingController extends Controller
             'manual_fee_type' => $manualFallback ? $manualFeeType : null,
             'manual_fee_value' => $manualFallback ? $manualFeeValue : null,
             'manual_fee_currency_code' => $manualFallback ? strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) : null,
-            'manual_fee_exchange_rate_to_idr' => $manualFallback ? max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1)) : null,
+            'manual_fee_exchange_rate_to_idr' => $manualFallback ? \App\Support\Currency::snapshotRate(strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')), $booking->quotation?->exchange_rate_to_idr) : null,
             'manual_fee_amount_idr' => $manualFallback ? round($finalFee, 2) : null,
             'policy' => $policy ? [
                 'id' => (int) $policy->id,
