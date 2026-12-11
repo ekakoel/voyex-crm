@@ -40,7 +40,7 @@
         $finalPreviewTotal = $usedItemsTotal + $cancellationTotal + $addedItemsTotal + $adjustmentTotal - abs($discountRefundTotal);
         $invoiceStatus = (string) ($booking->invoices->sortByDesc('id')->first()?->status ?? '-');
         $displayCurrency = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
-        $displayCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? '')) ?: $displayCurrency;
+        $displayCurrencySymbol = \App\Support\Currency::symbol($displayCurrency, $booking->quotation?->currency_symbol);
         $bookingExchangeRate = $displayCurrency === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($displayCurrency, $booking->quotation?->exchange_rate_to_idr);
     @endphp
 
