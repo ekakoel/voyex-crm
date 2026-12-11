@@ -10,6 +10,13 @@ Latest implementation note (2026-12-11 — Transaction Currency Display Contract
 - Synchronized this contract into `PROJECT_GUIDELINES.md`, `PROJECT_KNOWLEDGE_BASE.md`, and `docs/blueprint/VOYEX_I18N_CURRENCY_UI_STANDARD.md`.
 - Documentation-only update; browser rendering and runtime behavior are not certified by this documentation commit.
 
+Latest implementation note (2026-12-11 — Quotation Index & Detail Currency Alignment):
+- Quotation index mobile cards and desktop tables now render Final Amount through the shared `x-ui.transaction-money` component, covering every tab including Passed and Final.
+- Removed duplicate quotation-currency conversion/formatting and preformatted amount labels from `QuotationController::buildQuotationIndexRows()`; the shared component is now the single display formatter.
+- Quotation detail continues to use the same shared component for item and summary amounts; the redundant exchange-rate context is hidden for IDR quotations.
+- IDR quotation amounts therefore render only `Rp` on list and detail pages; non-IDR quotations retain quotation currency first and canonical IDR second.
+- Browser QA and PHP runtime verification were not performed in this remote source update.
+
 Latest implementation note (2026-12-11 — IDR Quotation Display):
 - Updated shared `x-ui.transaction-money`: when quotation `currency_code` is IDR, it renders exactly one IDR amount with the `Rp` symbol, regardless of `dual=true`; non-IDR quotations retain quotation-currency + IDR dual display.
 - Updated mandatory transaction currency documentation, Project Guidelines, and Project Knowledge Base to enforce this rule.
