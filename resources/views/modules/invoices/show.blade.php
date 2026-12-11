@@ -16,9 +16,7 @@
         $invoiceIsLocked = in_array((string) ($invoice->status ?? ''), ['paid', 'overpaid', 'void', 'cancelled'], true);
         $sourceQuotation = $invoice->booking?->quotation;
         $invoiceExchangeRate = \App\Support\Currency::snapshotRate(strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR')), $sourceQuotation?->exchange_rate_to_idr);
-        $invoiceAdditionalCharges = $invoice->booking?->additionalCharges
-            ?->where('status', \App\Models\BookingAdditionalCharge::STATUS_INCLUDED)
-            ->values() ?? collect();
+        $invoiceAdditionalCharges = $invoice->booking?->additionalCharges ?? collect();
     @endphp
 
     <div class="space-y-6 module-page module-page--invoices">
@@ -80,7 +78,7 @@
         </div>
 
         @if ($bookingsModuleEnabled && $invoiceAdditionalCharges->isNotEmpty())
-            <x-ui.section-card :title="ui_phrase('Included Additional Charges')" :description="ui_phrase('These quotation charges are included in the invoice subtotal.')">
+            <x-ui.section-card :title="ui_phrase('Additional Services & Charges')" :description="ui_phrase('Additional services and charges billed from the linked quotation.')">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                         <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-300">
@@ -105,7 +103,7 @@
                         </tbody>
                         <tfoot class="border-t border-gray-200 dark:border-gray-700">
                             <tr>
-                                <td colspan="3" class="px-3 py-2 text-right font-semibold">{{ ui_phrase('Included Additional Charges Total') }}</td>
+                                <td colspan="3" class="px-3 py-2 text-right font-semibold">{{ ui_phrase('Additional Services & Charges Total') }}</td>
                                 <td class="px-3 py-2 text-right font-bold">
                                     <x-ui.transaction-money
                                         :amount="$invoiceAdditionalCharges->sum(fn ($charge) => (float) ($charge->total ?? 0))"
