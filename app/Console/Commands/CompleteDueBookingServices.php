@@ -24,8 +24,9 @@ class CompleteDueBookingServices extends Command
             ->whereHas('voucher', fn ($query) => $query->whereIn('status', [
                 \App\Models\BookingItemVoucher::STATUS_GENERATED,
                 \App\Models\BookingItemVoucher::STATUS_REISSUED,
+                \App\Models\BookingItemVoucher::STATUS_USED,
             ]))
-            ->whereHas('booking', fn ($query) => $query->where('status', '!=', 'cancelled'))
+            ->whereHas('booking', fn ($query) => $query->whereNotIn('status', ['cancelled', 'closed']))
             ->whereDoesntHave('quotationItem', fn ($query) => $query->where('itinerary_item_type', 'manual'))
             ->whereIn('dispatch_status', [
                 BookingItem::DISPATCH_PENDING,
