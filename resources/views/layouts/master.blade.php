@@ -731,7 +731,7 @@
         $currencyDecimals = is_array($currencyMeta) ? (int) ($currencyMeta['decimal_places'] ?? 0) : 0;
         $currencySymbol = is_array($currencyMeta) ? (string) ($currencyMeta['symbol'] ?? '') : '';
         if ($currencySymbol === '') {
-            $currencySymbol = ($currentCurrency ?? 'IDR') === 'USD' ? '$' : 'Rp';
+            $currencySymbol = strtoupper((string) ($currentCurrency ?? 'IDR')) === 'IDR' ? 'Rp' : strtoupper((string) ($currentCurrency ?? 'IDR'));
         }
     @endphp
     window.appCurrency = @json($currentCurrency ?? 'IDR');
