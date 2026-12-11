@@ -1783,7 +1783,7 @@
             data-detail-endpoint-template="{{ route('quotations.validate.item-detail-json', ['quotation' => $quotation, 'item' => '__ITEM__']) }}"
             data-contact-update-endpoint-template="{{ route('quotations.validate.update-item-contact', ['quotation' => $quotation, 'item' => '__ITEM__']) }}"
             data-currency-code="{{ strtoupper((string) ($quotation->currency_code ?? 'IDR')) }}"
-            data-exchange-rate="{{ max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1)) }}"
+            data-exchange-rate="{{ \App\Support\Currency::snapshotRate(strtoupper((string) ($quotation->currency_code ?? 'IDR')), $quotation->exchange_rate_to_idr) }}"
             data-currency-symbol="{{ trim((string) ($quotation->currency_symbol ?? '')) ?: strtoupper((string) ($quotation->currency_code ?? 'IDR')) }}"
         >
             <div class="flex items-center justify-between gap-3">
