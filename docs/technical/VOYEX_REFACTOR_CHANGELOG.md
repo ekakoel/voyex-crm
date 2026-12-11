@@ -5,7 +5,7 @@
 - Removed issue-specific eager loading, lifecycle counters/gates, voucher issue-state dependency, and obsolete in-app manual instructions.
 - Preserved independent booking lifecycle, voucher, SPK, due-service completion, invoice, reconciliation, adjustment, and settlement flows.
 - Kept legacy issue table and dispatch-related columns in the database to preserve historical data; no active application code uses issue records. Internal `dispatch_status` remains for automatic service completion only.
-- Verification: source-level audit; PHPUnit and browser QA were not run.
+- Verification: source-level audit completed; Date Format Guard passed; GitHub Laravel Tests failed during the PHPUnit/MariaDB step (job summary exposes no failure detail); browser QA not run.
 
 ## 2026-12-11 (Hotel Booking Grouping by Exact Room)
 - Booking Services & Operations now groups hotel nights only by the exact hotel and room combination.
