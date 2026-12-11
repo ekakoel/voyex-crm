@@ -130,7 +130,7 @@ class InvoiceController extends Controller
         $currencyCode = strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'));
         $exchangeRate = $currencyCode === 'IDR'
             ? 1.0
-            : max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1));
+            : \App\Support\Currency::snapshotRate($currencyCode, $invoice->booking?->quotation?->exchange_rate_to_idr);
 
         $validated = $request->validated();
         foreach (['subtotal', 'discount_amount', 'tax_amount'] as $amountField) {
