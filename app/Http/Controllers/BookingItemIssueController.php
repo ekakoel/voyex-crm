@@ -94,9 +94,14 @@ class BookingItemIssueController extends Controller
                 'status' => $next, 'assigned_to' => $issue->assigned_to,
             ]);
             if ($next === BookingItemIssue::STATUS_CLOSED) {
-                $item = BookingItem::query()->find($issue->booking_item_id);
+                $item = BookingItem::query()->with('voucher')->find($issue->booking_item_id);
                 if ($item && $item->dispatch_status === BookingItem::DISPATCH_ISSUE) {
-                    $item->update(['dispatch_status' => BookingItem::DISPATCH_PENDING]);
+                    $item->update([
+                        'dispatch_status' => $item->voucher
+                            ? BookingItem::DISPATCH_READY
+                            : BookingItem::DISPATCH_PENDING,
+                        'issue_note' => null,
+                    ]);
                 }
             }
         });
