@@ -139,3 +139,12 @@ Use shared money components where possible. A custom formatter using `number_for
 - FX synchronization is driven by active currency records and provider support; unsupported currencies are skipped and their existing rates remain unchanged.
 - Do not change canonical IDR persistence, quotation snapshots, or payment `amount_idr` semantics when changing display formatting.
 - Historical migration `2026_04_10_130000_enforce_usd_zero_decimal_places.php` is retained as historical data normalization; current runtime precision is controlled by `currencies.decimal_places`.
+
+## 13. Quotation Transaction Amount Display Contract (Mandatory)
+- For quotation-linked dual-currency values, line 1 is the amount in the saved quotation currency; line 2 is the equivalent canonical IDR amount prefixed by `Rp`.
+- Always use exactly one space between symbol and number. Required visual examples: `$ 100` / `Rp 1.880.000`; `¥ 100` / `Rp 280.000`; `NT$ 100` / `Rp 60.000`. These examples do not define a hardcoded currency allowlist.
+- On quotation detail, apply the same layout to Contract Rate, fixed Markup, Unit Price, Total, Sub Total, fixed Discount, and Final Amount, on every responsive breakpoint.
+- Percent markup/discount stay percentages; never treat them as money or calculate an IDR equivalent.
+- The shared `<x-ui.transaction-money>` receives canonical IDR plus the linked quotation snapshot. It owns the conversion and rendering; do not repeat calculations in Blade or JavaScript.
+- Keep cells clean: no currency code, exchange-rate label, or additional metadata unless explicitly requested.
+- Full implementation and regression requirements: `docs/technical/TRANSACTION_CURRENCY_DISPLAY_STANDARD.md`.
