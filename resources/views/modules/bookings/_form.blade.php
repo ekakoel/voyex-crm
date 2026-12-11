@@ -422,8 +422,10 @@
                         const formattedRate = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 }).format(activeCurrencyRate);
                         rateSummary.textContent = `${currencyText}: ${activeCurrencyCode} · ${exchangeRateText}: 1 ${activeCurrencyCode} = IDR ${formattedRate}`;
                     }
+                    const moneyInputStep = activeCurrencyDecimals > 0 ? (1 / (10 ** activeCurrencyDecimals)).toFixed(activeCurrencyDecimals) : '1';
                     tbody.querySelectorAll('.booking-item-rate').forEach((input) => {
                         input.dataset.moneyCurrency = activeCurrencyCode;
+                        input.step = moneyInputStep;
                         input.dataset.moneyBadgeDefault = activeCurrencyLabel;
                         const badge = input.closest('.input-with-left-affix')?.querySelector('[data-money-badge="1"], .input-left-affix');
                         if (badge) {
