@@ -101,6 +101,14 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 11. Endpoint global discount quotation menerima fixed amount dalam currency display quotation dan wajib menormalisasikannya ke IDR sebelum penyimpanan; percentage tidak dikonversi.
 12. Badge Final Amount dan semua badge nominal dinamis harus mengikuti quotation currency snapshot ketika currency/rate berubah. Konversi existing quotation rows dari IDR ke display hanya boleh dilakukan satu kali.
 13. Presisi formatter mengikuti `currencies.decimal_places` melalui `App\Support\Currency::decimalPlaces()`; hindari daftar currency hardcoded pada tiap halaman.
+14. Daftar currency bersifat dinamis dari tabel `currencies`; kode mata uang tidak boleh di-hardcode pada formatter, input badge, validasi, atau sinkronisasi kurs. IDR hanya diperlakukan khusus sebagai base currency.
+15. Symbol, nama, exchange rate master, status aktif, dan `decimal_places` harus berasal dari metadata currency. Tidak boleh ada aturan khusus USD/CNY/TWD di application code.
+16. Semua formatter nominal memakai `App\Support\Currency::formatValue()` atau komponen `<x-money>` / `<x-ui.money>`; posisi spasi symbol dan presisi ditentukan secara generik dari metadata.
+17. Transaksi quotation-linked wajib memakai snapshot `currency_code`, `currency_symbol`, dan `exchange_rate_to_idr` dari quotation. Jangan fallback ke session/master rate jika snapshot tidak valid.
+18. Kurs disimpan sebagai IDR per satu unit foreign currency. Konversi lintas mata uang menggunakan rasio rate master; kurs hilang/tidak valid harus menghasilkan error yang terlihat, bukan kurs tebakan atau fallback 1.
+19. Auto FX sync harus mengambil seluruh currency aktif yang didukung provider berdasarkan tabel `currencies`, lalu mencatat currency yang tidak didukung sebagai skipped tanpa mengubah rate lama.
+20. Presisi nominal pada PHP dan JavaScript harus mengikuti `currencies.decimal_places`; jangan memaksa seluruh foreign currency menjadi integer.
+21. Currency snapshot dan canonical IDR storage tidak boleh diubah oleh refactor formatter. Payment tetap menggunakan `amount_idr` untuk rekonsiliasi agregat.
 
 ## 4d. Database Safety (Wajib)
 
