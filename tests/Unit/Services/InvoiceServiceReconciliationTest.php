@@ -5,6 +5,8 @@ namespace Tests\Unit\Services;
 use App\Models\Booking;
 use App\Models\BookingAdjustment;
 use App\Models\BookingItem;
+use App\Models\BookingItemVoucher;
+use App\Models\BookingAdditionalCharge;
 use App\Services\InvoiceService;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\TestCase;
