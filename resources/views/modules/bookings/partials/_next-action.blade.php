@@ -7,7 +7,7 @@
 @endphp
 
 @if ($nextAction || $blockers !== [])
-    <div class="module-card border-l-4 border-primary-500 p-5">
+    <div class="app-card border-l-4 border-primary-500 p-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="space-y-1">
                 <p class="text-xs font-semibold uppercase tracking-wide text-primary-600">{{ ui_phrase('Next Best Action') }}</p>
