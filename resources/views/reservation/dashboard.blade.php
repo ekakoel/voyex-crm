@@ -201,7 +201,7 @@
                                 <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs dark:border-emerald-700 dark:bg-emerald-900/20" data-progressive-item>
                                     @php
                                         $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
-                                        $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+                                        $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
                                         $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
                                         $quotationCurrencyDecimals = \App\Support\Currency::decimalPlaces($quotationCurrencyCode);
                                         $quotationAmount = (float) ($quotation->final_amount ?? 0) / $quotationExchangeRate;
