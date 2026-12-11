@@ -41,7 +41,7 @@
         $invoiceStatus = (string) ($booking->invoices->sortByDesc('id')->first()?->status ?? '-');
         $displayCurrency = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
         $displayCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? '')) ?: $displayCurrency;
-        $bookingExchangeRate = $displayCurrency === 'IDR' ? 1.0 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+        $bookingExchangeRate = $displayCurrency === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($displayCurrency, $booking->quotation?->exchange_rate_to_idr);
     @endphp
 
     <div class="space-y-5 module-page module-page--bookings min-w-0">
