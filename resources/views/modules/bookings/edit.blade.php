@@ -39,10 +39,6 @@
                         'fallbackPolicyRulesMap' => $fallbackPolicyRulesMap ?? [],
                     ])
                     @include('modules.bookings.partials._additional-charges-workspace', ['booking' => $booking])
-                    @include('modules.bookings.partials._dispatch-workspace', [
-                        'booking' => $booking,
-                        'issueAssignees' => $issueAssignees ?? collect(),
-                    ])
                 </div>
                 @include('modules.bookings.partials._management-actions', ['booking' => $booking])
                 @include('partials._audit-info', ['record' => $booking])
