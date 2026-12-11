@@ -398,3 +398,8 @@ Lanjutan wajib:
 - Quotation detail dual display covers Contract Rate, fixed Markup, Unit Price, Total, Sub Total, fixed Discount, and Final Amount. Percentage markup/discount remain percentages.
 - Shared `<x-ui.transaction-money>` accepts canonical IDR amount plus the quotation snapshot and performs display conversion exactly once. Do not duplicate currency logic in individual views.
 - This is a generic dynamic-currency contract. Symbols and precision come from saved quotation/currency metadata; never hardcode USD/CNY/TWD behavior.
+
+## IDR Quotation Display Rule (2026-12-11)
+- If linked quotation `currency_code` is `IDR`, show only one amount prefixed by `Rp`; never show a second currency/dual line. This takes precedence even when `dual=true` is passed to `x-ui.transaction-money`.
+- For non-IDR quotations, retain dual display: quotation currency first, canonical IDR second.
+- See `docs/technical/TRANSACTION_CURRENCY_DISPLAY_STANDARD.md`.
