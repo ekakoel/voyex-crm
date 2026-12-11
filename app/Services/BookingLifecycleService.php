@@ -442,7 +442,7 @@ class BookingLifecycleService
     private function activityDescription($activity): string
     {
         $properties = (array) ($activity->properties ?? []);
-        foreach (['description', 'reason', 'issue_note', 'to_status'] as $key) {
+        foreach (['description', 'reason', 'to_status'] as $key) {
             $value = trim((string) ($properties[$key] ?? ''));
             if ($value !== '') {
                 return $value;
