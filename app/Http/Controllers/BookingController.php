@@ -1446,7 +1446,7 @@ class BookingController extends Controller
         $bookingCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
         $bookingExchangeRate = $bookingCurrencyCode === 'IDR'
             ? 1.0
-            : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+            : \App\Support\Currency::snapshotRate($bookingCurrencyCode, $booking->quotation?->exchange_rate_to_idr);
 
         $validated = $request->validate([
             'cancellation_fee_type' => ['nullable', 'in:nominal,percent'],
