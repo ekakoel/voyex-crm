@@ -159,7 +159,7 @@ class BookingAdjustmentController extends Controller
         $currencyCode = strtoupper((string) ($quotation?->currency_code ?? 'IDR'));
         $exchangeRate = $currencyCode === 'IDR'
             ? 1.0
-            : max(0.00000001, (float) ($quotation?->exchange_rate_to_idr ?? 1));
+            : \App\Support\Currency::snapshotRate($currencyCode, $quotation?->exchange_rate_to_idr);
 
         $payload['amount'] = round(max(0, (float) ($payload['amount'] ?? 0)) * $exchangeRate, 2);
         $payload['currency_code'] = $currencyCode;
