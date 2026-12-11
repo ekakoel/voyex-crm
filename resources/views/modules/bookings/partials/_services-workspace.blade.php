@@ -395,6 +395,7 @@
                                         data-voucher-tour-name="{{ $tourName !== '' ? $tourName : '-' }}"
                                         data-voucher-qty="{{ $latestBookingLog ? ((int) ($latestBookingLog->pax_adult ?? 0) + (int) ($latestBookingLog->pax_child ?? 0)) : $qty }}"
                                         data-voucher-service-date="{{ $voucherServiceDate }}"
+                                        data-voucher-issue-date="{{ optional($item->voucher->issued_at)->format('Y-m-d') ?? '-' }}"
                                         data-voucher-service-time="{{ $item->voucher->service_time ?? '-' }}"
                                         data-voucher-pickup="{{ $item->voucher->pickup_location ?? '-' }}"
                                         data-voucher-vendor-name="{{ $voucherToName }}"
