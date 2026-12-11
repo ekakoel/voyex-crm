@@ -1,3 +1,12 @@
+## 2026-12-11 (Remove Manage Operations from Edit Booking)
+- Removed the per-service Manage Operations button, dispatch/issue status column, and modal workspace from Edit Booking.
+- Removed the related issue-reporting UI from booking detail and lifecycle actions.
+- Removed dispatch update and issue routes/controller methods, `BookingItemIssueController`, `BookingItemIssue`, the issue relation, and obsolete dispatch/driver/guide/issue permissions.
+- Removed issue-specific eager loading, lifecycle counters/gates, voucher issue-state dependency, and obsolete in-app manual instructions.
+- Preserved independent booking lifecycle, voucher, SPK, due-service completion, invoice, reconciliation, adjustment, and settlement flows.
+- Kept legacy issue table and dispatch-related columns in the database to preserve historical data; no active application code uses issue records. Internal `dispatch_status` remains for automatic service completion only.
+- Verification: source-level audit; PHPUnit and browser QA were not run.
+
 ## 2026-12-11 (Hotel Booking Grouping by Exact Room)
 - Booking Services & Operations now groups hotel nights only by the exact hotel and room combination.
 - Same hotel with different room IDs creates separate booking actions and requires separate Hotel Confirmation Number submissions.
@@ -34,7 +43,7 @@
 - Added migrations:
   - `2026_12_10_000002_remove_vendor_confirmation_from_booking_items_table.php`
   - `2026_12_10_000003_remove_vendor_confirmation_permission.php`
-- Dispatch management, driver/guide assignment, issue reporting, and per-service booking logs remain available.
+- Dispatch/issue management and driver/guide assignment are removed by the 2026-12-11 Manage Operations cleanup; booking logs remain available.
 - Hotel Confirmation Number remains mandatory during hotel stay booking and is copied into each booked hotel item voucher.
 - Voucher issuance checks PDF rendering prerequisites first; when PHP GD is unavailable, the service booking is retained but voucher issuance is blocked until GD is enabled.
 - Updated booking lifecycle and voucher guard tests; invoice eligibility now follows booked-item and generated-voucher state. Workflow documentation was aligned.
