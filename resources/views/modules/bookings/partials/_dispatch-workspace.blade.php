@@ -11,7 +11,7 @@
                                                             <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ ui_phrase('Manage Service Dispatch') }}</h3>
                                                             <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ $dispatchItem->description }}</p>
                                                         </div>
-                                                        <button type="button" class="btn-ghost px-2 py-1 text-xs" x-on:click.prevent="$dispatch('close-modal', '{{ $dispatchModalName }}')">{{ ui_phrase('Close') }}</button>
+                                                        <button type="button" class="btn-ghost min-h-[31px] px-3 py-1.5 text-xs" x-on:click.prevent="$dispatch('close-modal', '{{ $dispatchModalName }}')">{{ ui_phrase('Close') }}</button>
                                                     </div>
                                                     <div class="mt-3 flex flex-wrap items-center gap-2">
                                                         <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Dispatch Status') }}</span>
@@ -29,12 +29,12 @@
                                                             </form>
                                                             <form method="POST" action="{{ route('bookings.items.dispatch.complete', ['booking' => $booking, 'bookingItem' => $dispatchItem]) }}">
                                                                 @csrf
-                                                                <button type="submit" class="btn-outline-sm">{{ ui_phrase('Mark Item Completed') }}</button>
+                                                                <button type="submit" class="btn-outline-sm min-h-[31px]">{{ ui_phrase('Mark Item Completed') }}</button>
                                                             </form>
                                                         </div>
                                                     </section>
 
-                                                    <section class="rounded-lg border border-rose-200 p-4 dark:border-rose-900/60">
+                                                    <section class="rounded-lg border border-rose-200 bg-rose-50/50 p-4 dark:border-rose-900/60 dark:bg-rose-950/10">
                                                         <div class="mb-3">
                                                             <h4 class="text-sm font-semibold text-rose-700 dark:text-rose-300">{{ ui_phrase('Report a Problem') }}</h4>
                                                             <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Describe what went wrong with this service. The team can review and follow up here.') }}</p>
