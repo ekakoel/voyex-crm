@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\BookingItemVoucher;
 use App\Models\Invoice;
 use App\Support\Workflow\BookingWorkflow;
 
@@ -382,9 +383,9 @@ class BookingLifecycleService
 
             return (string) $item->status === BookingItem::STATUS_BOOKED
                 && in_array($voucherStatus, [
-                    AppModelsBookingItemVoucher::STATUS_GENERATED,
-                    AppModelsBookingItemVoucher::STATUS_REISSUED,
-                    AppModelsBookingItemVoucher::STATUS_USED,
+                    BookingItemVoucher::STATUS_GENERATED,
+                    BookingItemVoucher::STATUS_REISSUED,
+                    BookingItemVoucher::STATUS_USED,
                 ], true)
                 && (string) ($item->dispatch_status ?? '') !== BookingItem::DISPATCH_ISSUE;
         });
