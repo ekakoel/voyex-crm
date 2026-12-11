@@ -2679,3 +2679,5 @@ ormal, high
 - Quotation create/edit and booking forms now read the selected currency's decimal precision, preserve fractional display values during currency/rate changes, and synchronize numeric input `step` with currency metadata. Exchange-rate input accepts fractional rates up to the saved precision instead of stripping decimals.
 
 - Added `Currency::snapshotRate()` as the single strict resolver for saved quotation rates; applied it to payment, settlement, invoice, booking, adjustment, quotation export, dashboard and PDF paths to remove guessed rate-1 fallbacks. Added a focused pure unit test for IDR and foreign-currency snapshot validation.
+
+- Added `Currency::symbol()` so quotation, booking, invoice, payment, PDF, and shared money components resolve currency symbols from the same metadata/snapshot rule. Explicit quotation symbols remain authoritative; metadata is the fallback; unknown IDR symbol falls back to `Rp`.
