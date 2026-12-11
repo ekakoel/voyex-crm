@@ -10,6 +10,11 @@ Latest implementation note (2026-12-11 — Transaction Currency Display Contract
 - Synchronized this contract into `PROJECT_GUIDELINES.md`, `PROJECT_KNOWLEDGE_BASE.md`, and `docs/blueprint/VOYEX_I18N_CURRENCY_UI_STANDARD.md`.
 - Documentation-only update; browser rendering and runtime behavior are not certified by this documentation commit.
 
+Latest implementation note (2026-12-11 — IDR Quotation Display):
+- Updated shared `x-ui.transaction-money`: when quotation `currency_code` is IDR, it renders exactly one IDR amount with the `Rp` symbol, regardless of `dual=true`; non-IDR quotations retain quotation-currency + IDR dual display.
+- Updated mandatory transaction currency documentation, Project Guidelines, and Project Knowledge Base to enforce this rule.
+- Runtime/browser verification remains pending.
+
 Latest implementation note (2026-12-10):
 - Quotation Validation now recalculates and persists quotation subtotal/final amount after validator rate/quantity changes and after automatic master-rate synchronization; detail, dashboard, export, and PDF therefore read consistent totals.
 - Quotation Final Amount currency badge is now included in dynamic badge synchronization, so the symbol follows currency/rate changes rather than remaining on the previous selection.
