@@ -236,7 +236,7 @@
                                         <tr>
                                             <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $charge->description }}</td>
                                             <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ (int) $charge->qty }}</td>
-                                            <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.money :amount="(float) $charge->total" currency="IDR" :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
+                                            <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) $charge->total" :quotation="$booking->quotation" /></td>
                                             <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) $charge->status" size="xs" /></td>
                                         </tr>
                                     @endforeach
@@ -283,9 +283,9 @@
                                         <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $bookingInvoice->invoice_number }}</td>
                                         <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) ($bookingInvoice->invoice_type ?? 'proforma')" size="xs" /></td>
                                         <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) ($bookingInvoice->status ?? 'draft')" size="xs" /></td>
-                                        <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.money :amount="(float) ($bookingInvoice->total_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
-                                        <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.money :amount="(float) ($bookingInvoice->paid_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
-                                        <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
+                                        <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->total_amount ?? 0)" :quotation="$booking->quotation" /></td>
+                                        <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->paid_amount ?? 0)" :quotation="$booking->quotation" /></td>
+                                        <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" :quotation="$booking->quotation" /></td>
                                         <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                             <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
                                         </td>
@@ -351,7 +351,7 @@
                                             <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) $adjustment->status" size="xs" /></td>
                                             <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                                 @if (data_get($adjustment->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adjustment->currency_code ?? 'IDR')) === 'IDR')
-                                                    <x-ui.money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" currency="IDR" :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" />
+                                                    <x-ui.transaction-money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" :quotation="$booking->quotation" />
                                                 @else
                                                     <x-money :amount="(float) ($adjustment->amount ?? 0)" :currency="strtoupper((string) $adjustment->currency_code)" :target-currency="strtoupper((string) $adjustment->currency_code)" :exchange-rate="1" />
                                                 @endif
@@ -382,11 +382,11 @@
                         </div>
                         <div>
                             <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Outstanding Amount') }}</p>
-                            <p class="text-sm text-gray-800 dark:text-gray-100"><x-ui.money :amount="(float) ($booking->settlement?->outstanding_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></p>
+                            <p class="text-sm text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) ($booking->settlement?->outstanding_amount ?? 0)" :quotation="$booking->quotation" /></p>
                         </div>
                         <div>
                             <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Overpaid Amount') }}</p>
-                            <p class="text-sm text-gray-800 dark:text-gray-100"><x-ui.money :amount="(float) ($booking->settlement?->overpaid_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></p>
+                            <p class="text-sm text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) ($booking->settlement?->overpaid_amount ?? 0)" :quotation="$booking->quotation" /></p>
                         </div>
                         <div>
                             <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Blockers') }}</p>
