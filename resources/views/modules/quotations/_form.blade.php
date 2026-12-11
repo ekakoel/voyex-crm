@@ -45,7 +45,7 @@
         ? trim((string) $quotation->currency_symbol)
         : (trim((string) ($selectedCurrencyOption->symbol ?? '')) ?: ($selectedCurrencyCode === 'IDR' ? 'Rp' : $selectedCurrencyCode));
     $selectedCurrencyDecimals = \App\Support\Currency::decimalPlaces($selectedCurrencyCode);
-    $referenceExchangeRate = $selectedCurrencyCode === 'IDR' ? 1 : (float) ($selectedCurrencyOption->market_rate_to_idr ?? $selectedCurrencyOption->rate_to_idr ?? 1);
+    $referenceExchangeRate = \App\Support\Currency::snapshotRate($selectedCurrencyCode, $selectedCurrencyCode === 'IDR' ? 1 : ($selectedCurrencyOption->market_rate_to_idr ?: $selectedCurrencyOption->rate_to_idr));
     $initialExchangeRate = $selectedCurrencyCode === 'IDR'
         ? 1
         : (float) old('exchange_rate_to_idr', $quotation->exchange_rate_to_idr ?? $referenceExchangeRate);
