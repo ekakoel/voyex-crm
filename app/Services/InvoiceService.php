@@ -42,8 +42,9 @@ class InvoiceService
 
     public function generateProformaForBooking(Booking $booking): ?Invoice
     {
-        $booking->loadMissing(['items.voucher', 'additionalCharges', 'invoices']);
+        $booking->loadMissing(['items.voucher', 'items.quotationItem', 'additionalCharges', 'invoices']);
         $operationalItems = $booking->items
+            ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
             ->reject(fn ($item) => in_array((string) ($item->status ?? ''), [
                 BookingItem::STATUS_CANCELLED,
                 BookingItem::STATUS_NOT_USED,
@@ -131,7 +132,7 @@ class InvoiceService
 
     public function generateFinalForBooking(Booking $booking): ?Invoice
     {
-        $booking->loadMissing(['items', 'adjustments', 'invoices']);
+        $booking->loadMissing(['items.quotationItem', 'adjustments', 'additionalCharges', 'invoices']);
 
         if ((string) ($booking->status ?? '') !== 'reconciliation') {
             throw new \RuntimeException('Final invoice can only be generated after reconciliation is finalized.');
@@ -184,6 +185,7 @@ class InvoiceService
         $booking->loadMissing(['items', 'adjustments', 'additionalCharges']);
 
         $usedItemsTotal = (float) $booking->items
+            ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
             ->filter(fn ($item) => in_array((string) ($item->status ?? ''), [BookingItem::STATUS_USED], true))
             ->sum(fn ($item) => (float) ($item->total ?? 0));
 
