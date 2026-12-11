@@ -2675,3 +2675,5 @@ ormal, high
 - Updated booking, payment, and quotation-validation currency display logic to avoid currency-code allowlists and special-case symbol spacing.
 - Updated project guidelines and currency/UI standards. PHP execution, MariaDB tests, browser QA and scheduled FX provider verification remain pending; repository commits alone do not establish runtime verification.
 - Follow-up currency precision pass: quotation PDF output and payment invoice-balance labels now use the shared metadata formatter; booking form input parsing, displayed unit prices and totals preserve configured currency decimal places; quotation validation exposes and uses the quotation currency precision. Runtime/browser verification remains pending.
+
+- Quotation create/edit and booking forms now read the selected currency's decimal precision, preserve fractional display values during currency/rate changes, and synchronize numeric input `step` with currency metadata. Exchange-rate input accepts fractional rates up to the saved precision instead of stripping decimals.
