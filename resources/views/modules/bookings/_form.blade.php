@@ -38,8 +38,9 @@
     $activeCurrencyDecimals = \App\Support\Currency::decimalPlaces($activeCurrencyCode);
     $selectedQuotationRate = $activeCurrencyCode === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($activeCurrencyCode, $selectedQuotation?->exchange_rate_to_idr);
     $toDisplayMoney = static function ($amount, $exchangeRate = 1, $currencyCode = 'IDR'): float {
+        $resolvedRate = \App\Support\Currency::snapshotRate((string) $currencyCode, $exchangeRate);
         return round(
-            (float) ($amount ?? 0) / max(0.00000001, (float) $exchangeRate),
+            (float) ($amount ?? 0) / $resolvedRate,
             \App\Support\Currency::decimalPlaces((string) $currencyCode)
         );
     };
@@ -53,7 +54,7 @@
             'hotel_name' => (string) ($item->serviceable?->hotel?->name ?? ''),
             'id' => (int) $item->id,
             'qty' => (int) ($item->qty ?? 1),
-            'unit_price' => $toDisplayMoney((float) ($item->unit_price ?? 0), $quotation->exchange_rate_to_idr ?? 1, $quotationCurrencyCode),
+            'unit_price' => $toDisplayMoney((float) ($item->unit_price ?? 0), $quotation->exchange_rate_to_idr, $quotationCurrencyCode),
             'serviceable_type' => $item->serviceable_type,
             'serviceable_id' => $item->serviceable_id,
             'day_number' => $item->day_number,
