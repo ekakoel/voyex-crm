@@ -20,10 +20,7 @@
 
 @php
     $activeCurrencyCode = strtoupper((string) ($currency ?: \App\Support\Currency::current() ?: 'IDR'));
-    $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
-    $activeCurrencySymbol = is_array($activeCurrencyMeta) && !empty($activeCurrencyMeta['symbol'])
-        ? (string) $activeCurrencyMeta['symbol']
-        : ($activeCurrencyCode === 'IDR' ? 'Rp' : $activeCurrencyCode);
+    $activeCurrencySymbol = \App\Support\Currency::symbol($activeCurrencyCode);
     $activeCurrencyDecimals = \App\Support\Currency::decimalPlaces($activeCurrencyCode);
     $resolvedStep = $step ?? number_format(1 / (10 ** $activeCurrencyDecimals), $activeCurrencyDecimals, '.', '');
     $badgeText = $badge ?? $activeCurrencySymbol;
