@@ -279,3 +279,6 @@ Components created/standardized:
 - [x] Quotation PDF and payment invoice-option balance labels use the shared currency metadata formatter.
 - [x] Booking form input parsing, unit prices and totals preserve the selected quotation currency's configured decimal precision.
 - [x] Quotation Validation receives the quotation currency's configured decimal precision rather than relying on USD/CNY/TWD allowlists.
+
+- [x] Quotation create/edit and booking forms use metadata-driven decimal precision and update numeric input step when the selected quotation currency changes.
+- [x] Quotation exchange-rate input accepts fractional rates rather than stripping all decimal separators.
