@@ -18,7 +18,7 @@
             @php
                 $invoiceCurrencyCode = strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'));
                 $invoiceCurrencySymbol = trim((string) ($invoice->booking?->quotation?->currency_symbol ?? '')) ?: $invoiceCurrencyCode;
-                $invoiceExchangeRate = $invoiceCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1));
+                $invoiceExchangeRate = $invoiceCurrencyCode === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($invoiceCurrencyCode, $invoice->booking?->quotation?->exchange_rate_to_idr);
                 $invoiceCurrencyDecimals = \App\Support\Currency::decimalPlaces($invoiceCurrencyCode);
                 $invoiceDisplayAmount = static fn ($amount) => round((float) $amount / $invoiceExchangeRate, $invoiceCurrencyDecimals);
             @endphp
