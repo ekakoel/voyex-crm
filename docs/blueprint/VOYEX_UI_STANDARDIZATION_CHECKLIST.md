@@ -276,3 +276,6 @@ Components created/standardized:
 - [ ] Run PHP syntax checks and focused currency tests on the local MariaDB test database.
 - [ ] Browser-verify IDR, USD, CNY, TWD and one additional registered currency with non-zero decimal precision on quotation, booking, invoice and payment screens.
 - [ ] Verify provider-supported and unsupported currency behavior in scheduled FX sync.
+- [x] Quotation PDF and payment invoice-option balance labels use the shared currency metadata formatter.
+- [x] Booking form input parsing, unit prices and totals preserve the selected quotation currency's configured decimal precision.
+- [x] Quotation Validation receives the quotation currency's configured decimal precision rather than relying on USD/CNY/TWD allowlists.
