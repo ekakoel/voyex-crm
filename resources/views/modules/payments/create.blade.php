@@ -54,7 +54,7 @@
                                     @if ($bookingsModuleEnabled)
                                         | {{ $row->booking?->booking_number ?? '-' }}
                                     @endif
-                                    | {{ ui_phrase('Balance') }}: {{ \\App\\Support\\Currency::formatValue((float) ($row->balance_amount ?? 0) / max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)), strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')), trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: null) }} {{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}
+                                    | {{ ui_phrase('Balance') }}: {{ \App\Support\Currency::formatValue((float) ($row->balance_amount ?? 0) / max(0.00000001, (float) ($row->booking?->quotation?->exchange_rate_to_idr ?? 1)), strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')), trim((string) ($row->booking?->quotation?->currency_symbol ?? '')) ?: null) }} {{ strtoupper((string) ($row->booking?->quotation?->currency_code ?? 'IDR')) }}
                                 </option>
                             @endforeach
                         </select>
