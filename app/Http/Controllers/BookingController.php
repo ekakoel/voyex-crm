@@ -537,7 +537,7 @@ class BookingController extends Controller
         }
 
         $validated = $request->validate([
-            'status' => ['required', 'in:included,excluded,pending'],
+            'status' => ['required', 'in:'.implode(',', BookingAdditionalCharge::STATUS_OPTIONS)],
         ]);
 
         $hasLockedInvoice = $booking->invoices()
