@@ -1,3 +1,11 @@
+### 2026-12-11 — Additional Services & Charges as Display-Only Billable Items
+- Edit Booking and Booking Detail show Additional Services & Charges as a read-only list with Description, Qty, Amount, and Total plus an aggregate total.
+- Removed Include/Exclude/Pending status controls, update route/controller action, and Manage Charges link.
+- Proforma and Final Invoice calculations now include every recorded additional charge, regardless of legacy status value.
+- Invoice detail lists all additional charges without status metadata.
+- Legacy status column/data remain in the database for compatibility; no additional-charge row becomes an operational Booking Item, voucher, or dispatch task.
+- Currency display and invoice amounts continue to use the linked quotation snapshot and canonical IDR storage.
+
 ### 2026-12-11
 Latest implementation note (2026-12-11 — Single Voucher Preview Action on Edit Booking):
 - Removed the duplicate View Voucher action, its HTML modal, and its page-specific Alpine state/data payload from Edit Booking.
