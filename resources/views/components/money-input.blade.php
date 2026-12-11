@@ -23,7 +23,7 @@
     $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
     $activeCurrencySymbol = is_array($activeCurrencyMeta) && !empty($activeCurrencyMeta['symbol'])
         ? (string) $activeCurrencyMeta['symbol']
-        : $activeCurrencyCode;
+        : ($activeCurrencyCode === 'IDR' ? 'Rp' : $activeCurrencyCode);
     $badgeText = $badge ?? $activeCurrencySymbol;
     $wrapperClass = $wrapperClass ?? ($compact ? '' : 'space-y-1');
     $baseInputClass = $compact
