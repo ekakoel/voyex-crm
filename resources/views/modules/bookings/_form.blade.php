@@ -34,13 +34,18 @@
 
     $activeCurrencyCode = strtoupper((string) ($selectedQuotation?->currency_code ?? 'IDR'));
     $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
-    $activeCurrencyLabel = trim((string) ($selectedQuotation?->currency_symbol ?? '')) ?: (string) ($activeCurrencyMeta['symbol'] ?? $activeCurrencyCode);
+    $activeCurrencyLabel = trim((string) ($selectedQuotation?->currency_symbol ?? '')) ?: (string) ($activeCurrencyMeta['symbol'] ?? ($activeCurrencyCode === 'IDR' ? 'Rp' : $activeCurrencyCode));
+    $activeCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($activeCurrencyCode);
     $selectedQuotationRate = $activeCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($selectedQuotation?->exchange_rate_to_idr ?? 1));
-    $toDisplayMoney = static function ($amount, $exchangeRate = 1): float {
-        return round((float) ($amount ?? 0) / max(0.00000001, (float) $exchangeRate), 0);
+    $toDisplayMoney = static function ($amount, $exchangeRate = 1, $currencyCode = 'IDR'): float {
+        return round(
+            (float) ($amount ?? 0) / max(0.00000001, (float) $exchangeRate),
+            \\App\\Support\\Currency::decimalPlaces((string) $currencyCode)
+        );
     };
 
     $quotationItemsMap = collect($quotations ?? [])->mapWithKeys(function ($quotation) use ($toDisplayMoney) {
+        $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
         $items = collect($quotation->items ?? [])->map(fn ($item) => [
             'raw_description' => (string) ($item->description ?? ''),
             'service_name' => (string) ($item->serviceable?->name ?? ''),
@@ -48,7 +53,7 @@
             'hotel_name' => (string) ($item->serviceable?->hotel?->name ?? ''),
             'id' => (int) $item->id,
             'qty' => (int) ($item->qty ?? 1),
-            'unit_price' => $toDisplayMoney((float) ($item->unit_price ?? 0), $quotation->exchange_rate_to_idr ?? 1),
+            'unit_price' => $toDisplayMoney((float) ($item->unit_price ?? 0), $quotation->exchange_rate_to_idr ?? 1, $quotationCurrencyCode),
             'serviceable_type' => $item->serviceable_type,
             'serviceable_id' => $item->serviceable_id,
             'day_number' => $item->day_number,
@@ -97,6 +102,7 @@
             'code' => $code,
             'symbol' => $symbol,
             'rate' => $code === 'IDR' ? 1 : max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1)),
+            'decimals' => \\App\\Support\\Currency::decimalPlaces($code),
         ]];
     })->all();
 @endphp
@@ -377,6 +383,7 @@
                 let activeCurrencyCode = @json($activeCurrencyCode);
                 let activeCurrencyLabel = @json($activeCurrencyLabel);
                 let activeCurrencyRate = @json($selectedQuotationRate);
+                let activeCurrencyDecimals = @json($activeCurrencyDecimals);
                 const currencyText = @json(ui_phrase('Currency'));
                 const exchangeRateText = @json(ui_phrase('Exchange Rate'));
                 const tbody = document.getElementById('booking-items-body');
@@ -403,10 +410,12 @@
                         activeCurrencyCode = String(context.code || 'IDR').toUpperCase();
                         activeCurrencyLabel = String(context.symbol || activeCurrencyCode);
                         activeCurrencyRate = Math.max(0.00000001, Number(context.rate || 1));
+                        activeCurrencyDecimals = Math.max(0, Number(context.decimals || 0));
                     } else {
                         activeCurrencyCode = 'IDR';
                         activeCurrencyLabel = 'Rp';
                         activeCurrencyRate = 1;
+                        activeCurrencyDecimals = 0;
                     }
                     const rateSummary = document.getElementById('booking-currency-rate-summary');
                     if (rateSummary) {
@@ -432,10 +441,10 @@
                         const rate = parseIdrNumber(row.querySelector('.booking-item-rate')?.value || '0');
                         const total = qty * rate;
                         const totalInput = row.querySelector('.booking-item-total');
-                        if (totalInput) totalInput.value = formatThousands(Math.round(total));
+                        if (totalInput) totalInput.value = formatThousands(total);
                         grandTotal += total;
                     });
-                    if (summary) summary.textContent = `{{ ui_phrase('Total') }}: ${formatMoney(Math.round(grandTotal))} | {{ ui_phrase('Items') }}: ${rows.length}`;
+                    if (summary) summary.textContent = `{{ ui_phrase('Total') }}: ${formatMoney(grandTotal)} | {{ ui_phrase('Items') }}: ${rows.length}`;
                 };
 
                 const bindRowEvents = () => {
@@ -472,7 +481,7 @@
                     const rateInput = rateWrapper?.querySelector('input[data-money-input="1"]');
                     if (rateInput) {
                         rateInput.name = `items[${idx}][unit_price]`;
-                        rateInput.value = formatThousands(Math.round(unitPrice));
+                        rateInput.value = formatThousands(unitPrice);
                         rateInput.dataset.moneyCurrency = activeCurrencyCode;
                         rateInput.dataset.moneyBadgeDefault = activeCurrencyLabel;
                         rateInput.required = true;
@@ -484,7 +493,7 @@
                     const totalWrapper = totalTemplate?.content?.firstElementChild?.cloneNode(true);
                     const totalInput = totalWrapper?.querySelector('input[data-money-input="1"]');
                     if (totalInput) {
-                        totalInput.value = formatThousands(Math.round(qty * unitPrice));
+                        totalInput.value = formatThousands(qty * unitPrice);
                         totalInput.dataset.moneyCurrency = activeCurrencyCode;
                         totalInput.dataset.moneyBadgeDefault = activeCurrencyLabel;
                         totalCell?.appendChild(totalWrapper);
@@ -550,13 +559,23 @@
                 };
 
                 function parseIdrNumber(value) {
-                    const cleaned = String(value || '').replace(/[^\d]/g, '');
-                    return Math.max(0, parseInt(cleaned || '0', 10) || 0);
+                    let normalized = String(value || '').trim().replace(/[^0-9,.-]/g, '');
+                    if (String(activeCurrencyCode).toUpperCase() === 'IDR') {
+                        normalized = normalized.replace(/\./g, '').replace(',', '.');
+                    } else {
+                        normalized = normalized.replace(/,/g, '');
+                    }
+                    const number = Number(normalized);
+                    return Number.isFinite(number) ? Math.max(0, number) : 0;
                 }
 
                 function formatThousands(value) {
-                    const number = Math.max(0, parseInt(value || 0, 10) || 0);
-                    return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    const locale = String(activeCurrencyCode).toUpperCase() === 'IDR' ? 'id-ID' : 'en-US';
+                    const precision = Math.max(0, Number(activeCurrencyDecimals) || 0);
+                    return new Intl.NumberFormat(locale, {
+                        minimumFractionDigits: precision,
+                        maximumFractionDigits: precision
+                    }).format(Math.max(0, Number(value) || 0));
                 }
 
                 function formatMoney(value) {
