@@ -2236,3 +2236,7 @@ Completed in this cycle:
 - Automatic FX synchronization is driven by active currency records and provider-supported quotes rather than a hardcoded USD/CNY/TWD list.
 - Quotation-linked transaction display continues to use the immutable quotation currency/rate snapshot; canonical IDR storage and payment `amount_idr` semantics are preserved.
 - Verification pending: local PHP syntax checks, focused currency tests, full MariaDB suite, browser QA across quotation/booking/invoice/payment and real FX provider sync.
+
+Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization):
+- Fixed the malformed literal `\\n` after the Blade `@php` directive in `resources/views/director/dashboard.blade.php`; the KPI card array now initializes inside a valid Blade PHP block before the dashboard iterates it.
+- No controller query, KPI calculation, permission, or dashboard behavior was changed. Runtime/browser verification remains pending.
