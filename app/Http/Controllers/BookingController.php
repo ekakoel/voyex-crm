@@ -17,7 +17,6 @@ use App\Models\Quotation;
 use App\Models\QuotationItem;
 use App\Models\ServiceCancellationPolicy;
 use App\Models\TransportUnit;
-use App\Models\User;
 use App\Services\BookingAdjustmentService;
 use App\Services\BookingLifecycleService;
 use App\Services\BookingSnapshotService;
@@ -271,7 +270,6 @@ class BookingController extends Controller
             'items.quotationItem',
             'items.voucher',
             'items.latestBookingLog.creator',
-            'items.issues',
             'additionalCharges',
             'invoices.payments',
             'adjustments.generatedInvoice',
@@ -355,11 +353,6 @@ class BookingController extends Controller
             'items.serviceable',
             'items.voucher',
             'items.latestBookingLog.creator',
-            'items.issues.assignee',
-            'items.issues.reporter',
-            'items.issues.reviewer',
-            'items.issues.resolver',
-            'items.issues.closer',
             'additionalCharges',
             'invoices.payments',
             'adjustments.generatedInvoice',
@@ -379,7 +372,6 @@ class BookingController extends Controller
             $sourceUpdatedMap[$item->id] = $this->voucherService->isSourceUpdated($item);
         }
         $fallbackPolicyRulesMap = $this->buildFallbackPolicyRulesMap($booking);
-        $issueAssignees = User::query()->orderBy('name')->get(['id', 'name']);
 
         $hasOperationalLock = $booking->items->contains(function ($item) {
             return $item->voucher !== null || $item->latestBookingLog !== null;
@@ -403,7 +395,6 @@ class BookingController extends Controller
             'companyName',
             'companyAddress',
             'companyEmail',
-            'issueAssignees'
         ));
     }
 
@@ -715,99 +706,6 @@ class BookingController extends Controller
                 : 'Booking service marked as completed.'));
     }
 
-    public function reportOperationIssue(Request $request, Booking $booking)
-    {
-        if (! $request->user()?->can('bookings.operation.issue')) {
-            abort(403);
-        }
-
-        $validated = $request->validate([
-            'issue_note' => ['required', 'string', 'max:5000'],
-            'booking_item_id' => ['nullable', 'integer'],
-        ]);
-
-        $bookingItemId = (int) ($validated['booking_item_id'] ?? 0);
-        if ($bookingItemId > 0 && ! $booking->items()->whereKey($bookingItemId)->exists()) {
-            return redirect()->route('bookings.show', $booking)
-                ->with('error', ui_phrase('Selected booking item is not part of this booking.'));
-        }
-
-        $booking->logActivity('operation.issue_reported', $booking, [
-            'issue_note' => trim((string) $validated['issue_note']),
-            'booking_item_id' => $bookingItemId > 0 ? $bookingItemId : null,
-        ]);
-
-        return redirect()->route('bookings.show', $booking)
-            ->with('success', ui_phrase('Operation issue has been reported.'));
-    }
-
-    public function updateItemDispatch(Request $request, Booking $booking, BookingItem $bookingItem)
-    {
-        if (! $request->user()?->can('bookings.operation.dispatch')) {
-            abort(403);
-        }
-        if ((int) $bookingItem->booking_id !== (int) $booking->id) {
-            abort(404);
-        }
-
-        $validated = $request->validate([
-            'operation_notes' => ['nullable', 'string', 'max:5000'],
-            'assigned_driver_name' => ['nullable', 'string', 'max:255'],
-            'assigned_driver_phone' => ['nullable', 'string', 'max:255'],
-            'assigned_guide_name' => ['nullable', 'string', 'max:255'],
-            'assigned_guide_phone' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        if (! $request->user()?->can('bookings.operation.assign_driver')) {
-            unset($validated['assigned_driver_name'], $validated['assigned_driver_phone']);
-        }
-        if (! $request->user()?->can('bookings.operation.assign_guide')) {
-            unset($validated['assigned_guide_name'], $validated['assigned_guide_phone']);
-        }
-
-        $before = [
-            'assigned_driver_name' => (string) ($bookingItem->assigned_driver_name ?? ''),
-            'assigned_driver_phone' => (string) ($bookingItem->assigned_driver_phone ?? ''),
-            'assigned_guide_name' => (string) ($bookingItem->assigned_guide_name ?? ''),
-            'assigned_guide_phone' => (string) ($bookingItem->assigned_guide_phone ?? ''),
-            'operation_notes' => (string) ($bookingItem->operation_notes ?? ''),
-        ];
-        $bookingItem->update($validated);
-        $booking->logActivity('operation.item_dispatch_updated', $booking, [
-            'booking_item_id' => $bookingItem->id,
-            'changes' => $validated,
-        ]);
-        if (
-            (($validated['assigned_driver_name'] ?? '') !== '' || ($validated['assigned_driver_phone'] ?? '') !== '')
-            && (
-                ($before['assigned_driver_name'] ?? '') !== (string) ($bookingItem->assigned_driver_name ?? '')
-                || ($before['assigned_driver_phone'] ?? '') !== (string) ($bookingItem->assigned_driver_phone ?? '')
-            )
-        ) {
-            $booking->logActivity('operation.item_driver_assigned', $booking, [
-                'booking_item_id' => $bookingItem->id,
-                'driver_name' => $bookingItem->assigned_driver_name,
-                'driver_phone' => $bookingItem->assigned_driver_phone,
-            ]);
-        }
-        if (
-            (($validated['assigned_guide_name'] ?? '') !== '' || ($validated['assigned_guide_phone'] ?? '') !== '')
-            && (
-                ($before['assigned_guide_name'] ?? '') !== (string) ($bookingItem->assigned_guide_name ?? '')
-                || ($before['assigned_guide_phone'] ?? '') !== (string) ($bookingItem->assigned_guide_phone ?? '')
-            )
-        ) {
-            $booking->logActivity('operation.item_guide_assigned', $booking, [
-                'booking_item_id' => $bookingItem->id,
-                'guide_name' => $bookingItem->assigned_guide_name,
-                'guide_phone' => $bookingItem->assigned_guide_phone,
-            ]);
-        }
-
-        return redirect()->route('bookings.show', $booking)
-            ->with('success', ui_phrase('Dispatch information has been updated.'));
-    }
-
     public function bookServiceItem(Request $request, Booking $booking, QuotationItem $quotationItem)
     {
         if (! $this->canManageBooking($booking, 'update')) {
@@ -927,7 +825,6 @@ class BookingController extends Controller
         $bookingItem->update([
             'status' => BookingItem::STATUS_BOOKED,
             'dispatch_status' => BookingItem::DISPATCH_PENDING,
-            'issue_note' => null,
             'cancellation_fee' => 0,
             'cancellation_fee_calculated' => 0,
             'cancellation_fee_overridden' => false,
@@ -1103,8 +1000,7 @@ class BookingController extends Controller
                 $bookingItem->update([
                     'status' => BookingItem::STATUS_BOOKED,
                     'dispatch_status' => BookingItem::DISPATCH_PENDING,
-                    'issue_note' => null,
-                    'cancellation_fee' => 0,
+                            'cancellation_fee' => 0,
                     'cancellation_fee_calculated' => 0,
                     'cancellation_fee_overridden' => false,
                     'cancelled_at' => null,
@@ -1295,8 +1191,7 @@ class BookingController extends Controller
                     'status' => BookingItem::STATUS_BOOKED,
                     'hotel_confirmation_number' => $hotelConfirmationNumber,
                     'dispatch_status' => BookingItem::DISPATCH_PENDING,
-                    'issue_note' => null,
-                    'cancellation_fee' => 0,
+                            'cancellation_fee' => 0,
                     'cancellation_fee_calculated' => 0,
                     'cancellation_fee_overridden' => false,
                     'cancelled_at' => null,
