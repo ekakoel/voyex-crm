@@ -49,17 +49,30 @@ class InvoiceServiceReconciliationTest extends TestCase
         $invoicedAdjIgnored->calculated_amount = 888_888;
         $invoicedAdjIgnored->generated_invoice_id = 99;
 
+        $includedCharge = new BookingAdditionalCharge;
+        $includedCharge->status = BookingAdditionalCharge::STATUS_INCLUDED;
+        $includedCharge->total = 75_000;
+
+        $excludedCharge = new BookingAdditionalCharge;
+        $excludedCharge->status = BookingAdditionalCharge::STATUS_EXCLUDED;
+        $excludedCharge->total = 30_000;
+
+        $pendingCharge = new BookingAdditionalCharge;
+        $pendingCharge->status = BookingAdditionalCharge::STATUS_PENDING;
+        $pendingCharge->total = 20_000;
+
         $booking->setRelation('items', new Collection([$usedItem, $notUsedItem]));
         $booking->setRelation('adjustments', new Collection([$addItemAdj, $cancelFeeAdj, $discountAdj, $draftAdjIgnored, $invoicedAdjIgnored]));
+        $booking->setRelation('additionalCharges', new Collection([$includedCharge, $excludedCharge, $pendingCharge]));
 
         $service = new InvoiceService;
         $result = $service->computeFinalAmountFromReconciliation($booking);
 
         $this->assertSame(1_000_000.0, (float) $result['used_items_total']);
-        $this->assertSame(200_000.0, (float) $result['added_items_amount']);
+        $this->assertSame(275_000.0, (float) $result['added_items_amount']);\n        $this->assertSame(75_000.0, (float) $result['additional_charges_amount']);
         $this->assertSame(100_000.0, (float) $result['cancellation_fee_amount']);
         $this->assertSame(50_000.0, (float) $result['discount_amount']);
-        $this->assertSame(1_300_000.0, (float) $result['subtotal']);
-        $this->assertSame(1_250_000.0, (float) $result['total']);
+        $this->assertSame(1_375_000.0, (float) $result['subtotal']);
+        $this->assertSame(1_325_000.0, (float) $result['total']);
     }
 }
