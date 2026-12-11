@@ -387,8 +387,7 @@ class BookingLifecycleService
                     BookingItemVoucher::STATUS_CONFIRMED_BY_VENDOR,
                     BookingItemVoucher::STATUS_REISSUED,
                     BookingItemVoucher::STATUS_USED,
-                ], true)
-                ;
+                ], true);
         });
     }
 
