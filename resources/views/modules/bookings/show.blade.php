@@ -232,8 +232,8 @@
                                         <tr>
                                             <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $charge->description }}</td>
                                             <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ (int) $charge->qty }}</td>
-                                            <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) $charge->total" :quotation="$booking->quotation" /></td>
-                                            <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) $charge->status" size="xs" /></td>
+                                            <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) $charge->unit_price" :quotation="$booking->quotation" /></td>
+                                            <td class="px-4 py-3 text-right text-sm font-semibold text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) $charge->total" :quotation="$booking->quotation" /></td>
                                         </tr>
                                     @endforeach
                                 </tbody>
