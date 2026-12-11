@@ -1,3 +1,10 @@
+### 2026-12-11
+Latest implementation note (2026-12-11 — Complete Voucher Preview on Edit Booking):
+- Expanded Edit Booking > Services & Operations > View Voucher to show operational details, including customer, vendor contact, service date/time, pickup, confirmation, and booking contact snapshot.
+- Added the official Bali Kami stamp asset and a dedicated Authorized Signature area, matching the booking detail voucher preview.
+- Voucher fields are populated from persisted voucher and latest booking-log/provider data; missing values remain explicit placeholders. No schema changes.
+- Source-level review only; PHPUnit and browser QA were not run.
+
 # VOYEX CRM -- SYSTEM ROADMAP
 
 Latest implementation note (2026-12-11 — Hotel Booking Grouping by Exact Room):
