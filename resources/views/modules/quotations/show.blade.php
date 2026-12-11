@@ -266,7 +266,7 @@
                                         {{ ui_phrase('Sub Total') }}
                                     </td>
                                     <td class="px-3 py-2 text-right text-sm font-semibold text-gray-800 dark:text-gray-100">
-                                        <x-ui.transaction-money :amount="$subTotal" :quotation="$quotation" />
+                                        <x-ui.transaction-money :amount="$subTotal" :quotation="$quotation" :dual="true" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -274,7 +274,7 @@
                                         {{ ui_phrase('Discount') }}
                                     </td>
                                     <td class="px-3 py-2 text-right text-sm font-semibold text-gray-800 dark:text-gray-100">
-                                        <x-ui.transaction-money :amount="$globalDiscountAmount" :quotation="$quotation" />
+                                        <x-ui.transaction-money :amount="$globalDiscountAmount" :quotation="$quotation" :dual="true" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -282,7 +282,7 @@
                                         {{ ui_phrase('Final Amount') }}
                                     </td>
                                     <td class="px-3 py-2 text-right text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                                        <x-ui.transaction-money :amount="$finalAmount" :quotation="$quotation" />
+                                        <x-ui.transaction-money :amount="$finalAmount" :quotation="$quotation" :dual="true" />
                                     </td>
                                 </tr>
                             </tfoot>
@@ -360,11 +360,11 @@
                         <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                                 <div class="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
                                     <div class="font-semibold">{{ ui_phrase('Sub Total') }}</div>
-                                    <div class="text-right font-semibold"><x-ui.transaction-money :amount="$subTotal" :quotation="$quotation" /></div>
+                                    <div class="text-right font-semibold"><x-ui.transaction-money :amount="$subTotal" :quotation="$quotation" :dual="true" /></div>
                                     <div class="font-semibold">{{ ui_phrase('Discount') }}</div>
-                                    <div class="text-right font-semibold"><x-ui.transaction-money :amount="$globalDiscountAmount" :quotation="$quotation" /></div>
+                                    <div class="text-right font-semibold"><x-ui.transaction-money :amount="$globalDiscountAmount" :quotation="$quotation" :dual="true" /></div>
                                     <div class="font-bold text-emerald-700 dark:text-emerald-300">{{ ui_phrase('Final Amount') }}</div>
-                                    <div class="text-right font-bold text-emerald-700 dark:text-emerald-300"><x-ui.transaction-money :amount="$finalAmount" :quotation="$quotation" /></div>
+                                    <div class="text-right font-bold text-emerald-700 dark:text-emerald-300"><x-ui.transaction-money :amount="$finalAmount" :quotation="$quotation" :dual="true" /></div>
                                 </div>
                         </div>
                     </div>
@@ -374,15 +374,15 @@
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/30">
                             <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Sub Total') }}</p>
-                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.transaction-money :amount="$subTotal" :quotation="$quotation" /></p>
+                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.transaction-money :amount="$subTotal" :quotation="$quotation" :dual="true" /></p>
                         </div>
                         <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/30">
                             <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Discount') }}</p>
-                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.transaction-money :amount="$globalDiscountAmount" :quotation="$quotation" /></p>
+                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100"><x-ui.transaction-money :amount="$globalDiscountAmount" :quotation="$quotation" :dual="true" /></p>
                         </div>
                         <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/20">
                             <p class="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-300">{{ ui_phrase('Final Amount') }}</p>
-                            <p class="mt-1 text-lg font-semibold text-emerald-800 dark:text-emerald-200"><x-ui.transaction-money :amount="$finalAmount" :quotation="$quotation" /></p>
+                            <p class="mt-1 text-lg font-semibold text-emerald-800 dark:text-emerald-200"><x-ui.transaction-money :amount="$finalAmount" :quotation="$quotation" :dual="true" /></p>
                         </div>
                     </div>
                 </div>
