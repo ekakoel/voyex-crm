@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\BookingAdditionalCharge;
 use App\Models\BookingItemVoucher;
 use App\Models\Invoice;
 use Illuminate\Support\Arr;
@@ -41,17 +42,17 @@ class InvoiceService
 
     public function generateProformaForBooking(Booking $booking): ?Invoice
     {
-        $booking->loadMissing(['items.voucher', 'invoices']);
-        $activeItems = $booking->items
+        $booking->loadMissing(['items.voucher', 'additionalCharges', 'invoices']);
+        $operationalItems = $booking->items
             ->reject(fn ($item) => in_array((string) ($item->status ?? ''), [
                 BookingItem::STATUS_CANCELLED,
                 BookingItem::STATUS_NOT_USED,
             ], true));
 
-        if (
-            $activeItems->isEmpty()
-            || $activeItems->contains(fn ($item) => $item->status !== BookingItem::STATUS_BOOKED)
-        ) {
+        if ($operationalItems->contains(fn ($item) => ! in_array((string) $item->status, [
+            BookingItem::STATUS_BOOKED,
+            BookingItem::STATUS_USED,
+        ], true))) {
             return null;
         }
 
@@ -62,11 +63,17 @@ class InvoiceService
             BookingItemVoucher::STATUS_REISSUED,
             BookingItemVoucher::STATUS_USED,
         ];
-        $eligibleSubtotal = (float) $activeItems
-            ->filter(fn ($item) => in_array((string) ($item->voucher->status ?? ''), $eligibleVoucherStatuses, true))
-            ->sum(fn ($item) => (float) ($item->total ?? 0));
+        if ($operationalItems->contains(fn ($item) => ! in_array((string) ($item->voucher->status ?? ''), $eligibleVoucherStatuses, true))) {
+            return null;
+        }
 
-        if ($eligibleSubtotal <= 0 || $activeItems->contains(fn ($item) => ! in_array((string) ($item->voucher->status ?? ''), $eligibleVoucherStatuses, true))) {
+        $operationalSubtotal = (float) $operationalItems->sum(fn ($item) => (float) ($item->total ?? 0));
+        $additionalChargesSubtotal = (float) $booking->additionalCharges
+            ->where('status', BookingAdditionalCharge::STATUS_INCLUDED)
+            ->sum(fn ($charge) => (float) ($charge->total ?? 0));
+        $eligibleSubtotal = round($operationalSubtotal + $additionalChargesSubtotal, 2);
+
+        if ($eligibleSubtotal <= 0) {
             return null;
         }
 
@@ -82,7 +89,7 @@ class InvoiceService
                 'due_date' => now()->addDays(7)->toDateString(),
                 'status' => 'draft',
                 'generated_by' => auth()->id(),
-                'notes' => 'Auto-generated from booked service items with generated vouchers (proforma).',
+                'notes' => 'Auto-generated from booked operational services with valid vouchers and included quotation additional charges (proforma).',
             ])
         );
 
@@ -147,7 +154,7 @@ class InvoiceService
 
     public function computeFinalAmountFromReconciliation(Booking $booking): array
     {
-        $booking->loadMissing(['items', 'adjustments']);
+        $booking->loadMissing(['items', 'adjustments', 'additionalCharges']);
 
         $usedItemsTotal = (float) $booking->items
             ->filter(fn ($item) => in_array((string) ($item->status ?? ''), [BookingItem::STATUS_USED], true))
@@ -167,7 +174,10 @@ class InvoiceService
                 ->sum(fn ($adj) => (float) ($adj->calculated_amount ?? $adj->amount ?? 0));
         };
 
-        $addedItemsAmount = $sumByType(['add_item', 'additional_service']);
+        $additionalChargesAmount = (float) $booking->additionalCharges
+            ->where('status', BookingAdditionalCharge::STATUS_INCLUDED)
+            ->sum(fn ($charge) => (float) ($charge->total ?? 0));
+        $addedItemsAmount = $sumByType(['add_item', 'additional_service']) + $additionalChargesAmount;
         $cancellationFeeAmount = $sumByType(['cancellation_fee']);
         $extraChargeAmount = $sumByType(['extra_charge', 'price_change', 'service_upgrade']);
         $discountAmount = $sumByType(['discount', 'discount_adjustment']);
@@ -180,6 +190,7 @@ class InvoiceService
         return [
             'used_items_total' => round($usedItemsTotal, 2),
             'added_items_amount' => round($addedItemsAmount, 2),
+            'additional_charges_amount' => round($additionalChargesAmount, 2),
             'cancellation_fee_amount' => round($cancellationFeeAmount, 2),
             'extra_charge_amount' => round($extraChargeAmount, 2),
             'discount_amount' => round($discountAmount, 2),
