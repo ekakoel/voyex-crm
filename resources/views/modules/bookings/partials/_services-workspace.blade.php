@@ -81,7 +81,7 @@
                         $item = $bookedItemsByQuotationItemId->get($quotationItem->id);
                         // Keep the operations badge independent from removed manual Ready/Completed actions.
                         // Legacy records and unbooked quotation items safely display as Pending.
-                        $dispatchStatus = (string) ($item?->dispatch_status ?? \\App\\Models\\BookingItem::DISPATCH_PENDING);
+                        $dispatchStatus = (string) ($item?->dispatch_status ?? \App\Models\BookingItem::DISPATCH_PENDING);
                         $latestBookingLog = $item?->latestBookingLog;
                         $confirmationNumber = trim((string) ($latestBookingLog?->confirmation_number ?? $item?->hotel_confirmation_number ?? $item?->voucher?->confirmation_code ?? ''));
                         $dispatchModalName = $item ? 'booking-dispatch-item-' . $item->id : '';
