@@ -264,3 +264,15 @@ Components created/standardized:
 - [ ] Responsive Checked
 - [ ] Reviewed
 - [ ] Done
+
+
+## Multi-Currency Standardization Audit — 2026-12-11
+- [x] Currency precision in the shared support layer reads `currencies.decimal_places` without a USD runtime override.
+- [x] Shared money formatting resolves symbols and precision from currency metadata.
+- [x] Quotation-linked money rendering uses the saved quotation snapshot and shared formatter.
+- [x] Currency management no longer forces USD decimal precision in create/update/bulk update.
+- [x] Automatic FX sync no longer maintains a hardcoded USD/CNY/TWD allowlist; it evaluates active registered currencies against provider results.
+- [x] Booking/payment/quotation-validation display branches no longer use USD/CNY/TWD-specific symbol-spacing or locale lists where changed.
+- [ ] Run PHP syntax checks and focused currency tests on the local MariaDB test database.
+- [ ] Browser-verify IDR, USD, CNY, TWD and one additional registered currency with non-zero decimal precision on quotation, booking, invoice and payment screens.
+- [ ] Verify provider-supported and unsupported currency behavior in scheduled FX sync.
