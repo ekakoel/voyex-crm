@@ -14,7 +14,6 @@ class BookingAdditionalCharge extends Model
         'unit_price',
         'total',
         'currency_code',
-        'status',
         'metadata',
     ];
 
