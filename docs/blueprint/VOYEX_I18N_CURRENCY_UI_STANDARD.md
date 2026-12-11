@@ -148,3 +148,10 @@ Use shared money components where possible. A custom formatter using `number_for
 - The shared `<x-ui.transaction-money>` receives canonical IDR plus the linked quotation snapshot. It owns the conversion and rendering; do not repeat calculations in Blade or JavaScript.
 - Keep cells clean: no currency code, exchange-rate label, or additional metadata unless explicitly requested.
 - Full implementation and regression requirements: `docs/technical/TRANSACTION_CURRENCY_DISPLAY_STANDARD.md`.
+
+
+## 14. Quotation Index & Detail Currency Consistency (Mandatory)
+- All quotation index tabs, including Passed and Final, must render Final Amount with the shared `<x-ui.transaction-money>` component in both desktop tables and mobile cards.
+- Do not pre-format quotation amount labels or duplicate snapshot conversion in `QuotationController` or Blade views.
+- Quotation detail item and summary amounts must use the same shared component. For IDR quotations, hide the redundant currency/exchange-rate context and render only `Rp` amounts; non-IDR quotations retain quotation-currency + canonical-IDR dual display.
+- Keep the responsive display hierarchy identical across mobile, tablet, and desktop.
