@@ -416,8 +416,10 @@
                 </div>
                 @endcan
 
-                <div id="booking-services" class="app-card p-4">
-                    <h3 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
+                <div id="booking-services" class="app-card overflow-hidden">
+                    <div class="p-4">
+                        <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
+                    </div>
                     @php
                         $bookedItemsByQuotationItemId = $booking->items->filter(fn ($item) => !empty($item->quotation_item_id))->keyBy('quotation_item_id');
                         $quotationItems = ($booking->quotation?->items ?? collect())
