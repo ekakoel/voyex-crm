@@ -65,7 +65,11 @@ return new class extends Migration
 
             DB::table('booking_items')
                 ->whereIn('quotation_item_id', DB::table('quotation_items')->select('id')->where('itinerary_item_type', 'manual'))
-                ->update(['status' => 'cancelled', 'cancelled_at' => now()]);
+                ->whereNotIn('status', ['cancelled', 'used', 'not_used'])
+                ->update([
+                    'status' => 'cancelled',
+                    'cancelled_at' => DB::raw('COALESCE(cancelled_at, CURRENT_TIMESTAMP)'),
+                ]);
         }
     }
 
