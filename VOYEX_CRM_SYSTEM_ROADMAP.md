@@ -282,7 +282,7 @@ Kebijakan ini wajib untuk setiap update code (penambahan, perubahan, pengurangan
   - Kept booking lifecycle transitions, voucher readiness, automatic due-service completion, SPK, invoices, reconciliation, adjustments, and settlement intact.
   - Kept legacy issue table and dispatch-related columns in the database to preserve historical records; active application code no longer uses issue tracking. Internal dispatch status remains only for automatic service completion.
   - Updated the in-app manual, project knowledge base, and technical changelog.
-  - QA: source-level reference audit completed; PHPUnit and browser QA not run.
+  - QA: source-level reference audit completed; Date Format Guard passed; GitHub Laravel Tests failed during the PHPUnit/MariaDB step (job summary exposes no failure detail); browser QA not run.
 
 
 - 2026-06-25
