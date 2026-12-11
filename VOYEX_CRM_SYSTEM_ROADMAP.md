@@ -1,9 +1,8 @@
 ### 2026-12-11
-Latest implementation note (2026-12-11 — Complete Voucher Preview on Edit Booking):
-- Expanded Edit Booking > Services & Operations > View Voucher to show operational details, including customer, vendor contact, service date/time, pickup, confirmation, and booking contact snapshot.
-- Added the official Bali Kami stamp asset and a dedicated Authorized Signature area, matching the booking detail voucher preview.
-- Voucher fields are populated from persisted voucher and latest booking-log/provider data; missing values remain explicit placeholders. No schema changes.
-- Source-level review only; PHPUnit and browser QA were not run.
+Latest implementation note (2026-12-11 — Single Voucher Preview Action on Edit Booking):
+- Removed the duplicate View Voucher action, its HTML modal, and its page-specific Alpine state/data payload from Edit Booking.
+- Preview Voucher PDF remains the only voucher-viewing action, using the established PDF voucher template as the single presentation source.
+- No database or voucher-generation behavior changed. Source-level review only; PHPUnit and browser QA were not run.
 
 # VOYEX CRM -- SYSTEM ROADMAP
 
