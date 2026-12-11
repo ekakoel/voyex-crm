@@ -33,8 +33,7 @@
     }
 
     $activeCurrencyCode = strtoupper((string) ($selectedQuotation?->currency_code ?? 'IDR'));
-    $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
-    $activeCurrencyLabel = trim((string) ($selectedQuotation?->currency_symbol ?? '')) ?: (string) ($activeCurrencyMeta['symbol'] ?? ($activeCurrencyCode === 'IDR' ? 'Rp' : $activeCurrencyCode));
+    $activeCurrencyLabel = \App\Support\Currency::symbol($activeCurrencyCode, $selectedQuotation?->currency_symbol);
     $activeCurrencyDecimals = \App\Support\Currency::decimalPlaces($activeCurrencyCode);
     $selectedQuotationRate = $activeCurrencyCode === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($activeCurrencyCode, $selectedQuotation?->exchange_rate_to_idr);
     $toDisplayMoney = static function ($amount, $exchangeRate = 1, $currencyCode = 'IDR'): float {
