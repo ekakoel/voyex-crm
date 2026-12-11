@@ -22,8 +22,6 @@ class BookingItem extends Model
 
     public const DISPATCH_COMPLETED = 'completed';
 
-    public const DISPATCH_ISSUE = 'issue_reported';
-
     protected $fillable = [
         'booking_id',
         'quotation_item_id',
@@ -33,7 +31,6 @@ class BookingItem extends Model
         'total',
         'status',
         'dispatch_status',
-        'issue_note',
         'cancellation_fee',
         'cancellation_fee_calculated',
         'cancellation_fee_overridden',
@@ -114,8 +111,4 @@ class BookingItem extends Model
         return $this->hasMany(BookingAdjustment::class);
     }
 
-    public function issues()
-    {
-        return $this->hasMany(BookingItemIssue::class)->latest();
-    }
 }
