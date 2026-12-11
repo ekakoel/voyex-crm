@@ -582,7 +582,7 @@ class BookingController extends Controller
             if (! $invoice) {
                 return redirect()
                     ->route('bookings.show', $booking)
-                    ->with('error', ui_phrase('Proforma invoice cannot be generated yet. Ensure voucher for booking items is available.'));
+                    ->with('error', ui_phrase('Proforma invoice cannot be generated yet. Ensure all operational services are booked with valid vouchers and at least one billable item is included.'));
             }
         } catch (RuntimeException $e) {
             return redirect()
