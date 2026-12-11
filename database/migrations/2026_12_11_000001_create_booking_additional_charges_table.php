@@ -56,6 +56,8 @@ return new class extends Migration
                     'metadata' => json_encode([
                         'source' => 'legacy_booking_item',
                         'legacy_booking_item_id' => (int) $item->booking_item_id,
+                        'legacy_booking_item_status' => (string) DB::table('booking_items')->where('id', $item->booking_item_id)->value('status'),
+                        'legacy_cancelled_at' => DB::table('booking_items')->where('id', $item->booking_item_id)->value('cancelled_at'),
                         'amount_storage_currency' => 'IDR',
                     ]),
                     'created_at' => now(),
@@ -75,6 +77,23 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (Schema::hasTable('booking_additional_charges') && Schema::hasTable('booking_items')) {
+            foreach (DB::table('booking_additional_charges')->get(['metadata']) as $charge) {
+                $metadata = json_decode((string) ($charge->metadata ?? ''), true) ?: [];
+                $legacyItemId = (int) ($metadata['legacy_booking_item_id'] ?? 0);
+                if (($metadata['source'] ?? null) !== 'legacy_booking_item' || $legacyItemId <= 0) {
+                    continue;
+                }
+
+                DB::table('booking_items')
+                    ->where('id', $legacyItemId)
+                    ->update([
+                        'status' => $metadata['legacy_booking_item_status'] ?? 'active',
+                        'cancelled_at' => $metadata['legacy_cancelled_at'] ?? null,
+                    ]);
+            }
+        }
+
         Schema::dropIfExists('booking_additional_charges');
     }
 };
