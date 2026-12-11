@@ -86,13 +86,9 @@ class BookingVoucherService
         $voucher->save();
 
         // Voucher issuance is the single source of truth for service readiness.
-        if (! in_array((string) $bookingItem->dispatch_status, [
-            BookingItem::DISPATCH_ISSUE,
-            BookingItem::DISPATCH_COMPLETED,
-        ], true)) {
+        if ((string) $bookingItem->dispatch_status !== BookingItem::DISPATCH_COMPLETED) {
             $bookingItem->forceFill([
                 'dispatch_status' => BookingItem::DISPATCH_READY,
-                'issue_note' => null,
             ])->save();
         }
 
