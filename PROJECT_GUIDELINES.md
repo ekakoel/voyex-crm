@@ -242,6 +242,7 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 4. Input nominal booking/cancellation fee di UI mengikuti currency snapshot quotation yang terhubung; persistensi DB wajib canonical IDR menggunakan exchange rate snapshot quotation.
 5. Query fallback policy dan kalkulasi data turunan berat wajib diprecompute di controller/service; dilarang query database di loop Blade booking.
 6. Booking item historical snapshot (booking log/voucher/booking item) tidak boleh berubah retroaktif hanya karena master provider contact berubah.
+7. Group hotel booking pada halaman edit booking wajib menggunakan kombinasi `hotel_id + hotel_room_id` yang sama. Hotel sama dengan room berbeda harus selalu menjadi aksi/modal booking terpisah; jangan mengelompokkan hanya berdasarkan `hotels_id`.
 
 ## 5. Aturan Dokumentasi Wajib
 
