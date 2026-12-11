@@ -16,7 +16,7 @@
         $globalDiscountAmount = (float) ($kpiSummary['global_discount_amount'] ?? 0);
         $finalAmount = (float) ($kpiSummary['final_amount'] ?? 0);
         $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
-        $quotationExchangeRate = max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1));
+        $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
         $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
         $quotationExchangeRateDisplay = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
 
