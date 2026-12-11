@@ -100,6 +100,15 @@
             $bookingStatusCurrent = (string) ($lifecycle['status'] ?? 'created');
             $bookingIsLocked = in_array($bookingStatusCurrent, ['reconciliation', 'closed', 'cancelled'], true);
         @endphp
+        <nav class="app-card flex flex-wrap items-center gap-2 p-4" aria-label="{{ ui_phrase('Booking detail sections') }}">
+            <a href="#booking-overview" class="btn-outline-sm">{{ ui_phrase('Overview') }}</a>
+            <a href="#booking-finance" class="btn-outline-sm">{{ ui_phrase('Finance') }}</a>
+            <a href="#booking-adjustments" class="btn-outline-sm">{{ ui_phrase('Adjustments') }}</a>
+            <a href="#booking-settlement" class="btn-outline-sm">{{ ui_phrase('Settlement') }}</a>
+            <a href="#booking-services" class="btn-outline-sm">{{ ui_phrase('Services & Operations') }}</a>
+            <a href="#booking-activity" class="btn-outline-sm">{{ ui_phrase('Activity') }}</a>
+        </nav>
+
         <x-ui.workflow-stepper
             :steps="$bookingStepperSteps"
             :current="$bookingStatusCurrent"
@@ -113,7 +122,7 @@
 
         <div class="space-y-6">
                 @can('bookings.operation.view')
-                <div class="app-card p-4 space-y-3">
+                <div id="booking-overview" class="app-card p-4 space-y-3">
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Detail Quotation') }}</h3>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
@@ -252,7 +261,7 @@
                     </div>
                 @endif
 
-                <div class="app-card p-4 space-y-3">
+                <div id="booking-finance" class="app-card p-4 space-y-3">
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Invoice Summary') }}</h3>
                     @php
                         $invoiceSummary = [
@@ -310,7 +319,7 @@
                 @endcan
 
                 @can('booking_adjustments.view')
-                <div class="app-card p-4 space-y-3">
+                <div id="booking-adjustments" class="app-card p-4 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Adjustment Summary') }}</h3>
                         <div class="flex items-center gap-2">
@@ -372,7 +381,7 @@
                 @endcan
 
                 @can('booking_settlements.view')
-                <div class="app-card p-4 space-y-3">
+                <div id="booking-settlement" class="app-card p-4 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Settlement Summary') }}</h3>
                         <span class="text-xs text-gray-500">{{ ui_phrase('Settlement details and actions are available in Booking Management.') }}</span>
@@ -407,7 +416,7 @@
                 </div>
                 @endcan
 
-                <div class="app-card p-4">
+                <div id="booking-services" class="app-card p-4">
                     <h3 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
                     @php
                         $bookedItemsByQuotationItemId = $booking->items->filter(fn ($item) => !empty($item->quotation_item_id))->keyBy('quotation_item_id');
@@ -770,7 +779,9 @@
                         </table>
                     </div>
                 </div>
-            @include('modules.bookings.partials._timeline', ['lifecycle' => $lifecycle])
+            <div id="booking-activity">
+                @include('modules.bookings.partials._timeline', ['lifecycle' => $lifecycle])
+            </div>
             @include('partials._audit-info', ['record' => $booking])
         </div>
     </div>
