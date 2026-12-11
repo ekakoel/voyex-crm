@@ -149,7 +149,7 @@ class InvoiceService
         $breakdown = $this->computeFinalAmountFromReconciliation($booking);
         $amounts = $this->computeAmounts(
             (float) ($breakdown['subtotal'] ?? 0),
-            (float) ($breakdown['discount_amount'] ?? 0),
+            (float) ($breakdown['discount_total'] ?? $breakdown['discount_amount'] ?? 0),
             0,
             0
         );
