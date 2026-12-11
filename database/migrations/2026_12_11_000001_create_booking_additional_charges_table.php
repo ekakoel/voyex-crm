@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('booking_additional_charges', function (Blueprint $table) {
             $table->id();
             $table->foreignId('booking_id')->constrained('bookings')->cascadeOnDelete();
-            $table->foreignId('quotation_item_id')->nullable()->unique()->constrained('quotation_items')->nullOnDelete();
+            $table->unsignedBigInteger('quotation_item_id')->nullable()->unique();
             $table->string('description');
             $table->unsignedInteger('qty')->default(1);
             $table->decimal('unit_price', 15, 2)->default(0);
