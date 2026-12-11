@@ -173,7 +173,7 @@ class PaymentService
     public function recalculateInvoicePaymentState(Invoice $invoice, ?int $actorId = null): Invoice
     {
         $invoice->loadMissing(['confirmedPayments', 'booking.quotation']);
-        $quotationExchangeRate = max(0.00000001, (float) ($invoice->booking?->quotation?->exchange_rate_to_idr ?? 1));
+        $quotationExchangeRate = \App\Support\Currency::snapshotRate(strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR')), $invoice->booking?->quotation?->exchange_rate_to_idr);
         $confirmedPaid = (float) ($invoice->confirmedPayments()
             ->selectRaw(
                 "COALESCE(SUM(CASE
