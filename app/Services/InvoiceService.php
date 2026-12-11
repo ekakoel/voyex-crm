@@ -60,6 +60,15 @@ class InvoiceService
         if ($eligibleSubtotal === null) {
             return null;
         }
+        $operationalSubtotal = (float) $operationalItems->sum(fn ($item) => (float) ($item->total ?? 0));
+        $additionalChargesSubtotal = (float) $booking->additionalCharges
+            ->where('status', BookingAdditionalCharge::STATUS_INCLUDED)
+            ->sum(fn ($charge) => (float) ($charge->total ?? 0));
+        $proformaNotes = sprintf(
+            'Proforma basis (IDR storage): operational services=%.2f; included additional charges=%.2f.',
+            $operationalSubtotal,
+            $additionalChargesSubtotal
+        );
 
         $amounts = $this->computeAmounts($eligibleSubtotal, 0, 0, 0);
         $invoice = Invoice::query()->firstOrCreate(
@@ -73,12 +82,12 @@ class InvoiceService
                 'due_date' => now()->addDays(7)->toDateString(),
                 'status' => 'draft',
                 'generated_by' => auth()->id(),
-                'notes' => 'Auto-generated from booked operational services with valid vouchers and included quotation additional charges (proforma).',
+                'notes' => $proformaNotes,
             ])
         );
 
         if ($invoice->isEditable()) {
-            $invoice->fill($amounts);
+            $invoice->fill(array_merge($amounts, ['notes' => $proformaNotes]));
             $invoice->recalculateBalance();
             $invoice->save();
         }
@@ -272,6 +281,7 @@ class InvoiceService
         return 'Final invoice reconciliation breakdown: '
             .'used='.(float) Arr::get($breakdown, 'used_items_total', 0)
             .', add='.(float) Arr::get($breakdown, 'added_items_amount', 0)
+            .', additional_charges='.(float) Arr::get($breakdown, 'additional_charges_amount', 0)
             .', cancel_fee='.(float) Arr::get($breakdown, 'cancellation_fee_amount', 0)
             .', extra='.(float) Arr::get($breakdown, 'extra_charge_amount', 0)
             .', discount='.(float) Arr::get($breakdown, 'discount_amount', 0)
