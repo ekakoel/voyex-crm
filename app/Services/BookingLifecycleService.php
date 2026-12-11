@@ -64,6 +64,7 @@ class BookingLifecycleService
             'unbooked' => $unbookedCount,
             'voucher_missing' => $voucherMissingCount,
             'unresolved' => $unresolvedCount,
+            'dispatch_pending' => $dispatchPendingCount,
         ];
 
         $blockers = $this->buildBlockers($booking, $status, $counts, [
@@ -377,8 +378,15 @@ class BookingLifecycleService
                 return true;
             }
 
+            $voucherStatus = (string) ($item->voucher?->status ?? '');
+
             return (string) $item->status === BookingItem::STATUS_BOOKED
-                && $item->voucher !== null;
+                && in_array($voucherStatus, [
+                    AppModelsBookingItemVoucher::STATUS_GENERATED,
+                    AppModelsBookingItemVoucher::STATUS_REISSUED,
+                    AppModelsBookingItemVoucher::STATUS_USED,
+                ], true)
+                && (string) ($item->dispatch_status ?? '') !== BookingItem::DISPATCH_ISSUE;
         });
     }
 
