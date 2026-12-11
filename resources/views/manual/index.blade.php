@@ -75,8 +75,6 @@
                         <li><strong>Hotel:</strong> beberapa malam pada hotel yang sama dapat dipesan sebagai satu kelompok sesuai layanan yang ditampilkan. Hotel Confirmation Number wajib diisi saat booking layanan hotel. Nomor konfirmasi hotel disimpan saat proses booking dan digunakan pada voucher.</li>
                         <li><strong>Cancelled service:</strong> layanan yang dibatalkan dapat dibooking kembali jika memenuhi aturan sistem. Periksa kembali vendor, tanggal, dan detail layanan setelah rebooking.</li>
                         <li><strong>Voucher:</strong> generate voucher hanya untuk service item yang sudah benar-benar dibooking. Jika voucher sebelumnya Cancelled, gunakan Generate Replacement Voucher. Voucher lama tetap menjadi riwayat; jangan mengirim voucher yang sudah dibatalkan.</li>
-                        <li><strong>Operations:</strong> gunakan Manage Operations untuk memperbarui kesiapan/dispatch, mencatat progress, atau melaporkan issue. Isi informasi secara akurat agar tim terkait dapat menindaklanjuti.</li>
-                        <li><strong>Booking Issue:</strong> catat masalah yang ditemukan dan ikuti status penanganan dari Reported hingga status akhir yang tersedia. Tambahkan keterangan yang jelas dan faktual.</li>
                     </ul>
                 </div>
                 <div>
@@ -168,8 +166,6 @@
                         <li><strong>Hotels:</strong> multiple nights can be booked together only when both the hotel and room are identical. Different rooms at the same hotel must be booked separately and use separate Hotel Confirmation Numbers. Each confirmation number is saved on the corresponding room booking and used on its vouchers.</li>
                         <li><strong>Cancelled services:</strong> a cancelled service can be booked again when it meets the system rules. Recheck the vendor, dates, and service details after rebooking.</li>
                         <li><strong>Vouchers:</strong> generate a voucher only for a service item that has actually been booked. If its previous voucher is Cancelled, use Generate Replacement Voucher. The previous voucher remains in history; do not send a cancelled voucher.</li>
-                        <li><strong>Operations:</strong> use Manage Operations to update readiness/dispatch, record progress, or report an issue. Enter accurate information so the responsible team can follow up.</li>
-                        <li><strong>Booking Issues:</strong> record problems and follow the available handling statuses from Reported through the final status. Add clear, factual notes.</li>
                     </ul>
                 </div>
                 <div>
