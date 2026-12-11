@@ -46,7 +46,7 @@
         @endcan
     </div>
 
-    <div class="module-card p-5 space-y-4">
+    <div class="module-card p-6 space-y-4">
         <div>
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Finance & Reconciliation Actions') }}</h3>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Invoice, payment, adjustment, and settlement follow-up.') }}</p>
