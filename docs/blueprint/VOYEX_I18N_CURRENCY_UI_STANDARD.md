@@ -128,3 +128,14 @@ Scope: Global UI foundation for multilingual, multi-currency, and theme-safe ren
 
 ## Quotation Snapshot Formatter Exception
 Use shared money components where possible. A custom formatter using `number_format` is permitted only after converting with the exact saved quotation exchange-rate snapshot; never use a session/master rate for quotation-linked transactions.
+
+
+## 12. Dynamic Multi-Currency Contract (2026-12-11)
+- Currency master is dynamic; the application must support every registered active currency without adding currency-code branches.
+- IDR is the canonical storage/base currency. Foreign-currency transaction displays use the saved quotation snapshot (`currency_code`, `currency_symbol`, `exchange_rate_to_idr`).
+- All symbols and decimal precision come from `currencies.symbol` and `currencies.decimal_places`; USD is not privileged in runtime formatting.
+- Use `App\\Support\\Currency::formatValue()` / `Currency::format()` or the shared Blade money components. Do not duplicate symbol spacing or decimal rules in views/JavaScript.
+- Rates are stored as IDR per one unit of currency. Missing/invalid rates must not silently become USD 16,000 or a conversion rate of 1.
+- FX synchronization is driven by active currency records and provider support; unsupported currencies are skipped and their existing rates remain unchanged.
+- Do not change canonical IDR persistence, quotation snapshots, or payment `amount_idr` semantics when changing display formatting.
+- Historical migration `2026_04_10_130000_enforce_usd_zero_decimal_places.php` is retained as historical data normalization; current runtime precision is controlled by `currencies.decimal_places`.
