@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Currency as CurrencyModel;
+use InvalidArgumentException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -31,10 +32,14 @@ class Currency
         return 'IDR';
     }
 
+    /**
+     * Rates are stored as IDR per one unit of the currency.
+     */
     public static function rate(string $from, string $to): float
     {
-        $from = strtoupper($from);
-        $to = strtoupper($to);
+        $from = strtoupper(trim($from));
+        $to = strtoupper(trim($to));
+
         if ($from === $to) {
             return 1.0;
         }
@@ -43,17 +48,8 @@ class Currency
         $fromRate = (float) ($currencies->get($from)['rate_to_idr'] ?? 0);
         $toRate = (float) ($currencies->get($to)['rate_to_idr'] ?? 0);
 
-        if ($fromRate <= 0 || $toRate <= 0) {
-            $idrPerUsd = 16000.0;
-
-            if ($from === 'IDR' && $to === 'USD') {
-                return 1 / $idrPerUsd;
-            }
-            if ($from === 'USD' && $to === 'IDR') {
-                return $idrPerUsd;
-            }
-
-            return 1.0;
+        if (! is_finite($fromRate) || ! is_finite($toRate) || $fromRate <= 0 || $toRate <= 0) {
+            throw new InvalidArgumentException("Missing or invalid registered exchange rate for {$from} to {$to}.");
         }
 
         return $fromRate / $toRate;
@@ -61,7 +57,7 @@ class Currency
 
     public static function convert(float $amount, string $from, ?string $to = null): float
     {
-        $target = $to ?: static::current();
+        $target = strtoupper(trim((string) ($to ?: static::current())));
 
         return $amount * static::rate($from, $target);
     }
@@ -69,7 +65,7 @@ class Currency
     public static function meta(string $code): ?array
     {
         return static::allMeta()
-            ->first(fn (array $currency): bool => $currency['code'] === strtoupper($code));
+            ->first(fn (array $currency): bool => $currency['code'] === strtoupper(trim($code)));
     }
 
     public static function decimalPlaces(string $code): int
@@ -79,23 +75,44 @@ class Currency
         return max(0, (int) ($meta['decimal_places'] ?? 0));
     }
 
+    /**
+     * Format an amount already expressed in the given currency.
+     * Precision and symbol come from the currency master; IDR retains Indonesian separators.
+     */
+    public static function formatValue(?float $amount, string $currency, ?string $symbol = null): string
+    {
+        if ($amount === null) {
+            return '-';
+        }
+
+        $code = strtoupper(trim($currency)) ?: 'IDR';
+        $meta = static::meta($code);
+        $resolvedSymbol = trim((string) ($symbol ?? ''))
+            ?: trim((string) ($meta['symbol'] ?? ''))
+            ?: $code;
+        $decimals = static::decimalPlaces($code);
+        $isIdr = $code === 'IDR';
+        $number = number_format(
+            $amount,
+            $decimals,
+            $isIdr ? ',' : '.',
+            $isIdr ? '.' : ','
+        );
+        $symbolNeedsSpace = preg_match('/[A-Za-z]/u', $resolvedSymbol) === 1;
+
+        return $resolvedSymbol.($symbolNeedsSpace ? ' ' : '').$number;
+    }
+
     public static function format(?float $amount, string $fromCurrency = 'IDR', ?string $toCurrency = null): string
     {
         if ($amount === null) {
             return '-';
         }
 
-        $target = $toCurrency ?: static::current();
+        $target = strtoupper(trim((string) ($toCurrency ?: static::current())));
         $value = static::convert((float) $amount, $fromCurrency, $target);
-        $meta = static::meta($target);
-        $symbol = $meta['symbol'] ?? ($target === 'USD' ? '$' : 'Rp');
-        $decimals = static::decimalPlaces($target);
 
-        if ($target === 'USD') {
-            return trim((string) $symbol).number_format($value, $decimals, '.', ',');
-        }
-
-        return $symbol.' '.number_format($value, $decimals, ',', '.');
+        return static::formatValue($value, $target);
     }
 
     public static function activeOptions(): Collection
@@ -129,18 +146,12 @@ class Currency
                 ->orderBy('code')
                 ->get(['code', 'name', 'symbol', 'rate_to_idr', 'decimal_places', 'is_active', 'is_default'])
                 ->map(function (CurrencyModel $currency): array {
-                    $code = strtoupper((string) $currency->code);
-                    $decimalPlaces = (int) $currency->decimal_places;
-                    if ($code === 'USD') {
-                        $decimalPlaces = 0;
-                    }
-
                     return [
-                        'code' => $code,
+                        'code' => strtoupper((string) $currency->code),
                         'name' => (string) $currency->name,
                         'symbol' => $currency->symbol,
                         'rate_to_idr' => (float) $currency->rate_to_idr,
-                        'decimal_places' => $decimalPlaces,
+                        'decimal_places' => max(0, (int) $currency->decimal_places),
                         'is_active' => (bool) $currency->is_active,
                         'is_default' => (bool) $currency->is_default,
                     ];
