@@ -36,14 +36,6 @@
                 @endif
             @endcan
         </div>
-        @can('bookings.operation.issue')
-            <form method="POST" action="{{ route('bookings.operation.issue', $booking) }}" class="space-y-2 border-t border-gray-100 pt-4 dark:border-gray-700">
-                @csrf
-                <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Operation Issue Note') }}</label>
-                <textarea name="issue_note" rows="2" class="app-input w-full" placeholder="{{ ui_phrase('Describe the operational issue...') }}" required></textarea>
-                <button type="submit" class="btn-ghost">{{ ui_phrase('Report Operation Issue') }}</button>
-            </form>
-        @endcan
     </div>
 
     <div class="module-card p-6 space-y-4">
