@@ -35,12 +35,12 @@
     $activeCurrencyCode = strtoupper((string) ($selectedQuotation?->currency_code ?? 'IDR'));
     $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
     $activeCurrencyLabel = trim((string) ($selectedQuotation?->currency_symbol ?? '')) ?: (string) ($activeCurrencyMeta['symbol'] ?? ($activeCurrencyCode === 'IDR' ? 'Rp' : $activeCurrencyCode));
-    $activeCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($activeCurrencyCode);
+    $activeCurrencyDecimals = \App\Support\Currency::decimalPlaces($activeCurrencyCode);
     $selectedQuotationRate = $activeCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($selectedQuotation?->exchange_rate_to_idr ?? 1));
     $toDisplayMoney = static function ($amount, $exchangeRate = 1, $currencyCode = 'IDR'): float {
         return round(
             (float) ($amount ?? 0) / max(0.00000001, (float) $exchangeRate),
-            \\App\\Support\\Currency::decimalPlaces((string) $currencyCode)
+            \App\Support\Currency::decimalPlaces((string) $currencyCode)
         );
     };
 
@@ -102,7 +102,7 @@
             'code' => $code,
             'symbol' => $symbol,
             'rate' => $code === 'IDR' ? 1 : max(0.00000001, (float) ($quotation->exchange_rate_to_idr ?? 1)),
-            'decimals' => \\App\\Support\\Currency::decimalPlaces($code),
+            'decimals' => \App\Support\Currency::decimalPlaces($code),
         ]];
     })->all();
 @endphp
