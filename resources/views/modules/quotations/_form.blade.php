@@ -41,9 +41,7 @@
     $selectedCurrencyCode = strtoupper((string) old('currency_code', $quotation->currency_code ?? \App\Support\Currency::current()));
     $selectedCurrencyOption = collect($currencyOptions ?? [])->firstWhere('code', $selectedCurrencyCode);
     $storedQuotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? ''));
-    $selectedCurrencySymbol = $storedQuotationCurrencyCode === $selectedCurrencyCode && filled($quotation->currency_symbol ?? null)
-        ? trim((string) $quotation->currency_symbol)
-        : (trim((string) ($selectedCurrencyOption->symbol ?? '')) ?: ($selectedCurrencyCode === 'IDR' ? 'Rp' : $selectedCurrencyCode));
+    $selectedCurrencySymbol = \App\Support\Currency::symbol($selectedCurrencyCode, $storedQuotationCurrencyCode === $selectedCurrencyCode ? $quotation->currency_symbol : $selectedCurrencyOption->symbol);
     $selectedCurrencyDecimals = \App\Support\Currency::decimalPlaces($selectedCurrencyCode);
     $referenceExchangeRate = \App\Support\Currency::snapshotRate($selectedCurrencyCode, $selectedCurrencyCode === 'IDR' ? 1 : ($selectedCurrencyOption->market_rate_to_idr ?: $selectedCurrencyOption->rate_to_idr));
     $initialExchangeRate = $selectedCurrencyCode === 'IDR'
