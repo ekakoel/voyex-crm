@@ -7,7 +7,8 @@
 @endsection
 
 @section('content')
-@php\n$kpiCards = [];
+@php
+$kpiCards = [];
     if ($canBookings) {
         $kpiCards[] = [
             'label' => ui_phrase('Revenue MTD'),
