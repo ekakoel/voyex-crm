@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 class InvoiceServiceReconciliationTest extends TestCase
 {
-    public function test_proforma_subtotal_requires_vouchers_only_for_operational_items_and_includes_selected_charges(): void
+    public function test_proforma_subtotal_requires_vouchers_for_operational_items_and_includes_all_additional_charges(): void
     {
         $bookedItem = new BookingItem;
         $bookedItem->status = BookingItem::STATUS_BOOKED;
@@ -30,28 +30,28 @@ class InvoiceServiceReconciliationTest extends TestCase
         $usedItem->setRelation('voucher', $usedVoucher);
 
         $includedCharge = new BookingAdditionalCharge;
-        $includedCharge->status = BookingAdditionalCharge::STATUS_INCLUDED;
+        $includedCharge->status = 'included';
         $includedCharge->total = 20_000;
 
         $excludedCharge = new BookingAdditionalCharge;
-        $excludedCharge->status = BookingAdditionalCharge::STATUS_EXCLUDED;
+        $excludedCharge->status = 'excluded';
         $excludedCharge->total = 30_000;
 
         $pendingCharge = new BookingAdditionalCharge;
-        $pendingCharge->status = BookingAdditionalCharge::STATUS_PENDING;
+        $pendingCharge->status = 'pending';
         $pendingCharge->total = 40_000;
 
         $service = new InvoiceService;
 
         $this->assertSame(
-            170_000.0,
+            260_000.0,
             $service->calculateProformaSubtotal(
                 new Collection([$bookedItem, $usedItem]),
                 new Collection([$includedCharge, $excludedCharge, $pendingCharge])
             )
         );
         $this->assertSame(
-            20_000.0,
+            50_000.0,
             $service->calculateProformaSubtotal([], new Collection([$includedCharge, $excludedCharge]))
         );
 
@@ -139,14 +139,14 @@ class InvoiceServiceReconciliationTest extends TestCase
         $result = $service->computeFinalAmountFromReconciliation($booking);
 
         $this->assertSame(1_000_000.0, (float) $result['used_items_total']);
-        $this->assertSame(275_000.0, (float) $result['added_items_amount']);
-        $this->assertSame(75_000.0, (float) $result['additional_charges_amount']);
+        $this->assertSame(325_000.0, (float) $result['added_items_amount']);
+        $this->assertSame(125_000.0, (float) $result['additional_charges_amount']);
         $this->assertSame(100_000.0, (float) $result['cancellation_fee_amount']);
         $this->assertSame(50_000.0, (float) $result['discount_amount']);
         $this->assertSame(25_000.0, (float) $result['refund_amount']);
         $this->assertSame(75_000.0, (float) $result['discount_total']);
-        $this->assertSame(1_375_000.0, (float) $result['subtotal']);
-        $this->assertSame(1_300_000.0, (float) $result['total']);
+        $this->assertSame(1_625_000.0, (float) $result['subtotal']);
+        $this->assertSame(1_550_000.0, (float) $result['total']);
 
         $invoiceAmounts = $service->computeAmounts(
             (float) $result['subtotal'],
