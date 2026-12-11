@@ -36,11 +36,9 @@
 ## 2026-12-11 (Quotation Additional Charges Separation)
 
 - Separated quotation manual items from operational booking items.
-- Added `booking_additional_charges` snapshots with Included, Excluded, and Pending billing decisions.
-- Approved quotation additional charges default to Included and can be changed before Proforma issuance.
+- Added `booking_additional_charges` snapshots as display-only billable quotation items; legacy status values are retained only for database compatibility.
 - Migrated existing manual booking rows into additional charges and marked legacy operational rows cancelled so they no longer block voucher readiness.
-- Proforma now validates vouchers only for operational booking items and includes only Included additional charges.
-- Final invoice reconciliation includes Included additional charges alongside used services and approved adjustments.
+- Proforma validates vouchers only for operational booking items and includes all additional charges. Final invoice reconciliation includes all additional charges alongside used services and approved adjustments.
 - Added booking edit controls and tests for Proforma eligibility and reconciliation totals.
 
 ## 2026-12-10 (Booking-Time Vendor Confirmation & Automatic Vouchers)
