@@ -44,14 +44,14 @@
         ? 1.0
         : (float) ($quotation->exchange_rate_to_idr ?? 0);
     if (! is_finite($quotationExchangeRate) || $quotationExchangeRate <= 0) {
-        throw new \\InvalidArgumentException("Invalid quotation exchange-rate snapshot for {$quotationCurrencyCode}.");
+        throw new \InvalidArgumentException("Invalid quotation exchange-rate snapshot for {$quotationCurrencyCode}.");
     }
     $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? ''))
-        ?: (string) (\\App\\Support\\Currency::meta($quotationCurrencyCode)['symbol'] ?? $quotationCurrencyCode);
+        ?: (string) (\App\Support\Currency::meta($quotationCurrencyCode)['symbol'] ?? $quotationCurrencyCode);
     $quotationExchangeRateDisplay = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
     $formatQuotationMoney = static function ($idrAmount) use ($quotationExchangeRate, $quotationCurrencySymbol, $quotationCurrencyCode): string {
         $amount = (float) $idrAmount / $quotationExchangeRate;
-        return \\App\\Support\\Currency::formatValue($amount, $quotationCurrencyCode, $quotationCurrencySymbol) . ' ' . $quotationCurrencyCode;
+        return \App\Support\Currency::formatValue($amount, $quotationCurrencyCode, $quotationCurrencySymbol) . ' ' . $quotationCurrencyCode;
     };
         $quotationInquiry = $quotation->inquiry;
         $quotationCustomer = $quotationInquiry?->customer;
