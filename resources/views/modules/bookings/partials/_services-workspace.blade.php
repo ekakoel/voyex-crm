@@ -12,7 +12,7 @@
         $activeCurrencyMeta = \App\Support\Currency::meta($activeCurrencyCode);
         $activeCurrencySymbol = trim((string) ($booking->quotation?->currency_symbol ?? (is_array($activeCurrencyMeta) ? ($activeCurrencyMeta['symbol'] ?? '') : '')));
         $cancelFeeCurrencyBadge = $activeCurrencySymbol !== '' ? $activeCurrencySymbol : $activeCurrencyCode;
-        $bookingExchangeRate = $activeCurrencyCode === 'IDR' ? 1.0 : max(0.00000001, (float) ($booking->quotation?->exchange_rate_to_idr ?? 1));
+        $bookingExchangeRate = $activeCurrencyCode === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($activeCurrencyCode, $booking->quotation?->exchange_rate_to_idr);
         $totalServiceItems = $quotationItems->count();
         $bookedStatuses = [
             \App\Models\BookingItem::STATUS_BOOKED,
