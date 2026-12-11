@@ -19,7 +19,7 @@
         $invoiceExchangeRate = max(0.00000001, (float) ($sourceQuotation?->exchange_rate_to_idr ?? 1));
         $invoiceCurrencySymbol = trim((string) ($sourceQuotation?->currency_symbol ?? '')) ?: $invoiceCurrencyCode;
         $invoiceAdditionalCharges = $invoice->booking?->additionalCharges
-            ?->where('status', AppModelsBookingAdditionalCharge::STATUS_INCLUDED)
+            ?->where('status', \App\Models\BookingAdditionalCharge::STATUS_INCLUDED)
             ->values() ?? collect();
     @endphp
 
