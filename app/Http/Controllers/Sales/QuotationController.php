@@ -4387,14 +4387,6 @@ SVG;
                 Quotation::STATUS_CUSTOMER_APPROVED,
                 Quotation::FINAL_STATUS,
             ];
-            $currencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
-            $exchangeRate = \App\Support\Currency::snapshotRate($currencyCode, $quotation->exchange_rate_to_idr);
-            $currencySymbol = \App\Support\Currency::symbol($currencyCode, $quotation->currency_symbol);
-            $finalAmountIdr = (float) ($quotation->display_final_amount ?? 0);
-            $displayAmount = $finalAmountIdr / $exchangeRate;
-            $displayAmountLabel = \App\Support\Currency::formatValue($displayAmount, $currencyCode, $currencySymbol);
-            $displayAmountIdrLabel = \App\Support\Currency::formatValue($finalAmountIdr, 'IDR', 'Rp');
-
             return [
                 'quotation' => $quotation,
                 'row_number' => $firstItem + $index,
@@ -4410,8 +4402,6 @@ SVG;
                     ? (string) $quotation->inquiry->handledBy->name
                     : '-',
                 'display_final_amount' => (float) ($quotation->display_final_amount ?? 0),
-                'display_final_amount_label' => $displayAmountLabel,
-                'display_final_amount_idr_label' => $displayAmountIdrLabel,
                 'status_badge' => $quotation->trashed()
                     ? 'inactive'
                     : $this->resolveQuotationIndexDisplayStatus($status, $bookingsModuleEnabled),
