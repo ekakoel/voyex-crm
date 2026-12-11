@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Models\\BookingItem;
-use App\\Support\\BookingServiceDateResolver;
-use Illuminate\\Console\\Command;
+use App\Models\BookingItem;
+use App\Support\BookingServiceDateResolver;
+use Illuminate\Console\Command;
 
 class CompleteDueBookingServices extends Command
 {
@@ -22,8 +22,8 @@ class CompleteDueBookingServices extends Command
             ->with(['booking', 'quotationItem', 'latestBookingLog', 'voucher'])
             ->where('status', BookingItem::STATUS_BOOKED)
             ->whereHas('voucher', fn ($query) => $query->whereIn('status', [
-                \\App\\Models\\BookingItemVoucher::STATUS_GENERATED,
-                \\App\\Models\\BookingItemVoucher::STATUS_REISSUED,
+                \App\Models\BookingItemVoucher::STATUS_GENERATED,
+                \App\Models\BookingItemVoucher::STATUS_REISSUED,
             ]))
             ->whereHas('booking', fn ($query) => $query->where('status', '!=', 'cancelled'))
             ->whereDoesntHave('quotationItem', fn ($query) => $query->where('itinerary_item_type', 'manual'))
@@ -45,7 +45,7 @@ class CompleteDueBookingServices extends Command
                         continue;
                     }
 
-                    if ($serviceDate->toDateString() <= $today) {
+                    if ($serviceDate->toDateString() < $today) {
                         $item->update([
                             'dispatch_status' => BookingItem::DISPATCH_COMPLETED,
                             'issue_note' => null,
