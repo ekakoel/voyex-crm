@@ -237,3 +237,11 @@ Contoh baseline:
 - Komponen UI tidak boleh query database.
 - Komponen UI wajib menerima text dari caller (sudah translated di caller) untuk title/description/label/action jika memungkinkan.
 - Komponen uang wajib lewat formatter existing (`x-money` / `Currency::format()`).
+
+
+## Multi-Currency Formatter Contract (2026-12-11)
+- `Currency::formatValue($amount, $currencyCode, $symbolOverride)` formats an amount already expressed in the supplied currency. It reads precision and default symbol from currency master metadata.
+- `x-money` and `x-ui.money` are the standard Blade output components. `x-ui.transaction-money` is the quotation-snapshot adapter for canonical IDR transaction amounts.
+- Do not hardcode currency codes, symbol spacing, decimal precision, or locale lists in Blade/JavaScript. IDR is the only explicit base-currency branch; all foreign currencies use registered metadata.
+- Quotation-linked amounts must pass the quotation's saved rate and symbol. A missing/invalid snapshot is an error, not permission to use session/master rates.
+- Currency input badges must use the selected currency metadata and update when the quotation selection changes.
