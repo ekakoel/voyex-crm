@@ -77,9 +77,10 @@
                                 <div>{{ ui_phrase('Validity') }}</div>
                                 <div><x-ui.date-display :date="$quotation->validity_date" format="Y-m-d" /></div>
                                 <div>{{ ui_phrase('Amount') }}</div>
-                                <div>{{ $row['display_final_amount_label'] }}</div>
-                                <div>{{ ui_phrase('Exchange Rate') }}</div>
-                                <div>{{ $row['display_exchange_rate_label'] }}</div>
+                                <div class="space-y-1">
+                                    <div class="font-semibold text-gray-800 dark:text-gray-100">{{ $row['display_final_amount_label'] }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">{{ $row['display_final_amount_idr_label'] }}</div>
+                                </div>
                                 <div>{{ ui_phrase('Created by') }}</div>
                                 <div>
                                     <x-masked-user-name :user="$row['creator']" /><br>
@@ -192,7 +193,7 @@
                                             <x-ui.date-display :date="$quotation->validity_date" format="Y-m-d" /></td>
                                         <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                                             <div class="font-semibold">{{ $row['display_final_amount_label'] }}</div>
-                                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $row['display_exchange_rate_label'] }}</div>
+                                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $row['display_final_amount_idr_label'] }}</div>
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                                             <x-masked-user-name :user="$row['creator']" /><br>
