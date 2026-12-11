@@ -43,7 +43,8 @@
     $storedQuotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? ''));
     $selectedCurrencySymbol = $storedQuotationCurrencyCode === $selectedCurrencyCode && filled($quotation->currency_symbol ?? null)
         ? trim((string) $quotation->currency_symbol)
-        : (trim((string) ($selectedCurrencyOption->symbol ?? '')) ?: $selectedCurrencyCode);
+        : (trim((string) ($selectedCurrencyOption->symbol ?? '')) ?: ($selectedCurrencyCode === 'IDR' ? 'Rp' : $selectedCurrencyCode));
+    $selectedCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($selectedCurrencyCode);
     $referenceExchangeRate = $selectedCurrencyCode === 'IDR' ? 1 : (float) ($selectedCurrencyOption->market_rate_to_idr ?? $selectedCurrencyOption->rate_to_idr ?? 1);
     $initialExchangeRate = $selectedCurrencyCode === 'IDR'
         ? 1
@@ -497,7 +498,7 @@
                     @foreach (collect($currencyOptions ?? []) as $currencyOption)
                         <option value="{{ $currencyOption->code }}"
                             data-rate="{{ $currencyOption->code === 'IDR' ? 1 : ($currencyOption->market_rate_to_idr ?: $currencyOption->rate_to_idr) }}"
-                            data-symbol="{{ $currencyOption->code === $selectedCurrencyCode ? $selectedCurrencySymbol : $currencyOption->symbol }}"
+                            data-symbol="{{ $currencyOption->code === $selectedCurrencyCode ? $selectedCurrencySymbol : $currencyOption->symbol }}" data-decimals="{{ \\App\\Support\\Currency::decimalPlaces($currencyOption->code) }}"
                             @selected($selectedCurrencyCode === $currencyOption->code)>
                             {{ $currencyOption->code }} - {{ $currencyOption->name }}
                         </option>
@@ -1043,6 +1044,7 @@
                     }))
                     : [];
                 let currencyCode = String(document.getElementById('quotation-currency-code')?.value || 'IDR').toUpperCase();
+                let currencyDecimals = @json($selectedCurrencyDecimals);
                 const parseExchangeRate = (value) => Number.parseInt(String(value ?? '').replace(/[^0-9]/g, ''), 10) || 0;
                 const formatExchangeRate = (value) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.max(0, Math.round(Number(value) || 0)));
                 let rateToIdr = parseExchangeRate(document.getElementById('quotation-exchange-rate')?.value || 1);
@@ -1117,22 +1119,24 @@
                     },
                 };
 
-                const parseInteger = (value) => {
-                    const raw = String(value ?? '').trim();
+                const parseInteger = (value, sourceCurrency = currencyCode) => {
+                    let raw = String(value ?? '').trim();
                     if (raw === '') return 0;
 
-                    // Raw decimal from backend, e.g. "1500000.00"
-                    if (/^\d+([.,]\d{1,2})?$/.test(raw) && !raw.includes(' ')) {
-                        const numeric = Number(raw.replace(',', '.'));
-                        if (Number.isFinite(numeric)) {
-                            return Math.round(numeric);
-                        }
+                    // Raw decimal values from the database are not locale-grouped.
+                    if (/^\d+\.\d{1,2}$/.test(raw) && !raw.includes(',')) {
+                        const direct = Number(raw);
+                        if (Number.isFinite(direct)) return direct;
                     }
 
-                    const digits = raw.replace(/[^\d]/g, '');
-                    if (digits === '') return 0;
-                    const num = Number.parseInt(digits, 10);
-                    return Number.isFinite(num) ? num : 0;
+                    if (String(sourceCurrency).toUpperCase() === 'IDR') {
+                        raw = raw.replace(/\./g, '').replace(',', '.');
+                    } else {
+                        raw = raw.replace(/,/g, '');
+                    }
+
+                    const numeric = Number(raw.replace(/[^\d.-]/g, ''));
+                    return Number.isFinite(numeric) ? numeric : 0;
                 };
 
                 const parsePercent = (value) => {
@@ -1162,9 +1166,15 @@
                     return Number.isFinite(num) ? num : 0;
                 };
 
-                const formatMoneyDisplay = (value) => {
-                    const safeValue = Math.max(0, Math.round(Number(value) || 0));
-                    return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(safeValue);
+                const formatMoneyDisplay = (value, targetCurrency = currencyCode, targetDecimals = currencyDecimals) => {
+                    const precision = Math.max(0, Number(targetDecimals) || 0);
+                    const factor = 10 ** precision;
+                    const safeValue = Math.max(0, Math.round((Number(value) || 0) * factor) / factor);
+                    const locale = String(targetCurrency).toUpperCase() === 'IDR' ? 'id-ID' : 'en-US';
+                    return new Intl.NumberFormat(locale, {
+                        minimumFractionDigits: precision,
+                        maximumFractionDigits: precision
+                    }).format(safeValue);
                 };
 
                 const idrToDisplay = (value) => {
@@ -1183,15 +1193,17 @@
                     return amount * rateToIdr;
                 };
 
-                const setMoneyInputDisplay = (input, value) => {
+                const setMoneyInputDisplay = (input, value, targetCurrency = currencyCode, targetDecimals = currencyDecimals) => {
                     if (!input) return;
-                    const safeValue = Math.max(0, Math.round(Number(value) || 0));
-                    // If still number input, grouped format (1.500.000) becomes invalid and value gets cleared.
+                    const precision = Math.max(0, Number(targetDecimals) || 0);
+                    const factor = 10 ** precision;
+                    const safeValue = Math.max(0, Math.round((Number(value) || 0) * factor) / factor);
+                    // If still number input, grouped format becomes invalid and value gets cleared.
                     if (String(input.type || '').toLowerCase() === 'number') {
                         input.value = String(safeValue);
                         return;
                     }
-                    input.value = formatMoneyDisplay(safeValue);
+                    input.value = formatMoneyDisplay(safeValue, targetCurrency, precision);
                 };
 
                 const currencySelect = document.getElementById('quotation-currency-code');
@@ -1201,6 +1213,7 @@
                     const selectedOption = currencySelect?.selectedOptions?.[0];
                     const selectedCurrency = String(currencySelect?.value || 'IDR').toUpperCase();
                     const selectedSymbol = String(selectedOption?.dataset.symbol || selectedCurrency);
+                    currencyDecimals = Math.max(0, Number(selectedOption?.dataset.decimals || 0));
                     const moneyFields = document.querySelectorAll(
                         '#quotation-items-section input[data-money-input="1"], #quotation-manual-items-section input[data-money-input="1"], #quotation-service-items-section input[data-money-input="1"], #quotation-item-row-template input[data-money-input="1"], #quotation-final-amount'
                     );
@@ -1234,8 +1247,8 @@
                                 if (field === 'discount' && row.querySelector('[data-field="discount_type"]')?.value === 'percent') return;
                                 const input = row.querySelector('[data-field="' + field + '"]');
                                 if (!input) return;
-                                const previousDisplay = parseInteger(input.value);
-                                setMoneyInputDisplay(input, previousDisplay * previousRate / nextRate);
+                                const previousDisplay = parseInteger(input.value, currencyCode);
+                                setMoneyInputDisplay(input, previousDisplay * previousRate / nextRate, nextCurrency, Number(selectedOption?.dataset.decimals || 0));
                                 input.dispatchEvent(new Event('input', { bubbles: true }));
                             });
                         });
