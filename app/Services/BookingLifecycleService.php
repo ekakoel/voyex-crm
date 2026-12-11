@@ -384,6 +384,8 @@ class BookingLifecycleService
             return (string) $item->status === BookingItem::STATUS_BOOKED
                 && in_array($voucherStatus, [
                     BookingItemVoucher::STATUS_GENERATED,
+                    BookingItemVoucher::STATUS_SENT_TO_VENDOR,
+                    BookingItemVoucher::STATUS_CONFIRMED_BY_VENDOR,
                     BookingItemVoucher::STATUS_REISSUED,
                     BookingItemVoucher::STATUS_USED,
                 ], true)
