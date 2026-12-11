@@ -13,17 +13,20 @@
 
     if ($amountValue === null) {
         $formattedAmount = '-';
-    } elseif ($targetCode !== '' && is_numeric($exchangeRate) && (float) $exchangeRate > 0) {
-        $rate = (float) $exchangeRate;
+    } elseif ($targetCode !== '' && $sourceCode === $targetCode) {
+        $formattedAmount = \App\Support\Currency::formatValue($amountValue, $targetCode, $targetSymbol);
+    } elseif ($targetCode !== '') {
+        $rate = is_numeric($exchangeRate) ? (float) $exchangeRate : 0.0;
+        if (! is_finite($rate) || $rate <= 0) {
+            throw new \InvalidArgumentException("Missing or invalid exchange-rate snapshot for {$targetCode}.");
+        }
+
         $displayValue = $sourceCode === 'IDR'
             ? $amountValue / $rate
-            : ($sourceCode === $targetCode ? $amountValue : \App\Support\Currency::convert($amountValue, $sourceCode, $targetCode));
+            : \App\Support\Currency::convert($amountValue, $sourceCode, $targetCode);
         $formattedAmount = \App\Support\Currency::formatValue($displayValue, $targetCode, $targetSymbol);
     } else {
-        $formattedAmount = \App\Support\Currency::formatValue(
-            \App\Support\Currency::convert($amountValue, $sourceCode, $targetCode ?: null),
-            $targetCode ?: \App\Support\Currency::current()
-        );
+        $formattedAmount = \App\Support\Currency::format($amountValue, $sourceCode);
     }
 @endphp
 
