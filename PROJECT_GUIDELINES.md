@@ -116,6 +116,8 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 26. Jangan menampilkan currency code, exchange-rate text, atau metadata tambahan di dalam cell amount jika tidak diminta; hierarki default hanya dua baris nominal.
 27. Detail implementasi dan contoh wajib mengikuti `docs/technical/TRANSACTION_CURRENCY_DISPLAY_STANDARD.md`.
 28. Jika `quotation.currency_code = IDR`, tampilkan hanya satu nominal dengan prefix `Rp`; jangan tampilkan baris currency kedua atau currency lain, termasuk ketika komponen dipanggil dengan `dual=true`.
+29. Halaman Quotations index (seluruh tab termasuk Passed dan Final) wajib menggunakan `<x-ui.transaction-money>` untuk Final Amount; dilarang membuat formatter atau label dual-currency terpisah di controller/Blade.
+30. Halaman Quotation detail wajib menggunakan komponen transaksi yang sama pada seluruh amount desktop/mobile. Jika currency quotation IDR, sembunyikan currency/exchange-rate context yang tidak relevan; tampilkan nominal `Rp` saja.
 
 ## 4d. Database Safety (Wajib)
 
