@@ -307,7 +307,12 @@ cancelled
 Rules:
 
 - Vendor/provider availability and service confirmation are handled as part of the service booking interaction; there is no separate post-booking vendor confirmation step.
-- Each successfully booked service item receives its voucher automatically.
+- Each successfully booked operational service item receives its voucher automatically.
+- Manual quotation items are copied to Booking as Additional Services & Charges, not as operational booking items.
+- Approved quotation additional charges default to Include. They can be changed to Exclude or Pending before Proforma is issued.
+- Additional charges do not require vendor booking, dispatch, or vouchers.
+- Proforma includes booked operational services with valid vouchers plus Included additional charges. Excluded and Pending charges are omitted.
+- Final Invoice includes used operational services, Included additional charges, and approved reconciliation adjustments.
 - Voucher generation belongs in the Booking module.
 
 ---
