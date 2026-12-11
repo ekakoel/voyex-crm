@@ -68,6 +68,25 @@ class Currency
             ->first(fn (array $currency): bool => $currency['code'] === strtoupper(trim($code)));
     }
 
+    /**
+     * Resolve a persisted quotation currency snapshot rate without inventing a fallback.
+     */
+    public static function snapshotRate(string $currencyCode, mixed $exchangeRateToIdr): float
+    {
+        $code = strtoupper(trim($currencyCode));
+
+        if ($code === 'IDR') {
+            return 1.0;
+        }
+
+        $rate = is_numeric($exchangeRateToIdr) ? (float) $exchangeRateToIdr : 0.0;
+        if (! is_finite($rate) || $rate <= 0) {
+            throw new InvalidArgumentException("Invalid saved quotation exchange-rate snapshot for {$code}.");
+        }
+
+        return $rate;
+    }
+
     public static function decimalPlaces(string $code): int
     {
         $meta = static::meta($code);
