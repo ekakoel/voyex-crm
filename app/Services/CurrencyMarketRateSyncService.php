@@ -11,8 +11,6 @@ use Throwable;
 
 class CurrencyMarketRateSyncService
 {
-    private const TARGET_CURRENCIES = ['CNY', 'TWD', 'USD'];
-
     /**
      * Refresh every registered currency using IDR as the base currency.
      *
