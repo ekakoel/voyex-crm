@@ -56,24 +56,8 @@ class InvoiceService
             return null;
         }
 
-        $eligibleVoucherStatuses = [
-            BookingItemVoucher::STATUS_GENERATED,
-            BookingItemVoucher::STATUS_SENT_TO_VENDOR,
-            BookingItemVoucher::STATUS_CONFIRMED_BY_VENDOR,
-            BookingItemVoucher::STATUS_REISSUED,
-            BookingItemVoucher::STATUS_USED,
-        ];
-        if ($operationalItems->contains(fn ($item) => ! in_array((string) ($item->voucher->status ?? ''), $eligibleVoucherStatuses, true))) {
-            return null;
-        }
-
-        $operationalSubtotal = (float) $operationalItems->sum(fn ($item) => (float) ($item->total ?? 0));
-        $additionalChargesSubtotal = (float) $booking->additionalCharges
-            ->where('status', BookingAdditionalCharge::STATUS_INCLUDED)
-            ->sum(fn ($charge) => (float) ($charge->total ?? 0));
-        $eligibleSubtotal = round($operationalSubtotal + $additionalChargesSubtotal, 2);
-
-        if ($eligibleSubtotal <= 0) {
+        $eligibleSubtotal = $this->calculateProformaSubtotal($operationalItems, $booking->additionalCharges);
+        if ($eligibleSubtotal === null) {
             return null;
         }
 
@@ -100,6 +84,40 @@ class InvoiceService
         }
 
         return $invoice->fresh();
+    }
+
+    /**
+     * Resolve the Proforma subtotal from booked operational items and included quotation charges.
+     * Additional charges never require operational booking status or voucher records.
+     */
+    public function calculateProformaSubtotal(iterable $operationalItems, iterable $additionalCharges): ?float
+    {
+        $items = collect($operationalItems);
+        if ($items->contains(fn ($item) => ! in_array((string) $item->status, [
+            BookingItem::STATUS_BOOKED,
+            BookingItem::STATUS_USED,
+        ], true))) {
+            return null;
+        }
+
+        $eligibleVoucherStatuses = [
+            BookingItemVoucher::STATUS_GENERATED,
+            BookingItemVoucher::STATUS_SENT_TO_VENDOR,
+            BookingItemVoucher::STATUS_CONFIRMED_BY_VENDOR,
+            BookingItemVoucher::STATUS_REISSUED,
+            BookingItemVoucher::STATUS_USED,
+        ];
+        if ($items->contains(fn ($item) => ! in_array((string) ($item->voucher->status ?? ''), $eligibleVoucherStatuses, true))) {
+            return null;
+        }
+
+        $operationalSubtotal = (float) $items->sum(fn ($item) => (float) ($item->total ?? 0));
+        $additionalChargesSubtotal = (float) collect($additionalCharges)
+            ->where('status', BookingAdditionalCharge::STATUS_INCLUDED)
+            ->sum(fn ($charge) => (float) ($charge->total ?? 0));
+        $subtotal = round($operationalSubtotal + $additionalChargesSubtotal, 2);
+
+        return $subtotal > 0 ? $subtotal : null;
     }
 
     public function generateFinalForBooking(Booking $booking): ?Invoice
