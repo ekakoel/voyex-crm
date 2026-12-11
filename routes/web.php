@@ -1274,22 +1274,6 @@ Route::middleware('auth')->group(function () {
                 'permission:bookings.operation.dispatch',
                 'module.permission:bookings',
             ]);
-        Route::post('bookings/{booking}/items/{bookingItem}/dispatch/ready', [\App\Http\Controllers\BookingController::class, 'markItemDispatchReady'])
-            ->name('bookings.items.dispatch.ready')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:bookings.operation.dispatch',
-                'module.permission:bookings',
-            ]);
-        Route::post('bookings/{booking}/items/{bookingItem}/dispatch/complete', [\App\Http\Controllers\BookingController::class, 'markItemDispatchCompleted'])
-            ->name('bookings.items.dispatch.complete')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:bookings.operation.dispatch',
-                'module.permission:bookings',
-            ]);
         Route::post('bookings/{booking}/items/{bookingItem}/issues', [\App\Http\Controllers\BookingItemIssueController::class, 'store'])
             ->name('bookings.items.issues.store')
             ->middleware(['module:bookings', 'permission:module.bookings.access', 'permission:bookings.operation.dispatch', 'module.permission:bookings']);
