@@ -1242,14 +1242,6 @@ Route::middleware('auth')->group(function () {
                 'permission:bookings.operation.complete',
                 'module.permission:bookings',
             ]);
-        Route::post('bookings/{booking}/operation/issue', [\App\Http\Controllers\BookingController::class, 'reportOperationIssue'])
-            ->name('bookings.operation.issue')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:bookings.operation.issue',
-                'module.permission:bookings',
-            ]);
         Route::get('bookings/{booking}/spk', [\App\Http\Controllers\BookingController::class, 'showSpk'])
             ->name('bookings.spk')
             ->middleware([
@@ -1266,20 +1258,6 @@ Route::middleware('auth')->group(function () {
                 'permission:bookings.operation.spk.print',
                 'module.permission:bookings',
             ]);
-        Route::patch('bookings/{booking}/items/{bookingItem}/dispatch', [\App\Http\Controllers\BookingController::class, 'updateItemDispatch'])
-            ->name('bookings.items.dispatch.update')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:bookings.operation.dispatch',
-                'module.permission:bookings',
-            ]);
-        Route::post('bookings/{booking}/items/{bookingItem}/issues', [\App\Http\Controllers\BookingItemIssueController::class, 'store'])
-            ->name('bookings.items.issues.store')
-            ->middleware(['module:bookings', 'permission:module.bookings.access', 'permission:bookings.operation.dispatch', 'module.permission:bookings']);
-        Route::patch('bookings/{booking}/issues/{issue}', [\App\Http\Controllers\BookingItemIssueController::class, 'update'])
-            ->name('bookings.issues.update')
-            ->middleware(['module:bookings', 'permission:module.bookings.access', 'permission:bookings.operation.dispatch', 'module.permission:bookings']);
         Route::get('bookings/{booking}/reconciliation', [BookingReconciliationController::class, 'show'])
             ->name('bookings.reconciliation.show')
             ->middleware([
