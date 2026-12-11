@@ -18,10 +18,9 @@
         $invoiceCurrencyCode = strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR'));
         $invoiceExchangeRate = max(0.00000001, (float) ($sourceQuotation?->exchange_rate_to_idr ?? 1));
         $invoiceCurrencySymbol = trim((string) ($sourceQuotation?->currency_symbol ?? '')) ?: $invoiceCurrencyCode;
-        $invoiceCurrencyDecimals = \App\Support\Currency::decimalPlaces($invoiceCurrencyCode);
-        $formatInvoiceAmount = static function ($idrAmount) use ($invoiceExchangeRate, $invoiceCurrencySymbol, $invoiceCurrencyCode, $invoiceCurrencyDecimals): string {
-            return $invoiceCurrencySymbol . ' ' . number_format(max(0, (float) $idrAmount) / $invoiceExchangeRate, $invoiceCurrencyDecimals, '.', ',') . ' ' . $invoiceCurrencyCode;
-        };
+        $invoiceAdditionalCharges = $invoice->booking?->additionalCharges
+            ?->where('status', AppModelsBookingAdditionalCharge::STATUS_INCLUDED)
+            ->values() ?? collect();
     @endphp
 
     <div class="space-y-6 module-page module-page--invoices">
@@ -63,9 +62,8 @@
                         <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p>{{ $invoice->booking->booking_number ?? '-' }}</p></div>
                     @endif
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Quotation') }}</p><p>{{ $invoice->booking->quotation->quotation_number ?? '-' }}</p></div>
-                    <div class="md:col-span-2 rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 dark:border-sky-800 dark:bg-sky-900/10">
-                        <p class="text-xs font-semibold text-sky-900 dark:text-sky-200">{{ ui_phrase('Inherited Quotation Currency') }}: {{ $invoiceCurrencyCode }}</p>
-                        <p class="mt-1 text-xs text-sky-800 dark:text-sky-300">{{ ui_phrase('Exchange Rate') }}: 1 {{ $invoiceCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($invoiceExchangeRate, 8, '.', ','), '0'), '.') }}</p>
+                    <div class="md:col-span-2">
+                        <x-ui.transaction-currency-context :quotation="$sourceQuotation" class="w-full" />
                     </div>
                     <div class="md:col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Customer') }}</p><p>{{ $invoice->booking?->quotation?->inquiry?->customer?->name ?? '-' }}</p></div>
                 </div>
@@ -73,15 +71,56 @@
 
             <x-ui.section-card :title="ui_phrase('Financial Summary')">
                 <div class="space-y-2 text-sm">
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Subtotal') }}</span>{{ $formatInvoiceAmount($invoice->subtotal ?? 0) }}</div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Discount') }}</span>{{ $formatInvoiceAmount($invoice->discount_amount ?? 0) }}</div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Tax') }}</span>{{ $formatInvoiceAmount($invoice->tax_amount ?? 0) }}</div>
-                    <div class="flex items-center justify-between font-semibold"><span>{{ ui_phrase('Total') }}</span>{{ $formatInvoiceAmount($invoice->total_amount ?? 0) }}</div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span>{{ $formatInvoiceAmount($invoice->paid_amount ?? 0) }}</div>
-                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span>{{ $formatInvoiceAmount($invoice->balance_amount ?? 0) }}</div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Subtotal') }}</span><x-ui.transaction-money :amount="$invoice->subtotal ?? 0" :quotation="$sourceQuotation" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Discount') }}</span><x-ui.transaction-money :amount="$invoice->discount_amount ?? 0" :quotation="$sourceQuotation" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Tax') }}</span><x-ui.transaction-money :amount="$invoice->tax_amount ?? 0" :quotation="$sourceQuotation" /></div>
+                    <div class="flex items-center justify-between font-semibold"><span>{{ ui_phrase('Total') }}</span><x-ui.transaction-money :amount="$invoice->total_amount ?? 0" :quotation="$sourceQuotation" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span><x-ui.transaction-money :amount="$invoice->paid_amount ?? 0" :quotation="$sourceQuotation" /></div>
+                    <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span><x-ui.transaction-money :amount="$invoice->balance_amount ?? 0" :quotation="$sourceQuotation" /></div>
                 </div>
             </x-ui.section-card>
         </div>
+
+        @if ($bookingsModuleEnabled && $invoiceAdditionalCharges->isNotEmpty())
+            <x-ui.section-card :title="ui_phrase('Included Additional Charges')" :description="ui_phrase('These quotation charges are included in the invoice subtotal.')">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
+                        <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-300">
+                            <tr>
+                                <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
+                                <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
+                                <th class="px-3 py-2 text-right">{{ ui_phrase('Unit Price') }}</th>
+                                <th class="px-3 py-2 text-right">{{ ui_phrase('Total') }}</th>
+                                <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            @foreach ($invoiceAdditionalCharges as $charge)
+                                <tr>
+                                    <td class="px-3 py-2 font-medium text-gray-800 dark:text-gray-100">{{ $charge->description ?: '-' }}</td>
+                                    <td class="px-3 py-2 text-right">{{ (int) ($charge->qty ?? 0) }}</td>
+                                    <td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="$charge->unit_price ?? 0" :quotation="$sourceQuotation" /></td>
+                                    <td class="px-3 py-2 text-right font-semibold"><x-ui.transaction-money :amount="$charge->total ?? 0" :quotation="$sourceQuotation" /></td>
+                                    <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($charge->status ?? 'included')" size="xs" /></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot class="border-t border-gray-200 dark:border-gray-700">
+                            <tr>
+                                <td colspan="3" class="px-3 py-2 text-right font-semibold">{{ ui_phrase('Included Additional Charges Total') }}</td>
+                                <td class="px-3 py-2 text-right font-bold">
+                                    <x-ui.transaction-money
+                                        :amount="$invoiceAdditionalCharges->sum(fn ($charge) => (float) ($charge->total ?? 0))"
+                                        :quotation="$sourceQuotation"
+                                    />
+                                </td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </x-ui.section-card>
+        @endif
 
         @if ($bookingsModuleEnabled && $invoice->booking?->items?->isNotEmpty())
             @php
@@ -144,13 +183,7 @@
                                     ? (float) $payment->amount_idr
                                     : (float) ($payment->amount ?? 0) * $paymentExchangeRate;
                             @endphp
-                            <x-ui.money
-                                :amount="$paymentAmountIdr"
-                                currency="IDR"
-                                :target-currency="$invoiceCurrencyCode"
-                                :target-symbol="$invoiceCurrencySymbol"
-                                :exchange-rate="$invoiceExchangeRate"
-                            />
+                            <x-ui.transaction-money :amount="$paymentAmountIdr" :quotation="$sourceQuotation" />
                         </td>
                         <td class="px-3 py-2">{{ ui_phrase((string) ($payment->payment_type ?? 'full_payment')) }}</td>
                         <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($payment->status ?? 'pending')" size="xs" /></td>
