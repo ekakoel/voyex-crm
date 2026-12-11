@@ -20,7 +20,7 @@
                 <span class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</span>
                 <p>
                     @if (data_get($adjustment->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adjustment->currency_code ?? 'IDR')) === 'IDR')
-                        <x-ui.money :amount="(float) ($adjustment->amount ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? 'IDR'))" :target-symbol="$adjustment->booking?->quotation?->currency_symbol" :exchange-rate="max(0.00000001, (float) ($adjustment->booking?->quotation?->exchange_rate_to_idr ?? 1))" />
+                        <x-ui.money :amount="(float) ($adjustment->amount ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? 'IDR'))" :target-symbol="$adjustment->booking?->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate($adjustmentQuoteCurrency, $adjustment->booking?->quotation?->exchange_rate_to_idr)" />
                     @else
                         <x-money :amount="(float) ($adjustment->amount ?? 0)" :currency="strtoupper((string) ($adjustment->currency_code ?? 'IDR'))" :target-currency="strtoupper((string) ($adjustment->currency_code ?? 'IDR'))" :exchange-rate="1" />
                     @endif
