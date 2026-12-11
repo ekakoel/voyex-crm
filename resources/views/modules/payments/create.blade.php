@@ -130,7 +130,8 @@
                 minimumFractionDigits: precision,
                 maximumFractionDigits: precision
             }).format((Number(value) || 0) / safeRate);
-            return `${symbol} ${formatted} ${currency}`;
+            const needsSpace = /[A-Za-z]/u.test(String(symbol || ''));
+            return `${symbol}${needsSpace ? ' ' : ''}${formatted} ${currency}`;
         };
 
         const syncInvoiceCurrency = (clearAmount = false) => {
