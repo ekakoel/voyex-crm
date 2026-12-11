@@ -97,7 +97,7 @@
 
     <x-modal name="booking-voucher-modal-edit" focusable maxWidth="2xl">
         <div class="p-5">
-            <div class="border border-gray-900 text-gray-900 dark:border-gray-200 dark:text-gray-100">
+            <div class="overflow-hidden rounded-lg border border-gray-300 bg-white text-gray-900 shadow-sm dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100">
                 <div class="border-b border-gray-900 px-3 py-2 text-xs dark:border-gray-200">
                     <p id="voucher-booking-summary-edit">{{ ui_phrase('No booking log available.') }}</p>
                 </div>
