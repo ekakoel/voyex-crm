@@ -2677,3 +2677,5 @@ ormal, high
 - Follow-up currency precision pass: quotation PDF output and payment invoice-balance labels now use the shared metadata formatter; booking form input parsing, displayed unit prices and totals preserve configured currency decimal places; quotation validation exposes and uses the quotation currency precision. Runtime/browser verification remains pending.
 
 - Quotation create/edit and booking forms now read the selected currency's decimal precision, preserve fractional display values during currency/rate changes, and synchronize numeric input `step` with currency metadata. Exchange-rate input accepts fractional rates up to the saved precision instead of stripping decimals.
+
+- Added `Currency::snapshotRate()` as the single strict resolver for saved quotation rates; applied it to payment, settlement, invoice, booking, adjustment, quotation export, dashboard and PDF paths to remove guessed rate-1 fallbacks. Added a focused pure unit test for IDR and foreign-currency snapshot validation.
