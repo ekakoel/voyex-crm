@@ -47,11 +47,6 @@ class BookingLifecycleService
         $unresolvedCount = $activeItems
             ->filter(fn (BookingItem $item) => ! in_array((string) $item->status, self::RESOLVED_ITEM_STATUSES, true))
             ->count();
-        $dispatchPendingCount = $activeItems
-            ->filter(fn (BookingItem $item) => (string) $item->status === BookingItem::STATUS_BOOKED
-                && (string) ($item->dispatch_status ?? '') === BookingItem::DISPATCH_PENDING)
-            ->count();
-
         $hasProforma = $invoices->contains(fn ($invoice) => (string) ($invoice->invoice_type ?? '') === 'proforma'
             && ! in_array((string) $invoice->status, ['void', 'cancelled'], true));
         $hasFinalInvoice = $invoices->contains(fn ($invoice) => (string) ($invoice->invoice_type ?? '') === 'final'
@@ -69,7 +64,6 @@ class BookingLifecycleService
             'unbooked' => $unbookedCount,
             'voucher_missing' => $voucherMissingCount,
             'unresolved' => $unresolvedCount,
-            'dispatch_pending' => $dispatchPendingCount,
         ];
 
         $blockers = $this->buildBlockers($booking, $status, $counts, [
