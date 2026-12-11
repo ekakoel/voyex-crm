@@ -230,20 +230,20 @@
                             @endcan
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="app-table w-full text-sm">
-                                <thead><tr>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
-                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
-                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Amount') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Billing Decision') }}</th>
+                            <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                <thead class="table-header"><tr>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Billing Decision') }}</th>
                                 </tr></thead>
-                                <tbody>
+                                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                     @foreach ($booking->additionalCharges as $charge)
                                         <tr>
-                                            <td class="px-3 py-2">{{ $charge->description }}</td>
-                                            <td class="px-3 py-2 text-right">{{ (int) $charge->qty }}</td>
-                                            <td class="px-3 py-2 text-right"><x-ui.money :amount="(float) $charge->total" currency="IDR" :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
-                                            <td class="px-3 py-2"><x-ui.status-badge :status="(string) $charge->status" size="xs" /></td>
+                                            <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $charge->description }}</td>
+                                            <td class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ (int) $charge->qty }}</td>
+                                            <td class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300"><x-ui.money :amount="(float) $charge->total" currency="IDR" :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
+                                            <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) $charge->status" size="xs" /></td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -271,28 +271,28 @@
                         <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Paid') }}</p><p>{{ (int) $invoiceSummary['paid'] }}</p></div>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="app-table w-full text-sm">
-                            <thead>
+                        <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
+                            <thead class="table-header">
                                 <tr>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Invoice') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Type') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
-                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Total') }}</th>
-                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Paid') }}</th>
-                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Balance') }}</th>
-                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Actions') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Invoice') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Type') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Paid') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Balance') }}</th>
+                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Actions') }}</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @forelse ($booking->invoices as $bookingInvoice)
                                     <tr>
-                                        <td class="px-3 py-2">{{ $bookingInvoice->invoice_number }}</td>
-                                        <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($bookingInvoice->invoice_type ?? 'proforma')" size="xs" /></td>
-                                        <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($bookingInvoice->status ?? 'draft')" size="xs" /></td>
-                                        <td class="px-3 py-2 text-right"><x-ui.money :amount="(float) ($bookingInvoice->total_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
-                                        <td class="px-3 py-2 text-right"><x-ui.money :amount="(float) ($bookingInvoice->paid_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
-                                        <td class="px-3 py-2 text-right"><x-ui.money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
-                                        <td class="px-3 py-2 text-right">
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $bookingInvoice->invoice_number }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) ($bookingInvoice->invoice_type ?? 'proforma')" size="xs" /></td>
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) ($bookingInvoice->status ?? 'draft')" size="xs" /></td>
+                                        <td class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300"><x-ui.money :amount="(float) ($bookingInvoice->total_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
+                                        <td class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300"><x-ui.money :amount="(float) ($bookingInvoice->paid_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
+                                        <td class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300"><x-ui.money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" currency="IDR"  :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" /></td>
+                                        <td class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">
                                             <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
                                         </td>
                                     </tr>
@@ -336,26 +336,26 @@
                     @endphp
                     @if ($recentAdjustments->isNotEmpty())
                         <div class="overflow-x-auto">
-                            <table class="app-table w-full text-sm">
-                                <thead>
+                            <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                <thead class="table-header">
                                     <tr>
-                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Number') }}</th>
-                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Type') }}</th>
-                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
-                                        <th class="px-3 py-2 text-right">{{ ui_phrase('Amount') }}</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Number') }}</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Type') }}</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
+                                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                     @foreach ($recentAdjustments as $adjustment)
                                         <tr>
-                                            <td class="px-3 py-2">
+                                            <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
                                                 <a href="{{ route('booking-adjustments.show', $adjustment) }}" class="text-primary-600">
                                                     {{ $adjustment->adjustment_number }}
                                                 </a>
                                             </td>
-                                            <td class="px-3 py-2">{{ ui_phrase((string) ($adjustment->type ?: $adjustment->adjustment_type)) }}</td>
-                                            <td class="px-3 py-2"><x-ui.status-badge :status="(string) $adjustment->status" size="xs" /></td>
-                                            <td class="px-3 py-2 text-right">
+                                            <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ ui_phrase((string) ($adjustment->type ?: $adjustment->adjustment_type)) }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) $adjustment->status" size="xs" /></td>
+                                            <td class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">
                                                 @if (data_get($adjustment->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adjustment->currency_code ?? 'IDR')) === 'IDR')
                                                     <x-ui.money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" currency="IDR" :target-currency="$bookingCurrencyCode" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$bookingExchangeRate" />
                                                 @else
@@ -416,21 +416,21 @@
                             ->values();
                     @endphp
                     <div class="overflow-x-auto">
-                        <table class="app-table w-full text-sm">
-                            <thead>
+                        <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
+                            <thead class="table-header">
                                 <tr>
-                                    <th class="px-3 py-2 text-left">#</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Service Date') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Confirmation Number') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Dispatch Status') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Issues') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Qty') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">#</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Service Date') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Confirmation Number') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Dispatch Status') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Issues') }}</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
                                     <th class="px-3 py-2 text-right actions-compact">{{ ui_phrase('Actions') }}</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @forelse ($quotationItems as $index => $quotationItem)
                                     @php
                                         $item = $bookedItemsByQuotationItemId->get($quotationItem->id);
@@ -691,27 +691,27 @@
                                         }
                                     @endphp
                                     <tr class="odd:bg-gray-50 even:bg-white hover:bg-amber-50 dark:odd:bg-gray-800/40 dark:even:bg-gray-900/40 dark:hover:bg-amber-900/20 transition-colors">
-                                        <td class="px-3 py-2">{{ $index + 1 }}</td>
-                                        <td class="px-3 py-2">{{ $serviceDate }}</td>
-                                        <td class="px-3 py-2">{{ $displayDescription }}</td>
-                                        <td class="px-3 py-2">
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $index + 1 }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $serviceDate }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $displayDescription }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
                                             @if ($isBooked)
                                                 <span class="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{{ ui_phrase('Booked') }}</span>
                                             @else
                                                 <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">{{ ui_phrase('Unbooked') }}</span>
                                             @endif
                                         </td>
-                                        <td class="px-3 py-2">{{ $voucherConfirmation !== '' ? $voucherConfirmation : '-' }}</td>
-                                        <td class="px-3 py-2"><x-ui.status-badge :status="$dispatchStatus" size="xs" /></td>
-                                        <td class="px-3 py-2">
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $voucherConfirmation !== '' ? $voucherConfirmation : '-' }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="$dispatchStatus" size="xs" /></td>
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
                                             @if ($issueCount > 0)
                                                 <span class="text-rose-600 dark:text-rose-400">{{ $issueCount }}</span>
                                             @else
                                                 <span class="text-gray-400">0</span>
                                             @endif
                                         </td>
-                                        <td class="px-3 py-2">{{ $qty }}</td>
-                                        <td class="px-3 py-2 text-right">
+                                        <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $qty }}</td>
+                                        <td class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">
                                             <div class="flex items-center justify-end gap-2">
                                                 @if ($isBooked && $item && $item->voucher && (string) $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_CANCELLED)
                                                     <x-ui.status-badge :status="(string) ($item->voucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)" size="xs" />
@@ -763,7 +763,7 @@
 
                                 @empty
                                     <tr class="odd:bg-gray-50 even:bg-white hover:bg-amber-50 dark:odd:bg-gray-800/40 dark:even:bg-gray-900/40 dark:hover:bg-amber-900/20 transition-colors">
-                                        <td colspan="9" class="px-3 py-3 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                                        <td colspan="9" class="px-4 py-6 text-sm text-gray-500">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                                     </tr>
                                 @endforelse
                             </tbody>
