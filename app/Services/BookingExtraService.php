@@ -194,9 +194,10 @@ class BookingExtraService
                     'booking_item' => ui_phrase('Only services added through Booking Extras can be cancelled here.'),
                 ]);
             }
-            if ((string) $item->status === BookingItem::STATUS_USED) {
+            if (in_array((string) $item->status, [BookingItem::STATUS_USED, BookingItem::STATUS_CANCELLED], true)
+                || (string) ($item->voucher?->status ?? '') === BookingItemVoucher::STATUS_USED) {
                 throw ValidationException::withMessages([
-                    'booking_item' => ui_phrase('Used services cannot be cancelled. Record a financial adjustment instead.'),
+                    'booking_item' => ui_phrase('Used or already cancelled services cannot be cancelled again.'),
                 ]);
             }
 
