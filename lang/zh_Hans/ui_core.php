@@ -1393,4 +1393,6 @@ return [
     "Service cancellation record" => "服务取消记录",
     "During reconciliation, only services already provided on a past service date can be recorded." => "对账期间，只能记录服务日期已过且确实已提供的服务。",
     "Used or already cancelled services cannot be cancelled again." => "已使用或已取消的服务不能再次取消。",
+    "Not linked" => "未关联",
+    "Cancellation Fee" => "取消费",
 ];
