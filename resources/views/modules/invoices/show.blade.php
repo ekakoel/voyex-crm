@@ -167,7 +167,7 @@
                                         <span class="shrink-0 text-xs text-gray-500">{{ (int) ($bookingItem->day_number ?? 0) > 0 ? ui_phrase('Day') . ' ' . (int) $bookingItem->day_number : '-' }}</span>
                                     </div>
                                     <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
-                                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Service Date') }}</p><p><x-ui.date-display :date="$bookingItem->service_date ?? $invoice->booking->travel_date" format="m/d/Y" /></p></div>
+                                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Service Date') }}</p><p><x-ui.date-display :date="$bookingItem->service_date ?? $invoice->booking->travel_date" format="Y-m-d" /></p></div>
                                         <div><p class="text-xs text-gray-500">{{ ui_phrase('Vendor') }}</p><p>{{ $scheduleVendorName !== '' ? $scheduleVendorName : '-' }}</p></div>
                                         <div><p class="text-xs text-gray-500">{{ ui_phrase('Qty') }}</p><p>{{ (int) ($bookingItem->qty ?? 0) }}</p></div>
                                         <div><p class="text-xs text-gray-500">{{ ui_phrase('Unit Price') }}</p><x-ui.transaction-money :amount="$bookingItem->unit_price ?? 0" :quotation="$sourceQuotation" /></div>
