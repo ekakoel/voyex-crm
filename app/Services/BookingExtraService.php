@@ -55,7 +55,7 @@ class BookingExtraService
                 'total' => $totalIdr,
                 'status' => BookingItem::STATUS_BOOKED,
                 'dispatch_status' => BookingItem::DISPATCH_PENDING,
-                'vendor_id' => null,
+                'vendor_id' => ! empty($data['vendor_id']) ? (int) $data['vendor_id'] : null,
                 'service_date' => $serviceDate->toDateString(),
                 'serviceable_meta' => [
                     'origin' => 'booking_extra',
