@@ -1418,4 +1418,6 @@ return [
     "Service cancellation record" => "Service cancellation record",
     "During reconciliation, only services already provided on a past service date can be recorded." => "During reconciliation, only services already provided on a past service date can be recorded.",
     "Used or already cancelled services cannot be cancelled again." => "Used or already cancelled services cannot be cancelled again.",
+    "Not linked" => "Not linked",
+    "Cancellation Fee" => "Cancellation Fee",
 ];
