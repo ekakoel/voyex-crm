@@ -1295,6 +1295,25 @@ class BookingController extends Controller
                 ->with('error', ui_phrase('Service item booking data was not found.'));
         }
 
+        $bookingItem->loadMissing('latestBookingLog');
+        if ((string) $bookingItem->status === BookingItem::STATUS_USED) {
+            return redirect()
+                ->route('bookings.edit', $booking)
+                ->with('error', ui_phrase('Used services cannot be cancelled. Record a financial adjustment instead.'));
+        }
+        if ($bookingItem->isCancelled()) {
+            return redirect()
+                ->route('bookings.edit', $booking)
+                ->with('error', ui_phrase('Service item is already cancelled.'));
+        }
+
+        $resolvedServiceDate = BookingServiceDateResolver::resolve(
+            $booking->travel_date,
+            $bookingItem->day_number,
+            $bookingItem->service_date ?? $bookingItem->latestBookingLog?->service_date ?? $quotationItem->service_date
+        );
+        $serviceDatePassed = $resolvedServiceDate && $resolvedServiceDate->startOfDay()->lt(today());
+
         $booking->loadMissing('quotation');
         $bookingCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
         $bookingExchangeRate = $bookingCurrencyCode === 'IDR'
@@ -1305,7 +1324,14 @@ class BookingController extends Controller
             'cancellation_fee_type' => ['nullable', 'in:nominal,percent'],
             'cancellation_fee' => ['nullable', 'numeric', 'min:0'],
             'cancellation_policy_text' => ['nullable', 'string'],
+            'service_not_provided' => ['nullable', 'boolean'],
         ]);
+
+        if ($serviceDatePassed && ! (bool) ($validated['service_not_provided'] ?? false)) {
+            return redirect()
+                ->route('bookings.edit', $booking)
+                ->withErrors(['service_not_provided' => ui_phrase('Please confirm the service was not provided because its date has passed.')]);
+        }
 
         $cancelledAt = now();
         $policyResult = $this->cancellationPolicyService->resolveCancellation($bookingItem, $cancelledAt);
@@ -1357,20 +1383,19 @@ class BookingController extends Controller
             $this->persistCancellationPolicyDefaultIfMissing($quotationItem, $booking, $feeType, $feeInput);
         }
 
-        if ($finalFee > 0) {
-            $adjustment = $this->bookingAdjustmentService->createCancellationFeeFromItem(
-                $bookingItem,
-                $finalFee,
-                (string) data_get($policyResult, 'description', '')
-            );
-            if ($adjustment) {
-                $booking->logActivity('adjustment.auto_cancellation_fee_created', $booking, [
-                    'booking_item_id' => $bookingItem->id,
-                    'adjustment_id' => $adjustment->id,
-                    'adjustment_number' => $adjustment->adjustment_number,
-                    'fee_amount' => $finalFee,
-                ]);
-            }
+        $adjustment = $this->bookingAdjustmentService->createCancellationFeeFromItem(
+            $bookingItem,
+            $finalFee,
+            (string) data_get($policyResult, 'description', '')
+        );
+        if ($adjustment) {
+            $booking->logActivity('adjustment.auto_cancellation_adjustment_created', $booking, [
+                'booking_item_id' => $bookingItem->id,
+                'adjustment_id' => $adjustment->id,
+                'adjustment_number' => $adjustment->adjustment_number,
+                'adjustment_type' => $adjustment->adjustment_type,
+                'fee_amount' => $finalFee,
+            ]);
         }
 
         $this->bookingLifecycleService->advanceIfReady($booking, 'service_item_cancelled');
