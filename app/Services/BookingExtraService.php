@@ -354,10 +354,14 @@ class BookingExtraService
 
     private function latestIssuedInvoice(Booking $booking): ?Invoice
     {
-        return $booking->invoices()
-            ->whereIn('status', ['issued', 'partially_paid', 'paid', 'overpaid'])
+        $issuedInvoices = $booking->invoices()
+            ->whereIn('status', ['issued', 'partially_paid', 'paid', 'overpaid']);
+
+        return (clone $issuedInvoices)
+            ->whereIn('invoice_type', ['final', 'proforma'])
             ->latest('id')
-            ->first();
+            ->first()
+            ?? $issuedInvoices->latest('id')->first();
     }
 
     private function assertBookingMutable(Booking $booking): void
