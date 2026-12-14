@@ -211,14 +211,14 @@
                         } else {
                             $serviceDayLabel = '-';
                         }
-                        $serviceDateValue = \\App\\Support\\BookingServiceDateResolver::resolve(
+                        $serviceDateValue = \App\Support\BookingServiceDateResolver::resolve(
                             $booking->travel_date,
                             $quotationDayNumber,
                             $quotationItem->service_date ?? $latestBookingLog?->service_date
                         );
                         $serviceDate = $serviceDateValue?->format('Y-m-d') ?? '-';
                         $serviceDateDisplay = $serviceDateValue
-                            ? \\App\\Support\\DateTimeDisplay::date($serviceDateValue)
+                            ? \App\Support\DateTimeDisplay::date($serviceDateValue)
                             : '-';
                         $serviceDatePassed = $serviceDateValue && $serviceDateValue->copy()->startOfDay()->lt(today());
                         $qty = $isBooked ? ((int) ($item->qty ?? 0)) : ((int) ($quotationItem->qty ?? 0));
