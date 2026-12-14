@@ -5,7 +5,7 @@
 @section('page_actions')
     @can('update', $booking)
         @if (! in_array((string) $booking->status, ['reconciliation', 'closed', 'cancelled'], true))
-            <a href="{{ route('bookings.extras.create', $booking) }}" class="btn-primary">{{ ui_phrase('Booking Extras') }}</a>
+            <a href="{{ route('bookings.extras.create', $booking) }}" class="btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>{{ ui_phrase('Booking Extras') }}</span></a>
         @endif
     @endcan
     <a href="{{ route('bookings.show', $booking) }}" class="btn-secondary">{{ ui_phrase('View Detail') }}</a>
