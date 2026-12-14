@@ -145,6 +145,8 @@ class BookingVoucherService
         $inquiry = $quotation?->inquiry;
         $customer = $inquiry?->customer;
         $itinerary = $quotation?->itinerary;
+        $serviceable = $bookingItem->serviceable;
+        $serviceableHasVendor = is_object($serviceable) && method_exists($serviceable, 'vendor');
 
         $payload = [
             'booking_item_id' => (int) $bookingItem->id,
@@ -161,11 +163,11 @@ class BookingVoucherService
             'inquiry_number' => (string) ($inquiry?->inquiry_number ?? ''),
             'customer_name' => (string) ($customer?->name ?? ''),
             'itinerary_title' => (string) ($itinerary?->title ?? ''),
-            'vendor_name' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->name ?? '') : '',
-            'vendor_address' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->address ?? '') : '',
-            'vendor_location' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->location ?? '') : '',
-            'vendor_phone' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->contact_phone ?? '') : '',
-            'vendor_email' => method_exists($bookingItem->serviceable, 'vendor') ? (string) ($bookingItem->serviceable?->vendor?->contact_email ?? '') : '',
+            'vendor_name' => $serviceableHasVendor ? (string) ($bookingItem->serviceable?->vendor?->name ?? '') : '',
+            'vendor_address' => $serviceableHasVendor ? (string) ($bookingItem->serviceable?->vendor?->address ?? '') : '',
+            'vendor_location' => $serviceableHasVendor ? (string) ($bookingItem->serviceable?->vendor?->location ?? '') : '',
+            'vendor_phone' => $serviceableHasVendor ? (string) ($bookingItem->serviceable?->vendor?->contact_phone ?? '') : '',
+            'vendor_email' => $serviceableHasVendor ? (string) ($bookingItem->serviceable?->vendor?->contact_email ?? '') : '',
             ...($includeOperationalStatus ? ['booking_item_status' => (string) ($bookingItem->status ?? '')] : []),
             'booking_log' => [
                 'vendor_provider_item_name' => (string) ($bookingItem->latestBookingLog?->vendor_provider_item_name ?? ''),
