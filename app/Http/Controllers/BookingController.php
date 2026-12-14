@@ -1309,7 +1309,7 @@ class BookingController extends Controller
 
         $resolvedServiceDate = BookingServiceDateResolver::resolve(
             $booking->travel_date,
-            $bookingItem->day_number,
+            $bookingItem->day_number ?? $quotationItem->day_number,
             $bookingItem->service_date ?? $bookingItem->latestBookingLog?->service_date ?? $quotationItem->service_date
         );
         $serviceDatePassed = $resolvedServiceDate && $resolvedServiceDate->startOfDay()->lt(today());
