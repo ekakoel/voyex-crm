@@ -1391,4 +1391,5 @@ return [
     "Service cancelled before billing." => "服务在计费前已取消。",
     "Service cancelled before invoice issuance." => "服务在发票开具前已取消。",
     "Service cancellation record" => "服务取消记录",
+    "During reconciliation, only services already provided on a past service date can be recorded." => "对账期间，只能记录服务日期已过且确实已提供的服务。",
 ];
