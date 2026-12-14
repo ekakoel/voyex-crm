@@ -89,6 +89,7 @@ class AdjustmentService
             'adjustment_id' => $adjustment->id,
             'adjustment_number' => $adjustment->adjustment_number,
         ]);
+        $this->refreshEditableProforma($adjustment->booking);
 
         return $adjustment->fresh();
     }
@@ -159,6 +160,9 @@ class AdjustmentService
                 'applied_at' => now(),
                 'generated_invoice_id' => $generatedInvoiceId,
             ]);
+            if (! $generatedInvoiceId) {
+                $this->refreshEditableProforma($adjustment->booking);
+            }
 
             $adjustment->booking?->logActivity('adjustment.applied', $adjustment->booking, [
                 'adjustment_id' => $adjustment->id,
@@ -178,24 +182,41 @@ class AdjustmentService
 
         $booking = $adjustment->booking;
         if (! $booking) {
-            throw new \RuntimeException('Adjustment booking relation is missing.');
+            throw new \\RuntimeException('Adjustment booking relation is missing.');
         }
 
-        $type = 'additional_charge';
+        // Approved adjustments are folded into an editable Proforma. Once an invoice
+        // is issued, subsequent changes receive their own adjustment/credit-note invoice.
+        $editableProforma = $booking->invoices()
+            ->where('invoice_type', 'proforma')
+            ->where('status', 'draft')
+            ->latest('id')
+            ->first();
+        if ($editableProforma) {
+            $this->invoiceService->generateProformaForBooking($booking->fresh());
+            return null;
+        }
+
+        $type = 'adjustment';
         if ((string) $adjustment->adjustment_type === 'cancellation_fee') {
             $type = 'cancellation_fee';
-        } elseif ((string) $adjustment->impact_type === 'refund' || (string) $adjustment->adjustment_type === 'refund') {
-            $type = 'refund';
-        } elseif ((string) $adjustment->impact_type === 'credit') {
-            $type = 'refund';
+        } elseif (in_array((string) $adjustment->impact_type, ['refund', 'credit'], true)
+            || (string) $adjustment->adjustment_type === 'refund') {
+            $type = 'credit_note';
         }
 
-        $amount = abs((float) ($adjustment->amount ?? 0));
+        $amount = abs((float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0));
         if ($amount <= 0) {
-            throw new \RuntimeException('Adjustment amount must be greater than zero for financial impact.');
+            throw new \\RuntimeException('Adjustment amount must be greater than zero for financial impact.');
         }
 
         $amounts = $this->invoiceService->computeAmounts($amount, 0, 0, 0);
+        $sourceInvoice = $adjustment->invoice;
+        $notes = trim((string) $adjustment->title).' | '.trim((string) ($adjustment->reason ?? ''));
+        if ($sourceInvoice) {
+            $notes .= ' | '.ui_phrase('Related invoice: :invoice', ['invoice' => $sourceInvoice->invoice_number]);
+        }
+
         $invoice = Invoice::query()->create(array_merge($amounts, [
             'invoice_number' => 'INV-ADJ-'.now()->format('Ymd').'-'.random_int(1000, 9999),
             'booking_id' => $booking->id,
@@ -204,7 +225,7 @@ class AdjustmentService
             'due_date' => now()->addDays(7)->toDateString(),
             'status' => 'draft',
             'generated_by' => $actorId ?: null,
-            'notes' => trim((string) $adjustment->title).' | '.trim((string) ($adjustment->reason ?? '')),
+            'notes' => $notes,
         ]));
 
         $booking->logActivity('adjustment.invoice_generated', $booking, [
@@ -215,6 +236,23 @@ class AdjustmentService
         ]);
 
         return (int) $invoice->id;
+    }
+
+    private function refreshEditableProforma(?Booking $booking): void
+    {
+        if (! $booking) {
+            return;
+        }
+
+        $booking->loadMissing('invoices');
+        $hasEditableProforma = $booking->invoices->contains(
+            fn ($invoice) => (string) $invoice->invoice_type === 'proforma'
+                && (string) $invoice->status === 'draft'
+        );
+
+        if ($hasEditableProforma) {
+            $this->invoiceService->generateProformaForBooking($booking->fresh());
+        }
     }
 
     public function generateAdjustmentNumber(): string
