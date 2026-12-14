@@ -191,10 +191,14 @@ class InvoiceService
 
     public function computeFinalAmountFromReconciliation(Booking $booking): array
     {
-        $booking->loadMissing(['items.quotationItem', 'adjustments', 'additionalCharges']);
+        $booking->loadMissing(['items.quotationItem', 'items.adjustments', 'adjustments', 'additionalCharges']);
 
         $usedItemsTotal = (float) $booking->items
             ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
+            ->reject(fn ($item) => $item->adjustments->contains(
+                fn ($adjustment) => (string) ($adjustment->adjustment_type ?? '') === 'additional_service'
+                    && data_get($adjustment->metadata, 'source') === 'booking_extras'
+            ))
             ->filter(fn ($item) => in_array((string) ($item->status ?? ''), [BookingItem::STATUS_USED], true))
             ->sum(fn ($item) => (float) ($item->total ?? 0));
 
