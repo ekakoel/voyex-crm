@@ -5,6 +5,7 @@ Latest implementation note (2026-12-14 — Booking Extras & Post-Booking Adjustm
 - Booking Extras remain accessible during `reconciliation` only for past-dated services explicitly confirmed as already provided; `closed` and `cancelled` bookings remain immutable. Repeated cancellation and cancellation of used items/vouchers are blocked server-side.
 - Non-operational charges create BookingAdjustment drafts and use the existing submit/approve/apply workflow. Approved adjustments flow into editable Proforma totals; changes applied after invoice issuance create adjustment or credit-note invoices without modifying issued invoices.
 - Currency input follows the linked quotation snapshot and is normalized to canonical IDR. Original quotation and quotation-derived Additional Services & Charges remain unchanged.
+- When multiple invoices exist, post-booking adjustments prefer the latest issued primary Proforma/Final invoice rather than an unrelated adjustment invoice.
 - The responsive extras history shows vendor, confirmation number, amount, status, and voucher preview. New reconciliation/cancellation validation messages are translated in all three supported UI dictionaries.
 - Reused existing database tables; no migration or new table was added. Added English, Traditional Chinese, and Simplified Chinese UI phrases.
 - Source-level review only. PHP lint, MariaDB feature tests, and browser QA were not run in the remote repository session.
