@@ -18,10 +18,14 @@ class BookingAdjustmentService
             return null;
         }
 
-        $sourceInvoice = $booking->invoices()
-            ->whereIn('status', ['issued', 'partially_paid', 'paid', 'overpaid'])
+        $issuedInvoices = $booking->invoices()
+            ->whereIn('status', ['issued', 'partially_paid', 'paid', 'overpaid']);
+
+        $sourceInvoice = (clone $issuedInvoices)
+            ->whereIn('invoice_type', ['final', 'proforma'])
             ->latest('id')
-            ->first();
+            ->first()
+            ?? $issuedInvoices->latest('id')->first();
 
         $itemTotal = max(0, (float) ($bookingItem->total ?? 0));
         $feeAmount = min($itemTotal, max(0, round($feeAmount, 2)));
