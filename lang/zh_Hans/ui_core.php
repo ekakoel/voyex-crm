@@ -1386,4 +1386,5 @@ return [
     "Additional charge recorded as a draft adjustment. Submit it for approval to include it in billing." => "额外费用已记录为调整草稿，请提交审批后纳入账单。",
     "Service cancellation recorded. Review the generated adjustment drafts." => "服务取消已记录，请检查生成的调整草稿。",
     "Service cancellation recorded." => "服务取消已记录。",
+    "Vendor (Optional)" => "供应商（选填）",
 ];
