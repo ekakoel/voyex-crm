@@ -194,26 +194,13 @@ class AdjustmentService
             return null;
         }
 
-        $linkedInvoice = $adjustment->invoice;
-        $linkedInvoiceAlreadyIssued = $linkedInvoice
-            && in_array((string) $linkedInvoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true);
-        $editableProforma = $booking->invoices()
-            ->where('invoice_type', 'proforma')
-            ->where('status', 'draft')
-            ->latest('id')
-            ->first();
-        if ($editableProforma && ! $linkedInvoiceAlreadyIssued) {
-            $this->invoiceService->generateProformaForBooking($booking->fresh());
-            return null;
-        }
-
         $hasIssuedInvoice = $booking->invoices()
             ->whereIn('status', ['issued', 'partially_paid', 'paid', 'overpaid'])
             ->exists();
 
-        if (! $linkedInvoiceAlreadyIssued && ! $hasIssuedInvoice) {
-            // Before the first invoice is issued, adjustments belong in the
-            // booking's Proforma even when the Proforma has not been generated yet.
+        if (! $hasIssuedInvoice) {
+            // Before the first invoice is issued, every approved financial
+            // adjustment belongs in the booking Proforma, whether or not it exists yet.
             $this->invoiceService->generateProformaForBooking($booking->fresh());
             return null;
         }
