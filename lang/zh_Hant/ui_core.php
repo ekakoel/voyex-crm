@@ -1415,4 +1415,5 @@ return [
     "Service cancelled before invoice issuance." => "服務在發票開立前已取消。",
     "Service cancellation record" => "服務取消紀錄",
     "During reconciliation, only services already provided on a past service date can be recorded." => "對帳期間，只能記錄服務日期已過且確實已提供的服務。",
+    "Used or already cancelled services cannot be cancelled again." => "已使用或已取消的服務不能再次取消。",
 ];
