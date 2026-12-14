@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\Vendor;
 use App\Services\BookingExtraService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -18,6 +19,7 @@ class BookingExtraController extends Controller
                 ->with('error', ui_phrase('This booking is finalized and cannot be changed.'));
         }
 
+        $vendors = Vendor::query()->select(['id', 'name'])->orderBy('name')->get();
         $booking->load([
             'quotation',
             'items.voucher',
@@ -36,7 +38,7 @@ class BookingExtraController extends Controller
             : \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
 
         return view('modules.bookings.extras.create', compact(
-            'booking', 'extraItems', 'currencyCode', 'currencySymbol', 'exchangeRate'
+            'booking', 'extraItems', 'vendors', 'currencyCode', 'currencySymbol', 'exchangeRate'
         ));
     }
 
@@ -49,6 +51,7 @@ class BookingExtraController extends Controller
             'description' => ['required', 'string', 'max:255'],
             'qty' => ['required', 'integer', 'min:1', 'max:100000'],
             'unit_price' => ['required', 'numeric', 'gt:0'],
+            'vendor_id' => ['nullable', 'integer', 'exists:vendors,id'],
             'service_date' => ['required_if:kind,operational_service', 'nullable', 'date'],
             'service_already_provided' => ['nullable', 'boolean'],
             'vendor_provider_item_name' => ['required_if:kind,operational_service', 'nullable', 'string', 'max:255'],
