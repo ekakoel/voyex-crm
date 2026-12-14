@@ -3,6 +3,11 @@
 @section('page_title', ui_phrase('edit page title'))
 @section('page_subtitle', ui_phrase('edit page subtitle'))
 @section('page_actions')
+    @can('update', $booking)
+        @if (! in_array((string) $booking->status, ['reconciliation', 'closed', 'cancelled'], true))
+            <a href="{{ route('bookings.extras.create', $booking) }}" class="btn-primary">{{ ui_phrase('Booking Extras') }}</a>
+        @endif
+    @endcan
     <a href="{{ route('bookings.show', $booking) }}" class="btn-secondary">{{ ui_phrase('View Detail') }}</a>
     <a href="{{ route('bookings.index') }}" class="btn-ghost" data-page-back-action>{{ ui_phrase('Back') }}</a>
 @endsection
