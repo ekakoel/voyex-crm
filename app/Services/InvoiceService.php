@@ -99,6 +99,12 @@ class InvoiceService
             $invoice->fill(array_merge($amounts, ['notes' => $proformaNotes]));
             $invoice->recalculateBalance();
             $invoice->save();
+
+            foreach ($billableAdjustments as $adjustment) {
+                $metadata = (array) ($adjustment->metadata ?? []);
+                $metadata['included_in_proforma_id'] = $invoice->id;
+                $adjustment->update(['metadata' => $metadata]);
+            }
         }
 
         return $invoice->fresh();
