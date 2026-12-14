@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VendorController as AdminVendorController;
 use App\Http\Controllers\Administrator\DashboardController as AdministratorDashboardController;
 use App\Http\Controllers\BookingAdjustmentController;
+use App\Http\Controllers\BookingExtraController;
 use App\Http\Controllers\BookingReconciliationController;
 use App\Http\Controllers\BookingSettlementController;
 use App\Http\Controllers\DashboardRedirectController;
@@ -1048,6 +1049,30 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'module.permission:bookings',
+            ]);
+        Route::get('bookings/{booking}/extras', [BookingExtraController::class, 'create'])
+            ->name('bookings.extras.create')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'permission:module.bookings.update',
+                'module.permission:bookings',
+            ]);
+        Route::post('bookings/{booking}/extras', [BookingExtraController::class, 'store'])
+            ->name('bookings.extras.store')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'permission:module.bookings.update',
+                'module.permission:bookings',
+            ]);
+        Route::post('bookings/{booking}/extras/{bookingItem}/cancel', [BookingExtraController::class, 'cancel'])
+            ->name('bookings.extras.cancel')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::get('bookings/{booking}/adjustments', [BookingAdjustmentController::class, 'index'])
