@@ -140,6 +140,15 @@
                         ->reject(fn ($item) => $item->adjustments->contains(
                             fn ($adjustment) => (string) ($adjustment->adjustment_type ?? '') === 'additional_service'
                                 && data_get($adjustment->metadata, 'source') === 'booking_extras'
+                                && (
+                                    (int) ($adjustment->invoice_id ?? 0) === (int) $invoice->id
+                                    || (
+                                        (string) $invoice->invoice_type === 'final'
+                                        && ! empty($adjustment->invoice_id)
+                                        && in_array((string) ($adjustment->status ?? ''), ['draft', 'pending_approval', 'approved', 'applied'], true)
+                                    )
+                                    || ! empty($adjustment->generated_invoice_id)
+                                )
                         ));
                 }
 
