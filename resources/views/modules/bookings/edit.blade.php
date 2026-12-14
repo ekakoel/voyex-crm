@@ -43,6 +43,7 @@
                         'sourceUpdatedMap' => $sourceUpdatedMap ?? [],
                         'fallbackPolicyRulesMap' => $fallbackPolicyRulesMap ?? [],
                     ])
+                    @include('modules.bookings.partials._booking-extras-summary', ['booking' => $booking])
                     @include('modules.bookings.partials._additional-charges-workspace', ['booking' => $booking])
                 </div>
                 @include('modules.bookings.partials._management-actions', ['booking' => $booking])
