@@ -1412,4 +1412,8 @@ return [
     "Service cancellation recorded. Review the generated adjustment drafts." => "Service cancellation recorded. Review the generated adjustment drafts.",
     "Service cancellation recorded." => "Service cancellation recorded.",
     "Vendor (Optional)" => "Vendor (Optional)",
+    "Service item is already cancelled." => "Service item is already cancelled.",
+    "Service cancelled before billing." => "Service cancelled before billing.",
+    "Service cancelled before invoice issuance." => "Service cancelled before invoice issuance.",
+    "Service cancellation record" => "Service cancellation record",
 ];
