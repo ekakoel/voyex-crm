@@ -212,6 +212,32 @@ class BookingExtraService
             }
 
             $sourceInvoice = $this->latestIssuedInvoice($booking);
+            $extraAdjustment = $item->adjustments()
+                ->where('adjustment_type', 'additional_service')
+                ->latest('id')
+                ->first();
+            $creditSourceInvoice = null;
+
+            if ($extraAdjustment && empty($extraAdjustment->generated_invoice_id)) {
+                if (in_array((string) $extraAdjustment->status, ['draft', 'pending_approval', 'approved'], true)) {
+                    $this->adjustmentService->cancel(
+                        $extraAdjustment,
+                        $actorId,
+                        trim((string) $data['reason']) ?: ui_phrase('Service cancelled before billing.')
+                    );
+                }
+            } elseif ($extraAdjustment && ! empty($extraAdjustment->generated_invoice_id)) {
+                $generatedInvoice = $extraAdjustment->generatedInvoice;
+                if ($generatedInvoice && (string) $generatedInvoice->status === 'draft') {
+                    $this->invoiceService->markVoid($generatedInvoice, ui_phrase('Service cancelled before invoice issuance.'));
+                    $extraAdjustment->update(['status' => 'cancelled']);
+                } elseif ($generatedInvoice && in_array((string) $generatedInvoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true)) {
+                    $creditSourceInvoice = $generatedInvoice;
+                }
+            } elseif ($sourceInvoice) {
+                $creditSourceInvoice = $sourceInvoice;
+            }
+
             $item->update([
                 'status' => BookingItem::STATUS_CANCELLED,
                 'cancelled_at' => now(),
@@ -228,18 +254,22 @@ class BookingExtraService
             }
 
             $adjustments = collect();
-            if ($sourceInvoice) {
+            if ($creditSourceInvoice) {
                 $creditIdr = max(0, round($totalIdr - $feeIdr, 2));
                 if ($creditIdr > 0) {
                     $adjustments->push($this->createAdjustment(
-                        $booking, $item, $sourceInvoice, 'refund', 'refund', 'credit',
+                        $booking, $item, $creditSourceInvoice, 'refund', 'refund', 'credit',
                         $creditIdr, ui_phrase('Cancelled service credit'), trim((string) $data['reason']),
                         $currencyCode, $exchangeRate, $actorId
                     ));
+                } else {
+                    $adjustments->push($this->createAdjustment(
+                        $booking, $item, $creditSourceInvoice, 'cancel_item', 'cancel_item', 'non_financial',
+                        0, ui_phrase('Service cancellation record'), trim((string) $data['reason']),
+                        $currencyCode, $exchangeRate, $actorId
+                    ));
                 }
-            }
-
-            if ($feeIdr > 0) {
+            } elseif ($feeIdr > 0) {
                 $adjustments->push($this->createAdjustment(
                     $booking, $item, $sourceInvoice, 'cancellation_fee', 'cancellation_fee', 'charge',
                     $feeIdr, ui_phrase('Cancellation Fee - :service', ['service' => $item->description]),
@@ -247,7 +277,7 @@ class BookingExtraService
                 ));
             }
 
-            if (! $sourceInvoice && $adjustments->isEmpty()) {
+            if (! $sourceInvoice && ! $creditSourceInvoice && $adjustments->isEmpty()) {
                 $this->invoiceService->generateProformaForBooking($booking->fresh(['quotation', 'items.voucher', 'items.quotationItem', 'additionalCharges', 'adjustments', 'invoices']));
             }
 
