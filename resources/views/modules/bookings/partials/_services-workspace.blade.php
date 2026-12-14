@@ -216,7 +216,7 @@
                             $quotationDayNumber,
                             $quotationItem->service_date ?? $latestBookingLog?->service_date
                         )?->format('Y-m-d') ?? '-';
-                        $serviceDatePassed = $serviceDate !== '-' && \\Carbon\\Carbon::parse($serviceDate)->startOfDay()->lt(today());
+                        $serviceDatePassed = $serviceDate !== '-' && \Carbon\Carbon::parse($serviceDate)->startOfDay()->lt(today());
                         $qty = $isBooked ? ((int) ($item->qty ?? 0)) : ((int) ($quotationItem->qty ?? 0));
                         $tourName = trim((string) ($item?->voucher?->tour_name ?? ''));
                         if ($tourName === '') {
