@@ -1411,4 +1411,5 @@ return [
     "Additional charge recorded as a draft adjustment. Submit it for approval to include it in billing." => "Additional charge recorded as a draft adjustment. Submit it for approval to include it in billing.",
     "Service cancellation recorded. Review the generated adjustment drafts." => "Service cancellation recorded. Review the generated adjustment drafts.",
     "Service cancellation recorded." => "Service cancellation recorded.",
+    "Vendor (Optional)" => "Vendor (Optional)",
 ];
