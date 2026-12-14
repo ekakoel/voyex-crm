@@ -122,28 +122,71 @@
                     ->sortBy(fn ($item) => (string) (optional($item->service_date)->format('Y-m-d') ?? optional($invoice->booking->travel_date)->format('Y-m-d') ?? '9999-12-31'));
             @endphp
             @if ($invoiceScheduleItems->isNotEmpty())
-                <x-ui.section-card :title="ui_phrase('Service Schedule')" :description="ui_phrase('Service dates are taken from the linked booking services.')">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
-                            <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-300">
-                                <tr>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Service') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Day') }}</th>
-                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Service Date') }}</th>
-                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                                @foreach ($invoiceScheduleItems as $bookingItem)
+                <x-ui.section-card :title="ui_phrase('Service Schedule')" :description="ui_phrase('Booked service details, schedule, and prices from the linked quotation.')">
+                    <div class="responsive-data-shell">
+                        <div class="responsive-data-mobile space-y-3">
+                            @foreach ($invoiceScheduleItems as $bookingItem)
+                                @php
+                                    $scheduleServiceName = trim((string) ($bookingItem->serviceable?->name ?? ''));
+                                    $scheduleDescription = trim((string) ($bookingItem->description ?: $bookingItem->quotationItem?->description ?: ''));
+                                    $scheduleVendorName = trim((string) ($bookingItem->vendor?->name ?? ''));
+                                @endphp
+                                <article class="responsive-item-card rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <p class="font-semibold text-gray-900 dark:text-gray-100">{{ $scheduleServiceName !== '' ? $scheduleServiceName : ($scheduleDescription !== '' ? $scheduleDescription : ui_phrase('Service')) }}</p>
+                                            @if ($scheduleDescription !== '' && $scheduleDescription !== $scheduleServiceName)
+                                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $scheduleDescription }}</p>
+                                            @endif
+                                        </div>
+                                        <span class="shrink-0 text-xs text-gray-500">{{ (int) ($bookingItem->day_number ?? 0) > 0 ? ui_phrase('Day') . ' ' . (int) $bookingItem->day_number : '-' }}</span>
+                                    </div>
+                                    <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
+                                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Service Date') }}</p><p><x-ui.date-display :date="$bookingItem->service_date ?? $invoice->booking->travel_date" format="m/d/Y" /></p></div>
+                                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Vendor') }}</p><p>{{ $scheduleVendorName !== '' ? $scheduleVendorName : '-' }}</p></div>
+                                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Qty') }}</p><p>{{ (int) ($bookingItem->qty ?? 0) }}</p></div>
+                                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Unit Price') }}</p><x-ui.transaction-money :amount="$bookingItem->unit_price ?? 0" :quotation="$sourceQuotation" /></div>
+                                        <div class="col-span-2 border-t border-gray-100 pt-2 dark:border-gray-700"><p class="text-xs text-gray-500">{{ ui_phrase('Total') }}</p><x-ui.transaction-money :amount="$bookingItem->total ?? 0" :quotation="$sourceQuotation" /></div>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+
+                        <div class="responsive-data-desktop overflow-x-auto">
+                            <table class="app-table w-full">
+                                <thead>
                                     <tr>
-                                        <td class="px-3 py-2 font-medium text-gray-800 dark:text-gray-100">{{ $bookingItem->description ?: '-' }}</td>
-                                        <td class="px-3 py-2">{{ (int) ($bookingItem->day_number ?? 0) > 0 ? ui_phrase('Day') . ' ' . (int) $bookingItem->day_number : '-' }}</td>
-                                        <td class="px-3 py-2"><x-ui.date-display :date="$bookingItem->service_date ?? $invoice->booking->travel_date" format="m/d/Y" /></td>
-                                        <td class="px-3 py-2 text-right">{{ (int) ($bookingItem->qty ?? 0) }}</td>
+                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Service') }}</th>
+                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
+                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Day') }}</th>
+                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Service Date') }}</th>
+                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Vendor') }}</th>
+                                        <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
+                                        <th class="px-3 py-2 text-right">{{ ui_phrase('Unit Price') }}</th>
+                                        <th class="px-3 py-2 text-right">{{ ui_phrase('Total') }}</th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    @foreach ($invoiceScheduleItems as $bookingItem)
+                                        @php
+                                            $scheduleServiceName = trim((string) ($bookingItem->serviceable?->name ?? ''));
+                                            $scheduleDescription = trim((string) ($bookingItem->description ?: $bookingItem->quotationItem?->description ?: ''));
+                                            $scheduleVendorName = trim((string) ($bookingItem->vendor?->name ?? ''));
+                                        @endphp
+                                        <tr>
+                                            <td class="px-3 py-2 font-medium">{{ $scheduleServiceName !== '' ? $scheduleServiceName : ($scheduleDescription !== '' ? $scheduleDescription : '-') }}</td>
+                                            <td class="px-3 py-2">{{ $scheduleDescription !== '' ? $scheduleDescription : '-' }}</td>
+                                            <td class="px-3 py-2">{{ (int) ($bookingItem->day_number ?? 0) > 0 ? ui_phrase('Day') . ' ' . (int) $bookingItem->day_number : '-' }}</td>
+                                            <td class="px-3 py-2"><x-ui.date-display :date="$bookingItem->service_date ?? $invoice->booking->travel_date" format="m/d/Y" /></td>
+                                            <td class="px-3 py-2">{{ $scheduleVendorName !== '' ? $scheduleVendorName : '-' }}</td>
+                                            <td class="px-3 py-2 text-right">{{ (int) ($bookingItem->qty ?? 0) }}</td>
+                                            <td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="$bookingItem->unit_price ?? 0" :quotation="$sourceQuotation" /></td>
+                                            <td class="px-3 py-2 text-right font-semibold"><x-ui.transaction-money :amount="$bookingItem->total ?? 0" :quotation="$sourceQuotation" /></td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </x-ui.section-card>
             @endif
