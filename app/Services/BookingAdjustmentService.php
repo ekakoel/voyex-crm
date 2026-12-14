@@ -13,12 +13,77 @@ class BookingAdjustmentService
 
     public function createCancellationFeeFromItem(BookingItem $bookingItem, float $feeAmount, ?string $reason = null): ?BookingAdjustment
     {
-        if ($feeAmount <= 0) {
+        $booking = $bookingItem->booking()->with('quotation')->first();
+        if (! $booking) {
             return null;
         }
 
-        $booking = $bookingItem->booking;
-        if (! $booking) {
+        $sourceInvoice = $booking->invoices()
+            ->whereIn('status', ['issued', 'partially_paid', 'paid', 'overpaid'])
+            ->latest('id')
+            ->first();
+
+        $itemTotal = max(0, (float) ($bookingItem->total ?? 0));
+        $feeAmount = min($itemTotal, max(0, round($feeAmount, 2)));
+        $reasonText = trim((string) $reason) ?: 'Service item cancelled.';
+
+        if ($sourceInvoice) {
+            $creditAmount = max(0, round($itemTotal - $feeAmount, 2));
+            if ($creditAmount > 0) {
+                return $this->createDraft($booking, [
+                    'booking_item_id' => $bookingItem->id,
+                    'invoice_id' => $sourceInvoice->id,
+                    'adjustment_type' => 'refund',
+                    'type' => 'refund',
+                    'title' => 'Cancellation Credit - '.trim((string) ($bookingItem->description ?? 'Item')),
+                    'description' => 'Credit for a service cancelled after invoice issuance.',
+                    'reason' => $reasonText,
+                    'amount_type' => 'fixed',
+                    'amount' => $creditAmount,
+                    'calculated_amount' => $creditAmount,
+                    'impact_type' => 'credit',
+                    'metadata' => [
+                        'source' => 'booking_item_cancellation',
+                        'source_invoice_id' => $sourceInvoice->id,
+                        'amount_storage_currency' => 'IDR',
+                        'refund_amount_idr' => $creditAmount,
+                        'cancellation_fee_idr' => $feeAmount,
+                    ],
+                ]);
+            }
+
+            // Keep an audit link to the already-issued invoice even when the
+            // cancellation fee equals the original service value and no credit is due.
+            $marker = $this->createDraft($booking, [
+                'booking_item_id' => $bookingItem->id,
+                'invoice_id' => $sourceInvoice->id,
+                'adjustment_type' => 'cancel_item',
+                'type' => 'cancel_item',
+                'title' => 'Service Cancelled - '.trim((string) ($bookingItem->description ?? 'Item')),
+                'description' => 'Non-financial cancellation record after invoice issuance.',
+                'reason' => $reasonText,
+                'amount_type' => 'fixed',
+                'amount' => 0,
+                'calculated_amount' => 0,
+                'impact_type' => 'non_financial',
+                'metadata' => [
+                    'source' => 'booking_item_cancellation',
+                    'source_invoice_id' => $sourceInvoice->id,
+                    'amount_storage_currency' => 'IDR',
+                    'cancellation_fee_idr' => $feeAmount,
+                ],
+            ]);
+
+            $marker->update([
+                'status' => 'applied',
+                'applied_by' => auth()->id(),
+                'applied_at' => now(),
+            ]);
+
+            return $marker->fresh();
+        }
+
+        if ($feeAmount <= 0) {
             return null;
         }
 
@@ -34,10 +99,10 @@ class BookingAdjustmentService
             'type' => 'cancellation_fee',
             'title' => 'Cancellation Fee - '.trim((string) ($bookingItem->description ?? 'Item')),
             'description' => 'Auto-generated from service item cancellation with charge.',
-            'reason' => trim((string) ($reason ?? '')) ?: 'Cancellation policy charge applied.',
+            'reason' => $reasonText,
             'amount_type' => 'fixed',
-            'amount' => round($feeAmount, 2),
-            'calculated_amount' => round($feeAmount, 2),
+            'amount' => $feeAmount,
+            'calculated_amount' => $feeAmount,
             'impact_type' => 'charge',
             'metadata' => [
                 'auto_generated' => true,
