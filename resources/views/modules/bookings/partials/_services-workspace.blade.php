@@ -216,6 +216,7 @@
                             $quotationDayNumber,
                             $quotationItem->service_date ?? $latestBookingLog?->service_date
                         )?->format('Y-m-d') ?? '-';
+                        $serviceDatePassed = $serviceDate !== '-' && \\Carbon\\Carbon::parse($serviceDate)->startOfDay()->lt(today());
                         $qty = $isBooked ? ((int) ($item->qty ?? 0)) : ((int) ($quotationItem->qty ?? 0));
                         $tourName = trim((string) ($item?->voucher?->tour_name ?? ''));
                         if ($tourName === '') {
@@ -679,6 +680,12 @@
                                         @csrf
                                         @method('PATCH')
                                         <div class="space-y-3">
+                                            @if ($serviceDatePassed)
+                                                <label class="flex items-start gap-2 rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
+                                                    <input type="checkbox" name="service_not_provided" value="1" required class="mt-0.5">
+                                                    <span>{{ ui_phrase('Service was not provided') }}</span>
+                                                </label>
+                                            @endif
                                             @if ($serviceCancellationPolicyText !== '')
                                                 <div class="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
                                                     <p class="font-semibold">{{ ui_phrase('Cancellation Policy') }}</p>
