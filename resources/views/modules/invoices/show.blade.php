@@ -153,7 +153,7 @@
                 }
 
                 $invoiceScheduleItems = $invoiceScheduleItems
-                    ->sortBy(fn ($item) => (string) (optional($item->service_date)->format('Y-m-d') ?? optional($invoice->booking->travel_date)->format('Y-m-d') ?? '9999-12-31'));
+                    ->sortBy(fn ($item) => (string) (\App\Support\DateTimeDisplay::date($item->service_date) ?? optional($invoice->booking->travel_date)->format('Y-m-d') ?? '9999-12-31'));
             @endphp
             @if ($invoiceScheduleItems->isNotEmpty())
                 <x-ui.section-card :title="ui_phrase('Service Schedule')" :description="ui_phrase('Booked service details, schedule, and prices from the linked quotation.')">
