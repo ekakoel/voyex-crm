@@ -31,6 +31,15 @@
                     <x-money-input id="service_unit_price" name="unit_price" :value="old('unit_price', 0)" :currency="$currencyCode" :badge="$currencySymbol" min="0.01" step="0.01" required />
                 </div>
                 <div>
+                    <x-input-label for="vendor_id" :value="ui_phrase('Vendor (Optional)')" />
+                    <select id="vendor_id" name="vendor_id" class="app-input">
+                        <option value="">{{ ui_phrase('Not linked') }}</option>
+                        @foreach ($vendors as $vendor)
+                            <option value="{{ $vendor->id }}" @selected((string) old('vendor_id') === (string) $vendor->id)>{{ $vendor->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <x-input-label for="service_provider" :value="ui_phrase('Service Provider / Vendor')" />
                     <input id="service_provider" name="vendor_provider_item_name" class="app-input" maxlength="255" value="{{ old('vendor_provider_item_name') }}" required>
                 </div>
@@ -127,11 +136,16 @@
                                 <form method="POST" action="{{ route('bookings.extras.cancel', [$booking, $item]) }}" class="space-y-2">
                                     @csrf
                                     <input name="reason" class="app-input" placeholder="{{ ui_phrase('Cancellation reason') }}" required>
-                                    <x-money-input name="cancellation_fee" :value="0" :currency="$currencyCode" :badge="$currencySymbol" min="0" step="0.01" />
-                                    <label class="flex items-center gap-2 text-xs">
-                                        <input type="checkbox" name="service_not_provided" value="1">
-                                        {{ ui_phrase('Service was not provided') }}
-                                    </label>
+                                    <div>
+                                        <x-input-label :value="ui_phrase('Cancellation Fee')" />
+                                        <x-money-input name="cancellation_fee" :value="0" :currency="$currencyCode" :badge="$currencySymbol" min="0" step="0.01" />
+                                    </div>
+                                    @if ($item->service_date && $item->service_date->lt(today()))
+                                        <label class="flex items-center gap-2 text-xs">
+                                            <input type="checkbox" name="service_not_provided" value="1" required>
+                                            {{ ui_phrase('Service was not provided') }}
+                                        </label>
+                                    @endif
                                     <button type="submit" class="btn-secondary">{{ ui_phrase('Cancel Extra Service') }}</button>
                                 </form>
                             @endif
@@ -163,8 +177,16 @@
                                             <form method="POST" action="{{ route('bookings.extras.cancel', [$booking, $item]) }}" class="flex justify-end gap-2">
                                                 @csrf
                                                 <input name="reason" class="app-input max-w-48" placeholder="{{ ui_phrase('Cancellation reason') }}" required>
-                                                <x-money-input name="cancellation_fee" :value="0" :currency="$currencyCode" :badge="$currencySymbol" min="0" step="0.01" />
-                                                <input type="hidden" name="service_not_provided" value="1">
+                                                <div class="min-w-36">
+                                                    <x-input-label :value="ui_phrase('Cancellation Fee')" />
+                                                    <x-money-input name="cancellation_fee" :value="0" :currency="$currencyCode" :badge="$currencySymbol" min="0" step="0.01" />
+                                                </div>
+                                                @if ($item->service_date && $item->service_date->lt(today()))
+                                                    <label class="flex items-center gap-1 text-xs">
+                                                        <input type="checkbox" name="service_not_provided" value="1" required>
+                                                        {{ ui_phrase('Service was not provided') }}
+                                                    </label>
+                                                @endif
                                                 <button type="submit" class="btn-secondary">{{ ui_phrase('Cancel') }}</button>
                                             </form>
                                         @endif
