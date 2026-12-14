@@ -40,6 +40,11 @@ class BookingExtraService
                     'service_already_provided' => ui_phrase('Only a service with a past service date can be recorded as already provided.'),
                 ]);
             }
+            if ((string) $booking->status === 'reconciliation' && (! $isPastService || ! $alreadyProvided)) {
+                throw ValidationException::withMessages([
+                    'service_date' => ui_phrase('During reconciliation, only services already provided on a past service date can be recorded.'),
+                ]);
+            }
 
             [$currencyCode, $exchangeRate] = $this->quotationCurrency($booking);
             $qty = max(1, (int) $data['qty']);
@@ -356,7 +361,7 @@ class BookingExtraService
 
     private function assertBookingMutable(Booking $booking): void
     {
-        if (in_array((string) $booking->status, ['reconciliation', 'closed', 'cancelled'], true)) {
+        if (in_array((string) $booking->status, ['closed', 'cancelled'], true)) {
             throw ValidationException::withMessages([
                 'booking' => ui_phrase('This booking is finalized and cannot be changed.'),
             ]);
