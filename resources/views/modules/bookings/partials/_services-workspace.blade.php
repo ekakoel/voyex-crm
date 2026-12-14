@@ -211,12 +211,16 @@
                         } else {
                             $serviceDayLabel = '-';
                         }
-                        $serviceDate = \App\Support\BookingServiceDateResolver::resolve(
+                        $serviceDateValue = \\App\\Support\\BookingServiceDateResolver::resolve(
                             $booking->travel_date,
                             $quotationDayNumber,
                             $quotationItem->service_date ?? $latestBookingLog?->service_date
-                        )?->format('Y-m-d') ?? '-';
-                        $serviceDatePassed = $serviceDate !== '-' && \Carbon\Carbon::parse($serviceDate)->startOfDay()->lt(today());
+                        );
+                        $serviceDate = $serviceDateValue?->format('Y-m-d') ?? '-';
+                        $serviceDateDisplay = $serviceDateValue
+                            ? \\App\\Support\\DateTimeDisplay::date($serviceDateValue)
+                            : '-';
+                        $serviceDatePassed = $serviceDateValue && $serviceDateValue->copy()->startOfDay()->lt(today());
                         $qty = $isBooked ? ((int) ($item->qty ?? 0)) : ((int) ($quotationItem->qty ?? 0));
                         $tourName = trim((string) ($item?->voucher?->tour_name ?? ''));
                         if ($tourName === '') {
@@ -301,7 +305,7 @@
                         <td class="px-4 py-3 text-sm">
                             <div class="leading-tight">
                                 <div class="font-semibold">{{ $serviceDayLabel }}</div>
-                                <div class="text-xs text-gray-500 dark:text-gray-400">{{ $serviceDate }}</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">{{ $serviceDateDisplay }}</div>
                             </div>
                         </td>
                         <td class="px-4 py-3 text-sm">
