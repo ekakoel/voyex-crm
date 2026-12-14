@@ -41,7 +41,7 @@ class InvoiceService
 
     public function generateProformaForBooking(Booking $booking): ?Invoice
     {
-        $booking->loadMissing(['items.voucher', 'items.quotationItem', 'additionalCharges', 'invoices']);
+        $booking->loadMissing(['items.voucher', 'items.quotationItem', 'additionalCharges', 'adjustments', 'invoices']);
         $operationalItems = $booking->items
             ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
             ->reject(fn ($item) => in_array((string) ($item->status ?? ''), [
@@ -56,17 +56,25 @@ class InvoiceService
             return null;
         }
 
-        $eligibleSubtotal = $this->calculateProformaSubtotal($operationalItems, $booking->additionalCharges);
+        $billableAdjustments = $booking->adjustments
+            ->filter(fn ($adjustment) => in_array((string) $adjustment->status, ['approved', 'applied'], true))
+            ->filter(fn ($adjustment) => $adjustment->isFinancial() && empty($adjustment->generated_invoice_id));
+        $eligibleSubtotal = $this->calculateProformaSubtotal($operationalItems, $booking->additionalCharges, $billableAdjustments);
         if ($eligibleSubtotal === null) {
             return null;
         }
         $operationalSubtotal = (float) $operationalItems->sum(fn ($item) => (float) ($item->total ?? 0));
         $additionalChargesSubtotal = (float) $booking->additionalCharges
             ->sum(fn ($charge) => (float) ($charge->total ?? 0));
+        $adjustmentNet = (float) $billableAdjustments->sum(function ($adjustment): float {
+            $amount = (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0);
+            return in_array((string) $adjustment->impact_type, ['credit', 'refund'], true) ? -$amount : $amount;
+        });
         $proformaNotes = sprintf(
-            'Proforma basis (IDR storage): operational services=%.2f; additional services and charges=%.2f.',
+            'Proforma basis (IDR storage): operational services=%.2f; quotation additional charges=%.2f; approved booking adjustments net=%.2f.',
             $operationalSubtotal,
-            $additionalChargesSubtotal
+            $additionalChargesSubtotal,
+            $adjustmentNet
         );
 
         $amounts = $this->computeAmounts($eligibleSubtotal, 0, 0, 0);
@@ -98,7 +106,7 @@ class InvoiceService
      * Resolve the Proforma subtotal from booked operational items and all quotation additional charges.
      * Additional charges never require operational booking status or voucher records.
      */
-    public function calculateProformaSubtotal(iterable $operationalItems, iterable $additionalCharges): ?float
+    public function calculateProformaSubtotal(iterable $operationalItems, iterable $additionalCharges, iterable $adjustments = []): ?float
     {
         $items = collect($operationalItems);
         if ($items->contains(fn ($item) => ! in_array((string) $item->status, [
@@ -122,7 +130,11 @@ class InvoiceService
         $operationalSubtotal = (float) $items->sum(fn ($item) => (float) ($item->total ?? 0));
         $additionalChargesSubtotal = (float) collect($additionalCharges)
             ->sum(fn ($charge) => (float) ($charge->total ?? 0));
-        $subtotal = round($operationalSubtotal + $additionalChargesSubtotal, 2);
+        $adjustmentNet = (float) collect($adjustments)->sum(function ($adjustment): float {
+            $amount = (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0);
+            return in_array((string) ($adjustment->impact_type ?? ''), ['credit', 'refund'], true) ? -$amount : $amount;
+        });
+        $subtotal = max(0, round($operationalSubtotal + $additionalChargesSubtotal + $adjustmentNet, 2));
 
         return $subtotal > 0 ? $subtotal : null;
     }
