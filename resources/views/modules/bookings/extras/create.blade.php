@@ -131,6 +131,8 @@
                                 <x-ui.status-badge :status="$item->status" size="xs" />
                             </div>
                             <div class="text-xs text-gray-500">{{ optional($item->service_date)->format('Y-m-d') }} · {{ ui_phrase('Qty') }} {{ $item->qty }}</div>
+                            <div class="text-xs text-gray-500">{{ ui_phrase('Vendor') }}: {{ $item->vendor?->name ?: '-' }}</div>
+                            <div class="text-xs text-gray-500">{{ ui_phrase('Confirmation Number') }}: {{ $item->latestBookingLog?->confirmation_number ?: '-' }}</div>
                             <x-ui.transaction-money :amount="(float) $item->total" :quotation="$booking->quotation" />
                             @if (! in_array((string) $item->status, ['used', 'cancelled', 'not_used'], true))
                                 <form method="POST" action="{{ route('bookings.extras.cancel', [$booking, $item]) }}" class="space-y-2">
@@ -158,6 +160,8 @@
                             <tr>
                                 <th class="px-3 py-2 text-left">{{ ui_phrase('Service Date') }}</th>
                                 <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
+                                <th class="px-3 py-2 text-left">{{ ui_phrase('Vendor') }}</th>
+                                <th class="px-3 py-2 text-left">{{ ui_phrase('Confirmation Number') }}</th>
                                 <th class="px-3 py-2 text-center">{{ ui_phrase('Qty') }}</th>
                                 <th class="px-3 py-2 text-right">{{ ui_phrase('Total') }}</th>
                                 <th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th>
@@ -169,6 +173,8 @@
                                 <tr>
                                     <td class="px-3 py-2">{{ optional($item->service_date)->format('Y-m-d') }}</td>
                                     <td class="px-3 py-2">{{ $item->description }}</td>
+                                    <td class="px-3 py-2">{{ $item->vendor?->name ?: '-' }}</td>
+                                    <td class="px-3 py-2">{{ $item->latestBookingLog?->confirmation_number ?: '-' }}</td>
                                     <td class="px-3 py-2 text-center">{{ $item->qty }}</td>
                                     <td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="(float) $item->total" :quotation="$booking->quotation" /></td>
                                     <td class="px-3 py-2"><x-ui.status-badge :status="$item->status" size="xs" /></td>
