@@ -8,6 +8,13 @@
 - These rows never create Booking Items, vendor booking requests, vouchers, or dispatch tasks.
 - All displayed amounts use the linked quotation currency and exchange-rate snapshot; stored values remain canonical IDR.
 
+## Invoice Detail — Service Schedule Presentation (2026-12-14)
+
+- Invoice Detail > Service Schedule displays the booked service name (from the Booking Item polymorphic service relation, with description fallback), service description, day, service date, vendor, quantity, unit price, and total.
+- Unit Price and Total use the shared `x-ui.transaction-money` component with the linked quotation snapshot. Values remain canonical IDR in storage; non-IDR quotations display quotation currency plus IDR equivalent, while IDR displays only IDR.
+- The invoice show query eager-loads Booking Item service and vendor relations to avoid per-row N+1 queries. Existing invoice totals, additional charges, payment history, lifecycle, and permissions are unchanged.
+- Cancelled and not-used booking items remain excluded from the schedule.
+
 # Voyex CRM - Project Knowledge Base
 
 Last Updated: 2026-06-29
