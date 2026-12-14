@@ -187,6 +187,13 @@ class AdjustmentService
 
         // Approved adjustments are folded into an editable Proforma. Once an invoice
         // is issued, subsequent changes receive their own adjustment/credit-note invoice.
+        $metadata = (array) ($adjustment->metadata ?? []);
+        $includedProformaId = (int) ($metadata['included_in_proforma_id'] ?? 0);
+        $includedProforma = $includedProformaId > 0 ? Invoice::query()->find($includedProformaId) : null;
+        if ($includedProforma && in_array((string) $includedProforma->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true)) {
+            return null;
+        }
+
         $linkedInvoice = $adjustment->invoice;
         $linkedInvoiceAlreadyIssued = $linkedInvoice
             && in_array((string) $linkedInvoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true);
