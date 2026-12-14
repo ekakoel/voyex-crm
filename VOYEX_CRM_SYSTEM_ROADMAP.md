@@ -1,3 +1,12 @@
+Latest implementation note (2026-12-14 — Booking Extras & Post-Booking Adjustments):
+- Added Booking Extras from Edit Booking for post-booking operational services and non-operational charges.
+- Operational extras reuse Booking Items and Booking Item Booking Logs; provider details and confirmation number are required, and the existing voucher lifecycle is used. Past-date services require explicit confirmation that the service was provided and are recorded as used/completed.
+- Added cancellation for unused operational extras. Item/voucher history is retained; past-date cancellation requires confirmation that the service was not provided.
+- Non-operational charges create BookingAdjustment drafts and use the existing submit/approve/apply workflow. Approved adjustments flow into editable Proforma totals; changes applied after invoice issuance create adjustment or credit-note invoices without modifying issued invoices.
+- Currency input follows the linked quotation snapshot and is normalized to canonical IDR. Original quotation and quotation-derived Additional Services & Charges remain unchanged.
+- Reused existing database tables; no migration or new table was added. Added English, Traditional Chinese, and Simplified Chinese UI phrases.
+- Source-level review only. PHP lint, MariaDB feature tests, and browser QA were not run in the remote repository session.
+
 Latest implementation note (2026-12-14 — Invoice Service Schedule Detail & Currency):
 - Invoice Detail > Service Schedule now presents service name/description, day, service date, vendor, quantity, unit price, and total.
 - Booking Item unit price and total are rendered with the shared transaction-money component using the linked quotation currency snapshot; canonical IDR persistence and the IDR-only display rule are preserved.
