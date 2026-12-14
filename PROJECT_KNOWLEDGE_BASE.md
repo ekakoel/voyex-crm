@@ -1,3 +1,17 @@
+## Booking Extras & Post-Booking Changes (2026-12-14)
+
+- `Booking Extras` is the entry point for recording services and charges added after the original Booking; it is separate from quotation-derived `Additional Services & Charges`.
+- Operational extras reuse `booking_items` with `quotation_item_id = null`, `serviceable_meta.origin = booking_extra`, a required provider/confirmation log, and the existing voucher lifecycle. They do not mutate the source quotation.
+- If an operational extra has a past service date, the user must explicitly confirm that the service was already provided. The item is recorded as `used`, its voucher as `used`, and dispatch as completed. A past service date is never auto-marked completed solely from the date.
+- A post-booking operational service can be cancelled only while it has not been used. Cancellation preserves the Booking Item and voucher history, records the reason/time, and cancels the active voucher. If the service date has passed, the user must confirm it was not provided.
+- Non-operational extras are stored as `BookingAdjustment` drafts (`extra_charge`) rather than being mixed into quotation-derived Additional Services & Charges. They require the existing submit/approve/apply lifecycle.
+- Before invoice issuance, approved financial adjustments are included in an editable Proforma; after invoice issuance, applying a charge creates an `adjustment` invoice and applying a credit/refund creates a `credit_note`. Cancellation fees retain the `cancellation_fee` invoice type.
+- Cancelling a post-booking service after an invoice is issued creates separate credit-note and cancellation-fee adjustment drafts as applicable. Issued invoices and original quotations are never rewritten.
+- All extra prices are entered in the linked quotation currency, converted once using the immutable quotation exchange-rate snapshot, and stored canonically in IDR. Existing quotation-derived Additional Services & Charges remain read-only and unchanged.
+- The feature reuses existing `booking_items`, `booking_item_booking_logs`, `booking_item_vouchers`, and `booking_adjustments` structures; no new database table or destructive migration is introduced.
+- Access to create/cancel extras follows the Booking update policy and `module.bookings.update` permission. Adjustment approval/apply continues to use the existing `booking_adjustments.*` permissions.
+- QA status for the remote repository update: source-level review only. PHP lint, MariaDB feature tests, and browser QA were not run in this session.
+
 ## Additional Services & Charges — Booking and Invoice Rule (2026-12-11)
 
 - Additional Services & Charges are informational billable quotation items; they are not operational booking items.
