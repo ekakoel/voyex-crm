@@ -187,12 +187,15 @@ class AdjustmentService
 
         // Approved adjustments are folded into an editable Proforma. Once an invoice
         // is issued, subsequent changes receive their own adjustment/credit-note invoice.
+        $linkedInvoice = $adjustment->invoice;
+        $linkedInvoiceAlreadyIssued = $linkedInvoice
+            && in_array((string) $linkedInvoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true);
         $editableProforma = $booking->invoices()
             ->where('invoice_type', 'proforma')
             ->where('status', 'draft')
             ->latest('id')
             ->first();
-        if ($editableProforma) {
+        if ($editableProforma && ! $linkedInvoiceAlreadyIssued) {
             $this->invoiceService->generateProformaForBooking($booking->fresh());
             return null;
         }
