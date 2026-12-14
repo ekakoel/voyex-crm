@@ -207,6 +207,17 @@ class AdjustmentService
             return null;
         }
 
+        $hasIssuedInvoice = $booking->invoices()
+            ->whereIn('status', ['issued', 'partially_paid', 'paid', 'overpaid'])
+            ->exists();
+
+        if (! $linkedInvoiceAlreadyIssued && ! $hasIssuedInvoice) {
+            // Before the first invoice is issued, adjustments belong in the
+            // booking's Proforma even when the Proforma has not been generated yet.
+            $this->invoiceService->generateProformaForBooking($booking->fresh());
+            return null;
+        }
+
         $type = 'adjustment';
         if ((string) $adjustment->adjustment_type === 'cancellation_fee') {
             $type = 'cancellation_fee';
