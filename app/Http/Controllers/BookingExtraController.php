@@ -14,7 +14,7 @@ class BookingExtraController extends Controller
     public function create(Booking $booking)
     {
         $this->authorize('update', $booking);
-        if (in_array((string) $booking->status, ['reconciliation', 'closed', 'cancelled'], true)) {
+        if (in_array((string) $booking->status, ['closed', 'cancelled'], true)) {
             return redirect()->route('bookings.show', $booking)
                 ->with('error', ui_phrase('This booking is finalized and cannot be changed.'));
         }
