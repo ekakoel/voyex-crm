@@ -1,3 +1,10 @@
+Latest implementation note (2026-12-14 — Invoice Service Schedule Detail & Currency):
+- Invoice Detail > Service Schedule now presents service name/description, day, service date, vendor, quantity, unit price, and total.
+- Booking Item unit price and total are rendered with the shared transaction-money component using the linked quotation currency snapshot; canonical IDR persistence and the IDR-only display rule are preserved.
+- Invoice show eager-loads serviceable and vendor relations to avoid N+1 reads. Existing invoice totals, Additional Services & Charges, payment history, invoice lifecycle, and permissions are unchanged.
+- Responsive presentation uses cards on mobile/tablet and a table on desktop. Cancelled and not-used items remain excluded.
+- Source-level review only; automated tests and browser QA were not run in the remote repository session.
+
 ### 2026-12-11 — Additional Services & Charges as Display-Only Billable Items
 - Edit Booking and Booking Detail show Additional Services & Charges as a read-only list with Description, Qty, Amount, and Total plus an aggregate total.
 - Removed Include/Exclude/Pending status controls, update route/controller action, and Manage Charges link.
