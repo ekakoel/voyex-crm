@@ -22,9 +22,8 @@ class BookingExtraController extends Controller
         $vendors = Vendor::query()->select(['id', 'name'])->orderBy('name')->get();
         $booking->load([
             'quotation',
-            'items.voucher',
+            'items.vendor',
             'items.latestBookingLog',
-            'adjustments.generatedInvoice',
         ]);
         $extraItems = $booking->items
             ->filter(fn ($item) => data_get($item->serviceable_meta, 'origin') === 'booking_extra')
@@ -33,12 +32,8 @@ class BookingExtraController extends Controller
 
         $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
         $currencySymbol = \App\Support\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
-        $exchangeRate = $currencyCode === 'IDR'
-            ? 1.0
-            : \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
-
         return view('modules.bookings.extras.create', compact(
-            'booking', 'extraItems', 'vendors', 'currencyCode', 'currencySymbol', 'exchangeRate'
+            'booking', 'extraItems', 'vendors', 'currencyCode', 'currencySymbol'
         ));
     }
 
