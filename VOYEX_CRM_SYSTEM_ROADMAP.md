@@ -2,8 +2,10 @@ Latest implementation note (2026-12-14 — Booking Extras & Post-Booking Adjustm
 - Added Booking Extras from Edit Booking for post-booking operational services and non-operational charges.
 - Operational extras reuse Booking Items and Booking Item Booking Logs; provider details and confirmation number are required, and the existing voucher lifecycle is used. Past-date services require explicit confirmation that the service was provided and are recorded as used/completed.
 - Added cancellation for unused operational extras. Item/voucher history is retained; past-date cancellation requires confirmation that the service was not provided.
+- Booking Extras remain accessible during `reconciliation` only for past-dated services explicitly confirmed as already provided; `closed` and `cancelled` bookings remain immutable. Repeated cancellation and cancellation of used items/vouchers are blocked server-side.
 - Non-operational charges create BookingAdjustment drafts and use the existing submit/approve/apply workflow. Approved adjustments flow into editable Proforma totals; changes applied after invoice issuance create adjustment or credit-note invoices without modifying issued invoices.
 - Currency input follows the linked quotation snapshot and is normalized to canonical IDR. Original quotation and quotation-derived Additional Services & Charges remain unchanged.
+- The responsive extras history shows vendor, confirmation number, amount, status, and voucher preview. New reconciliation/cancellation validation messages are translated in all three supported UI dictionaries.
 - Reused existing database tables; no migration or new table was added. Added English, Traditional Chinese, and Simplified Chinese UI phrases.
 - Source-level review only. PHP lint, MariaDB feature tests, and browser QA were not run in the remote repository session.
 
