@@ -353,6 +353,7 @@ class BookingController extends Controller
             'quotation.items.serviceable',
             'items.serviceable',
             'items.voucher',
+            'items.vendor',
             'items.latestBookingLog.creator',
             'additionalCharges',
             'invoices.payments',
