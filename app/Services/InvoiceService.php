@@ -41,7 +41,7 @@ class InvoiceService
 
     public function generateProformaForBooking(Booking $booking): ?Invoice
     {
-        $booking->loadMissing(['items.voucher', 'items.quotationItem', 'additionalCharges', 'adjustments', 'invoices']);
+        $booking->loadMissing(['items.voucher', 'items.quotationItem', 'additionalCharges', 'adjustments.invoice', 'invoices']);
         $operationalItems = $booking->items
             ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
             ->reject(fn ($item) => in_array((string) ($item->status ?? ''), [
@@ -58,7 +58,9 @@ class InvoiceService
 
         $billableAdjustments = $booking->adjustments
             ->filter(fn ($adjustment) => in_array((string) $adjustment->status, ['approved', 'applied'], true))
-            ->filter(fn ($adjustment) => $adjustment->isFinancial() && empty($adjustment->generated_invoice_id));
+            ->filter(fn ($adjustment) => $adjustment->isFinancial() && empty($adjustment->generated_invoice_id))
+            ->reject(fn ($adjustment) => $adjustment->invoice
+                && in_array((string) $adjustment->invoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true));
         $eligibleSubtotal = $this->calculateProformaSubtotal($operationalItems, $booking->additionalCharges, $billableAdjustments);
         if ($eligibleSubtotal === null) {
             return null;
@@ -191,7 +193,7 @@ class InvoiceService
 
     public function computeFinalAmountFromReconciliation(Booking $booking): array
     {
-        $booking->loadMissing(['items.quotationItem', 'items.adjustments', 'adjustments', 'additionalCharges']);
+        $booking->loadMissing(['items.quotationItem', 'items.adjustments', 'adjustments.invoice', 'additionalCharges']);
 
         $usedItemsTotal = (float) $booking->items
             ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
@@ -204,7 +206,9 @@ class InvoiceService
 
         $approvedAdjustments = $booking->adjustments
             ->filter(fn ($adj) => in_array((string) ($adj->status ?? ''), ['approved', 'applied'], true))
-            ->filter(fn ($adj) => empty($adj->generated_invoice_id));
+            ->filter(fn ($adj) => empty($adj->generated_invoice_id))
+            ->reject(fn ($adj) => $adj->invoice
+                && in_array((string) $adj->invoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true));
 
         $sumByType = function (array $types) use ($approvedAdjustments): float {
             return (float) $approvedAdjustments
