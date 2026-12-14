@@ -182,7 +182,7 @@ class AdjustmentService
 
         $booking = $adjustment->booking;
         if (! $booking) {
-            throw new \\RuntimeException('Adjustment booking relation is missing.');
+            throw new \RuntimeException('Adjustment booking relation is missing.');
         }
 
         // Approved adjustments are folded into an editable Proforma. Once an invoice
@@ -207,7 +207,7 @@ class AdjustmentService
 
         $amount = abs((float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0));
         if ($amount <= 0) {
-            throw new \\RuntimeException('Adjustment amount must be greater than zero for financial impact.');
+            throw new \RuntimeException('Adjustment amount must be greater than zero for financial impact.');
         }
 
         $amounts = $this->invoiceService->computeAmounts($amount, 0, 0, 0);
