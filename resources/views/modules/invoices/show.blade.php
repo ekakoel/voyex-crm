@@ -128,7 +128,7 @@
                 } else {
                     $preservedCancelledItemIds = $invoice->booking->adjustments
                         ->filter(fn ($adjustment) => (int) ($adjustment->invoice_id ?? 0) === (int) $invoice->id
-                            && in_array((string) $adjustment->adjustment_type, ['refund', 'cancellation_fee'], true))
+                            && in_array((string) $adjustment->adjustment_type, ['refund', 'cancellation_fee', 'cancel_item'], true))
                         ->pluck('booking_item_id')
                         ->filter()
                         ->map(fn ($id) => (int) $id);
