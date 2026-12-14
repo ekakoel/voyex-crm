@@ -721,6 +721,7 @@
                                 </table>
                             </div>
                         </div>
+                        @include('modules.bookings.partials._booking-extras-summary', ['booking' => $booking])
                         @if ($booking->additionalCharges->isNotEmpty())
                             <div id="booking-finance" class="app-card overflow-hidden">
                                 <div class="p-4">
