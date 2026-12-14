@@ -206,6 +206,7 @@ class InvoiceService
             ->reject(fn ($item) => $item->adjustments->contains(
                 fn ($adjustment) => (string) ($adjustment->adjustment_type ?? '') === 'additional_service'
                     && data_get($adjustment->metadata, 'source') === 'booking_extras'
+                    && in_array((string) ($adjustment->status ?? ''), ['draft', 'pending_approval', 'approved', 'applied'], true)
             ))
             ->filter(fn ($item) => in_array((string) ($item->status ?? ''), [BookingItem::STATUS_USED], true))
             ->sum(fn ($item) => (float) ($item->total ?? 0));
