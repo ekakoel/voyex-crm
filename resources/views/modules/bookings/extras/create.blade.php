@@ -130,7 +130,7 @@
                                 <div class="font-semibold text-sm">{{ $item->description }}</div>
                                 <x-ui.status-badge :status="$item->status" size="xs" />
                             </div>
-                            <div class="text-xs text-gray-500">{{ optional($item->service_date)->format('Y-m-d') }} · {{ ui_phrase('Qty') }} {{ $item->qty }}</div>
+                            <div class="text-xs text-gray-500">{{ \App\Support\DateTimeDisplay::date($item->service_date) }} · {{ ui_phrase('Qty') }} {{ $item->qty }}</div>
                             <div class="text-xs text-gray-500">{{ ui_phrase('Vendor') }}: {{ $item->vendor?->name ?: '-' }}</div>
                             <div class="text-xs text-gray-500">{{ ui_phrase('Confirmation Number') }}: {{ $item->latestBookingLog?->confirmation_number ?: '-' }}</div>
                             <x-ui.transaction-money :amount="(float) $item->total" :quotation="$booking->quotation" />
@@ -171,7 +171,7 @@
                         <tbody>
                             @foreach ($extraItems as $item)
                                 <tr>
-                                    <td class="px-3 py-2">{{ optional($item->service_date)->format('Y-m-d') }}</td>
+                                    <td class="px-3 py-2">{{ \App\Support\DateTimeDisplay::date($item->service_date) }}</td>
                                     <td class="px-3 py-2">{{ $item->description }}</td>
                                     <td class="px-3 py-2">{{ $item->vendor?->name ?: '-' }}</td>
                                     <td class="px-3 py-2">{{ $item->latestBookingLog?->confirmation_number ?: '-' }}</td>
