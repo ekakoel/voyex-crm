@@ -16,7 +16,7 @@
                             <x-ui.status-badge :status="$extraItem->status" size="xs" />
                         </div>
                         <div class="text-xs text-gray-500 dark:text-gray-400">
-                            {{ optional($extraItem->service_date)->format('Y-m-d') }}
+                            {{ \App\Support\DateTimeDisplay::date($extraItem->service_date) }}
                             @if ($extraItem->vendor?->name)
                                 · {{ $extraItem->vendor->name }}
                             @endif
@@ -51,7 +51,7 @@
                     <tbody>
                         @foreach ($bookingExtraItems as $extraItem)
                             <tr>
-                                <td class="px-3 py-2">{{ optional($extraItem->service_date)->format('Y-m-d') }}</td>
+                                <td class="px-3 py-2">{{ \App\Support\DateTimeDisplay::date($extraItem->service_date) }}</td>
                                 <td class="px-3 py-2">{{ $extraItem->description }}</td>
                                 <td class="px-3 py-2">{{ $extraItem->vendor?->name ?: '-' }}</td>
                                 <td class="px-3 py-2">{{ $extraItem->latestBookingLog?->confirmation_number ?: '-' }}</td>
