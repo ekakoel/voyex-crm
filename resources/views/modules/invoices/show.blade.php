@@ -117,8 +117,33 @@
 
         @if ($bookingsModuleEnabled && $invoice->booking?->items?->isNotEmpty())
             @php
-                $invoiceScheduleItems = $invoice->booking->items
-                    ->reject(fn ($item) => in_array((string) ($item->status ?? ''), ['cancelled', 'not_used'], true))
+                $invoiceType = (string) ($invoice->invoice_type ?? '');
+                $isAdjustmentInvoice = in_array($invoiceType, ['adjustment', 'credit_note', 'cancellation_fee', 'additional_charge', 'refund'], true);
+
+                if ($isAdjustmentInvoice) {
+                    $invoiceScheduleItems = $invoice->booking->items
+                        ->filter(fn ($item) => $item->adjustments->contains(
+                            fn ($adjustment) => (int) ($adjustment->generated_invoice_id ?? 0) === (int) $invoice->id
+                        ));
+                } else {
+                    $preservedCancelledItemIds = $invoice->booking->adjustments
+                        ->filter(fn ($adjustment) => (int) ($adjustment->invoice_id ?? 0) === (int) $invoice->id
+                            && in_array((string) $adjustment->adjustment_type, ['refund', 'cancellation_fee'], true))
+                        ->pluck('booking_item_id')
+                        ->filter()
+                        ->map(fn ($id) => (int) $id);
+
+                    $invoiceScheduleItems = $invoice->booking->items
+                        ->reject(fn ($item) => (string) ($item->status ?? '') === 'not_used')
+                        ->reject(fn ($item) => (string) ($item->status ?? '') === 'cancelled'
+                            && ! $preservedCancelledItemIds->contains((int) $item->id))
+                        ->reject(fn ($item) => $item->adjustments->contains(
+                            fn ($adjustment) => (string) ($adjustment->adjustment_type ?? '') === 'additional_service'
+                                && data_get($adjustment->metadata, 'source') === 'booking_extras'
+                        ));
+                }
+
+                $invoiceScheduleItems = $invoiceScheduleItems
                     ->sortBy(fn ($item) => (string) (optional($item->service_date)->format('Y-m-d') ?? optional($invoice->booking->travel_date)->format('Y-m-d') ?? '9999-12-31'));
             @endphp
             @if ($invoiceScheduleItems->isNotEmpty())
