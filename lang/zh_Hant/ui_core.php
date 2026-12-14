@@ -1410,4 +1410,8 @@ return [
     "Service cancellation recorded. Review the generated adjustment drafts." => "服務取消已記錄，請檢查產生的調整草稿。",
     "Service cancellation recorded." => "服務取消已記錄。",
     "Vendor (Optional)" => "供應商（選填）",
+    "Service item is already cancelled." => "此服務項目已取消。",
+    "Service cancelled before billing." => "服務在計費前已取消。",
+    "Service cancelled before invoice issuance." => "服務在發票開立前已取消。",
+    "Service cancellation record" => "服務取消紀錄",
 ];
