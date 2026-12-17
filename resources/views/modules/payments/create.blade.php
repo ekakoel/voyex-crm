@@ -15,7 +15,11 @@
         $paymentCurrencySymbol = \App\Support\Currency::symbol($paymentCurrencyCode, $selectedInvoice?->booking?->quotation?->currency_symbol);
         $paymentExchangeRate = $paymentCurrencyCode === 'IDR' ? 1 : \App\Support\Currency::snapshotRate($paymentCurrencyCode, $selectedInvoice?->booking?->quotation?->exchange_rate_to_idr);
         $paymentCurrencyDecimals = \App\Support\Currency::decimalPlaces($paymentCurrencyCode);
-        $formatInvoiceCurrencyAmount = static fn ($amount) => $paymentCurrencySymbol.' '.number_format((float) $amount / $paymentExchangeRate, $paymentCurrencyDecimals, '.', ',').' '.$paymentCurrencyCode;
+        $formatInvoiceCurrencyAmount = static fn ($amount) => \\App\\Support\\Currency::formatValue(
+            (float) $amount / $paymentExchangeRate,
+            $paymentCurrencyCode,
+            $paymentCurrencySymbol
+        );
     @endphp
 
     <div class="space-y-6 module-page module-page--payments">
@@ -131,15 +135,15 @@
         if (!invoiceSelect || !currencyInput || !amountInput) return;
 
         const formatInvoiceAmount = (value, currency, symbol, rate, decimals = 0) => {
-            const safeRate = Math.max(0.00000001, Number(rate) || 1);
+            const safeRate = Number(rate);
+            if (!Number.isFinite(safeRate) || safeRate <= 0) return '-';
             const precision = Math.max(0, Number(decimals) || 0);
             const locale = String(currency).toUpperCase() === 'IDR' ? 'id-ID' : 'en-US';
             const formatted = new Intl.NumberFormat(locale, {
                 minimumFractionDigits: precision,
                 maximumFractionDigits: precision
             }).format((Number(value) || 0) / safeRate);
-            const needsSpace = /[A-Za-z]/u.test(String(symbol || ''));
-            return `${symbol}${needsSpace ? ' ' : ''}${formatted} ${currency}`;
+            return `${symbol} ${formatted}`;
         };
 
         const syncInvoiceCurrency = (clearAmount = false) => {
@@ -164,7 +168,7 @@
             }
             const currency = String(option.dataset.currency || 'IDR').toUpperCase();
             const symbol = option.dataset.symbol || currency;
-            const rate = Number(option.dataset.rate || 1);
+            const rate = Number(option.dataset.rate);
 
             currencyInput.value = currency;
             amountInput.dataset.moneyCurrency = currency;
@@ -183,7 +187,7 @@
                 total: formatInvoiceAmount(option.dataset.total, currency, symbol, rate, option.dataset.decimals),
                 paid: formatInvoiceAmount(option.dataset.paid, currency, symbol, rate, option.dataset.decimals),
                 balance: formatInvoiceAmount(option.dataset.balance, currency, symbol, rate, option.dataset.decimals),
-                'exchange-rate': `1 ${currency} = IDR ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 }).format(rate)}`,
+                'exchange-rate': `1 ${currency} = IDR ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(rate)}`,
                 booking: option.dataset.bookingNumber || '-',
                 customer: option.dataset.customerName || '-'
             };
