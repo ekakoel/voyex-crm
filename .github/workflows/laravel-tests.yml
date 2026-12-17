@@ -58,7 +58,7 @@ jobs:
         run: php artisan migrate --force
 
       - name: Run PHPUnit suite against MariaDB
-        run: php artisan test --exclude-group=schema-isolated
+        run: vendor/bin/phpunit --exclude-group=schema-isolated
 
       - name: Run schema-mutating tests in isolated database resets
         if: always()
@@ -92,7 +92,7 @@ jobs:
               continue
             fi
 
-            if ! php artisan test --group=schema-isolated "${test_file}"; then
+            if ! vendor/bin/phpunit --group=schema-isolated "${test_file}"; then
               echo "::error::Schema-isolated test failed: ${test_file}"
               failed_tests=1
             fi
