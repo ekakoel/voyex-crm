@@ -342,6 +342,13 @@ class BookingController extends Controller
             $sourceUpdatedMap[$item->id] = $this->voucherService->isSourceUpdated($item);
         }
         $fallbackPolicyRulesMap = $this->buildFallbackPolicyRulesMap($booking);
+        $lifecycle = $this->bookingLifecycleService->snapshot($booking);
+        $settlementCloseBlockers = [];
+        if ((string) ($booking->settlement?->status ?? '') === 'settled') {
+            $settlementService = app(\\App\\Services\\SettlementService::class);
+            $settlementSummary = $settlementService->calculateSettlementSummary($booking);
+            $settlementCloseBlockers = $settlementService->detectBlockingIssues($booking, $settlementSummary);
+        }
 
         $hasOperationalLock = $booking->items->contains(function ($item) {
             return $item->voucher !== null || $item->latestBookingLog !== null;
@@ -362,6 +369,8 @@ class BookingController extends Controller
             'hasOperationalLock',
             'sourceUpdatedMap',
             'fallbackPolicyRulesMap',
+            'lifecycle',
+            'settlementCloseBlockers',
             'companyName',
             'companyAddress',
             'companyEmail',
