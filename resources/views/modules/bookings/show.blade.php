@@ -11,6 +11,13 @@
             </a>
         @endif
     @endcan
+    @can('booking_settlements.view')
+        @if ($booking->isFinal())
+            <a href="{{ route('bookings.settlement.show', $booking) }}" class="btn-secondary">
+                <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i><span>{{ ui_phrase('Settlement Review') }}</span>
+            </a>
+        @endif
+    @endcan
     <a href="{{ route('bookings.index') }}" class="btn-ghost" data-page-back-action><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>{{ ui_phrase('Back') }}</span></a>
 @endsection
 
