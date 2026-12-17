@@ -542,3 +542,11 @@ Lanjutan wajib:
 - Quotation index (including Passed and Final tabs) uses the shared `<x-ui.transaction-money>` component for its final amount on desktop and mobile; controller-level duplicate currency labels/formatting are not used.
 - Quotation detail uses the same shared component for all item and summary amounts. For IDR quotations, the nonessential exchange-rate context is hidden so the detail displays only `Rp` amounts.
 
+## Booking Extras — Additional Charge Service Day (2026-12-17)
+
+- The Booking Extras > Add Additional Charge form requires a Booking Day selected from the linked quotation duration. Options are derived from `booking.travel_date`, quotation `duration_days` (or itinerary duration fallback), and the shared `BookingServiceDateResolver`; no dates outside the booking itinerary are offered.
+- The selected `day_number` and resolved `service_date` are validated again inside `BookingExtraService` after locking and reloading the Booking row. The date is never trusted from the browser.
+- The resolved day/date are stored in `BookingAdjustment.metadata` alongside the existing Booking Extras source, quantity, currency snapshot, and canonical IDR amount. Editing an eligible charge can update its day/date while retaining the existing adjustment/invoice safeguards.
+- Booking Extras history (mobile and desktop) and Booking Adjustment Detail display the selected day and service date. Existing historical charges without day/date metadata remain readable and show `-`; no dates are guessed or backfilled.
+- Added English, Traditional Chinese, and Simplified Chinese phrases for the day selector and its guidance.
+- Verification status: source-level review only. PHP lint, targeted PHPUnit/MariaDB tests, invoice rendering, and browser QA remain pending because the repository was updated through GitHub source APIs without a local checkout/runtime.
