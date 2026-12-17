@@ -336,7 +336,7 @@
             });
         @endphp
 
-        <x-ui.section-card :title="ui_phrase('Payment History')" :description="ui_phrase('All payment records linked to this invoice, including their details and current status.')">
+        <x-ui.section-card :title="ui_phrase('Payment History')">
             <div class="responsive-data-shell">
                 <div class="responsive-data-mobile space-y-3">
                     @forelse ($invoicePaymentRows as $paymentRow)
@@ -354,12 +354,11 @@
                                 <div><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method ?: '-' }}</p></div>
                                 <div class="col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p class="break-words">{{ $payment->reference_number ?: '-' }}</p></div>
                                 <div class="col-span-2 border-t border-gray-100 pt-2 dark:border-gray-700">
-                                    <p class="text-xs text-gray-500">{{ ui_phrase('Payment Details') }}</p>
+                                    <p class="text-xs text-gray-500">{{ ui_phrase('Notes') }}</p>
                                     <p class="mt-1 whitespace-pre-line break-words">{{ $payment->notes ?: '-' }}</p>
                                     @if (filled($payment->rejection_reason))
                                         <p class="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">{{ ui_phrase('Rejection Reason') }}: {{ $payment->rejection_reason }}</p>
                                     @endif
-                                    <p class="mt-2 text-xs text-gray-500">{{ ui_phrase('Recorded By') }}: {{ $payment->creator?->name ?? '-' }}</p>
                                 </div>
                             </div>
                             <div class="mt-3 flex justify-end border-t border-gray-100 pt-3 dark:border-gray-700">
@@ -378,8 +377,9 @@
                                 <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Payment Number') }}</th>
                                 <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Payment Date') }}</th>
                                 <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Type') }}</th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Method / Reference') }}</th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Payment Details') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Method') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Reference Number') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Notes') }}</th>
                                 <th class="px-3 py-2 text-right text-xs font-semibold uppercase">{{ ui_phrase('Amount') }}</th>
                                 <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Status') }}</th>
                                 <th class="px-3 py-2 text-right text-xs font-semibold uppercase">{{ ui_phrase('Actions') }}</th>
@@ -392,16 +392,13 @@
                                 <td class="px-3 py-2 font-medium">{{ $payment->payment_number }}</td>
                                 <td class="px-3 py-2 whitespace-nowrap"><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></td>
                                 <td class="px-3 py-2">{{ ui_phrase((string) ($payment->payment_type ?? 'full_payment')) }}</td>
-                                <td class="px-3 py-2">
-                                    <p>{{ $payment->method ?: '-' }}</p>
-                                    <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Reference Number') }}: {{ $payment->reference_number ?: '-' }}</p>
-                                </td>
+                                <td class="px-3 py-2">{{ $payment->method ?: '-' }}</td>
+                                <td class="px-3 py-2 min-w-36 break-words">{{ $payment->reference_number ?: '-' }}</td>
                                 <td class="px-3 py-2 min-w-56">
                                     <p class="whitespace-pre-line break-words">{{ $payment->notes ?: '-' }}</p>
                                     @if (filled($payment->rejection_reason))
                                         <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ ui_phrase('Rejection Reason') }}: {{ $payment->rejection_reason }}</p>
                                     @endif
-                                    <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Recorded By') }}: {{ $payment->creator?->name ?? '-' }}</p>
                                 </td>
                                 <td class="px-3 py-2 text-right whitespace-nowrap"><x-ui.transaction-money :amount="$paymentRow['amount_idr']" :quotation="$sourceQuotation" /></td>
                                 <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($payment->status ?? 'pending')" size="xs" /></td>
@@ -409,7 +406,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="px-3 py-4">
+                                <td colspan="9" class="px-3 py-4">
                                     <x-ui.empty-state :title="ui_phrase('No payments recorded yet.')" :description="ui_phrase('Record payment to update invoice payment status.')" />
                                 </td>
                             </tr>
