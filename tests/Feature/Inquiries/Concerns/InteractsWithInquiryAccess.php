@@ -36,7 +36,8 @@ trait InteractsWithInquiryAccess
         $manager = Role::findOrCreate('Manager', 'web');
         $manager->givePermissionTo('module.inquiries.update');
 
-        Role::findOrCreate('Administrator', 'web');
+        $administrator = Role::findOrCreate('Administrator', 'web');
+        $administrator->syncPermissions($permissions);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         ModuleService::flushCache();
