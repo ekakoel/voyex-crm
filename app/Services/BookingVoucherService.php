@@ -224,7 +224,7 @@ class BookingVoucherService
         }
 
         $bookingItem->loadMissing(['booking', 'quotationItem']);
-        if ($bookingItem->booking?->isLockedForChanges()) {
+        if ($bookingItem->booking?->isFinal()) {
             throw ValidationException::withMessages([
                 'booking_item_id' => ui_phrase('Booking is final and cannot be edited.'),
             ]);
