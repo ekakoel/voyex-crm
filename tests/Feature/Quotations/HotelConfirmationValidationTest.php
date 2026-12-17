@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
+/** @group schema-isolated */
 class HotelConfirmationValidationTest extends TestCase
 {
     private QuotationValidationService $validationService;
