@@ -5301,6 +5301,17 @@ SVG;
 
     private function buildQuotationAuditSnapshot(Quotation $quotation): array
     {
+        $currencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR')) ?: 'IDR';
+        $currencySymbol = \App\Support\Currency::symbol($currencyCode, $quotation->currency_symbol);
+        $exchangeRate = $currencyCode === 'IDR'
+            ? 1.0
+            : (is_numeric($quotation->exchange_rate_to_idr) && (float) $quotation->exchange_rate_to_idr > 0
+                ? (float) $quotation->exchange_rate_to_idr
+                : null);
+        $referenceRate = is_numeric($quotation->reference_rate_to_idr) && (float) $quotation->reference_rate_to_idr > 0
+            ? (float) $quotation->reference_rate_to_idr
+            : null;
+
         $items = $quotation->items
             ->map(function (QuotationItem $item): array {
                 $meta = is_array($item->serviceable_meta ?? null) ? $item->serviceable_meta : [];
@@ -5342,10 +5353,10 @@ SVG;
             'discount_type' => (string) ($quotation->discount_type ?? ''),
             'discount_value' => (float) ($quotation->discount_value ?? 0),
             'final_amount' => (float) ($quotation->final_amount ?? 0),
-            'currency_code' => (string) ($quotation->currency_code ?? 'IDR'),
-            'currency_symbol' => (string) ($quotation->currency_symbol ?? 'Rp'),
-            'exchange_rate_to_idr' => (float) ($quotation->exchange_rate_to_idr ?? 1),
-            'reference_rate_to_idr' => (float) ($quotation->reference_rate_to_idr ?? 1),
+            'currency_code' => $currencyCode,
+            'currency_symbol' => $currencySymbol,
+            'exchange_rate_to_idr' => $exchangeRate,
+            'reference_rate_to_idr' => $referenceRate,
             'exchange_rate_source' => (string) ($quotation->exchange_rate_source ?? 'legacy'),
             'exchange_rate_set_at' => optional($quotation->exchange_rate_set_at)->toIso8601String(),
             'items' => $items,
