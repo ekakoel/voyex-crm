@@ -267,19 +267,36 @@ class BookingItemVoucherController extends Controller
         if ($latestLog) {
             $qty = max(0, (int) ($latestLog->pax_adult ?? 0)) + max(0, (int) ($latestLog->pax_child ?? 0));
         }
+        // Keep the actual service name separate from provider booking details.
+        // This makes the service unmistakable even when confirmation text differs.
+        $serviceName = trim((string) (
+            $serviceable instanceof HotelRoom
+                ? ($serviceable->hotel?->name ?? '')
+                : ($serviceable?->name ?? '')
+        ));
+        if ($serviceName === '') {
+            $serviceName = trim((string) ($bookingItem->description ?? ''));
+        }
+        if ($serviceName === '') {
+            $serviceName = trim((string) ($latestLog?->vendor_provider_item_name ?? ''));
+        }
+
         $itemLabel = trim((string) ($latestLog?->vendor_provider_item_name ?? ''));
+        if ($itemLabel === '' || $itemLabel === $serviceName) {
+            $itemLabel = trim((string) ($bookingItem->description ?? ''));
+        }
+        if ($itemLabel === $serviceName) {
+            $itemLabel = '';
+        }
+
         $roomGuests = '';
         if ($serviceable instanceof HotelRoom) {
-            $hotelName = trim((string) ($serviceable->hotel?->name ?? ''));
             $roomName = trim((string) ($serviceable->rooms ?? ''));
-            $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
-            $itemLabel = $hotelName !== '' ? $hotelName : trim((string) ($bookingItem->description ?? '-'));
+            $roomName = preg_replace('/^\\s*Day\\s+\\d+\\s*[-:]\\s*/i', '', $roomName) ?? $roomName;
             $roomGuests = trim(implode(' | ', array_filter([
                 $roomName,
                 $qty > 0 ? $qty.' '.ui_phrase('Guest') : '',
             ])));
-        } elseif ($itemLabel === '') {
-            $itemLabel = trim((string) ($bookingItem->description ?? '-'));
         }
         $confirmation = trim((string) ($latestLog?->confirmation_number ?? ''));
         if ($confirmation === '') {
@@ -293,7 +310,8 @@ class BookingItemVoucherController extends Controller
             'to_location' => $location,
             'to_contact' => $toContact,
             'service_date' => $serviceDate,
-            'item_label' => $itemLabel !== '' ? $itemLabel : '-',
+            'service_name' => $serviceName !== '' ? $serviceName : '-',
+            'item_label' => $itemLabel,
             'room_guests' => $roomGuests,
             'confirmation' => $confirmation !== '' ? $confirmation : '#',
             'qty' => $qty,
