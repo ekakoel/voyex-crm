@@ -1,3 +1,10 @@
+## 2026-12-17 — Direct PHPUnit Invocation in CI
+
+- The shared and schema-isolated CI suites now invoke `vendor/bin/phpunit` directly while retaining the project `phpunit.xml` bootstrap/configuration.
+- The prior Artisan test wrapper reported a non-zero process exit despite the shared suite summary showing all 96 selected tests passed. Direct PHPUnit invocation removes that wrapper ambiguity and exposes PHPUnit's actual exit status.
+- The latest completed isolated run passed all 127 schema-mutating tests (515 assertions). The shared suite reported 96 passed (334 assertions); its process exit status is being re-verified with direct PHPUnit.
+- No production code or database schema changed.
+
 ## 2026-12-17 — Inquiry Notification Test Module Setup
 
 - The notification feature test now explicitly enables the `inquiries` module and flushes the ModuleService cache before making the request.
