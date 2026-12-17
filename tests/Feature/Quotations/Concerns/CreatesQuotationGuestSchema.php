@@ -266,6 +266,8 @@ trait CreatesQuotationGuestSchema
 
     protected function dropQuotationGuestSchema(): void
     {
+        Schema::disableForeignKeyConstraints();
+
         foreach ([
             'activity_logs',
             'quotation_voucher_sequences',
@@ -290,6 +292,8 @@ trait CreatesQuotationGuestSchema
         ] as $table) {
             Schema::dropIfExists($table);
         }
+
+        Schema::enableForeignKeyConstraints();
     }
 
     protected function makeGuestUser(): User
