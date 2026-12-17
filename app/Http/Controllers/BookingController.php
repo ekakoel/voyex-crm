@@ -345,7 +345,7 @@ class BookingController extends Controller
         $lifecycle = $this->bookingLifecycleService->snapshot($booking);
         $settlementCloseBlockers = [];
         if ((string) ($booking->settlement?->status ?? '') === 'settled') {
-            $settlementService = app(\\App\\Services\\SettlementService::class);
+            $settlementService = app(\App\Services\SettlementService::class);
             $settlementSummary = $settlementService->calculateSettlementSummary($booking);
             $settlementCloseBlockers = $settlementService->detectBlockingIssues($booking, $settlementSummary);
         }
