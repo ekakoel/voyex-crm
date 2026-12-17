@@ -267,7 +267,7 @@ class PaymentService
                 $query->whereNull('exchange_rate_to_idr')
                     ->orWhere('exchange_rate_to_idr', '=', 0);
             })
-            ->whereRaw("COALESCE(NULLIF(UPPER(TRIM(currency_code)), ''), 'IDR') <> ?", [$quotationCurrencyCode])
+            ->whereRaw("COALESCE(NULLIF(UPPER(TRIM(currency_code)), ''), 'IDR') NOT IN ('IDR', ?)", [$quotationCurrencyCode])
             ->exists();
 
         if ($hasInvalidLegacyPaymentRate || $hasUnresolvableLegacyPaymentCurrency) {
