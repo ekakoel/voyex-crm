@@ -166,6 +166,7 @@
                     @php
                         $chargeQuantity = max(1, (int) data_get($charge->metadata, 'quantity', 1));
                         $chargeDayNumber = (int) data_get($charge->metadata, 'day_number', 0);
+                        $chargeDayDate = $serviceDayOptions->get($chargeDayNumber);
                         $chargeUnitPrice = (float) data_get($charge->metadata, 'unit_price_idr', (float) ($charge->calculated_amount ?? $charge->amount) / $chargeQuantity) / max($bookingExchangeRate, 0.00000001);
                     @endphp
                     <x-modal name="edit-extra-charge-{{ $charge->id }}" focusable maxWidth="2xl">
@@ -181,7 +182,7 @@
                                 <div>
                                     <x-input-label for="extra-charge-day-{{ $charge->id }}" :value="ui_phrase('Booking Day')" />
                                     <select id="extra-charge-day-{{ $charge->id }}" name="day_number" class="app-input" required>
-                                        <option value="" @selected($chargeDayNumber < 1)>{{ ui_phrase('Select a booking day') }}</option>
+                                        <option value="" @selected(! $chargeDayDate)>{{ ui_phrase('Select a booking day') }}</option>
                                         @foreach ($serviceDayOptions as $dayNumber => $serviceDayDate)
                                             @if ($serviceDayDate)
                                                 <option value="{{ $dayNumber }}" @selected($chargeDayNumber === (int) $dayNumber)>{{ ui_phrase('Day :day', ['day' => $dayNumber]) }} — {{ $serviceDayDate }}</option>
