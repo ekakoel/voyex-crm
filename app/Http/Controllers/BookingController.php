@@ -1636,7 +1636,7 @@ class BookingController extends Controller
     private function denyBookingMutation(Booking $booking)
     {
         $message = $booking->isLockedForChanges()
-            ? ui_phrase('This booking is finalized and cannot be changed.')
+            ? ui_phrase('Booking is final and cannot be edited.')
             : ui_phrase('You do not have permission to modify this booking.');
 
         return redirect()
