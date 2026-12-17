@@ -516,7 +516,7 @@
                 @error('exchange_rate_to_idr')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
         </div>
-        <p id="quotation-rate-summary" class="mt-3 text-xs font-medium text-sky-800 dark:text-sky-200">{{ $selectedCurrencySymbol }} {{ $selectedCurrencyCode }} · 1 {{ $selectedCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($initialExchangeRate) }}</p>
+        <p id="quotation-rate-summary" class="mt-3 text-xs font-medium text-sky-800 dark:text-sky-200">{{ $selectedCurrencySymbol }} {{ $selectedCurrencyCode }} @if ($selectedCurrencyCode !== 'IDR') · 1 {{ $selectedCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($initialExchangeRate) }} @endif</p>
     </div>
 
     <div id="quotation-items-section" class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
@@ -1290,7 +1290,9 @@
                     if (exchangeRateInput) exchangeRateInput.readOnly = currencyCode === 'IDR';
                     if (exchangeRateInput && document.activeElement !== exchangeRateInput) exchangeRateInput.value = formatExchangeRate(nextRate);
                     const nextSymbol = String(selectedOption?.dataset.symbol || currencyCode);
-                    if (rateSummary) rateSummary.textContent = nextSymbol + ' ' + currencyCode + ' · 1 ' + currencyCode + ' = IDR ' + formatExchangeRate(nextRate);
+                    if (rateSummary) rateSummary.textContent = currencyCode === 'IDR'
+                        ? nextSymbol + ' ' + currencyCode
+                        : nextSymbol + ' ' + currencyCode + ' · 1 ' + currencyCode + ' = IDR ' + formatExchangeRate(nextRate);
                     syncQuotationItemMoneyCurrency();
                 };
                 currencySelect?.addEventListener('change', () => updateQuotationRateContext(true));
