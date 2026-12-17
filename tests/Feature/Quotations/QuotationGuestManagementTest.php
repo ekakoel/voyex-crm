@@ -12,6 +12,7 @@ use Illuminate\Support\ViewErrorBag;
 use Tests\Feature\Quotations\Concerns\CreatesQuotationGuestSchema;
 use Tests\TestCase;
 
+/** @group schema-isolated */
 class QuotationGuestManagementTest extends TestCase
 {
     use CreatesQuotationGuestSchema;
