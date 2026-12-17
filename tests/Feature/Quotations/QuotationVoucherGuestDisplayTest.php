@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Quotations\Concerns\CreatesQuotationGuestSchema;
 use Tests\TestCase;
 
+/** @group schema-isolated */
 class QuotationVoucherGuestDisplayTest extends TestCase
 {
     use CreatesQuotationGuestSchema;
