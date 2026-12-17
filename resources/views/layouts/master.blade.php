@@ -805,7 +805,7 @@
     window.appCurrencyRateToIdr = @json($currencyRateToIdr);
     window.appCurrencyDecimals = @json($currencyDecimals);
     window.appCurrencySymbol = @json($currencySymbol);
-    window.currencyDecimalPlaces = @json(\\App\\Support\\Currency::precisionMap());
+    window.currencyDecimalPlaces = @json(\App\Support\Currency::precisionMap());
 
     function attachRequiredMarkers(root = document) {
         const fields = root.querySelectorAll('input[required], select[required], textarea[required]');
@@ -1039,24 +1039,26 @@
             const badge = ensureLeftAffixWrapper(field);
             const markupTypeSelect = findRelatedMarkupTypeSelect(field);
             const syncBadge = () => {
+                const isPercent = markupTypeSelect && String(markupTypeSelect.value || 'fixed').toLowerCase() === 'percent';
+                field.dataset.moneyPercent = isPercent ? '1' : '0';
+                field.setAttribute('inputmode', moneyPrecisionForField(field) > 0 ? 'decimal' : 'numeric');
+
                 if (!badge) {
                     return;
                 }
-                const isPercent = markupTypeSelect && String(markupTypeSelect.value || 'fixed').toLowerCase() === 'percent';
-                field.dataset.moneyPercent = isPercent ? '1' : '0';
+
                 const fieldCurrencyBadge = badge.dataset.moneyBadgeDefault || currencyBadgeText;
                 badge.textContent = isPercent ? '%' : fieldCurrencyBadge;
-                field.setAttribute('inputmode', moneyPrecisionForField(field) > 0 ? 'decimal' : 'numeric');
             };
 
             const applyFormat = () => {
                 field.value = formatMoneyInputValue(field.value, field);
             };
 
+            syncBadge();
             if (field.value) {
                 applyFormat();
             }
-            syncBadge();
 
             field.addEventListener('input', applyFormat);
             field.addEventListener('change', applyFormat);
@@ -1068,7 +1070,7 @@
                 });
             }
 
-            // Global hint intentionally disabled: all money inputs already enforce IDR formatting.
+            // Money inputs follow the selected currency metadata and precision.
         });
     }
 
