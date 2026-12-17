@@ -132,6 +132,7 @@ $kpiCards = [];
                             <div class="rounded-xl border border-slate-200 bg-white px-3 py-3 dark:border-slate-700 dark:bg-slate-900" data-progressive-item>
                                 @php
                                     $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
+                                    $quotationCurrencySymbol = \\App\\Support\\Currency::symbol($quotationCurrencyCode, $quotation->currency_symbol);
                                     $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
                                     $quotationRateLabel = \App\Support\Currency::formatRate($quotationExchangeRate);
                                 @endphp
@@ -144,7 +145,7 @@ $kpiCards = [];
                                     </div>
                                     <div class="text-right">
                                         <x-ui.transaction-money :amount="(float) ($quotation->final_amount ?? 0)" :quotation="$quotation" dual />
-                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $quotationCurrencySymbol }} {{ $quotationCurrencyCode }} · 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</p>
                                         <p class="text-slate-500 dark:text-slate-400">{{ ui_phrase('Validity:') }} {{ $quotation->validity_date?->format('Y-m-d') ?? '-' }}</p>
                                     </div>
                                 </div>
