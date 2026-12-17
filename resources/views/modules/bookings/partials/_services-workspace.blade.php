@@ -180,6 +180,10 @@
                             $defaultContactValue = $providerContactWebsite;
                         }
                         $isCancelled = (string) ($item?->status ?? '') === \App\Models\BookingItem::STATUS_CANCELLED;
+                        $isServiceFinal = in_array((string) ($item?->status ?? ''), [
+                            \App\Models\BookingItem::STATUS_USED,
+                            \App\Models\BookingItem::STATUS_NOT_USED,
+                        ], true) || (string) ($item?->voucher?->status ?? '') === \App\Models\BookingItemVoucher::STATUS_USED;
                         $isBooked = $item && in_array((string) $item->status, [
                             \App\Models\BookingItem::STATUS_BOOKED,
                             \App\Models\BookingItem::STATUS_USED,
@@ -351,7 +355,7 @@
                         <td class="px-4 py-3 text-sm">{{ $qty }}</td>
                         <td class="min-w-[300px] px-4 py-3 text-right text-sm actions-compact align-middle">
                             <div class="flex flex-nowrap items-center justify-end gap-2 whitespace-nowrap">
-                                @if ($isBooked && $item && ! $isCancelled && ! in_array((string) $item->status, [\App\Models\BookingItem::STATUS_USED, \App\Models\BookingItem::STATUS_NOT_USED], true) && $item->voucher && (string) $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_CANCELLED)
+                                @if ($isBooked && $item && ! $isCancelled && ! $isServiceFinal && $item->voucher && (string) $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_CANCELLED)
                                     <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900/30 dark:text-slate-200">
                                         {{ ui_phrase('Voucher') }}: {{ ui_phrase((string) ($item->voucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)) }}
                                         @if (!empty($item->voucher->revision_number))
@@ -383,7 +387,7 @@
                                     <button type="button" class="btn-outline-sm border-rose-300 text-rose-700" title="{{ ui_phrase('Cancel Item') }}" x-on:click.prevent="$dispatch('open-modal', 'cancel-book-service-modal-edit-{{ $quotationItem->id }}')">
                                         <i class="fa-solid fa-ban"></i>
                                     </button>
-                                @elseif ($isBooked && $item && in_array((string) $item->status, [\App\Models\BookingItem::STATUS_USED, \App\Models\BookingItem::STATUS_NOT_USED], true))
+                                @elseif ($isBooked && $item && ! $isCancelled && $isServiceFinal)
                                     @if ($item->voucher)
                                         <x-ui.status-badge :status="(string) $item->voucher->status" size="xs" />
                                         <a href="{{ route('booking-items.voucher.pdf', $item) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('Preview Voucher PDF') }}" aria-label="{{ ui_phrase('Preview Voucher PDF') }}">
