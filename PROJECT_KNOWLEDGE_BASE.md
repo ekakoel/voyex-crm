@@ -571,3 +571,11 @@ Lanjutan wajib:
 - `$activeCurrencyDecimals` is now initialized inside `_services-workspace.blade.php` with `App\\Support\\Currency::decimalPlaces($activeCurrencyCode)`, where `$activeCurrencyCode` comes from the linked Booking quotation.
 - Keep partials self-contained: do not rely on incidental variables defined by another page/form unless they are explicitly passed as include data. Preserve quotation currency metadata precision; do not hardcode decimal counts.
 - No conversion, canonical IDR storage, or business calculation behavior was changed. Runtime validation is still required.
+
+
+## Booking Edit — Blade Namespace Syntax Correction (2026-12-17)
+
+- The initial fix for `$activeCurrencyDecimals` contained a double-escaped PHP namespace (`\\App\\Support\\Currency`) in `_services-workspace.blade.php`, causing `syntax error, unexpected token "\\"`.
+- Corrected it to the valid fully-qualified reference `\App\Support\Currency::decimalPlaces($activeCurrencyCode)`.
+- When updating PHP/Blade source through serialized tool payloads, verify the actual stored source has single namespace separators. A JSON-escaped representation of a single PHP backslash appears doubled; inspect the actual returned file content rather than guessing.
+- Runtime PHP lint, Blade cache compilation, PHPUnit, and browser QA remain pending.
