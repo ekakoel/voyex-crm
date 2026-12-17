@@ -1,6 +1,6 @@
 # Layout Guide
 
-Last Updated: 2026-04-21
+Last Updated: 2026-12-17
 
 
 Panduan ini khusus untuk standar layout halaman agar konsisten lintas modul.
@@ -123,6 +123,34 @@ Jika butuh grid kolom responsive, tetap gunakan `gap-3` secara eksplisit:
     <section class="app-card p-4">...</section>
 </div>
 ```
+
+### 2b. Structured Card Regions & Action Visibility (Required)
+
+Use the shared application theme (`app-card`) and semantic regions for workflow/action cards:
+
+```blade
+<section class="app-card overflow-hidden">
+    <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+        <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">Section title</h3>
+        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Short context.</p>
+    </header>
+
+    <div class="space-y-3 p-4">
+        {{-- Read-only information and workflow content --}}
+    </div>
+
+    <footer class="flex flex-wrap gap-2 border-t border-gray-200 p-4 dark:border-gray-700">
+        {{-- Only actions currently available to this user --}}
+    </footer>
+</section>
+```
+
+Rules:
+- Use `header` for title/context, body for information/forms, and `footer` for primary/secondary actions. Do not duplicate the same information in multiple cards or workspaces.
+- Keep light/dark theme classes on borders, surfaces, and text; use global button classes instead of page-specific button styling.
+- Render an action only when both authorization and workflow prerequisites pass. Hide unavailable actions; do not show disabled buttons or empty action panels.
+- Keep server-side authorization and workflow validation even when the UI hides an action. UI visibility is not a security boundary.
+- Read-only actions (detail, PDF preview, invoice view) may remain available after a record reaches a terminal state when the viewer has the corresponding access permission.
 
 ## 3. Template Index (Filter + Results)
 
