@@ -416,7 +416,7 @@
             </div>
         </x-ui.section-card>
 
-        @if ($canRecordInvoicePayment)
+        @php if ($canRecordInvoicePayment): @endphp
             @php
                 $paymentCurrencyCode = strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR'));
                 $paymentCurrencySymbol = \App\Support\Currency::symbol($paymentCurrencyCode, $sourceQuotation?->currency_symbol);
@@ -465,6 +465,6 @@
                     <button type="submit" class="btn-primary">{{ ui_phrase('Save Payment') }}</button>
                 </form>
             </x-ui.section-card>
-        @endif
+        @php endif; @endphp
     </div>
 @endsection
