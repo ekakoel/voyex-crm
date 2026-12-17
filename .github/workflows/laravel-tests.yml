@@ -61,6 +61,7 @@ jobs:
         run: php artisan test
 
       - name: Run schema-mutating tests in isolated database resets
+        if: always()
         shell: bash
         run: |
           test_files=(
