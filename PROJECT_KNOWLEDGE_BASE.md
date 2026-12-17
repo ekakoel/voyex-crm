@@ -5,6 +5,17 @@
 - The lock is enforced by `Booking::isLockedForChanges()` and `BookingPolicy` for update/delete authorization, so controller actions that rely on the policy cannot bypass the final-state guard.
 - Closing remains controlled by settlement validation in `SettlementService`; this change does not alter close eligibility or invoice/payment records.
 
+## Booking Workflow, Mutation Guards & UI Structure (2026-12-17)
+
+- `closed` is the full Booking final lock; `cancelled` remains a terminal, immutable state. A Final Invoice's issue/payment status alone does not lock the entire Booking.
+- All Booking mutation entry points must honor `BookingPolicy::update` / `Booking::isLockedForChanges()`. This includes operational edits, voucher generate/reissue/update/send, reconciliation changes, and settlement review/mark-settled/close operations. Voucher PDF preview remains read-only and available when a voucher exists.
+- Voucher service methods re-check Booking state while holding the Booking row lock. Settlement review rejects terminal Bookings; Booking closure serializes on the Booking row.
+- Final Invoice generation is allowed only after reconciliation has been finalized (Booking status `reconciliation` or `invoiced`). The UI must hide the action before that workflow stage.
+- Booking detail is read-only: service actions are limited to Preview Voucher PDF; the duplicate View Voucher modal and send/generate/manage actions are removed from detail. Invoice listing is centralized on Booking detail; Record Payment is shown only when the invoice can receive payment. Edit action panels contain workflow actions, not a second invoice list.
+- Action visibility follows both permissions and current workflow eligibility. Hide unavailable actions rather than rendering disabled controls. The Ready to Operate action requires the payment gate; Close Booking requires a settled status and a fresh empty blocker list.
+- Booking management and settlement cards use the shared application theme with explicit header/body/footer regions and dark-mode classes. Header actions use standard buttons with accessible icons.
+- Added `tests/Unit/BookingFinalLockTest.php` for closed, cancelled, and non-terminal status behavior. Automated test execution is still required before release.
+
 ## Booking Item Voucher PDF — Service Identification (2026-12-17)
 
 - Every individual Booking Item Voucher PDF must identify the actual service clearly beneath “Please provide bearer of this voucher with services as below:”.
