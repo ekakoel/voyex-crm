@@ -12,6 +12,13 @@ Scope: UI documentation and implementation tracking
 - [x] Preserved the standalone Payment Detail route because Payments index and post-create/refund workflows still use it; Invoice Impact, Booking Services, refund, and lifecycle actions remain active.
 - [ ] Run Blade compilation, focused payment feature tests on MariaDB, and browser QA for modal open/close, proof links, and standalone Payment Detail actions.
 
+## Invoice Payment Details Modal — Missing Data Visibility (2026-12-17)
+- [x] Hide Order Number block when linked quotation has no order_number.
+- [x] Hide optional payment detail fields when their values are null/empty; do not render placeholder dashes.
+- [x] Hide payment proof section when no proof exists or the referenced file is missing.
+- [x] Apply the same rule through the shared partial on standalone Payment Detail.
+- [ ] Run Blade compilation, focused payment feature tests on MariaDB, and browser QA.
+
 ## Global Quality Gate (Wajib di Setiap Step UI)
 - [ ] Semua text user-facing memakai helper translation existing.
 - [ ] Semua page title, subtitle, breadcrumb, button, action, table header, form label, placeholder, alert, modal, empty state, dan status label translated.
