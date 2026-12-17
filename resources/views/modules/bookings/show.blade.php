@@ -4,10 +4,6 @@
 @section('page_subtitle', ui_phrase('Review complete booking and quotation information.'))
 
 @section('content')
-    @php
-        $bookingCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
-        $bookingExchangeRate = $bookingCurrencyCode === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($bookingCurrencyCode, $booking->quotation?->exchange_rate_to_idr);
-    @endphp
     <div
         class="space-y-6 module-page module-page--bookings"
     >
@@ -473,179 +469,9 @@
                                                 $displayDescription = ($itemType !== '' ? ($itemType . ': ') : '') . $baseDisplayName;
                                                 $vendorProviderValue = $vendorName;
                                                 $itemTypeValue = $itemType !== '' ? $itemType : '';
-                                                $vendorContactDetailValue = '';
-                                                $contactedPersonValue = '';
-                                                if ($serviceable && method_exists($serviceable, 'vendor')) {
-                                                    $vendor = $serviceable?->vendor;
-                                                    $contactParts = array_values(array_filter([
-                                                        trim((string) ($vendor?->contact_phone ?? '')),
-                                                        trim((string) ($vendor?->contact_email ?? '')),
-                                                    ], fn ($value) => $value !== ''));
-                                                    $vendorContactDetailValue = $contactParts !== [] ? implode(' | ', $contactParts) : '';
-                                                    $contactedPersonValue = trim((string) ($vendor?->contact_name ?? ''));
-                                                }
-                                                if ($rawItemType === 'HotelRoom') {
-                                                    $hotelPhone = trim((string) ($serviceable?->hotel?->phone ?? ''));
-                                                    $hotelContactPerson = trim((string) ($serviceable?->hotel?->contact_person ?? ''));
-                                                    $vendorContactDetailValue = $hotelPhone;
-                                                    $contactedPersonValue = $hotelContactPerson;
-                                                }
-                                                $serviceDateValue = $serviceDate !== '-' ? $serviceDate : '';
-                                                $serviceDateReadable = $serviceDateValue !== '' ? \Illuminate\Support\Carbon::parse($serviceDateValue)->format('Y-m-d') : '';
-                                                $vendorProviderReadonly = $vendorProviderValue !== '';
-                                                $contactDetailReadonly = $vendorContactDetailValue !== '';
-                                                $contactedPersonReadonly = $contactedPersonValue !== '';
-                                                $serviceTypeReadonly = $itemTypeValue !== '';
-                                                $serviceDateReadonly = $serviceDateValue !== '';
-                                                $paxAdultValue = $booking->quotation?->pax_adult;
-                                                $paxChildValue = $booking->quotation?->pax_child;
-                                                $paxAdultReadonly = $paxAdultValue !== null;
-                                                $paxChildReadonly = $paxChildValue !== null;
-                                                $isTransportLikeType = in_array($rawItemType, ['TransportUnit', 'Activity', 'IslandTransfer'], true);
-                                                $isFoodBeverageType = $rawItemType === 'FoodBeverage';
-                                                $isHotelType = $rawItemType === 'HotelRoom';
-                                                $isTouristAttractionType = $rawItemType === 'TouristAttraction';
-                                                $transportServiceName = '';
-                                                if ($rawItemType === 'TransportUnit') {
-                                                    $transportBrand = trim((string) ($serviceable?->brand_model ?? $serviceable?->brand ?? ''));
-                                                    $transportName = trim((string) ($serviceable?->name ?? ''));
-                                                    $transportServiceName = trim($transportBrand . ' ' . $transportName);
-                                                } elseif ($isTransportLikeType || $isFoodBeverageType) {
-                                                    $transportServiceName = trim((string) ($serviceable?->name ?? ''));
-                                                }
-                                                $mealPeriodValue = $isFoodBeverageType
-                                                    ? (trim((string) ($serviceable?->meal_period ?? '')) ?: trim((string) data_get($quotationItem->serviceable_meta, 'meal_period', '')))
-                                                    : '';
-                                                $hotelNameValue = $isHotelType ? trim((string) ($serviceable?->hotel?->name ?? '')) : '';
-                                                $roomNameValue = $isHotelType ? trim((string) ($serviceable?->rooms ?? '')) : '';
-                                                $roomNumberValue = $isHotelType ? (string) ((int) ($quotationItem->qty ?? 0)) : '';
-                                                $bookingSummaryForVoucher = '-';
-                                                if ($isBooked && $latestBookingLog) {
-                                                    $bookingServiceName = '';
-                                                    if ($rawItemType === 'TransportUnit') {
-                                                        $bookingServiceName = trim((string) $transportServiceName);
-                                                    } elseif ($rawItemType === 'FoodBeverage') {
-                                                        $bookingServiceName = trim((string) ($transportServiceName ?: $itemName));
-                                                    } elseif ($rawItemType === 'HotelRoom') {
-                                                        $bookingServiceName = trim((string) ($roomNameValue !== '' ? $roomNameValue : $hotelNameValue));
-                                                    } elseif (in_array($rawItemType, ['Activity', 'IslandTransfer', 'TouristAttraction'], true)) {
-                                                        $bookingServiceName = trim((string) $itemName);
-                                                    }
-                                                    if ($bookingServiceName === '') {
-                                                        $bookingServiceName = trim((string) ($displayBookingLog?->vendor_provider_item_name ?: $item->description ?: $quotationItem->description ?: 'Service'));
-                                                    }
-                                                    $bookingCreatedBy = trim((string) ($displayBookingLog?->creator?->name ?: 'Unknown user'));
-                                                    $bookingCreatedAt = optional($displayBookingLog?->created_at)->format('Y-m-d (H:i)') ?? '-';
-                                                    $bookingSummaryForVoucher = ui_phrase(':service was booked by :user on :datetime.', [
-                                                        'service' => $bookingServiceName,
-                                                        'user' => $bookingCreatedBy,
-                                                        'datetime' => $bookingCreatedAt,
-                                                    ]);
-                                                }
-                                                $voucherTourName = trim((string) ($item?->voucher?->tour_name ?? ''));
-                                                if ($voucherTourName === '') {
-                                                    $orderNumberForTour = trim((string) ($booking->quotation?->order_number ?? ''));
-                                                    $customerNameForTour = trim((string) ($booking->quotation?->inquiry?->customer?->name ?? ''));
-                                                    $agentNameForTour = trim((string) ($booking->quotation?->inquiry?->customer?->company_name ?? ''));
-                                                    $customerOrAgentForTour = $agentNameForTour !== '' ? $agentNameForTour : $customerNameForTour;
-                                                    $voucherTourName = trim($orderNumberForTour . ' - ' . $customerOrAgentForTour);
-                                                }
-                                                $voucherServiceDate = optional($latestBookingLog?->service_date)->format('Y-m-d')
-                                                    ?? optional($item?->voucher?->service_date)->format('Y-m-d')
-                                                    ?? optional($booking->travel_date)->format('Y-m-d')
-                                                    ?? '-';
-                                                $voucherServiceItem = trim((string) ($latestBookingLog?->vendor_provider_item_name ?? ''));
-                                                if ($voucherServiceItem === '') {
-                                                    $voucherServiceItem = trim((string) ($displayDescription ?: $item?->description ?: $quotationItem->description ?: '-'));
-                                                }
-                                                if ($rawItemType === 'HotelRoom') {
-                                                    $hotelName = trim((string) ($serviceable?->hotel?->name ?? ''));
-                                                    $roomName = trim((string) ($serviceable?->rooms ?? ''));
-                                                    $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
-                                                    $voucherServiceItem = $hotelName !== '' ? $hotelName : $voucherServiceItem;
-                                                }
-                                                $voucherVendorName = trim((string) ($latestBookingLog?->vendor_provider_item_name ?? ''));
-                                                if ($voucherVendorName === '') {
-                                                    $voucherVendorName = trim((string) ($item?->voucher?->vendor_contact_name ?? $vendorProviderValue ?? '-'));
-                                                }
-                                                $voucherVendorPhone = trim(implode(' | ', array_filter([
-                                                    trim((string) ($latestBookingLog?->contact_channel ?? '')),
-                                                    trim((string) ($latestBookingLog?->contact_value ?? '')),
-                                                ])));
-                                                if ($voucherVendorPhone === '' && ! $latestBookingLog) {
-                                                    $voucherVendorPhone = trim((string) ($item?->voucher?->vendor_contact_phone ?? ''));
-                                                }
-                                                if ($voucherVendorPhone === '' && ! $latestBookingLog) {
-                                                    $voucherVendorPhone = trim((string) ($vendorContactDetailValue ?: '-'));
-                                                }
-                                                $voucherVendorEmail = trim((string) ($item?->voucher?->vendor_contact_email ?? '-'));
-                                                if (strtolower(trim((string) ($latestBookingLog?->contact_channel ?? ''))) === 'email' && trim((string) ($latestBookingLog?->contact_value ?? '')) !== '') {
-                                                    $voucherVendorEmail = trim((string) $latestBookingLog?->contact_value);
-                                                }
                                                 $voucherConfirmation = trim((string) ($latestBookingLog?->confirmation_number ?? ''));
                                                 if ($voucherConfirmation === '') {
                                                     $voucherConfirmation = trim((string) ($item?->voucher?->confirmation_code ?? '-'));
-                                                }
-                                                $voucherQtyText = (string) (int) ($item?->qty ?? 0);
-                                                if ($latestBookingLog) {
-                                                    $voucherQtyText = (string) ((int) ($latestBookingLog->pax_adult ?? 0) + (int) ($latestBookingLog->pax_child ?? 0));
-                                                }
-                                                $voucherRoomGuests = '';
-                                                if ($rawItemType === 'HotelRoom') {
-                                                    $roomName = trim((string) ($serviceable?->rooms ?? ''));
-                                                    $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
-                                                    $guestCount = (int) ($item?->qty ?? 0);
-                                                    $voucherRoomGuests = trim(implode(' | ', array_filter([
-                                                        $roomName !== '' ? $roomName : '',
-                                                        $guestCount > 0 ? $guestCount . ' ' . ui_phrase('Guest') : '',
-                                                    ])));
-                                                }
-                                                $bookingAtValue = optional($displayBookingLog?->booked_at)->format('Y-m-d (H:i)') ?? '-';
-                                                $bookingChannelValue = trim((string) ($displayBookingLog?->contact_channel ?? '')) ?: '-';
-                                                $bookingContactedValue = trim((string) ($displayBookingLog?->contacted_person_name ?? '')) ?: '-';
-                                                $bookingContactDetailValue = trim((string) ($displayBookingLog?->contact_value ?? '')) ?: '-';
-                                                $voucherToName = trim((string) ($latestBookingLog?->vendor_provider_item_name ?? ''));
-                                                if ($voucherToName === '') {
-                                                    $voucherToName = trim((string) ($voucherVendorName ?: $displayDescription ?: '-'));
-                                                }
-                                                $voucherToLocation = '';
-                                                if ($rawItemType === 'HotelRoom') {
-                                                    $voucherToLocation = trim(implode(', ', array_filter([
-                                                        trim((string) ($serviceable?->hotel?->address ?? '')),
-                                                        trim((string) ($serviceable?->hotel?->city ?? '')),
-                                                        trim((string) ($serviceable?->hotel?->province ?? '')),
-                                                    ])));
-                                                } elseif (method_exists($serviceable, 'vendor')) {
-                                                    $vendorLocationText = trim((string) ($serviceable?->vendor?->location ?? ''));
-                                                    $vendorAddressText = trim((string) ($serviceable?->vendor?->address ?? ''));
-                                                    $voucherToLocation = $vendorLocationText !== '' ? $vendorLocationText : $vendorAddressText;
-                                                }
-                                                if ($voucherToLocation === '' && ! $latestBookingLog) {
-                                                    $voucherToLocation = '-';
-                                                } elseif ($voucherToLocation === '') {
-                                                    $voucherToLocation = '-';
-                                                }
-                                                $voucherToContact = trim(implode(' | ', array_filter([
-                                                    trim((string) ($latestBookingLog?->contact_channel ?? '')),
-                                                    trim((string) ($latestBookingLog?->contact_value ?? '')),
-                                                ])));
-                                                if ($voucherToContact === '' && ! $latestBookingLog) {
-                                                    $contactParts = [];
-                                                    if ($rawItemType === 'HotelRoom') {
-                                                        $contactParts = array_values(array_filter([
-                                                            trim((string) ($serviceable?->hotel?->phone ?? '')),
-                                                            trim((string) ($serviceable?->hotel?->email ?? '')),
-                                                            trim((string) ($serviceable?->hotel?->whatsapp ?? '')),
-                                                        ]));
-                                                    } elseif (method_exists($serviceable, 'vendor')) {
-                                                        $vendor = $serviceable?->vendor;
-                                                        $contactParts = array_values(array_filter([
-                                                            trim((string) ($vendor?->contact_phone ?? '')),
-                                                            trim((string) ($vendor?->contact_email ?? '')),
-                                                            trim((string) ($vendor?->website ?? '')),
-                                                        ]));
-                                                    }
-                                                    $voucherToContact = $contactParts !== [] ? implode(' | ', $contactParts) : '-';
                                                 }
                                             @endphp
                                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
@@ -666,7 +492,7 @@
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                                     <div class="flex items-center justify-end gap-2">
                                                         @if ($item && $item->voucher)
-                                                            <x-ui.status-badge :status="(string) ($item->voucher->status ?? AppModelsBookingItemVoucher::STATUS_DRAFT)" size="xs" />
+                                                            <x-ui.status-badge :status="(string) ($item->voucher->status ?? \\App\\Models\\BookingItemVoucher::STATUS_DRAFT)" size="xs" />
                                                             <a href="{{ route('booking-items.voucher.pdf', $item) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('Preview Voucher PDF') }}" aria-label="{{ ui_phrase('Preview Voucher PDF') }}">
                                                                 <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span class="sr-only">{{ ui_phrase('Preview Voucher PDF') }}</span>
                                                             </a>
