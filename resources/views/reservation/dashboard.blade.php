@@ -212,7 +212,7 @@
                                         </div>
                                         <div class="text-right">
                                             <x-ui.transaction-money :amount="(float) ($quotation->final_amount ?? 0)" :quotation="$quotation" dual />
-                                            <p class="mt-1 text-[10px] text-emerald-700 dark:text-emerald-300">{{ $quotationCurrencySymbol }} {{ $quotationCurrencyCode }} · 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</p>
+                                            <p class="mt-1 text-[10px] text-emerald-700 dark:text-emerald-300">{{ $quotationCurrencySymbol }} {{ $quotationCurrencyCode }} @if ($quotationCurrencyCode !== 'IDR') · 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }} @endif</p>
                                         </div>
                                     </div>
                                     @if($canBookings)
