@@ -21,23 +21,23 @@
 
 <x-ui.section-card :title="ui_phrase('Payment Information')">
     <div class="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Number') }}</p><p class="font-medium">{{ $payment->payment_number }}</p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Status') }}</p><p><x-ui.status-badge :status="(string) $payment->status" size="xs" /></p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Type') }}</p><p>{{ ui_phrase((string) $payment->payment_type) }}</p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Date') }}</p><p><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.transaction-money :amount="$detailAmountIdr" :quotation="$detailQuotation" dual /></p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Payment Number') }}</p><p class="font-medium">{{ $payment->payment_number }}</p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Status') }}</p><p><x-ui.status-badge :status="(string) $payment->status" size="xs" /></p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Payment Type') }}</p><p>{{ ui_phrase((string) $payment->payment_type) }}</p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Payment Date') }}</p><p><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.transaction-money :amount="$detailAmountIdr" :quotation="$detailQuotation" dual /></p></div>
         @if ($detailCurrencyCode !== 'IDR')
-            <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $detailCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($detailExchangeRate) }}</p></div>
+            <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $detailCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($detailExchangeRate) }}</p></div>
         @endif
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method ?: '-' }}</p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p class="break-words">{{ $payment->reference_number ?: '-' }}</p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p>{{ $detailInvoice?->invoice_number ?? '-' }}</p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method ?: '-' }}</p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p class="break-words">{{ $payment->reference_number ?: '-' }}</p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p>{{ $detailInvoice?->invoice_number ?? '-' }}</p></div>
         @if ($detailBookingsModuleEnabled)
-            <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p>{{ $detailBooking?->booking_number ?? '-' }}</p></div>
+            <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p>{{ $detailBooking?->booking_number ?? '-' }}</p></div>
         @endif
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Customer') }}</p><p>{{ $detailBooking?->quotation?->inquiry?->customer?->name ?? '-' }}</p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Confirmed At') }}</p><p><x-local-time :value="$payment->confirmed_at" /></p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Rejected At') }}</p><p><x-local-time :value="$payment->rejected_at" /></p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Customer') }}</p><p>{{ $detailBooking?->quotation?->inquiry?->customer?->name ?? '-' }}</p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Confirmed At') }}</p><p><x-local-time :value="$payment->confirmed_at" /></p></div>
+        <div class="my-2"><p class="text-xs text-gray-500">{{ ui_phrase('Rejected At') }}</p><p><x-local-time :value="$payment->rejected_at" /></p></div>
         <div class="md:col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Notes') }}</p><p class="whitespace-pre-line break-words">{{ $payment->notes ?: '-' }}</p></div>
         <div class="md:col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Rejection Reason') }}</p><p class="whitespace-pre-line break-words">{{ $payment->rejection_reason ?: '-' }}</p></div>
     </div>
