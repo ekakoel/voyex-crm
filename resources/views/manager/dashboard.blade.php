@@ -81,7 +81,7 @@
                                         </div>
                                         <div class="text-right">
                                             <x-ui.transaction-money :amount="(float) ($quotation->final_amount ?? 0)" :quotation="$quotation" dual />
-                                            <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $quotationCurrencySymbol }} {{ $quotationCurrencyCode }} · 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $quotationCurrencySymbol }} {{ $quotationCurrencyCode }} @if ($quotationCurrencyCode !== 'IDR') · 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }} @endif</p>
                                             <p class="text-slate-500 dark:text-slate-400">{{ ui_phrase('Validity:') }} {{ $quotation->validity_date?->format('Y-m-d') ?? '-' }}</p>
                                         </div>
                                     </div>
