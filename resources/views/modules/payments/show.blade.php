@@ -240,7 +240,7 @@
                     @csrf
                     <div>
                         <label class="block text-sm font-medium">{{ ui_phrase('Refund Amount') }} *</label>
-                        <x-money-input name="amount" :value="old('amount')" :currency="$refundCurrencyCode" :badge="$refundCurrencySymbol" min="0.01" step="0.01" required class="mt-1 app-input" />
+                        <x-money-input name="amount" :value="old('amount')" :currency="$refundCurrencyCode" :badge="$refundCurrencySymbol" min="0.01" required class="mt-1 app-input" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium">{{ ui_phrase('Refund Date') }} *</label>
