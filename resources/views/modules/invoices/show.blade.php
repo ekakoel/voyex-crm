@@ -433,6 +433,10 @@
                         </div>
                         <button type="button" class="btn-ghost" x-on:click="$dispatch('close-modal', 'invoice-payment-detail-{{ $payment->id }}')">{{ ui_phrase('Close') }}</button>
                     </div>
+                    <div class="mb-4 rounded-lg border border-primary-200 bg-primary-50/60 p-3 dark:border-primary-900 dark:bg-primary-950/30">
+                        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ ui_phrase('Order Number') }}</p>
+                        <p class="mt-1 break-words text-sm font-semibold text-gray-900 dark:text-gray-100">{{ $sourceQuotation?->order_number ?: '-' }}</p>
+                    </div>
                     @include('modules.payments.partials.information-card', ['payment' => $payment, 'invoice' => $invoice, 'quotation' => $sourceQuotation])
                 </div>
             </x-modal>
