@@ -648,3 +648,15 @@ Lanjutan wajib:
 - The shared partial is also used by standalone Payment Detail, so the same clean-data rule applies consistently in both contexts.
 - Required status/identity data remains visible when present. No fallback values are fabricated, and no database query, route, schema, or payment lifecycle behavior changes.
 - Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
+
+## Booking Detail — Consistent Booking Services & Operations Rows (2026-12-17)
+
+- Booking Services & Operations renders quotation services and Extra Booking items with the same table row structure: service date, description, status, confirmation number, quantity, and actions.
+- Extra Booking is identified by a compact "(Extra Booking)" label beside the description; its description is not moved into a separate layout.
+- Extra items use the same operational status presentation as standard services (Cancelled, Booked, Unbooked), based on cancellation state and booking-log availability.
+- Confirmation number uses the latest booking log first, then the voucher confirmation code when the log value is empty.
+- Voucher status and Preview Voucher PDF use the same compact status badge and PDF icon action for both item types. Cancelled items without a voucher retain the unavailable indicator.
+- Extra-only catalog/provider/location/unit-price sub-lines and the text-style PDF action were removed from this table to keep every row consistent.
+- Existing service date/day, quantity, voucher route, and booking behavior are preserved. No schema, controller, or query changes were introduced.
+- Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
