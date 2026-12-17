@@ -1373,6 +1373,8 @@ return [
     "Additional services and charges are informational billable items. They do not require vendor booking, confirmation, vouchers, or operational management." => "Additional services and charges are informational billable items. They do not require vendor booking, confirmation, vouchers, or operational management.",
     "Additional Services & Charges Total" => "Additional Services & Charges Total",
     "Select a booking day" => "Select a booking day",
+    "Booking Extra Charges" => "Booking Extra Charges",
+    "Post-booking charges with their assigned service day and date." => "Post-booking charges with their assigned service day and date.",
     "Booking Day" => "Booking Day",
     "Booking travel date is required to select a service day." => "Booking travel date is required to select a service day.",
     "Select the day when this charge applies." => "Select the day when this charge applies.",
