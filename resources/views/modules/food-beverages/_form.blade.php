@@ -202,6 +202,8 @@
                     :value="$adultContractRateValue"
                     id="food-beverage-adult-contract-rate"
                     min="0"
+                    currency="IDR"
+                    badge="Rp"
                     step="1"
                 />
                 @error('adult_contract_rate') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
@@ -221,6 +223,8 @@
                     :value="$defaultAdultMarkup"
                     id="food-beverage-adult-markup"
                     min="0"
+                    currency="IDR"
+                    badge="Rp"
                     step="1"
                 />
                 @error('adult_markup') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
@@ -232,6 +236,8 @@
                     id="food-beverage-adult-publish-rate"
                     :value="$adultPublishRateValue"
                     min="0"
+                    currency="IDR"
+                    badge="Rp"
                     step="1"
                     readonly
                 />
@@ -247,6 +253,8 @@
                     :value="$childContractRateValue"
                     id="food-beverage-child-contract-rate"
                     min="0"
+                    currency="IDR"
+                    badge="Rp"
                     step="1"
                 />
                 @error('child_contract_rate') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
@@ -266,6 +274,8 @@
                     :value="$defaultChildMarkup"
                     id="food-beverage-child-markup"
                     min="0"
+                    currency="IDR"
+                    badge="Rp"
                     step="1"
                 />
                 @error('child_markup') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
@@ -277,6 +287,8 @@
                     id="food-beverage-child-publish-rate"
                     :value="$childPublishRateValue"
                     min="0"
+                    currency="IDR"
+                    badge="Rp"
                     step="1"
                     readonly
                 />
@@ -362,7 +374,7 @@
                     if (!badge) return;
                     badge.textContent = markupTypeSelect.value === 'percent'
                         ? '%'
-                        : (window.appCurrencySymbol || window.appCurrency || 'IDR');
+                        : 'Rp';
                 };
 
                 const recalcPublishRate = (group) => {
