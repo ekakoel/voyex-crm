@@ -512,11 +512,11 @@
             </div>
             <div>
                 <label for="quotation-exchange-rate" class="block text-xs font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Exchange Rate to IDR') }}</label>
-                <input id="quotation-exchange-rate" name="exchange_rate_to_idr" type="text" inputmode="decimal" autocomplete="off" value="{{ rtrim(rtrim(number_format($initialExchangeRate, 8, '.', ','), '0'), '.') }}" class="app-input mt-1" {{ $selectedCurrencyCode === 'IDR' ? 'readonly' : '' }} required>
+                <input id="quotation-exchange-rate" name="exchange_rate_to_idr" type="text" inputmode="decimal" autocomplete="off" value="{{ \App\Support\Currency::formatRate($initialExchangeRate) }}" class="app-input mt-1" {{ $selectedCurrencyCode === 'IDR' ? 'readonly' : '' }} required>
                 @error('exchange_rate_to_idr')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
         </div>
-        <p id="quotation-rate-summary" class="mt-3 text-xs font-medium text-sky-800 dark:text-sky-200">1 {{ $selectedCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($initialExchangeRate, 8, '.', ','), '0'), '.') }}</p>
+        <p id="quotation-rate-summary" class="mt-3 text-xs font-medium text-sky-800 dark:text-sky-200">1 {{ $selectedCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($initialExchangeRate) }}</p>
     </div>
 
     <div id="quotation-items-section" class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
