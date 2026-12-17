@@ -12,6 +12,8 @@
     'placeholder' => null,
     'currency' => null,
     'badge' => null,
+    'precision' => null,
+    'locale' => null,
     'wrapperClass' => null,
     'inputClass' => null,
     'labelClass' => null,
@@ -55,6 +57,8 @@
             @if ($placeholder) placeholder="{{ $placeholder }}" @endif
             data-money-input="1"
             data-money-currency="{{ $activeCurrencyCode }}"
+            @if ($precision !== null) data-money-precision="{{ $activeCurrencyDecimals }}" @endif
+            @if ($locale) data-money-locale="{{ $locale }}" @endif
             {{ $attributes->merge(['class' => $inputClass]) }}
         >
         <span
