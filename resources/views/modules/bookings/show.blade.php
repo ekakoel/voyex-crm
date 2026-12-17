@@ -135,9 +135,6 @@
                         <div id="booking-adjustments" class="app-card p-4 space-y-3">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Adjustment Summary') }}</h3>
-                                <div class="flex items-center gap-2">
-                                    <a href="{{ route('bookings.adjustments.index', $booking) }}" class="btn-ghost">{{ ui_phrase('View All') }}</a>
-                                </div>
                             </div>
                             @php
                                 $adjustmentSummary = [
@@ -152,7 +149,7 @@
                                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Credits') }}</p><p>{{ (int) $adjustmentSummary['credits'] }}</p></div>
                             </div>
                             @php
-                                $recentAdjustments = $booking->adjustments->sortByDesc('created_at')->take(5);
+                                $recentAdjustments = $booking->adjustments->sortByDesc('created_at');
                             @endphp
                             @if ($recentAdjustments->isNotEmpty())
                                 <div class="overflow-x-auto">
@@ -163,22 +160,25 @@
                                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Type') }}</th>
                                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
                                                 <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
+                                                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Actions') }}</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                             @foreach ($recentAdjustments as $adjustment)
                                                 <tr>
-                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
-                                                        <button type="button" class="text-left text-primary-600 hover:underline" x-on:click="$dispatch('open-modal', 'booking-adjustment-summary-{{ $adjustment->id }}')">
-                                                            {{ $adjustment->adjustment_number }}
-                                                        </button>
-                                                    </td>
+                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $adjustment->adjustment_number }}</td>
                                                     <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ ui_phrase((string) ($adjustment->type ?: $adjustment->adjustment_type)) }}</td>
                                                     <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
                                                         {{ trim((string) ($adjustment->description ?? '')) ?: (trim((string) ($adjustment->reason ?? '')) ?: (trim((string) ($adjustment->title ?? '')) ?: '-')) }}
                                                     </td>
                                                     <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                                         <x-ui.transaction-money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" :quotation="$booking->quotation" />
+                                                    </td>
+                                                    <td class="px-4 py-3 text-right">
+                                                        <button type="button" class="btn-outline-sm" title="{{ ui_phrase('View Adjustment Details') }}" aria-label="{{ ui_phrase('View Adjustment Details') }}" x-on:click="$dispatch('open-modal', 'booking-adjustment-summary-{{ $adjustment->id }}')">
+                                                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                                            <span class="sr-only">{{ ui_phrase('View Adjustment Details') }}</span>
+                                                        </button>
                                                     </td>
                                                 </tr>
                                             @endforeach
@@ -220,7 +220,6 @@
                                                 @endif
                                             </div>
                                             <div class="flex justify-end gap-2 border-t pt-3">
-                                                <a href="{{ route('booking-adjustments.show', $adjustment) }}" class="btn-secondary">{{ ui_phrase('Full Detail') }}</a>
                                                 <button type="button" class="btn-ghost" x-on:click="$dispatch('close-modal', 'booking-adjustment-summary-{{ $adjustment->id }}')">{{ ui_phrase('Close') }}</button>
                                             </div>
                                         </div>
