@@ -2751,3 +2751,11 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Corrected the namespace in the `$activeCurrencyDecimals` initialization in `resources/views/modules/bookings/partials/_services-workspace.blade.php` from an accidentally double-escaped `\\App\\Support\\Currency` to the valid PHP FQCN `\App\Support\Currency`.
 - Root cause was escaping in the repository API update payload, not a currency precision or quotation snapshot issue.
 - No business logic, conversion, or stored amounts changed. PHP lint and Blade compilation still require local runtime verification.
+
+
+## 2026-12-17 — Payment Detail Invoice Currency Variable Fix
+
+- Fixed the undefined `$invoiceCurrencyCode` reference in the Payments Applied to Invoice table in `resources/views/modules/payments/show.blade.php`.
+- The payment amount resolver now receives the linked quotation currency code (`$quotation?->currency_code ?? 'IDR'`), consistent with the existing quotation snapshot context already loaded by the view.
+- No new variable, query, route, schema, or payment calculation behavior was introduced; IDR remains the safe fallback when no linked quotation is available.
+- Source-level verification only; local PHP lint, `php artisan view:cache`, PHPUnit/MariaDB, and browser QA remain pending.
