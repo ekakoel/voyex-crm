@@ -5,7 +5,7 @@ Latest implementation note (2026-12-17 — Booking Workflow Guards, Action Visib
 - Booking detail is read-only and now offers only Preview Voucher PDF per service. Removed the duplicate View Voucher modal, send/generate/manage controls, unused voucher presentation data, and unnecessary show-page source-update calculation.
 - Centralized invoice listing on Booking detail with links to invoice detail; payment recording remains in the invoice finance workflow. Removed the duplicate invoice list from edit action panels and kept Booking detail read-only.
 - Action buttons now follow permissions, Booking status, payment readiness, and fresh settlement blockers. Close Booking is centralized on Settlement Review rather than duplicated in Booking edit. Standardized Booking action cards and Settlement page header/body/footer regions, dark theme, and accessible header icons.
-- Added unit coverage in `tests/Unit/BookingFinalLockTest.php`. Validation remains pending: PHP lint, PHPUnit, and browser QA were not run in this remote repository session.
+- Added unit coverage in `tests/Unit/BookingFinalLockTest.php`. CI: Date Format Guard passed; all 3 BookingFinalLockTest cases passed. Full Laravel suite reported 127 passed / 96 failed due test database schema gaps (`quotations`, `activity_logs`, `quotation_items.is_validated`) and foreign-key teardown errors. Browser QA remains pending.
 
 Latest implementation note (2026-12-17 — Booking Edit Lock Based on Closed Status):
 - Booking edit/delete and policy-authorized mutation are locked when Booking status is `closed`; `cancelled` remains immutable as a terminal state.
