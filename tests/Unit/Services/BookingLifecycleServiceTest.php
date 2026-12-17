@@ -6,6 +6,8 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\BookingItemVoucher;
 use App\Models\Invoice;
+use App\Models\Inquiry;
+use App\Models\Quotation;
 use App\Models\Payment;
 use App\Services\BookingLifecycleService;
 use Illuminate\Support\Collection;
@@ -115,7 +117,7 @@ class BookingLifecycleServiceTest extends TestCase
         $invoices = collect([$this->invoice('final', 'paid', true)]);
 
         $invoiced = $this->service->snapshot($this->booking('invoiced', collect(), $invoices));
-        $this->assertSame('mark_settled', $invoiced['next_action']['key']);
+        $this->assertSame('settle_payment', $invoiced['next_action']['key']);
         $this->assertSame([], $invoiced['blockers']);
 
         $settled = $this->service->snapshot($this->booking('completed_settled', collect(), $invoices));
@@ -157,6 +159,9 @@ class BookingLifecycleServiceTest extends TestCase
     {
         $booking = new Booking(['status' => $status]);
         $booking->id = 100;
+        $quotation = new Quotation(['status' => 'approved']);
+        $quotation->setRelation('inquiry', new Inquiry(['status' => 'accepted']));
+        $booking->setRelation('quotation', $quotation);
         $booking->setRelation('items', $items);
         $booking->setRelation('invoices', $invoices);
         $booking->setRelation('activities', collect());
@@ -186,6 +191,8 @@ class BookingLifecycleServiceTest extends TestCase
         $invoice = new Invoice([
             'invoice_type' => $type,
             'status' => $status,
+            'paid_amount' => $confirmedPayment ? 100 : 0,
+            'total_amount' => 100,
         ]);
         $invoice->id = random_int(1, 9999);
         $invoice->setRelation('payments', $confirmedPayment
