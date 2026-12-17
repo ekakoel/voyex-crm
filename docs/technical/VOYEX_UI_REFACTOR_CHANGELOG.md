@@ -1,6 +1,14 @@
 # VOYEX UI Refactor Changelog
 
 
+## 2026-12-17 — Booking Item Voucher PDF Footer Cleanup
+
+- Removed the obsolete footer sentence stating that the voucher is invalid without signature/stamp and that the original voucher must be attached for billing.
+- Kept the existing Official Stamp and Authorized Signature areas unchanged.
+- Removed the now-unused \`.footer-note\` CSS rule from \`resources/views/pdf/booking-item-voucher.blade.php\`.
+- Scope is limited to the Booking Item Voucher PDF template; the separate quotation voucher template is unchanged.
+
+
 ## 2026-12-17 — Currency Input and Display Consistency Follow-up
 
 - Extended \`App\\Support\\Currency\` with a cached precision map keyed by registered currency code; the map is generated from the existing currency metadata collection.
