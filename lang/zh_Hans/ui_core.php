@@ -1350,6 +1350,7 @@ return [
     "Select a booking day" => "选择预订日期",
     "Booking Extra Charges" => "预订额外费用",
     "Post-booking charges with their assigned service day and date." => "显示预订后新增费用所指定的服务日和日期。",
+    "The selected currency has no valid reference rate. Update Currency Management first." => "所选货币没有有效的参考汇率。请先更新货币管理数据。",
     "Booking Day" => "预订日期",
     "Booking travel date is required to select a service day." => "必须先设置预订出行日期，才能选择服务日期。",
     "Select the day when this charge applies." => "选择此费用适用的服务日期。",
