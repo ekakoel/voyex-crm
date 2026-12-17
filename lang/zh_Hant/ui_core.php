@@ -1373,6 +1373,7 @@ return [
     "Select a booking day" => "選擇預訂日期",
     "Booking Extra Charges" => "預訂額外費用",
     "Post-booking charges with their assigned service day and date." => "顯示預訂後新增費用所指定的服務日與日期。",
+    "The selected currency has no valid reference rate. Update Currency Management first." => "所選貨幣沒有有效的參考匯率。請先更新貨幣管理資料。",
     "Booking Day" => "預訂日期",
     "Booking travel date is required to select a service day." => "必須先設定預訂出發日期，才能選擇服務日期。",
     "Select the day when this charge applies." => "選擇此費用適用的服務日期。",
