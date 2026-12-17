@@ -41,11 +41,12 @@ class InquiryIndexTest extends TestCase
 
     public function test_index_shows_kpi_cards(): void
     {
-        Inquiry::factory()->count(3)->create(['handled_by' => $this->user->id]);
-        Inquiry::factory()->count(2)->create(['handled_by' => $this->user->id, 'status' => 'qualified']);
-        Inquiry::factory()->count(1)->create(['handled_by' => $this->user->id, 'status' => 'lost']);
+        $customer = Customer::factory()->create(['name' => 'KPI Inquiry Fixture']);
+        Inquiry::factory()->count(3)->create(['customer_id' => $customer->id, 'handled_by' => $this->user->id]);
+        Inquiry::factory()->count(2)->create(['customer_id' => $customer->id, 'handled_by' => $this->user->id, 'status' => 'qualified']);
+        Inquiry::factory()->count(1)->create(['customer_id' => $customer->id, 'handled_by' => $this->user->id, 'status' => 'lost']);
 
-        $response = $this->get(route('inquiries.index'));
+        $response = $this->get(route('inquiries.index', ['q' => 'KPI Inquiry Fixture']));
 
         $response->assertStatus(200);
         $response->assertViewHas('statsCards', function ($cards) {
@@ -70,11 +71,12 @@ class InquiryIndexTest extends TestCase
 
     public function test_index_filters_by_tab_in_progress(): void
     {
-        Inquiry::factory()->create(['handled_by' => $this->user->id, 'status' => 'new_request']);
-        Inquiry::factory()->create(['handled_by' => $this->user->id, 'status' => 'qualified']);
-        Inquiry::factory()->create(['handled_by' => $this->user->id, 'status' => 'lost']);
+        $customer = Customer::factory()->create(['name' => 'In Progress Inquiry Fixture']);
+        Inquiry::factory()->create(['customer_id' => $customer->id, 'handled_by' => $this->user->id, 'status' => 'new_request']);
+        Inquiry::factory()->create(['customer_id' => $customer->id, 'handled_by' => $this->user->id, 'status' => 'qualified']);
+        Inquiry::factory()->create(['customer_id' => $customer->id, 'handled_by' => $this->user->id, 'status' => 'lost']);
 
-        $response = $this->get(route('inquiries.index', ['tab' => 'in_progress']));
+        $response = $this->get(route('inquiries.index', ['tab' => 'in_progress', 'q' => 'In Progress Inquiry Fixture']));
 
         $response->assertStatus(200);
         $inquiries = $response->viewData('inquiries');
@@ -121,11 +123,12 @@ class InquiryIndexTest extends TestCase
 
     public function test_index_includes_trashed_in_query_but_tabs_filter_them(): void
     {
-        $active = Inquiry::factory()->create(['handled_by' => $this->user->id, 'status' => 'new_request']);
-        $trashed = Inquiry::factory()->create(['handled_by' => $this->user->id, 'status' => 'new_request']);
+        $customer = Customer::factory()->create(['name' => 'Trashed Inquiry Fixture']);
+        $active = Inquiry::factory()->create(['customer_id' => $customer->id, 'handled_by' => $this->user->id, 'status' => 'new_request']);
+        $trashed = Inquiry::factory()->create(['customer_id' => $customer->id, 'handled_by' => $this->user->id, 'status' => 'new_request']);
         $trashed->delete();
 
-        $response = $this->get(route('inquiries.index', ['tab' => 'new']));
+        $response = $this->get(route('inquiries.index', ['tab' => 'new', 'q' => 'Trashed Inquiry Fixture']));
 
         $response->assertStatus(200);
         $inquiries = $response->viewData('inquiries');
