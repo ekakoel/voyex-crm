@@ -1,3 +1,11 @@
+## 2026-12-17 — Inquiry Feature Test Discovery & Authorization Fixtures
+
+- Split the former multi-class `InquiryTest.php` into dedicated `InquiryIndexTest`, `InquiryDetailNotesTest`, `InquiryPolicyTest`, and `InquiryToggleStatusTest` files so PHPUnit discovers every test class deterministically.
+- Added a shared inquiry test-access trait that enables the `inquiries` module and provisions the exact module permissions and roles required by route middleware and policy tests.
+- This exposed eight previously undiscovered InquiryIndex tests; their initial failures were caused by absent Reservation role setup, not application authorization defects.
+- The dedicated test files now exercise real module/permission middleware rather than bypassing it.
+- Verification is pending the next CI run.
+
 ## 2026-12-17 — PHPUnit Discovery Warning Cleanup
 
 - Renamed `tests/Feature/Inquiries/InquiryTest.php` to `InquiryIndexTest.php` to match the primary `InquiryIndexTest` class declared in the file.
