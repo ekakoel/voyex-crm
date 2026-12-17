@@ -47,15 +47,15 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Subtotal') }}</label>
-                        <x-money-input name="subtotal" :value="old('subtotal', $invoiceDisplayAmount($invoice->subtotal ?? 0))" :currency="$invoiceCurrencyCode" :badge="$invoiceCurrencySymbol" min="0" step="0.01" required />
+                        <x-money-input name="subtotal" :value="old('subtotal', $invoiceDisplayAmount($invoice->subtotal ?? 0))" :currency="$invoiceCurrencyCode" :badge="$invoiceCurrencySymbol" min="0" required />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Discount Amount') }}</label>
-                        <x-money-input name="discount_amount" :value="old('discount_amount', $invoiceDisplayAmount($invoice->discount_amount ?? 0))" :currency="$invoiceCurrencyCode" :badge="$invoiceCurrencySymbol" min="0" step="0.01" required />
+                        <x-money-input name="discount_amount" :value="old('discount_amount', $invoiceDisplayAmount($invoice->discount_amount ?? 0))" :currency="$invoiceCurrencyCode" :badge="$invoiceCurrencySymbol" min="0" required />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Tax Amount') }}</label>
-                        <x-money-input name="tax_amount" :value="old('tax_amount', $invoiceDisplayAmount($invoice->tax_amount ?? 0))" :currency="$invoiceCurrencyCode" :badge="$invoiceCurrencySymbol" min="0" step="0.01" required />
+                        <x-money-input name="tax_amount" :value="old('tax_amount', $invoiceDisplayAmount($invoice->tax_amount ?? 0))" :currency="$invoiceCurrencyCode" :badge="$invoiceCurrencySymbol" min="0" required />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Paid Amount') }}</label>
