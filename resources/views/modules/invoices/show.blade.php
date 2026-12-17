@@ -55,7 +55,14 @@
                     </form>
                 @endif
                 @if ($canRecordInvoicePayment)
-                    <a href="#invoice-payment-form" class="btn-primary">{{ ui_phrase('Record Payment') }}</a>
+                    <button
+                        type="button"
+                        class="btn-primary"
+                        x-data
+                        x-on:click="$dispatch('open-modal', 'invoice-record-payment-{{ $invoice->id }}')"
+                    >
+                        {{ ui_phrase('Record Payment') }}
+                    </button>
                 @endif
                 @if ($canManageInvoice && $invoice->canBeVoided())
                     <form method="POST" action="{{ route('invoices.void', $invoice) }}" class="inline">@csrf<button type="submit" class="btn-danger">{{ ui_phrase('Void') }}</button></form>
