@@ -12,7 +12,7 @@
 - Voucher service methods re-check Booking state while holding the Booking row lock. Settlement review rejects terminal Bookings; Booking closure serializes on the Booking row.
 - Final Invoice generation is allowed only after reconciliation has been finalized (Booking status `reconciliation` or `invoiced`). The UI must hide the action before that workflow stage.
 - Booking detail is read-only: service actions are limited to Preview Voucher PDF; the duplicate View Voucher modal and send/generate/manage actions are removed from detail. Invoice listing is centralized on Booking detail; Record Payment is shown only when the invoice can receive payment. Edit action panels contain workflow actions, not a second invoice list.
-- Action visibility follows both permissions and current workflow eligibility. Hide unavailable actions rather than rendering disabled controls. The Ready to Operate action requires the payment gate; Close Booking requires a settled status and a fresh empty blocker list.
+- Action visibility follows both permissions and current workflow eligibility. Hide unavailable actions rather than rendering disabled controls. The Ready to Operate action requires the payment gate. Close Booking is presented only on Settlement Review and requires a settled status plus a fresh empty blocker list; do not duplicate it in Booking edit actions.
 - Booking management and settlement cards use the shared application theme with explicit header/body/footer regions and dark-mode classes. Header actions use standard buttons with accessible icons.
 - Added `tests/Unit/BookingFinalLockTest.php` for closed, cancelled, and non-terminal status behavior. Automated test execution is still required before release.
 
