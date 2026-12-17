@@ -84,9 +84,11 @@
                                         min="0"
                                         step="1"
                                         wrapperClass="mt-1 w-full"
+                                        inputClass="w-full"
                                         compact
                                         required
-                                    />                                </div>
+                                    />
+                                </div>
                                 <div class="mt-2">
                                     <label class="block text-xs text-gray-500">{{ ui_phrase('Decimals') }}</label>
                                     <input
