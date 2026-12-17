@@ -16,7 +16,7 @@
     $detailProofUrl = $payment->proof_path ? route('payments.proof', $payment) : null;
     $detailProofExists = $payment->proof_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($payment->proof_path);
     $detailProofIsImage = $payment->proof_path && in_array(strtolower(pathinfo($payment->proof_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
-    $detailBookingsModuleEnabled = $bookingsModuleEnabled ?? \\App\\Services\\ModuleService::isEnabledStatic('bookings');
+    $detailBookingsModuleEnabled = $bookingsModuleEnabled ?? \App\Services\ModuleService::isEnabledStatic('bookings');
 @endphp
 
 <x-ui.section-card :title="ui_phrase('Payment Information')">
