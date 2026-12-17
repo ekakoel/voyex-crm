@@ -1,7 +1,7 @@
 @php
     $paymentCurrencyCode = strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR'));
-    $paymentCurrencySymbol = \App\\Support\\Currency::symbol($paymentCurrencyCode, $sourceQuotation?->currency_symbol);
-    $paymentCurrencyDecimals = \App\\Support\\Currency::decimalPlaces($paymentCurrencyCode);
+    $paymentCurrencySymbol = \App\Support\Currency::symbol($paymentCurrencyCode, $sourceQuotation?->currency_symbol);
+    $paymentCurrencyDecimals = \App\Support\Currency::decimalPlaces($paymentCurrencyCode);
     $paymentModalName = 'invoice-record-payment-' . $invoice->id;
 @endphp
 
@@ -32,7 +32,7 @@
                 <div>
                     <label for="invoice-payment-type" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Payment Type') }} *</label>
                     <select id="invoice-payment-type" name="payment_type" class="mt-1 app-input" required>
-                        @foreach (\App\\Models\\Payment::TYPE_OPTIONS as $type)
+                        @foreach (\App\Models\Payment::TYPE_OPTIONS as $type)
                             <option value="{{ $type }}" @selected(old('payment_type', 'full_payment') === $type)>{{ ui_phrase($type) }}</option>
                         @endforeach
                     </select>
