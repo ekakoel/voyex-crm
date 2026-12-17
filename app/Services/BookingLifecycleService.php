@@ -226,19 +226,18 @@ class BookingLifecycleService
                 $paymentNumber = trim((string) ($properties['payment_number'] ?? $payment?->payment_number ?? ''));
                 $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
                 $currencySymbol = \App\Support\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
-                $quotationRate = \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
                 $amount = '';
                 if ($payment) {
                     $paymentStorageCurrency = strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR';
-                    $paymentStorageRate = $payment->exchange_rate_to_idr;
-                    if (($paymentStorageRate === null || (float) $paymentStorageRate <= 0)
-                        && $paymentStorageCurrency === $currencyCode) {
-                        $paymentStorageRate = $booking->quotation?->exchange_rate_to_idr;
-                    }
-                    $paymentStorageRate = \App\Support\Currency::snapshotRate($paymentStorageCurrency, $paymentStorageRate);
-                    $paymentAmountIdr = $payment->amount_idr !== null
-                        ? (float) $payment->amount_idr
-                        : (float) ($payment->amount ?? 0) * $paymentStorageRate;
+                    $paymentAmountIdr = \App\Support\Currency::resolvePaymentAmountIdr(
+                        $payment->amount_idr,
+                        (float) ($payment->amount ?? 0),
+                        $paymentStorageCurrency,
+                        $payment->exchange_rate_to_idr,
+                        $currencyCode,
+                        $booking->quotation?->exchange_rate_to_idr
+                    );
+                    $quotationRate = \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
                     $amount = \App\Support\Currency::formatValue($paymentAmountIdr / $quotationRate, $currencyCode, $currencySymbol).' '.$currencyCode;
                 }
                 $descriptions = array_filter([
