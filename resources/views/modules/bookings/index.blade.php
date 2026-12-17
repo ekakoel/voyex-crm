@@ -6,7 +6,7 @@
 @section('page_actions')
     <a href="{{ route('bookings.export', request()->query()) }}" class="btn-secondary"><i class="fa-solid fa-file-csv" aria-hidden="true"></i><span>{{ ui_phrase('Export CSV') }}</span></a>
     @can('module.bookings.create')
-        <a href="{{ route('bookings.create') }}" class="btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>{{ ui_phrase('Add Booking') }}</span></a>
+        <a href="{{ route('bookings.create') }}" class="btn-primary"><span>{{ ui_phrase('Add Booking') }}</span></a>
     @endcan
 @endsection
 
