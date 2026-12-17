@@ -630,3 +630,11 @@ Lanjutan wajib:
 - The view already loads the linked quotation at the top, so this avoids extra queries and keeps conversion aligned with the quotation currency. IDR is used only when no quotation is linked.
 - No changes to payment amount resolution rules, invoice balances, routes, schema, or payment lifecycle.
 - Local Blade compilation, PHP lint, PHPUnit/MariaDB, and browser QA remain pending.
+
+
+## Invoice Detail — Payment Details Order Number (2026-12-17)
+
+- Invoice Detail > Payment Details modal displays the linked quotation `order_number` as the case/service reference above the shared payment information card.
+- Source is the already-loaded `$sourceQuotation?->order_number`; missing legacy values render as `-` without guessing or generating a number.
+- No extra database query, schema, route, controller, or payment lifecycle changes.
+- Runtime Blade compilation, PHP lint, PHPUnit/MariaDB, and browser QA remain pending.
