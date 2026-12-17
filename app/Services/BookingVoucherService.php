@@ -32,6 +32,8 @@ class BookingVoucherService
             'quotationItem',
             'voucher',
         ]);
+        $booking = $bookingItem->booking()->lockForUpdate()->firstOrFail();
+        $bookingItem->setRelation('booking', $booking);
         $this->assertVoucherEligible($bookingItem);
 
         $this->assertPdfRenderingAvailable();
@@ -222,6 +224,11 @@ class BookingVoucherService
         }
 
         $bookingItem->loadMissing(['booking', 'quotationItem']);
+        if ($bookingItem->booking?->isLockedForChanges()) {
+            throw ValidationException::withMessages([
+                'booking_item_id' => ui_phrase('Booking is final and cannot be edited.'),
+            ]);
+        }
         if ((string) ($bookingItem->booking?->status ?? '') === 'cancelled') {
             throw ValidationException::withMessages([
                 'booking_item_id' => ui_phrase('Voucher cannot be generated for a cancelled booking.'),
@@ -259,6 +266,8 @@ class BookingVoucherService
                 'quotationItem',
                 'voucher',
             ]);
+            $booking = $lockedBookingItem->booking()->lockForUpdate()->firstOrFail();
+            $lockedBookingItem->setRelation('booking', $booking);
             $this->assertVoucherEligible($lockedBookingItem);
 
             $voucher = $lockedBookingItem->voucher;
