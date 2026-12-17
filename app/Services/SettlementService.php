@@ -22,7 +22,7 @@ class SettlementService
     public function reviewBooking(Booking $booking, int $actorId, ?string $notes = null): BookingSettlement
     {
         return DB::transaction(function () use ($booking, $actorId, $notes): BookingSettlement {
-            $booking->refresh();
+            $booking = Booking::query()->whereKey($booking->getKey())->lockForUpdate()->firstOrFail();
 
             if ($booking->isLockedForChanges()) {
                 throw new \RuntimeException('Booking is final and cannot be edited.');
@@ -216,6 +216,7 @@ class SettlementService
     public function markSettled(Booking $booking, int $actorId, ?string $notes = null): BookingSettlement
     {
         return DB::transaction(function () use ($booking, $actorId, $notes): BookingSettlement {
+            $booking = Booking::query()->whereKey($booking->getKey())->lockForUpdate()->firstOrFail();
             $settlement = $this->reviewBooking($booking, $actorId, $notes);
             $blockers = (array) data_get($settlement->metadata, 'blockers', []);
             if ($blockers !== []) {
