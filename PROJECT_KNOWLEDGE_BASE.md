@@ -555,3 +555,10 @@ Lanjutan wajib:
 - Standardized `Currency::formatValue()` to always render exactly one space between currency symbol and amount for every registered currency symbol, including `$`, `¥`, `NT$`, and `Rp`.
 - Preserved metadata-driven precision from `currencies.decimal_places` and added feature coverage for a three-decimal registered currency.
 - Added `tests/Feature/CurrencyFormattingTest.php`; CI verification is pending.
+
+
+## Booking Item Voucher PDF — Footer Copy (2026-12-17)
+
+- The Booking Item Voucher PDF must not display the obsolete footer sentence about invalidity without signature/stamp or attaching the original voucher for billing.
+- Keep the existing Official Stamp and Authorized Signature sections; removing the obsolete footer copy does not remove either signature/stamp area.
+- This rule applies to \`resources/views/pdf/booking-item-voucher.blade.php\`. The separate quotation voucher template is not changed by this adjustment.
