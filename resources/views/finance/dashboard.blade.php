@@ -51,7 +51,7 @@
                     @forelse($recentInvoices as $invoice)
                         <div class="rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-900" data-progressive-item>
                             <p class="font-medium text-slate-700 dark:text-slate-200">{{ $invoice->invoice_number }}</p>
-                            <p class="text-slate-500 dark:text-slate-400">{{ ui_phrase((string) $invoice->status) }} � <x-ui.money :amount="(float) $invoice->total_amount" currency="IDR" :target-currency="strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR'))" :target-symbol="$invoice->booking?->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate(strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR')), $invoice->booking?->quotation?->exchange_rate_to_idr) /> <span>{{ strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR')) }}</span></p>
+                            <p class="text-slate-500 dark:text-slate-400">{{ ui_phrase((string) $invoice->status) }} � <x-ui.transaction-money :amount="(float) $invoice->total_amount" :quotation="$invoice->booking?->quotation" dual /></p>
                         </div>
                     @empty
                         <p class="text-xs text-slate-500 dark:text-slate-400">{{ ui_phrase('No recent invoices.') }}</p>
