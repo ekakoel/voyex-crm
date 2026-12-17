@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
+/** @group schema-isolated */
 class NormalizeQuotationStatusCommandTest extends TestCase
 {
     protected function setUp(): void
