@@ -376,7 +376,6 @@
                                             @php
                                                 $item = $bookedItemsByQuotationItemId->get($quotationItem->id);
                                                 $latestBookingLog = $item?->latestBookingLog;
-                                                $displayBookingLog = $latestBookingLog;
                                                 $isCancelled = (string) ($item?->status ?? '') === \App\Models\BookingItem::STATUS_CANCELLED;
                                                 $isBooked = $latestBookingLog !== null;
                                                 $qty = $isBooked ? (int) ($item->qty ?? 0) : (int) ($quotationItem->qty ?? 0);
