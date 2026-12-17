@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
+/** @group schema-isolated */
 class ResolvesInquiryHandlerTest extends TestCase
 {
     protected function setUp(): void
