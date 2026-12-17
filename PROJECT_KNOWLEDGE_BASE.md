@@ -596,3 +596,12 @@ Lanjutan wajib:
 - No schema, controller, model, or endpoint changes.
 - Remote source update committed to `main` as `94abd6806372d9010b1083512cc0585207019616`.
 - Verification: source re-fetch and conditional-boundary review only. PHP lint, `php artisan view:cache`, PHPUnit/MariaDB, and browser QA still require the local Laravel runtime.
+## 2026-12-17 — Invoice Detail Record Payment Partial Extraction
+
+- Follow-up correction for the recurring `syntax error, unexpected token "endif"` reported at `resources/views/modules/invoices/show.blade.php:468`.
+- Removed the inline conditional PHP/Blade wrapper entirely. Invoice Detail now renders the Record Payment form through `@includeWhen($canRecordInvoicePayment, 'modules.invoices.partials.record-payment-form')`.
+- Extracted the existing form without changing its fields, currency snapshot logic, validation display, route, or permission condition into `resources/views/modules/invoices/partials/record-payment-form.blade.php`.
+- The parent Invoice Detail view no longer contains an `@endif` or PHP `endif` for Record Payment, eliminating the previously problematic compilation boundary.
+- No controller, model, database, endpoint, payment lifecycle, or permission changes.
+- Commits on `main`: partial `ab250e54aba622e713708ca106a89dc962a5b792`; parent view `89897e3ba2e9aecd4ac0d55931b0fea7e60ba257`.
+- Source re-fetch review confirms the parent uses `@includeWhen` and the extracted partial retains the original form. Runtime PHP lint, `php artisan view:cache`, focused tests, and browser QA still require local runtime execution.
