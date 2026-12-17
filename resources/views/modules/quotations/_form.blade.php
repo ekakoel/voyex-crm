@@ -1062,6 +1062,7 @@
                     replaceExistingItemsConfirm: @json(ui_phrase('Existing items will be replaced. Continue?')),
                     fetchingItems: @json(ui_phrase('Fetching items from itinerary...')),
                     fetchItemsFailed: @json(ui_phrase('Failed to fetch items from itinerary.')),
+                    invalidExchangeRate: @json(ui_phrase('The selected currency has no valid reference rate. Update Currency Management first.')),
                     itemsLoadedPattern: @json(ui_phrase('Items loaded: :count.')),
                     missingPricePattern: @json(ui_phrase('Note: :count items have zero price. Please review.')),
                     manualItemAdded: @json(ui_phrase('Manual item added successfully.')),
@@ -1240,15 +1241,25 @@
                     });
                 };
                 const updateQuotationRateContext = (resetRate = false) => {
-                    const previousRate = Number.isFinite(rateToIdr) && rateToIdr > 0 ? rateToIdr : 1;
+                    const previousRate = Number.isFinite(rateToIdr) && rateToIdr > 0 ? rateToIdr : 0;
                     const selectedOption = currencySelect?.selectedOptions?.[0];
                     const nextCurrency = String(currencySelect?.value || 'IDR').toUpperCase();
-                    const nextReference = nextCurrency === 'IDR' ? 1 : Number(selectedOption?.dataset.rate || 1);
+                    const nextReference = nextCurrency === 'IDR' ? 1 : Number(selectedOption?.dataset.rate);
+                    const hasValidReference = nextCurrency === 'IDR' || (Number.isFinite(nextReference) && nextReference > 0);
+                    if (resetRate && !hasValidReference) {
+                        currencySelect.value = currencyCode;
+                        if (exchangeRateInput) exchangeRateInput.value = formatExchangeRate(rateToIdr);
+                        if (rateSummary) rateSummary.textContent = i18n.invalidExchangeRate;
+                        return;
+                    }
                     if (resetRate && exchangeRateInput) {
                         exchangeRateInput.value = formatExchangeRate(nextReference);
                     }
-                    const nextRate = nextCurrency === 'IDR' ? 1 : parseExchangeRate(exchangeRateInput?.value || nextReference);
-                    if (!Number.isFinite(nextRate) || nextRate <= 0) return;
+                    const nextRate = nextCurrency === 'IDR' ? 1 : parseExchangeRate(exchangeRateInput?.value);
+                    if (!Number.isFinite(nextRate) || nextRate <= 0) {
+                        if (rateSummary) rateSummary.textContent = i18n.invalidExchangeRate;
+                        return;
+                    }
                     if (previousRate !== nextRate) {
                         const convertFields = ['contract_rate', 'unit_price', 'rate', 'markup', 'discount'];
                         itemsContainer.querySelectorAll('.quotation-item-row').forEach((row) => {
@@ -1292,8 +1303,11 @@
                     exchangeRateInput.value = String(parseExchangeRate(exchangeRateInput.value) || '');
                 });
                 exchangeRateInput?.addEventListener('input', () => {
-                    const digits = String(exchangeRateInput.value || '').replace(/[^0-9]/g, '');
-                    exchangeRateInput.value = digits;
+                    const sanitized = String(exchangeRateInput.value || '').replace(/,/g, '').replace(/[^0-9.]/g, '');
+                    const parts = sanitized.split('.');
+                    exchangeRateInput.value = parts.length > 1
+                        ? parts.shift() + '.' + parts.join('')
+                        : sanitized;
                     updateQuotationRateContext(false);
                 });
                 exchangeRateInput?.addEventListener('blur', () => {
