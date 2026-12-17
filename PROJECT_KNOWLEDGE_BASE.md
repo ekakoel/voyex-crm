@@ -660,3 +660,13 @@ Lanjutan wajib:
 - Extra-only catalog/provider/location/unit-price sub-lines and the text-style PDF action were removed from this table to keep every row consistent.
 - Existing service date/day, quantity, voucher route, and booking behavior are preserved. No schema, controller, or query changes were introduced.
 - Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
+
+## Booking Detail — Service Day Grouping (2026-12-17)
+
+- In Booking Detail > Booking Services & Operations, the Service Date column displays only the date. Do not repeat `Day n` inside individual service rows.
+- Group services visually by `day_number` using a dedicated separator row labeled `Day 1`, `Day 2`, …; the separator must span the full seven-column table with `colspan="7"`.
+- Both quotation services and Extra Booking items share the same timeline and day grouping, preserving the existing sort order and all service-row fields/actions.
+- Rows without a positive `day_number` remain ungrouped rather than inventing a day assignment. No dates or day numbers are inferred from display text.
+- This is a Blade presentation-only change; no query, controller, model, route, schema, currency, or booking lifecycle behavior changes.
+- Source-level review only; local PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
