@@ -169,8 +169,9 @@
             name="contract_rate"
             :value="$contractRateValue"
             id="transport-contract-rate"
+            currency="IDR"
+            badge="Rp"
             min="0"
-            step="0.01"
             required
         />
         <div>
@@ -187,8 +188,9 @@
             name="markup"
             :value="$defaultMarkup"
             id="transport-markup"
+            currency="IDR"
+            badge="Rp"
             min="0"
-            step="0.01"
         />
         <x-money-input
             label="Publish Rate (Auto)"
@@ -196,8 +198,9 @@
             name="publish_rate"
             :value="$publishRateValue"
             id="transport-publish-rate"
+            currency="IDR"
+            badge="Rp"
             min="0"
-            step="0.01"
             readonly
         />
         <x-money-input
@@ -205,8 +208,9 @@
             label-class="block text-sm font-medium text-gray-700 dark:text-gray-200"
             name="overtime_rate"
             :value="$overtimeRateValue"
+            currency="IDR"
+            badge="Rp"
             min="0"
-            step="0.01"
         />
     </div>
 
@@ -320,9 +324,8 @@
                     if (!markupInput || !markupTypeSelect) return;
                     const badge = markupInput.parentElement?.querySelector('[data-money-badge="1"]');
                     if (!badge) return;
-                    badge.textContent = markupTypeSelect.value === 'percent'
-                        ? '%'
-                        : (window.appCurrencySymbol || window.appCurrency || 'IDR');
+                    badge.textContent = markupTypeSelect.value === 'percent' ? '%' : 'Rp';
+                    markupInput.step = '1';
                 };
 
                 const recalcPublishRate = () => {
