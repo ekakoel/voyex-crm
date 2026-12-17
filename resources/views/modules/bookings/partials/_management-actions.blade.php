@@ -25,8 +25,7 @@
         $finalInvoiceStageReady = in_array($managementStatus, ['reconciliation', 'invoiced'], true);
         $currentUser = auth()->user();
         $hasLifecycleActions = (bool) (
-            ($currentUser?->can('booking_settlements.view') && ! $booking->isCancelled())
-            || ($canManageBooking && ! $managementIsLocked && (
+($canManageBooking && ! $managementIsLocked && (
                 ($currentUser?->can('bookings.operation.prepare') && in_array($managementStatus, ['created', 'ready_to_operate'], true) && $managementRawStatus !== 'ready_to_operate' && $paymentSatisfied)
                 || ($currentUser?->can('bookings.operation.start') && $managementRawStatus === 'ready_to_operate')
                 || ($currentUser?->can('bookings.operation.complete') && $managementRawStatus === 'in_operation')
@@ -61,11 +60,6 @@
             @can('bookings.operation.complete')
                 @if ($canManageBooking && ! $managementIsLocked && $managementRawStatus === 'in_operation')
                     <form method="POST" action="{{ route('bookings.operation.complete', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Complete Service') }}</button></form>
-                @endif
-            @endcan
-            @can('booking_settlements.view')
-                @if (! $booking->isCancelled())
-                    <a href="{{ route('bookings.settlement.show', $booking) }}" class="btn-secondary">{{ ui_phrase('Settlement Review') }}</a>
                 @endif
             @endcan
             @can('module.bookings.update')
