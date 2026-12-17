@@ -2379,3 +2379,10 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Payment History, currency handling, permissions, and payment lifecycle remain unchanged. No database or API changes.
 - Code commit: `94abd6806372d9010b1083512cc0585207019616` on `main`.
 - Runtime verification remains pending: PHP lint, Blade view cache compilation, PHPUnit/MariaDB, and browser QA.
+## 2026-12-17 — Invoice Detail Record Payment Partial Extraction
+
+- Replaced the inline Record Payment conditional wrapper in `resources/views/modules/invoices/show.blade.php` with Laravel `@includeWhen($canRecordInvoicePayment, 'modules.invoices.partials.record-payment-form')`.
+- Moved the existing Record Payment UI to `resources/views/modules/invoices/partials/record-payment-form.blade.php` unchanged, including quotation-currency snapshot handling and all input fields.
+- This removes the parent view's `endif` compilation boundary associated with the recurring Invoice Detail error. Permission and payment behavior are unchanged.
+- No schema/controller/API changes. Commits: `ab250e54aba622e713708ca106a89dc962a5b792` (partial), `89897e3ba2e9aecd4ac0d55931b0fea7e60ba257` (parent view).
+- Source re-fetch review completed; local PHP/Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
