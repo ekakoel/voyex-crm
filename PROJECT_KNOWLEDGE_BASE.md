@@ -1,3 +1,10 @@
+## Booking Edit Lock — Closed Status Only (2026-12-17)
+
+- A Booking becomes fully immutable when its status is `closed`; `cancelled` remains terminal and immutable.
+- Final Invoice issuance/payment status alone does not lock the Booking for editing. A Booking in `invoiced` or `completed_settled` remains governed by its normal operational/financial action rules until it is explicitly closed.
+- The lock is enforced by `Booking::isLockedForChanges()` and `BookingPolicy` for update/delete authorization, so controller actions that rely on the policy cannot bypass the final-state guard.
+- Closing remains controlled by settlement validation in `SettlementService`; this change does not alter close eligibility or invoice/payment records.
+
 ## Booking Item Voucher PDF — Service Identification (2026-12-17)
 
 - Every individual Booking Item Voucher PDF must identify the actual service clearly beneath “Please provide bearer of this voucher with services as below:”.
