@@ -20,6 +20,7 @@ use Spatie\Permission\PermissionRegistrar;
 use Tests\Feature\Quotations\Concerns\CreatesQuotationGuestSchema;
 use Tests\TestCase;
 
+/** @group schema-isolated */
 class GuestManagementTest extends TestCase
 {
     use CreatesQuotationGuestSchema;
