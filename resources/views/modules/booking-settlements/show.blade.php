@@ -113,7 +113,7 @@
                     @endcan
                 </footer>
             @else
-                <x-ui.lock-alert :title="ui_phrase('Booking is final and cannot be edited.')" :message="ui_phrase('This booking is read-only because it has reached a terminal status.')" type="warning" />
+                <x-ui.lock-alert :title="ui_phrase('Booking is final and cannot be edited.')" :message="ui_phrase('Booking is final and cannot be edited.')" type="warning" />
             @endif
             </div>
         </section>
