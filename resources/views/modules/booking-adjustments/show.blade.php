@@ -5,13 +5,6 @@
 @php
     $descriptionText = trim(preg_replace('/\\s+/u', ' ', strip_tags(html_entity_decode((string) $adjustment->description, ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
     $reasonText = trim(preg_replace('/\\s+/u', ' ', strip_tags(html_entity_decode((string) $adjustment->reason, ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
-    $adjustmentQuoteCurrency = strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? data_get($adjustment->metadata, 'quotation_currency_code') ?? 'IDR')) ?: 'IDR';
-    $adjustmentQuoteRate = \App\Support\Currency::snapshotRate(
-        $adjustmentQuoteCurrency,
-        data_get($adjustment->metadata, 'quotation_exchange_rate_to_idr')
-            ?? $adjustment->booking?->quotation?->exchange_rate_to_idr
-    );
-    $adjustmentStorageCurrency = strtoupper((string) data_get($adjustment->metadata, 'amount_storage_currency', $adjustment->currency_code ?? 'IDR')) ?: 'IDR';
     $adjustmentAmount = (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0);
 @endphp
 <div class="module-page space-y-4">
@@ -31,22 +24,11 @@
             <div>
                 <span class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</span>
                 <p>
-                    @if ($adjustmentStorageCurrency === 'IDR')
-                        <x-ui.money :amount="$adjustmentAmount" currency="IDR" :target-currency="$adjustmentQuoteCurrency" :target-symbol="$adjustment->booking?->quotation?->currency_symbol" :exchange-rate="$adjustmentQuoteRate" />
-                    @else
-                        <x-money :amount="$adjustmentAmount" :currency="$adjustmentStorageCurrency" :target-currency="$adjustmentStorageCurrency" :exchange-rate="1" />
-                    @endif
+                    <x-ui.transaction-money :amount="$adjustmentAmount" :quotation="$adjustment->booking?->quotation" />
                 </p>
             </div>
             <div><span class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</span><p><a class="text-primary-600" href="{{ route('bookings.show', $adjustment->booking) }}">{{ $adjustment->booking->booking_number ?? '-' }}</a></p></div>
-            <div>
-                <span class="text-xs text-gray-500">{{ ui_phrase('Quotation Currency') }}</span>
-                <p>{{ trim((string) ($adjustment->booking?->quotation?->currency_symbol ?? '')) ?: strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? 'IDR')) }} {{ strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? 'IDR')) }}</p>
-            </div>
-            <div>
-                <span class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</span>
-                <p>1 {{ $adjustmentQuoteCurrency }} = IDR {{ rtrim(rtrim(number_format($adjustmentQuoteRate, 8, '.', ','), '0'), '.') }}</p>
-            </div>
+            <div class="sm:col-span-2"><x-ui.transaction-currency-context :quotation="$adjustment->booking?->quotation" class="w-full" /></div>
         </div>
         @if ($descriptionText !== '')
             <div><span class="text-xs text-gray-500">{{ ui_phrase('Description') }}</span><p class="whitespace-pre-line">{{ $descriptionText }}</p></div>
