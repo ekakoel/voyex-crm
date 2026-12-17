@@ -1,6 +1,6 @@
 ## 2026-12-17 — Booking Workflow Guards, Action Visibility & UI Cleanup
 
-- Enforced the terminal Booking lock across main Booking updates, voucher mutations, reconciliation mutations, final invoice generation, and settlement mutations. Service-level guards and Booking row locks protect against concurrent close/mutation attempts.
+- Enforced the terminal Booking lock across main Booking updates/deletes, voucher mutations, reconciliation mutations, final invoice generation, and settlement mutations. Service-level guards and Booking row locks protect against concurrent close/mutation attempts.
 - Final Invoice generation now requires finalized reconciliation (`reconciliation` or `invoiced` for draft refresh); UI actions are gated by workflow stage, policy, voucher readiness, payment readiness, and fresh settlement blockers.
 - Booking detail is read-only and retains only Preview Voucher PDF actions. Removed the duplicate View Voucher modal, voucher send/generate/manage controls, obsolete modal data preparation, and unnecessary source-update checks from the detail controller.
 - Consolidated invoice information on Booking detail with navigation to invoice detail; payment recording remains in the invoice finance workflow. Removed the duplicate invoice table from edit action panels and kept Booking detail read-only.
