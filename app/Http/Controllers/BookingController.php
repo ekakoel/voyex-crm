@@ -375,49 +375,69 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
         }
+
         if ($booking->isLockedForChanges()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be edited.'));
         }
+
         $validated = $request->validated();
         $items = $validated['items'] ?? [];
         unset($validated['items']);
-        $booking->load(['items.voucher', 'items.latestBookingLog']);
-        $hasOperationalLock = $booking->items->contains(function ($item) {
-            return $item->voucher !== null || $item->latestBookingLog !== null;
-        });
 
-        if ($hasOperationalLock && isset($validated['quotation_id']) && (int) $validated['quotation_id'] !== (int) $booking->quotation_id) {
-            return redirect()
-                ->route('bookings.edit', $booking)
-                ->with('error', ui_phrase('Quotation cannot be changed because booking service and voucher history already exists.'));
-        }
+        $updateResult = DB::transaction(function () use ($booking, $validated, $items): string {
+            $lockedBooking = Booking::query()
+                ->with(['items.voucher', 'items.latestBookingLog'])
+                ->whereKey($booking->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($hasOperationalLock) {
-            $validated['quotation_id'] = $booking->quotation_id;
-        }
-        $this->applyBookingSnapshotPayload($validated);
-        $validated['status'] = $this->resolveAutoStatus((string) ($validated['travel_date'] ?? ''), (string) $booking->status);
-        $updated = DB::transaction(function () use ($booking, $validated, $hasOperationalLock, $items): bool {
-            $lockedBooking = Booking::query()->whereKey($booking->getKey())->lockForUpdate()->firstOrFail();
             if ($lockedBooking->isLockedForChanges()) {
-                return false;
+                return 'final';
             }
 
-            $lockedBooking->update($validated);
+            $hasOperationalLock = $lockedBooking->items->contains(
+                fn ($item) => $item->voucher !== null || $item->latestBookingLog !== null
+            );
+
+            if ($hasOperationalLock
+                && isset($validated['quotation_id'])
+                && (int) $validated['quotation_id'] !== (int) $lockedBooking->quotation_id
+            ) {
+                return 'operational_lock';
+            }
+
+            $payload = $validated;
+            if ($hasOperationalLock) {
+                $payload['quotation_id'] = $lockedBooking->quotation_id;
+            }
+
+            $this->applyBookingSnapshotPayload($payload);
+            $payload['status'] = $this->resolveAutoStatus(
+                (string) ($payload['travel_date'] ?? $lockedBooking->travel_date ?? ''),
+                (string) $lockedBooking->status
+            );
+
+            $lockedBooking->update($payload);
             if (! $hasOperationalLock) {
                 $this->syncBookingItems($lockedBooking, $items);
             }
             $this->invoiceService->generateForBooking($lockedBooking);
 
-            return true;
+            return 'updated';
         });
 
-        if (! $updated) {
+        if ($updateResult === 'final') {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be edited.'));
+        }
+
+        if ($updateResult === 'operational_lock') {
+            return redirect()
+                ->route('bookings.edit', $booking)
+                ->with('error', ui_phrase('Quotation cannot be changed because booking service and voucher history already exists.'));
         }
 
         return redirect()
