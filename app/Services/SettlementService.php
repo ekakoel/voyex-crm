@@ -25,7 +25,7 @@ class SettlementService
             $booking->refresh();
 
             if ($booking->isLockedForChanges()) {
-                throw new \RuntimeException('This booking is finalized and cannot be changed.');
+                throw new \RuntimeException('Booking is final and cannot be edited.');
             }
 
             $booking->loadMissing(['quotation.inquiry', 'invoices.payments', 'adjustments']);
