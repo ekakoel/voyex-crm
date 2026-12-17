@@ -233,6 +233,7 @@
             @php
                 $refundCurrencyCode = strtoupper((string) ($payment->invoice?->booking?->quotation?->currency_code ?? 'IDR'));
                 $refundCurrencySymbol = \App\Support\Currency::symbol($refundCurrencyCode, $payment->invoice?->booking?->quotation?->currency_symbol);
+                $refundCurrencyDecimals = \App\Support\Currency::decimalPlaces($refundCurrencyCode);
                 $refundRate = \App\Support\Currency::snapshotRate($refundCurrencyCode, $payment->invoice?->booking?->quotation?->exchange_rate_to_idr);
             @endphp
             <x-ui.section-card id="payment-refund-form" :title="ui_phrase('Record Customer Refund')" :description="ui_phrase('Refunds are recorded as pending payments and must be confirmed. The original payment and invoice remain unchanged.')">
@@ -240,7 +241,7 @@
                     @csrf
                     <div>
                         <label class="block text-sm font-medium">{{ ui_phrase('Refund Amount') }} *</label>
-                        <x-money-input name="amount" :value="old('amount')" :currency="$refundCurrencyCode" :badge="$refundCurrencySymbol" min="0.01" required class="mt-1 app-input" />
+                        <x-money-input name="amount" :value="old('amount')" :currency="$refundCurrencyCode" :badge="$refundCurrencySymbol" :min="1 / (10 ** $refundCurrencyDecimals)" required class="mt-1 app-input" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium">{{ ui_phrase('Refund Date') }} *</label>
