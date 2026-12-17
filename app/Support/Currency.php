@@ -130,6 +130,14 @@ class Currency
         return max(0, (int) ($meta['decimal_places'] ?? 0));
     }
 
+    public static function precisionMap(): array
+    {
+        return array_map(
+            static fn (array $meta): int => max(0, (int) ($meta['decimal_places'] ?? 0)),
+            static::allMeta()
+        );
+    }
+
     /**
      * Format an amount already expressed in the given currency.
      * Precision and symbol come from the currency master; IDR retains Indonesian separators.
