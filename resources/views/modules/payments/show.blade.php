@@ -84,7 +84,6 @@
                         <div class="flex items-center justify-between"><span>{{ ui_phrase('Invoice Total') }}</span><x-ui.transaction-money :amount="$inv->total_amount ?? 0" :quotation="$quotation" /></div>
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span><x-ui.transaction-money :amount="$inv->paid_amount ?? 0" :quotation="$quotation" /></div>
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span><x-ui.transaction-money :amount="$inv->balance_amount ?? 0" :quotation="$quotation" /></div>
-                    <div class="mt-2 border-t border-gray-200 pt-2 text-xs text-gray-500 dark:border-gray-700"><span>{{ ui_phrase('Invoice Exchange Rate') }}:</span> 1 {{ $invoiceCurrencyCode }} = {{ \App\Support\Currency::formatValue($invoiceExchangeRate, 'IDR', 'Rp') }} IDR</div>
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Invoice Status') }}</span><x-ui.status-badge :status="(string) ($inv->status ?? 'draft')" size="xs" /></div>
                     <div class="pt-2">
                         <x-ui.transaction-currency-context :quotation="$payment->invoice?->booking?->quotation" class="w-full" />
@@ -170,7 +169,15 @@
                             <div class="overflow-x-auto">
                                 <table class="app-table w-full">
                                     <thead class="table-header"><tr><th class="px-3 py-2 text-left">{{ ui_phrase('Payment Number') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Date') }}</th><th class="px-3 py-2 text-right">{{ ui_phrase('Amount') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th></tr></thead>
-                                    <tbody>@foreach ($linkedInvoice->payments as $invoicePayment)@php $rowCurrencyCode = strtoupper(trim((string) ($invoicePayment->currency_code ?? 'IDR'))) ?: 'IDR'; $rowCurrencySymbol = \App\Support\Currency::symbol($rowCurrencyCode, $invoicePayment->currency_symbol); @endphp<tr><td class="px-3 py-2"><a href="{{ route('payments.show', $invoicePayment) }}" class="text-primary-600 hover:underline">{{ $invoicePayment->payment_number }}</a></td><td class="px-3 py-2"><x-ui.date-display :date="$invoicePayment->payment_date" format="Y-m-d" /></td><td class="px-3 py-2 text-right"><x-ui.money :amount="(float) $invoicePayment->amount" :currency="$rowCurrencyCode" :target-currency="$rowCurrencyCode" :target-symbol="$rowCurrencySymbol" :exchange-rate="1" /></td><td class="px-3 py-2"><x-ui.status-badge :status="(string) $invoicePayment->status" size="xs" /></td></tr>@endforeach</tbody>
+                                    <tbody>@foreach ($linkedInvoice->payments as $invoicePayment)@php
+                                        $rowCurrencyCode = strtoupper(trim((string) ($invoicePayment->currency_code ?? 'IDR'))) ?: 'IDR';
+                                        $rowRate = $invoicePayment->exchange_rate_to_idr;
+                                        if (($rowRate === null || (float) $rowRate <= 0) && $rowCurrencyCode === $invoiceCurrencyCode) {
+                                            $rowRate = $quotation?->exchange_rate_to_idr;
+                                        }
+                                        $rowRate = \App\Support\Currency::snapshotRate($rowCurrencyCode, $rowRate);
+                                        $rowAmountIdr = $invoicePayment->amount_idr !== null ? (float) $invoicePayment->amount_idr : (float) ($invoicePayment->amount ?? 0) * $rowRate;
+                                    @endphp<tr><td class="px-3 py-2"><a href="{{ route('payments.show', $invoicePayment) }}" class="text-primary-600 hover:underline">{{ $invoicePayment->payment_number }}</a></td><td class="px-3 py-2"><x-ui.date-display :date="$invoicePayment->payment_date" format="Y-m-d" /></td><td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="$rowAmountIdr" :quotation="$quotation" dual /></td><td class="px-3 py-2"><x-ui.status-badge :status="(string) $invoicePayment->status" size="xs" /></td></tr>@endforeach</tbody>
                                 </table>
                             </div>
                         </div>
@@ -236,7 +243,6 @@
                 $refundCurrencyCode = strtoupper((string) ($payment->invoice?->booking?->quotation?->currency_code ?? 'IDR'));
                 $refundCurrencySymbol = \App\Support\Currency::symbol($refundCurrencyCode, $payment->invoice?->booking?->quotation?->currency_symbol);
                 $refundCurrencyDecimals = \App\Support\Currency::decimalPlaces($refundCurrencyCode);
-                $refundRate = \App\Support\Currency::snapshotRate($refundCurrencyCode, $payment->invoice?->booking?->quotation?->exchange_rate_to_idr);
             @endphp
             <x-ui.section-card id="payment-refund-form" :title="ui_phrase('Record Customer Refund')" :description="ui_phrase('Refunds are recorded as pending payments and must be confirmed. The original payment and invoice remain unchanged.')">
                 <form method="POST" action="{{ route('payments.refunds.store', $payment) }}" enctype="multipart/form-data" class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -268,7 +274,7 @@
                     @error('amount')<p class="text-sm text-red-600 md:col-span-2">{{ $message }}</p>@enderror
                     @error('refund')<p class="text-sm text-red-600 md:col-span-2">{{ $message }}</p>@enderror
                     <div class="md:col-span-2">
-                <p class="mb-3 text-xs text-gray-500">{{ ui_phrase('Refundable overpaid balance') }}: {{ \App\Support\Currency::formatValue((float) ($settlementSummary['refundable_amount'] ?? 0) / $refundRate, $refundCurrencyCode, $refundCurrencySymbol) }} {{ $refundCurrencyCode }}</p>
+                <p class="mb-3 text-xs text-gray-500">{{ ui_phrase('Refundable overpaid balance') }}: <x-ui.transaction-money :amount="(float) ($settlementSummary['refundable_amount'] ?? 0)" :quotation="$quotation" dual /></p>
                         <button type="submit" class="btn-primary">{{ ui_phrase('Save Refund as Pending') }}</button>
                     </div>
                 </form>
