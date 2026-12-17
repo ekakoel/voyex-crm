@@ -51,6 +51,8 @@ class QuotationActionResolverTest extends TestCase
             $table->id();
             $table->unsignedBigInteger('quotation_id')->nullable();
             $table->string('description')->nullable();
+            $table->boolean('is_validation_required')->default(false);
+            $table->boolean('is_validated')->default(false);
             $table->timestamps();
         });
 
