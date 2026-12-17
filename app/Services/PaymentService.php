@@ -252,7 +252,7 @@ class PaymentService
 
         $creditApplied = $this->invoiceService->confirmedPriorInvoicePaymentsIdr($booking);
         $quotationCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
-        $quotationExchangeRate = \\App\\Support\\Currency::snapshotRate(
+        $quotationExchangeRate = \App\Support\Currency::snapshotRate(
             $quotationCurrencyCode,
             $booking->quotation?->exchange_rate_to_idr
         );
