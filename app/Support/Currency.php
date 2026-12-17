@@ -87,6 +87,30 @@ class Currency
         return $rate;
     }
 
+    public static function resolvePaymentAmountIdr(
+        mixed $amountIdr,
+        mixed $amount,
+        string $paymentCurrencyCode,
+        mixed $paymentExchangeRate,
+        string $quotationCurrencyCode,
+        mixed $quotationExchangeRate
+    ): float {
+        if ($amountIdr !== null && $amountIdr !== '') {
+            return (float) $amountIdr;
+        }
+
+        $paymentCode = strtoupper(trim($paymentCurrencyCode)) ?: 'IDR';
+        $quotationCode = strtoupper(trim($quotationCurrencyCode)) ?: 'IDR';
+        $rateIsMissing = $paymentExchangeRate === null
+            || (is_numeric($paymentExchangeRate) && (float) $paymentExchangeRate === 0.0);
+
+        if ($rateIsMissing && $paymentCode === $quotationCode) {
+            $paymentExchangeRate = $quotationExchangeRate;
+        }
+
+        return (float) ($amount ?? 0) * static::snapshotRate($paymentCode, $paymentExchangeRate);
+    }
+
     public static function symbol(string $code, ?string $symbolOverride = null): string
     {
         $code = strtoupper(trim($code)) ?: 'IDR';
