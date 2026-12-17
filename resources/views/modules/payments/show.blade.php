@@ -7,20 +7,6 @@
     @php
         $quotation = $payment->invoice?->booking?->quotation;
         $invoiceCurrencyCode = strtoupper(trim((string) ($quotation?->currency_code ?? 'IDR'))) ?: 'IDR';
-        $paymentStorageCurrencyCode = strtoupper(trim((string) ($payment->currency_code ?? 'IDR'))) ?: 'IDR';
-        $paymentAmountIdr = \App\Support\Currency::resolvePaymentAmountIdr(
-            $payment->amount_idr,
-            (float) ($payment->amount ?? 0),
-            $paymentStorageCurrencyCode,
-            $payment->exchange_rate_to_idr,
-            $invoiceCurrencyCode,
-            $quotation?->exchange_rate_to_idr
-        );
-        $paymentCurrencyCode = $invoiceCurrencyCode;
-        $paymentExchangeRate = \App\Support\Currency::snapshotRate($invoiceCurrencyCode, $quotation?->exchange_rate_to_idr);
-        $proofUrl = $payment->proof_path ? route('payments.proof', $payment) : null;
-        $proofExists = $payment->proof_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($payment->proof_path);
-        $proofIsImage = $payment->proof_path && in_array(strtolower(pathinfo($payment->proof_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
         $linkedInvoice = $payment->invoice;
         $linkedBooking = $linkedInvoice?->booking;
     @endphp
@@ -52,29 +38,9 @@
         </x-ui.page-header>
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <x-ui.section-card class="lg:col-span-2" :title="ui_phrase('Payment Information')">
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 text-sm">
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Number') }}</p><p>{{ $payment->payment_number }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Status') }}</p><p><x-ui.status-badge :status="(string) $payment->status" size="xs" /></p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Type') }}</p><p>{{ ui_phrase((string) $payment->payment_type) }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Date') }}</p><p><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.transaction-money :amount="$paymentAmountIdr" :quotation="$quotation" dual /></p></div>
-                    @if ($paymentCurrencyCode !== 'IDR')
-                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $paymentCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($paymentExchangeRate) }}</p></div>
-                    @endif
-                    
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method ?? '-' }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p>{{ $payment->reference_number ?? '-' }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p>{{ $payment->invoice?->invoice_number ?? '-' }}</p></div>
-                    @if ($bookingsModuleEnabled)
-                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p>{{ $payment->invoice?->booking?->booking_number ?? '-' }}</p></div>
-                    @endif
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Customer') }}</p><p>{{ $payment->invoice?->booking?->quotation?->inquiry?->customer?->name ?? '-' }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Confirmed At') }}</p><p><x-local-time :value="$payment->confirmed_at" /></p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Rejected At') }}</p><p><x-local-time :value="$payment->rejected_at" /></p></div>
-                    <div class="md:col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Rejection Reason') }}</p><p>{{ $payment->rejection_reason ?? '-' }}</p></div>
-                </div>
-            </x-ui.section-card>
+            <div class="lg:col-span-2">
+                @include('modules.payments.partials.information-card', ['payment' => $payment, 'invoice' => $linkedInvoice, 'quotation' => $quotation])
+            </div>
 
             <x-ui.section-card :title="ui_phrase('Invoice Impact')">
                 @php
@@ -97,34 +63,6 @@
                         @endif
                     </div>
                 </div>
-                @if ($payment->proof_path)
-                    <div class="mt-4 text-sm">
-                        <p class="text-xs text-gray-500">{{ ui_phrase('Payment Proof') }}</p>
-                        @if (! $proofExists)
-                            <p class="mt-2 text-sm text-rose-600">{{ ui_phrase('Payment proof file is missing from storage.') }}</p>
-                        @elseif ($proofIsImage)
-                            <button type="button" class="mt-2 block overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700" x-data x-on:click="$dispatch('open-modal', 'payment-proof-{{ $payment->id }}')" aria-label="{{ ui_phrase('View payment proof in detail') }}">
-                                <img src="{{ $proofUrl }}" alt="{{ ui_phrase('Payment proof') }}" class="max-h-40 max-w-[220px] object-cover transition hover:scale-[1.03]">
-                            </button>
-                            <x-modal name="payment-proof-{{ $payment->id }}" maxWidth="4xl">
-                                <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-                                    <h2 class="font-semibold text-gray-900 dark:text-gray-100">{{ ui_phrase('Payment Proof') }}</h2>
-                                    <button type="button" class="btn-ghost" x-on:click="$dispatch('close-modal', 'payment-proof-{{ $payment->id }}')">{{ ui_phrase('Close') }}</button>
-                                </div>
-                                <div class="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-gray-100 p-3 dark:bg-gray-950">
-                                    <img src="{{ $proofUrl }}" alt="{{ ui_phrase('Payment proof detail') }}" class="max-h-[75vh] max-w-full object-contain">
-                                </div>
-                            </x-modal>
-                        @else
-                            <a href="{{ $proofUrl }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex text-primary-600 hover:underline">{{ ui_phrase('View payment proof') }}</a>
-                        @endif
-                    </div>
-                @else
-                    <div class="mt-4 text-sm">
-                        <p class="text-xs text-gray-500">{{ ui_phrase('Payment Proof') }}</p>
-                        <p class="mt-2 text-sm text-gray-500">{{ ui_phrase('No payment proof was uploaded.') }}</p>
-                    </div>
-                @endif
             </x-ui.section-card>
         </div>
 
