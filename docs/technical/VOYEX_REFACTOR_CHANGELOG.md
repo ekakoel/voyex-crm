@@ -8,7 +8,7 @@
 - Booking index creation action now respects `module.bookings.create`; Booking header actions use accessible icons.
 - Added `tests/Unit/BookingFinalLockTest.php` for closed/cancelled/non-terminal lock semantics.
 - No schema or migration changes.
-- Validation: source-level review only. PHP lint, PHPUnit, PDF rendering, and browser QA were not run in this remote repository session.
+- Validation: Date Format Guard passed; all 3 `BookingFinalLockTest` cases passed. Full Laravel suite reported 127 passed / 96 failed due test database schema gaps (`quotations`, `activity_logs`, `quotation_items.is_validated`) and foreign-key teardown errors. No separate PHP lint, PDF rendering, or browser QA was run.
 
 ## 2026-12-17 — Booking Edit Lock: Closed Status Only
 
