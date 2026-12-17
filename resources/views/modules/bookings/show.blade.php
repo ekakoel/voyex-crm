@@ -331,7 +331,14 @@
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->paid_amount ?? 0)" :quotation="$booking->quotation" /></td>
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" :quotation="$booking->quotation" /></td>
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
-                                                    <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
+                                                    <div class="flex flex-wrap justify-end gap-2">
+                                                        <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
+                                                        @can('payments.create')
+                                                            @if ($bookingInvoice->canReceivePayment())
+                                                                <a href="{{ route('payments.create', ['invoice_id' => $bookingInvoice->id]) }}" class="btn-outline-sm">{{ ui_phrase('Record Payment') }}</a>
+                                                            @endif
+                                                        @endcan
+                                                    </div>
                                                 </td>
                                             </tr>
                                         @empty
@@ -813,7 +820,7 @@
                             </div>
                         </div>
                         @if ($booking->additionalCharges->isNotEmpty())
-                            <div id="booking-finance" class="app-card overflow-hidden">
+                            <div id="booking-additional-charges" class="app-card overflow-hidden">
                                 <div class="p-4">
                                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Additional Services & Charges') }}</h3>
                                 </div>
