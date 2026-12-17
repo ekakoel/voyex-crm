@@ -1,0 +1,53 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Currency as CurrencyModel;
+use App\Support\Currency;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CurrencyFormattingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        foreach ([
+            ['code' => 'IDR', 'name' => 'Indonesian Rupiah', 'symbol' => 'Rp', 'rate_to_idr' => 1, 'decimal_places' => 0],
+            ['code' => 'USD', 'name' => 'US Dollar', 'symbol' => '$', 'rate_to_idr' => 18000, 'decimal_places' => 2],
+            ['code' => 'CNY', 'name' => 'Chinese Yuan', 'symbol' => '¥', 'rate_to_idr' => 2500, 'decimal_places' => 0],
+            ['code' => 'TWD', 'name' => 'New Taiwan Dollar', 'symbol' => 'NT$', 'rate_to_idr' => 600, 'decimal_places' => 0],
+            ['code' => 'KWD', 'name' => 'Kuwaiti Dinar', 'symbol' => 'KD', 'rate_to_idr' => 58000, 'decimal_places' => 3],
+        ] as $currency) {
+            CurrencyModel::query()->updateOrCreate(
+                ['code' => $currency['code']],
+                $currency + ['is_active' => true, 'is_default' => $currency['code'] === 'IDR']
+            );
+        }
+
+        Currency::flushCache();
+    }
+
+    protected function tearDown(): void
+    {
+        Currency::flushCache();
+
+        parent::tearDown();
+    }
+
+    public function test_all_currency_symbols_are_separated_from_the_amount_by_exactly_one_space(): void
+    {
+        $this->assertSame('$ 100.00', Currency::formatValue(100, 'USD'));
+        $this->assertSame('¥ 100', Currency::formatValue(100, 'CNY'));
+        $this->assertSame('NT$ 100', Currency::formatValue(100, 'TWD'));
+        $this->assertSame('Rp 100', Currency::formatValue(100, 'IDR'));
+    }
+
+    public function test_currency_precision_is_read_from_registered_metadata(): void
+    {
+        $this->assertSame('KD 1,234.567', Currency::formatValue(1234.567, 'KWD'));
+    }
+}
