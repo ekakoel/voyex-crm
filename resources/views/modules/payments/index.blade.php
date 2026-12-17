@@ -73,7 +73,7 @@
                     <td class="px-4 py-3">{{ $row['invoice_number'] }} | {{ $row['order_number'] }}</td>
                     <td class="px-4 py-3">{{ $row['customer_name'] }}</td>
                     <td class="px-4 py-3"><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></td>
-                    <td class="px-4 py-3">{{ \App\Support\Currency::formatValue((float) $row['amount'], $row['currency_code'], $row['currency_symbol']) }} <span class="text-xs text-gray-500">{{ $row['currency_code'] }}</span></td>
+                    <td class="px-4 py-3"><x-ui.transaction-money :amount="(float) $row['amount_idr']" :quotation="$payment->invoice?->booking?->quotation" dual /></td>
                     <td class="px-4 py-3">{{ ui_phrase($row['payment_type']) }}</td>
                     <td class="px-4 py-3"><x-ui.status-badge :status="$row['status']" size="xs" /></td>
                     <td class="px-4 py-3 text-right">
