@@ -8,8 +8,8 @@
             <a href="{{ route('bookings.extras.create', $booking) }}" class="btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>{{ ui_phrase('Booking Extras') }}</span></a>
         @endif
     @endcan
-    <a href="{{ route('bookings.show', $booking) }}" class="btn-secondary">{{ ui_phrase('View Detail') }}</a>
-    <a href="{{ route('bookings.index') }}" class="btn-ghost" data-page-back-action>{{ ui_phrase('Back') }}</a>
+    <a href="{{ route('bookings.show', $booking) }}" class="btn-secondary"><i class="fa-solid fa-eye" aria-hidden="true"></i><span>{{ ui_phrase('View Detail') }}</span></a>
+    <a href="{{ route('bookings.index') }}" class="btn-ghost" data-page-back-action><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>{{ ui_phrase('Back') }}</span></a>
 @endsection
 
 @section('content')
