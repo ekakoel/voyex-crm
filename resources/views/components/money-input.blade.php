@@ -24,7 +24,9 @@
 @php
     $activeCurrencyCode = strtoupper((string) ($currency ?: \App\Support\Currency::current() ?: 'IDR'));
     $activeCurrencySymbol = \App\Support\Currency::symbol($activeCurrencyCode);
-    $activeCurrencyDecimals = \App\Support\Currency::decimalPlaces($activeCurrencyCode);
+    $activeCurrencyDecimals = $precision !== null
+        ? max(0, (int) $precision)
+        : \App\Support\Currency::decimalPlaces($activeCurrencyCode);
     $resolvedStep = $step ?? number_format(1 / (10 ** $activeCurrencyDecimals), $activeCurrencyDecimals, '.', '');
     $badgeText = $badge ?? $activeCurrencySymbol;
     $wrapperClass = $wrapperClass ?? ($compact ? '' : 'space-y-1');
