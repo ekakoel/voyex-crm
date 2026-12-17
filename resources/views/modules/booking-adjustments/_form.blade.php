@@ -53,7 +53,7 @@
     <div>
         <x-input-label for="currency_code" :value="ui_phrase('Currency')" />
         <input id="currency_code" name="currency_code" type="hidden" value="{{ $adjustmentCurrencyCode }}">
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Inherited Quotation Currency') }} · {{ ui_phrase('Exchange Rate') }}: 1 {{ $adjustmentCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($adjustmentExchangeRate) }}</p>
+        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Inherited Quotation Currency') }} · {{ $adjustmentCurrencySymbol }} {{ $adjustmentCurrencyCode }} · {{ ui_phrase('Exchange Rate') }}: 1 {{ $adjustmentCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($adjustmentExchangeRate) }}</p>
     </div>
     <div>
         <x-input-label for="booking_item_id" :value="ui_phrase('Booking Item')" />
