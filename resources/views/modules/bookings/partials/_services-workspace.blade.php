@@ -775,7 +775,7 @@
                                                            
                                                             required
                                                         />
-                                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $cancelFeeCurrencyBadge }} {{ $activeCurrencyCode }} · {{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($bookingExchangeRate) }}</p>
+                                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $cancelFeeCurrencyBadge }} {{ $activeCurrencyCode }} @if ($activeCurrencyCode !== 'IDR') · {{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($bookingExchangeRate) }} @endif</p>
                                                     </div>
                                                 </div>
                                             </div>
