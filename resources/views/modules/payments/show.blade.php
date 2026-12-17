@@ -59,7 +59,9 @@
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Type') }}</p><p>{{ ui_phrase((string) $payment->payment_type) }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Date') }}</p><p><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.transaction-money :amount="$paymentAmountIdr" :quotation="$quotation" dual /></p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $paymentCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($paymentExchangeRate) }}</p></div>
+                    @if ($paymentCurrencyCode !== 'IDR')
+                        <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $paymentCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($paymentExchangeRate) }}</p></div>
+                    @endif
                     
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method ?? '-' }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p>{{ $payment->reference_number ?? '-' }}</p></div>
