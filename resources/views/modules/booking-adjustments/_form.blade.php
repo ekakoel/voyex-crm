@@ -11,8 +11,7 @@
     $adjustmentExchangeRate = $adjustmentCurrencyCode === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($adjustmentCurrencyCode, $adjustmentQuotation?->exchange_rate_to_idr);
     $adjustmentCurrencyDecimals = \App\Support\Currency::decimalPlaces($adjustmentCurrencyCode);
     $storedAdjustmentAmount = (float) data_get($adjustment, 'amount', 0);
-    $adjustmentAmountIsIdr = data_get($adjustment, 'metadata.amount_storage_currency') === 'IDR'
-        || strtoupper((string) data_get($adjustment, 'currency_code', 'IDR')) === 'IDR';
+    $adjustmentAmountIsIdr = strtoupper((string) data_get($adjustment, 'metadata.amount_storage_currency', 'IDR')) === 'IDR';
     $displayAdjustmentAmount = old('amount', $adjustmentAmountIsIdr
         ? round($storedAdjustmentAmount / $adjustmentExchangeRate, $adjustmentCurrencyDecimals)
         : $storedAdjustmentAmount);
