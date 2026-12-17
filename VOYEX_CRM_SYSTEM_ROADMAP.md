@@ -2350,3 +2350,8 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - The linked Proforma, Adjustment Invoice, and Final Invoice detail show the assigned day/date for the charges included in that invoice.
 - Booking Extras history and Booking Adjustment Detail expose the assigned day/date. Legacy adjustments without the new metadata remain unchanged and display no inferred date.
 - UI phrases are synchronized across English, Traditional Chinese, and Simplified Chinese. Source-level review only; runtime tests and browser QA are pending.
+
+## 2026-12-17 — Currency Formatter Consistency
+
+- Shared `Currency::formatValue()` now always separates the resolved currency symbol and amount with exactly one space, regardless of whether the symbol contains letters.
+- Added feature tests for common currency symbols and metadata-driven three-decimal precision. CI verification is pending.
