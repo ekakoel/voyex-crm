@@ -75,15 +75,16 @@
                                 </div>
                                 <input type="hidden" name="{{ $row['id_input_name'] }}" value="{{ $row['id'] }}">
                                 <div class="mt-2">
-                                    <x-money-input
-                                        :label="ui_phrase('Rate to IDR')"
-                                        :name="$row['rate_input_name']"
-                                        :value="number_format((float) $row['rate_input_value'], 0, '.', '')"
+                                    <label class="block text-xs text-gray-500">{{ ui_phrase('Rate to IDR') }}</label>
+                                    <input
+                                        type="number"
+                                        name="{{ $row['rate_input_name'] }}"
+                                        value="{{ number_format((float) $row['rate_input_value'], 0, '.', '') }}"
                                         min="0"
                                         step="1"
-                                        badge="IDR"
-                                        compact
-                                    />
+                                        class="mt-1 w-full app-input"
+                                        required
+                                    >
                                 </div>
                                 <div class="mt-2">
                                     <label class="block text-xs text-gray-500">{{ ui_phrase('Decimals') }}</label>
