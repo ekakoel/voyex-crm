@@ -54,5 +54,8 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      - name: Run database migrations against MariaDB
+        run: php artisan migrate --force
+
       - name: Run PHPUnit suite against MariaDB
         run: php artisan test
