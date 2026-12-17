@@ -1,3 +1,13 @@
+## 2026-12-17 — Invoice Detail Record Payment Modal
+
+- Replaced the inline Record Payment section with an invoice-specific modal opened from the Invoice Detail header action.
+- Refactored `resources/views/modules/invoices/partials/record-payment-form.blade.php` into the modal body with a structured header, form body, validation messages, and footer actions.
+- Preserved the existing invoice payment POST endpoint, authorization checks, pending-first lifecycle, quotation currency snapshot, and proof upload.
+- Validation failures preserve old input and reopen the modal for the matching invoice.
+- Kept the standalone `payments.create` page, route, and controller action because they remain referenced by the Payments index and Quotation workflow actions; these are active flows, not dead code.
+- No migration or new route was introduced.
+- Source-level review only; Blade compilation, PHPUnit/MariaDB tests, and browser QA remain pending local runtime validation.
+
 ## 2026-12-17 — Invoice Detail Payment Records
 
 - Expanded Invoice Detail > Payment History to show every payment linked to the invoice, including pending, waiting confirmation, confirmed, rejected, cancelled, refunded, and other persisted statuses.
