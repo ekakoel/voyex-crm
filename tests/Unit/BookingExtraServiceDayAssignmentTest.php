@@ -10,7 +10,7 @@ use App\Services\BookingServiceCatalog;
 use App\Services\BookingVoucherService;
 use App\Services\InvoiceService;
 use Illuminate\Validation\ValidationException;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 use ReflectionMethod;
 
 class BookingExtraServiceDayAssignmentTest extends TestCase
