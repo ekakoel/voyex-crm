@@ -8,6 +8,7 @@ use App\Models\BookingItemVoucher;
 use App\Models\Invoice;
 use App\Support\Workflow\BookingWorkflow;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class InvoiceService
 {
@@ -156,72 +157,75 @@ class InvoiceService
 
     public function generateFinalForBooking(Booking $booking): ?Invoice
     {
+        return DB::transaction(function () use ($booking): ?Invoice {
+            $booking = Booking::query()->whereKey($booking->getKey())->lockForUpdate()->firstOrFail();
         $booking->loadMissing(['items.quotationItem', 'items.voucher', 'adjustments', 'additionalCharges', 'invoices']);
-
-        if ($booking->isFinal() || $booking->isCancelled()) {
-            throw new \RuntimeException('A closed or cancelled booking cannot be finalized for billing.');
-        }
-
-        $bookingStatus = BookingWorkflow::normalizeStatus((string) ($booking->status ?? ''));
-        if (! in_array($bookingStatus, [BookingWorkflow::STATUS_RECONCILIATION, BookingWorkflow::STATUS_INVOICED], true)) {
-            throw new \RuntimeException('Final invoice can only be generated after reconciliation is finalized.');
-        }
-
-        $bookingServices = $booking->items
-            ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
-            ->reject(fn ($item) => in_array((string) ($item->status ?? ''), [BookingItem::STATUS_CANCELLED, BookingItem::STATUS_NOT_USED], true));
-        if (! $this->allServicesHaveVoucher($bookingServices)) {
-            throw new \RuntimeException('Generate a valid voucher for every active booking service before issuing the final invoice.');
-        }
-
-        $hasPaidFinal = $booking->invoices()
-            ->where('invoice_type', 'final')
-            ->whereIn('status', ['paid', 'overpaid'])
-            ->exists();
-        if ($hasPaidFinal) {
-            throw new \RuntimeException('Final invoice already paid. Use credit note or adjustment invoice for further changes.');
-        }
-
-        $breakdown = $this->computeFinalAmountFromReconciliation($booking);
-        $amounts = $this->computeAmounts(
-            (float) ($breakdown['subtotal'] ?? 0),
-            (float) ($breakdown['discount_total'] ?? $breakdown['discount_amount'] ?? 0),
-            0,
-            0
-        );
-        $creditApplied = $this->confirmedPriorInvoicePaymentsIdr($booking);
-        $amounts['paid_amount'] = $creditApplied;
-        $amounts['credit_applied_amount'] = $creditApplied;
-        $amounts['balance_amount'] = max((float) $amounts['total_amount'] - $creditApplied, 0);
-        $amounts['status'] = 'draft';
-
-        if ((float) $amounts['total_amount'] <= 0) {
-            return null;
-        }
-
-        $invoice = Invoice::query()->firstOrCreate(
-            [
-                'booking_id' => $booking->id,
-                'invoice_type' => 'final',
-            ],
-            array_merge($amounts, [
-                'invoice_number' => $this->generateInvoiceNumber(),
-                'invoice_date' => now()->toDateString(),
-                'due_date' => now()->addDays(7)->toDateString(),
-                'status' => $amounts['status'],
-                'generated_by' => auth()->id(),
-                'notes' => $this->buildFinalBreakdownNote($breakdown),
-            ])
-        );
-
-        if ($invoice->isEditable()) {
-            $invoice->fill(array_merge($amounts, [
-                'notes' => $this->buildFinalBreakdownNote($breakdown),
-            ]));
-            $invoice->save();
-        }
-
-        return $invoice->fresh();
+        
+                if ($booking->isFinal() || $booking->isCancelled()) {
+                    throw new \RuntimeException('A closed or cancelled booking cannot be finalized for billing.');
+                }
+        
+                $bookingStatus = BookingWorkflow::normalizeStatus((string) ($booking->status ?? ''));
+                if (! in_array($bookingStatus, [BookingWorkflow::STATUS_RECONCILIATION, BookingWorkflow::STATUS_INVOICED], true)) {
+                    throw new \RuntimeException('Final invoice can only be generated after reconciliation is finalized.');
+                }
+        
+                $bookingServices = $booking->items
+                    ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
+                    ->reject(fn ($item) => in_array((string) ($item->status ?? ''), [BookingItem::STATUS_CANCELLED, BookingItem::STATUS_NOT_USED], true));
+                if (! $this->allServicesHaveVoucher($bookingServices)) {
+                    throw new \RuntimeException('Generate a valid voucher for every active booking service before issuing the final invoice.');
+                }
+        
+                $hasPaidFinal = $booking->invoices()
+                    ->where('invoice_type', 'final')
+                    ->whereIn('status', ['paid', 'overpaid'])
+                    ->exists();
+                if ($hasPaidFinal) {
+                    throw new \RuntimeException('Final invoice already paid. Use credit note or adjustment invoice for further changes.');
+                }
+        
+                $breakdown = $this->computeFinalAmountFromReconciliation($booking);
+                $amounts = $this->computeAmounts(
+                    (float) ($breakdown['subtotal'] ?? 0),
+                    (float) ($breakdown['discount_total'] ?? $breakdown['discount_amount'] ?? 0),
+                    0,
+                    0
+                );
+                $creditApplied = $this->confirmedPriorInvoicePaymentsIdr($booking);
+                $amounts['paid_amount'] = $creditApplied;
+                $amounts['credit_applied_amount'] = $creditApplied;
+                $amounts['balance_amount'] = max((float) $amounts['total_amount'] - $creditApplied, 0);
+                $amounts['status'] = 'draft';
+        
+                if ((float) $amounts['total_amount'] <= 0) {
+                    return null;
+                }
+        
+                $invoice = Invoice::query()->firstOrCreate(
+                    [
+                        'booking_id' => $booking->id,
+                        'invoice_type' => 'final',
+                    ],
+                    array_merge($amounts, [
+                        'invoice_number' => $this->generateInvoiceNumber(),
+                        'invoice_date' => now()->toDateString(),
+                        'due_date' => now()->addDays(7)->toDateString(),
+                        'status' => $amounts['status'],
+                        'generated_by' => auth()->id(),
+                        'notes' => $this->buildFinalBreakdownNote($breakdown),
+                    ])
+                );
+        
+                if ($invoice->isEditable()) {
+                    $invoice->fill(array_merge($amounts, [
+                        'notes' => $this->buildFinalBreakdownNote($breakdown),
+                    ]));
+                    $invoice->save();
+                }
+        
+                return $invoice->fresh();
+        });
     }
 
     public function computeFinalAmountFromReconciliation(Booking $booking): array
