@@ -400,7 +400,7 @@
                                         <span class="text-xs text-amber-700 dark:text-amber-300">{{ ui_phrase('Previous voucher cancelled. Replacement required.') }}</span>
                                     @endif
                                     @if ($isCancelled)
-                                        <span class="text-xs text-rose-600">{{ ui_phrase('Cancellation Fee') }}: <x-ui.money :amount="(float) ($item->cancellation_fee ?? 0)" currency="IDR" :target-currency="$activeCurrencyCode" :target-symbol="$cancelFeeCurrencyBadge" :exchange-rate="$bookingExchangeRate" /></span>
+                                        <span class="text-xs text-rose-600">{{ ui_phrase('Cancellation Fee') }}: <x-ui.transaction-money :amount="(float) ($item->cancellation_fee ?? 0)" :quotation="$booking->quotation" /></span>
                                         @php
                                             $appliedPolicy = is_array($item->cancellation_policy_snapshot['applied'] ?? null) ? $item->cancellation_policy_snapshot['applied'] : [];
                                             $appliedSource = (string) ($appliedPolicy['source'] ?? '');
