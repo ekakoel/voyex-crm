@@ -103,3 +103,14 @@ Any change to currency storage, conversion, formatting, symbol spacing, precisio
 - Decimal precision remains sourced from `currencies.decimal_places`; no currency-code formatting branches were introduced.
 - Added `tests/Feature/CurrencyFormattingTest.php` to cover `$`, `¥`, `NT$`, `Rp`, and a registered three-decimal currency.
 - Runtime CI verification is pending.
+
+
+## 8. Shared money-input and currency metadata contract (2026-12-17)
+
+- The global money-input enhancer must use the registered \`currencies.decimal_places\` map. It must not assume all money fields are integer IDR or inherit the session currency when a field declares its own \`data-money-currency\`.
+- \`x-money-input\` supports explicit \`currency\`, \`badge\`, \`precision\`, and \`locale\` metadata. Use explicit currency metadata for master-data inputs and quotation snapshot metadata for quotation-linked inputs.
+- The currency master exchange-rate editor may retain its configured rate precision; bulk rate updates use whole IDR units as defined by the currency management workflow.
+- Fixed money fields follow their currency precision. Percentage fields remain percentage values with percentage precision and a \`%\` badge; they are never converted as currency.
+- IDR input normalization must remove Indonesian thousands separators without truncating values such as \`1.234\` to \`1\`.
+- IDR-only transaction context must not display a redundant \`1 IDR = IDR 1\` exchange-rate row.
+- The shared currency precision map is derived from the cached currency metadata collection and keyed by currency code.
