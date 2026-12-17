@@ -22,6 +22,12 @@ class SettlementService
     public function reviewBooking(Booking $booking, int $actorId, ?string $notes = null): BookingSettlement
     {
         return DB::transaction(function () use ($booking, $actorId, $notes): BookingSettlement {
+            $booking->refresh();
+
+            if ($booking->isLockedForChanges()) {
+                throw new \\RuntimeException('This booking is finalized and cannot be changed.');
+            }
+
             $booking->loadMissing(['quotation.inquiry', 'invoices.payments', 'adjustments']);
             $summary = $this->calculateSettlementSummary($booking);
             $blockers = $this->detectBlockingIssues($booking, $summary);
