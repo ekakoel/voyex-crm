@@ -229,19 +229,10 @@
                         </div>
                         @endcan
         
-                        <div id="booking-finance" class="app-card overflow-hidden">
-                            <div class="p-4">
+                        <section id="booking-finance" class="app-card overflow-hidden">
+                            <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Invoice Summary') }}</h3>
-                                @php
-                                    $invoiceSummary = [
-                                        'total' => $booking->invoices->count(),
-                                        'proforma' => $booking->invoices->where('invoice_type', 'proforma')->count(),
-                                        'final' => $booking->invoices->where('invoice_type', 'final')->count(),
-                                        'issued' => $booking->invoices->where('status', 'issued')->count(),
-                                        'paid' => $booking->invoices->whereIn('status', ['paid', 'overpaid'])->count(),
-                                    ];
-                                @endphp
-                            </div>
+                            </header>
                             <div class="overflow-x-auto">
                                 <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
                                     <thead class="table-header">
@@ -285,11 +276,13 @@
                                     </tbody>
                                 </table>
                             </div>
-                        </div>
-                        <div id="booking-services" class="app-card overflow-hidden">
-                            <div class="p-4">
+                        </section>
+                        <section id="booking-services" class="app-card overflow-hidden">
+                            <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
-                            </div>
+                            </header>
+                            <div class="p-4">
+
                             @php
                                 $bookedItemsByQuotationItemId = $booking->items->filter(fn ($item) => !empty($item->quotation_item_id))->keyBy('quotation_item_id');
                                 $quotationItems = ($booking->quotation?->items ?? collect())
@@ -512,11 +505,13 @@
                                 </table>
                             </div>
                         </div>
+                        </section>
                         @if ($booking->additionalCharges->isNotEmpty())
-                            <div id="booking-additional-charges" class="app-card overflow-hidden">
-                                <div class="p-4">
+                            <section id="booking-additional-charges" class="app-card overflow-hidden">
+                                <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
                                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Additional Services & Charges') }}</h3>
-                                </div>
+                                </header>
+                                <div class="p-4">
                                 <div class="overflow-x-auto">
                                     <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
                                         <thead class="table-header">
@@ -540,6 +535,7 @@
                                     </table>
                                 </div>
                             </div>
+                            </section>
                         @endif
                     
                 </div>
