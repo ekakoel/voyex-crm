@@ -1,7 +1,10 @@
-<div class="app-card p-4 space-y-4 mb-3">
-    <h3 class="mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
-    <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage service booking, voucher, dispatch progress, and issue follow-up from this single list.') }}</p>
-    <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Only hotel services with the same hotel and the same room can be booked together. Different rooms at the same hotel must be booked separately. One Hotel Confirmation Number is required for each room booking.') }}</p>
+<section class="app-card overflow-hidden mb-3">
+    <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+        <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Services & Operations') }}</h3>
+        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage service booking, voucher, dispatch progress, and issue follow-up from this single list.') }}</p>
+        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Only hotel services with the same hotel and the same room can be booked together. Different rooms at the same hotel must be booked separately. One Hotel Confirmation Number is required for each room booking.') }}</p>
+    </header>
+    <div class="space-y-4 p-4">
     @php
         $bookedItemsByQuotationItemId = $booking->items->filter(fn ($item) => !empty($item->quotation_item_id))->keyBy('quotation_item_id');
         $bookingExtraItems = $booking->items
@@ -1007,6 +1010,7 @@
         </table>
     </div>
 </div>
+</section>
 
 @once
     @push('scripts')
