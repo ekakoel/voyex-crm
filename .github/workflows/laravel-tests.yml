@@ -80,9 +80,24 @@ jobs:
             tests/Feature/Quotations/HotelConfirmationValidationTest.php
           )
 
+          failed_tests=0
+
           for test_file in "${test_files[@]}"; do
             echo "::group::${test_file}"
-            php artisan migrate:fresh --force
-            php artisan test --group=schema-isolated "${test_file}"
+
+            if ! php artisan migrate:fresh --force; then
+              echo "::error::Database reset failed for ${test_file}"
+              failed_tests=1
+              echo "::endgroup::"
+              continue
+            fi
+
+            if ! php artisan test --group=schema-isolated "${test_file}"; then
+              echo "::error::Schema-isolated test failed: ${test_file}"
+              failed_tests=1
+            fi
+
             echo "::endgroup::"
           done
+
+          exit "${failed_tests}"
