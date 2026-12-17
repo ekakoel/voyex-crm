@@ -118,7 +118,7 @@ class Currency
         $metadata = static::meta($code) ?? [];
         $metadataSymbol = trim((string) ($metadata['symbol'] ?? ''));
 
-        return $override !== ''
+        return $override !== '' && strtoupper($override) !== $code
             ? $override
             : ($metadataSymbol !== '' ? $metadataSymbol : ($code === 'IDR' ? 'Rp' : $code));
     }
