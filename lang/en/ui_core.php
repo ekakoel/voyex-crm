@@ -1373,6 +1373,8 @@ return [
     "Record services and charges added after the original quotation and booking." => "Record services and charges added after the original quotation and booking.",
     "Add Operational Service" => "Add Operational Service",
     "Use this for an extra service that requires provider confirmation and a voucher." => "Use this for an extra service that requires provider confirmation and a voucher.",
+    "Service Name" => "Service Name",
+    "Service Details" => "Service Details",
     "Service Description" => "Service Description",
     "Quantity" => "Quantity",
     "Service Provider / Vendor" => "Service Provider / Vendor",
