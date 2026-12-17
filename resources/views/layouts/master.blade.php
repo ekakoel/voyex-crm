@@ -242,7 +242,7 @@
                     @foreach ($nonIdrCurrencyOptions as $currencyRate)
                         @php
                             $rateValue = (float) $currencyRate->rate_to_idr;
-                            $rateSymbol = \\App\\Support\\Currency::symbol((string) $currencyRate->code, $currencyRate->symbol);
+                            $rateSymbol = \App\Support\Currency::symbol((string) $currencyRate->code, $currencyRate->symbol);
                             $rateLabel = number_format($rateValue, 0, ',', '.');
                         @endphp
                         <span class="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-medium whitespace-nowrap {{ ($currentCurrency ?? 'IDR') === $currencyRate->code ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-300' : 'border-gray-200 bg-white text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300' }}">
