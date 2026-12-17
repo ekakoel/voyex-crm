@@ -1761,10 +1761,12 @@
 .app-table .table-header {
     height: 36px;
     background-color: #1e40af;
+    color: white;
 }
 .dark .app-table .table-header {
     height: 36px;
     background-color: #000000;
+    color: white;
 }
 
 .dark .app-table th {
