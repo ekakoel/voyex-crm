@@ -49,7 +49,7 @@
     </div>
     <div>
         <x-input-label for="amount" :value="ui_phrase('Amount')" />
-        <x-money-input id="amount" name="amount" :value="$displayAdjustmentAmount" :currency="$adjustmentCurrencyCode" :badge="$adjustmentCurrencySymbol" min="0" step="0.01" required />
+        <x-money-input id="amount" name="amount" :value="$displayAdjustmentAmount" :currency="$adjustmentCurrencyCode" :badge="$adjustmentCurrencySymbol" min="0" required />
     </div>
     <div>
         <x-input-label for="currency_code" :value="ui_phrase('Currency')" />
