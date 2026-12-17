@@ -71,9 +71,6 @@
                                     @php
                                         $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
                                         $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
-                                        $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
-                                        $quotationCurrencyDecimals = \App\Support\Currency::decimalPlaces($quotationCurrencyCode);
-                                        $quotationAmount = (float) ($quotation->final_amount ?? 0) / $quotationExchangeRate;
                                         $quotationRateLabel = \App\Support\Currency::formatRate($quotationExchangeRate);
                                     @endphp
                                     <div class="flex flex-wrap items-start justify-between gap-2">
@@ -82,7 +79,7 @@
                                             <p class="text-slate-500 dark:text-slate-400">{{ $quotation->inquiry?->customer?->name ?? ui_phrase('Customer not set') }}</p>
                                         </div>
                                         <div class="text-right">
-                                            <p class="font-semibold text-slate-800 dark:text-slate-100">{{ $quotationCurrencySymbol }} {{ number_format($quotationAmount, $quotationCurrencyDecimals, '.', ',') }} {{ $quotationCurrencyCode }}</p>
+                                            <x-ui.transaction-money :amount="(float) ($quotation->final_amount ?? 0)" :quotation="$quotation" dual />
                                             <p class="text-[11px] text-slate-500 dark:text-slate-400">1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</p>
                                             <p class="text-slate-500 dark:text-slate-400">{{ ui_phrase('Validity:') }} {{ $quotation->validity_date?->format('Y-m-d') ?? '-' }}</p>
                                         </div>
