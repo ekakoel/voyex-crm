@@ -24,6 +24,10 @@
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div><span class="text-xs text-gray-500">{{ ui_phrase('Type') }}</span><p>{{ ui_phrase($adjustment->adjustment_type) }}</p></div>
             <div><span class="text-xs text-gray-500">{{ ui_phrase('Impact Type') }}</span><p>{{ ui_phrase($adjustment->impact_type) }}</p></div>
+            @if (data_get($adjustment->metadata, 'day_number') || data_get($adjustment->metadata, 'service_date'))
+                <div><span class="text-xs text-gray-500">{{ ui_phrase('Booking Day') }}</span><p>{{ data_get($adjustment->metadata, 'day_number') ? ui_phrase('Day :day', ['day' => (int) data_get($adjustment->metadata, 'day_number')]) : '-' }}</p></div>
+                <div><span class="text-xs text-gray-500">{{ ui_phrase('Service Date') }}</span><p>{{ data_get($adjustment->metadata, 'service_date') ? \\App\\Support\\DateTimeDisplay::date(data_get($adjustment->metadata, 'service_date')) : '-' }}</p></div>
+            @endif
             <div>
                 <span class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</span>
                 <p>
