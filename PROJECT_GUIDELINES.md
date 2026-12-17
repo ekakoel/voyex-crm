@@ -273,3 +273,14 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 - UAT quotation approval: `docs/technical/QUOTATION_APPROVAL_UAT_MATRIX.md`
 - UAT quotation validation: `docs/technical/QUOTATION_VALIDATION_UAT_MATRIX.md`
 - Ringkasan fix teknis: `docs/technical/TECHNICAL_FIX_NOTES.md`
+
+
+## 4e. Currency Input & Display Runtime (2026-12-17)
+
+1. Global money-input formatting must resolve precision from the cached \`currencies\` metadata map keyed by currency code.
+2. Inputs with explicit \`data-money-currency\` must preserve that currency and must not inherit the session currency.
+3. \`x-money-input\` supports explicit \`currency\`, \`badge\`, \`precision\`, and \`locale\`; quotation-linked inputs must use quotation snapshot values.
+4. Fixed monetary values follow currency precision. Percentage values use \`%\` and percentage precision and must never be converted as currency.
+5. IDR uses Indonesian grouping separators and whole-unit precision; normalization must preserve grouped thousands (for example, \`1.234\` means \`1234\`, not \`1\`).
+6. IDR transaction context hides exchange-rate rows; foreign-currency transactions display the quotation's saved rate only.
+7. Every currency formatting change must be covered by tests and documented in this file, the relevant technical standards, and Obsidian project knowledge.
