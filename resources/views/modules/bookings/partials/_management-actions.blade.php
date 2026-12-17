@@ -23,8 +23,26 @@
             ], true));
         $finalInvoice = $booking->invoices->firstWhere('invoice_type', 'final');
         $finalInvoiceStageReady = in_array($managementStatus, ['reconciliation', 'invoiced'], true);
+        $currentUser = auth()->user();
+        $hasLifecycleActions = (bool) (
+            ($currentUser?->can('booking_settlements.view') && ! $booking->isCancelled())
+            || ($canManageBooking && ! $managementIsLocked && (
+                ($currentUser?->can('bookings.operation.prepare') && in_array($managementStatus, ['created', 'ready_to_operate'], true) && $managementRawStatus !== 'ready_to_operate' && $paymentSatisfied)
+                || ($currentUser?->can('bookings.operation.start') && $managementRawStatus === 'ready_to_operate')
+                || ($currentUser?->can('bookings.operation.complete') && $managementRawStatus === 'in_operation')
+                || ($currentUser?->can('module.bookings.update') && in_array($managementRawStatus, ['service_completed', 'reconciliation'], true))
+            ))
+        );
+        $hasFinanceActions = (bool) (
+            $currentUser?->can('booking_adjustments.view')
+            || ($currentUser?->can('module.bookings.update') && $canManageBooking && ! $managementIsLocked && (
+                ($proformaItemsReady && $proformaCanBeUpdated)
+                || ($finalInvoiceStageReady && $finalServicesReady && (! $finalInvoice || in_array((string) $finalInvoice->status, ['draft', 'void', 'cancelled'], true)))
+            ))
+        );
     @endphp
-    <section class="app-card overflow-hidden">
+    @if ($hasLifecycleActions)
+        <section class="app-card overflow-hidden">
         <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Lifecycle & Operations') }}</h3>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage operational progress and booking lifecycle actions from this workspace.') }}</p>
@@ -57,9 +75,11 @@
             @endcan
 
         </footer>
-    </section>
+        </section>
+    @endif
 
-    <section class="app-card overflow-hidden">
+    @if ($hasFinanceActions)
+        <section class="app-card overflow-hidden">
         <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Finance & Reconciliation Actions') }}</h3>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Invoice, payment, adjustment, and settlement follow-up.') }}</p>
@@ -77,5 +97,6 @@
                 <a href="{{ route('bookings.adjustments.index', $booking) }}" class="btn-ghost">{{ ui_phrase('View Adjustments') }}</a>
             @endcan
         </footer>
-    </section>
+        </section>
+    @endif
 </div>
