@@ -170,12 +170,14 @@
                                     <thead class="table-header"><tr><th class="px-3 py-2 text-left">{{ ui_phrase('Payment Number') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Date') }}</th><th class="px-3 py-2 text-right">{{ ui_phrase('Amount') }}</th><th class="px-3 py-2 text-left">{{ ui_phrase('Status') }}</th></tr></thead>
                                     <tbody>@foreach ($linkedInvoice->payments as $invoicePayment)@php
                                         $rowCurrencyCode = strtoupper(trim((string) ($invoicePayment->currency_code ?? 'IDR'))) ?: 'IDR';
-                                        $rowRate = $invoicePayment->exchange_rate_to_idr;
-                                        if (($rowRate === null || (float) $rowRate <= 0) && $rowCurrencyCode === $invoiceCurrencyCode) {
-                                            $rowRate = $quotation?->exchange_rate_to_idr;
-                                        }
-                                        $rowRate = \App\Support\Currency::snapshotRate($rowCurrencyCode, $rowRate);
-                                        $rowAmountIdr = $invoicePayment->amount_idr !== null ? (float) $invoicePayment->amount_idr : (float) ($invoicePayment->amount ?? 0) * $rowRate;
+                                        $rowAmountIdr = \App\Support\Currency::resolvePaymentAmountIdr(
+                                            $invoicePayment->amount_idr,
+                                            (float) ($invoicePayment->amount ?? 0),
+                                            $rowCurrencyCode,
+                                            $invoicePayment->exchange_rate_to_idr,
+                                            $invoiceCurrencyCode,
+                                            $quotation?->exchange_rate_to_idr
+                                        );
                                     @endphp<tr><td class="px-3 py-2"><a href="{{ route('payments.show', $invoicePayment) }}" class="text-primary-600 hover:underline">{{ $invoicePayment->payment_number }}</a></td><td class="px-3 py-2"><x-ui.date-display :date="$invoicePayment->payment_date" format="Y-m-d" /></td><td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="$rowAmountIdr" :quotation="$quotation" dual /></td><td class="px-3 py-2"><x-ui.status-badge :status="(string) $invoicePayment->status" size="xs" /></td></tr>@endforeach</tbody>
                                 </table>
                             </div>
