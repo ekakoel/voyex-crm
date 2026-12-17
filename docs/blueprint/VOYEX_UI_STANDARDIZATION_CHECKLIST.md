@@ -1,6 +1,6 @@
 # VOYEX UI Standardization Checklist
 
-Last Updated: 2026-12-10
+Last Updated: 2026-12-17
 Scope: UI documentation and implementation tracking
 
 ## Global Quality Gate (Wajib di Setiap Step UI)
@@ -12,6 +12,15 @@ Scope: UI documentation and implementation tracking
 - [ ] Setiap file yang diedit sudah diaudit i18n + currency + light/dark.
 - [ ] Checklist dan changelog diupdate pada step yang sama.
 - [ ] Untuk index/list: struktur WAJIB mengikuti baseline `Customers / Agents` (KPI jika relevan -> single compact filter card satu baris di desktop -> list/table, no sidebar, visible on mobile, no nested card, desktop table + mobile cards, AJAX filter+pagination, reset secondary sejajar input).
+
+## Invoice Detail — Record Payment Modal (2026-12-17)
+
+- [x] Invoice Detail opens Record Payment in a modal instead of rendering the form in the page flow.
+- [x] Modal keeps the invoice-bound endpoint, payment type/date/amount, quotation currency snapshot, method, reference, proof upload, and notes.
+- [x] Validation errors retain old input and reopen the invoice-specific modal.
+- [x] Modal layout uses translated labels and paired light/dark theme classes.
+- [x] Standalone Payments > Record Payment page is retained because Payments index and Quotation workflow actions still link to it; it is not dead code.
+- [ ] Run Blade compilation, focused payment feature tests on MariaDB, and browser QA for modal open/close, validation recovery, and payment submission.
 
 ## Currency / Exchange Rate Audit — 2026-12-10
 
