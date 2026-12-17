@@ -1,3 +1,10 @@
+Latest implementation note (2026-12-17 — Booking Item Voucher PDF Service Name Visibility):
+- Updated each Booking Item Voucher PDF to show a distinct, prominent Service Name immediately beneath “Please provide bearer of this voucher with services as below:”.
+- Service names resolve from the related serviceable record; hotel vouchers use the hotel name. Booking Item description is the fallback for non-serviceable extras.
+- Provider/package booking text is shown separately as Service Details when it differs; hotel room and guest details remain visible.
+- Added English, Traditional Chinese, and Simplified Chinese translations. No database or voucher lifecycle changes.
+- Source-level review only; PHP lint, PDF rendering, and browser QA were not run in this remote repository session.
+
 Latest implementation note (2026-12-14 — Booking Extras & Post-Booking Adjustments):
 - Added Booking Extras from Edit Booking for post-booking operational services and non-operational charges.
 - Operational extras reuse Booking Items and Booking Item Booking Logs; provider details and confirmation number are required, and the existing voucher lifecycle is used. Past-date services require explicit confirmation that the service was provided and are recorded as used/completed.
