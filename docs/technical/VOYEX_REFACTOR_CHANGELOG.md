@@ -1,3 +1,11 @@
+## 2026-12-17 — Booking Edit Lock: Closed Status Only
+
+- Updated `Booking::isLockedForChanges()` so full Booking immutability is based on terminal Booking status (`closed` and `cancelled`) only.
+- Removed the independent lock caused by Final Invoice statuses (`issued`, `partially_paid`, `paid`, `overpaid`, and `revised`). Financial safeguards remain in the invoice and settlement workflows.
+- Updated `BookingPolicy::update()` to reject mutations for locked Booking records; delete inherits the same guard through the update policy.
+- Settlement eligibility and the explicit close action are unchanged.
+- Validation: source-level review only; PHP lint, PHPUnit, and browser QA were not run in this remote repository session.
+
 ## 2026-12-17 (Booking Item Voucher PDF — Clear Service Name)
 - The individual Booking Item Voucher PDF now renders a distinct, bold Service Name immediately below the voucher service instruction.
 - Service name comes from the related serviceable record; hotel vouchers use the hotel name. Booking Item description is the fallback for extras without a serviceable relation.
