@@ -577,7 +577,7 @@
                             :value="$row['unit_price'] ?? 0"
                             data-field="rate"
                             input-class="quotation-item-control"
-                            step="0.01"
+                           
                             :readonly="(float) ($row['unit_price'] ?? 0) > 0"
                             compact
                         />
@@ -592,7 +592,7 @@
                             :value="max(1, (int) ($row['qty'] ?? 1)) * (float) ($row['unit_price'] ?? 0)"
                             data-field="unit_price"
                             input-class="quotation-item-control"
-                            step="0.01"
+                           
                             readonly
                             compact
                         />
@@ -655,7 +655,7 @@
                         wrapper-class="quotation-item-money-field"
                         data-field="rate"
                         input-class="quotation-item-control"
-                        step="0.01"
+                       
                         compact
                     />
                 </div>
@@ -668,7 +668,7 @@
                         wrapper-class="quotation-item-money-field"
                         data-field="unit_price"
                         input-class="quotation-item-control"
-                        step="0.01"
+                       
                         readonly
                         compact
                     />
@@ -805,7 +805,7 @@
                             :value="$manualRate"
                             data-field="rate"
                             input-class="quotation-item-control"
-                            step="0.01"
+                           
                             compact
                         />
                     </div>
@@ -819,7 +819,7 @@
                             :value="$manualTotal"
                             data-field="unit_price"
                             input-class="quotation-item-control"
-                            step="0.01"
+                           
                             required
                             readonly
                             compact
@@ -869,7 +869,7 @@
                         wrapper-class="quotation-item-money-field w-full"
                         data-field="rate"
                         input-class="quotation-item-control"
-                        step="0.01"
+                       
                         compact
                     />
                 </div>
@@ -882,7 +882,7 @@
                         wrapper-class="quotation-item-money-field w-full"
                         data-field="unit_price"
                         input-class="quotation-item-control"
-                        step="0.01"
+                       
                         required
                         readonly
                         compact
@@ -924,7 +924,7 @@
                 label="{{ ui_phrase('Final Amount (Auto)') }}"
                 name="final_amount"
                 id="quotation-final-amount"
-                step="0.01"
+               
                 :value="max(0, (float) old('final_amount', $quotation->final_amount ?? 0) / $initialExchangeRate)"
                 readonly
             />
