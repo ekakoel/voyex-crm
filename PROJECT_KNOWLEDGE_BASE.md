@@ -670,3 +670,11 @@ Lanjutan wajib:
 - Rows without a positive `day_number` remain ungrouped rather than inventing a day assignment. No dates or day numbers are inferred from display text.
 - This is a Blade presentation-only change; no query, controller, model, route, schema, currency, or booking lifecycle behavior changes.
 - Source-level review only; local PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
+## Booking Detail — Additional Services & Charges Day Grouping (2026-12-17)
+
+- Additional Services & Charges in Booking Detail are grouped by the persisted `BookingAdjustment.metadata.day_number` and sorted by day.
+- Each assigned day is introduced by a full-width `colspan="5"` separator row labeled `Day n`; the persisted `metadata.service_date` is displayed beside the label when available.
+- Legacy charges with no valid day assignment remain visible without an invented Day/date. Existing amount, quantity, description, currency conversion, and total calculations are unchanged.
+- This is a Blade presentation-only update; no data migration, backfill, controller, model, route, query, or invoice behavior changes.
+- Source-level verification only; local PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
