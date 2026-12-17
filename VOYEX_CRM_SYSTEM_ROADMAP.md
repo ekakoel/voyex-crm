@@ -4,7 +4,7 @@ Latest implementation note (2026-12-17 — Booking Workflow Guards, Action Visib
 - Final Invoice generation now requires reconciliation status (`reconciliation` or an existing `invoiced` draft refresh); the action is hidden before that stage.
 - Booking detail is read-only and now offers only Preview Voucher PDF per service. Removed the duplicate View Voucher modal, send/generate/manage controls, unused voucher presentation data, and unnecessary show-page source-update calculation.
 - Centralized invoice listing on Booking detail and moved Record Payment there, shown only for invoices that can receive payment. Removed the duplicate invoice list from edit action panels.
-- Action buttons now follow permissions, Booking status, payment readiness, and fresh settlement blockers. Standardized Booking action cards and Settlement page header/body/footer regions, dark theme, and accessible header icons.
+- Action buttons now follow permissions, Booking status, payment readiness, and fresh settlement blockers. Close Booking is centralized on Settlement Review rather than duplicated in Booking edit. Standardized Booking action cards and Settlement page header/body/footer regions, dark theme, and accessible header icons.
 - Added unit coverage in `tests/Unit/BookingFinalLockTest.php`. Validation remains pending: PHP lint, PHPUnit, and browser QA were not run in this remote repository session.
 
 Latest implementation note (2026-12-17 — Booking Edit Lock Based on Closed Status):
