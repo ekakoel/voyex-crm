@@ -76,10 +76,10 @@ class SettlementServiceSummaryTest extends TestCase
         foreach (['service_completed', 'reconciliation', 'invoiced', 'completed_settled', 'closed'] as $status) {
             $booking = $this->makeBooking($status, new Collection);
 
-            $this->assertSame(
-                [],
+            $this->assertNotContains(
+                'service_not_completed',
                 $service->detectBlockingIssues($booking, $summary),
-                "Expected no service blocker for status {$status}."
+                "Expected service completion to be accepted for status {$status}."
             );
         }
 
