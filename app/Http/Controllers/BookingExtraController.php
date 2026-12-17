@@ -83,6 +83,7 @@ class BookingExtraController extends Controller
         $validated = $request->validate([
             'kind' => ['required', Rule::in(['scheduled_service', 'operational_service', 'additional_charge'])],
             'description' => ['required_if:kind,additional_charge', 'nullable', 'string', 'max:255'],
+            'day_number' => ['required_if:kind,additional_charge', 'required_if:kind,scheduled_service', 'nullable', 'integer', 'min:1'],
             'service_entry' => ['required_if:service_source,manual', 'nullable', 'string', 'max:765'],
             'qty' => ['required', 'integer', 'min:1', 'max:100000'],
             'unit_price' => ['required', 'numeric', 'gt:0'],
@@ -130,6 +131,7 @@ class BookingExtraController extends Controller
             'description' => ['required', 'string', 'max:255'],
             'qty' => ['required', 'integer', 'min:1', 'max:100000'],
             'unit_price' => ['required', 'numeric', 'gt:0'],
+            'day_number' => ['required', 'integer', 'min:1'],
             'reason' => ['nullable', 'string', 'max:5000'],
         ]);
 
