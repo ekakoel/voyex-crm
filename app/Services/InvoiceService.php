@@ -54,113 +54,112 @@ class InvoiceService
             }
 
             $booking->loadMissing(['items.voucher', 'items.quotationItem', 'additionalCharges', 'adjustments.invoice', 'invoices']);
-                    $operationalItems = $booking->items
-                        ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
-                        ->reject(fn ($item) => (string) ($item->quotationItem?->status ?? '') === \App\Models\QuotationItem::STATUS_ADDED_AFTER_APPROVAL)
-                        ->reject(fn ($item) => in_array((string) ($item->status ?? ''), [
-                            BookingItem::STATUS_CANCELLED,
-                            BookingItem::STATUS_NOT_USED,
-                        ], true));
-            
-                    if (! $this->allServicesHaveVoucher($operationalItems)) {
-                        return null;
-                    }
-            
-                    $billableAdjustments = $booking->adjustments
-                        ->filter(fn ($adjustment) => in_array((string) $adjustment->status, ['approved', 'applied'], true))
-                        ->filter(fn ($adjustment) => $adjustment->isFinancial() && empty($adjustment->generated_invoice_id))
-                        ->reject(fn ($adjustment) => $adjustment->invoice
-                            && in_array((string) $adjustment->invoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true));
-                    $eligibleSubtotal = $this->calculateProformaSubtotal($operationalItems, $booking->additionalCharges, $billableAdjustments);
-                    if ($eligibleSubtotal === null) {
-                        return null;
-                    }
-                    $operationalSubtotal = (float) $operationalItems->sum(fn ($item) => (float) ($item->total ?? 0));
-                    $additionalChargesSubtotal = (float) $booking->additionalCharges
-                        ->sum(fn ($charge) => (float) ($charge->total ?? 0));
-                    $adjustmentNet = (float) $billableAdjustments->sum(function ($adjustment): float {
-                        $amount = (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0);
-                        return in_array((string) $adjustment->impact_type, ['credit', 'refund'], true) ? -$amount : $amount;
-                    });
-                    $proformaNotes = sprintf(
-                        'Proforma basis (IDR storage): operational services=%.2f; quotation additional charges=%.2f; approved booking adjustments net=%.2f.',
-                        $operationalSubtotal,
-                        $additionalChargesSubtotal,
-                        $adjustmentNet
-                    );
-            
-                    $amounts = $this->computeAmounts($eligibleSubtotal, 0, 0, 0);
-                    $invoice = Invoice::query()->firstOrCreate(
-                        [
-                            'booking_id' => $booking->id,
-                            'invoice_type' => 'proforma',
-                        ],
-                        array_merge($amounts, [
-                            'invoice_number' => $this->generateInvoiceNumber(),
-                            'invoice_date' => now()->toDateString(),
-                            'due_date' => now()->addDays(7)->toDateString(),
-                            'status' => 'draft',
-                            'generated_by' => auth()->id(),
-                            'notes' => $proformaNotes,
-                        ])
-                    );
-            
-                    if ($invoice->isEditable()) {
-                        $invoice->fill(array_merge($amounts, ['notes' => $proformaNotes]));
-                        $invoice->recalculateBalance();
-                        $invoice->save();
-            
-                        foreach ($billableAdjustments as $adjustment) {
-                            $metadata = (array) ($adjustment->metadata ?? []);
-                            $metadata['included_in_proforma_id'] = $invoice->id;
-                            $adjustment->update(['metadata' => $metadata]);
-                        }
-                    }
-            
-                    $invoice = $invoice->fresh();
-            
-                    return $invoice->canBeIssued()
-                        ? $this->issue($invoice)
-                        : $invoice;
+            $operationalItems = $booking->items
+                ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
+                ->reject(fn ($item) => (string) ($item->quotationItem?->status ?? '') === \App\Models\QuotationItem::STATUS_ADDED_AFTER_APPROVAL)
+                ->reject(fn ($item) => in_array((string) ($item->status ?? ''), [
+                    BookingItem::STATUS_CANCELLED,
+                    BookingItem::STATUS_NOT_USED,
+                ], true));
+
+            if (! $this->allServicesHaveVoucher($operationalItems)) {
+                return null;
+            }
+
+            $billableAdjustments = $booking->adjustments
+                ->filter(fn ($adjustment) => in_array((string) $adjustment->status, ['approved', 'applied'], true))
+                ->filter(fn ($adjustment) => $adjustment->isFinancial() && empty($adjustment->generated_invoice_id))
+                ->reject(fn ($adjustment) => $adjustment->invoice
+                    && in_array((string) $adjustment->invoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true));
+            $eligibleSubtotal = $this->calculateProformaSubtotal($operationalItems, $booking->additionalCharges, $billableAdjustments);
+            if ($eligibleSubtotal === null) {
+                return null;
+            }
+            $operationalSubtotal = (float) $operationalItems->sum(fn ($item) => (float) ($item->total ?? 0));
+            $additionalChargesSubtotal = (float) $booking->additionalCharges
+                ->sum(fn ($charge) => (float) ($charge->total ?? 0));
+            $adjustmentNet = (float) $billableAdjustments->sum(function ($adjustment): float {
+                $amount = (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0);
+                return in_array((string) $adjustment->impact_type, ['credit', 'refund'], true) ? -$amount : $amount;
+            });
+            $proformaNotes = sprintf(
+                'Proforma basis (IDR storage): operational services=%.2f; quotation additional charges=%.2f; approved booking adjustments net=%.2f.',
+                $operationalSubtotal,
+                $additionalChargesSubtotal,
+                $adjustmentNet
+            );
+
+            $amounts = $this->computeAmounts($eligibleSubtotal, 0, 0, 0);
+            $invoice = Invoice::query()->firstOrCreate(
+                [
+                    'booking_id' => $booking->id,
+                    'invoice_type' => 'proforma',
+                ],
+                array_merge($amounts, [
+                    'invoice_number' => $this->generateInvoiceNumber(),
+                    'invoice_date' => now()->toDateString(),
+                    'due_date' => now()->addDays(7)->toDateString(),
+                    'status' => 'draft',
+                    'generated_by' => auth()->id(),
+                    'notes' => $proformaNotes,
+                ])
+            );
+
+            if ($invoice->isEditable()) {
+                $invoice->fill(array_merge($amounts, ['notes' => $proformaNotes]));
+                $invoice->recalculateBalance();
+                $invoice->save();
+
+                foreach ($billableAdjustments as $adjustment) {
+                    $metadata = (array) ($adjustment->metadata ?? []);
+                    $metadata['included_in_proforma_id'] = $invoice->id;
+                    $adjustment->update(['metadata' => $metadata]);
                 }
-            
-                /** Resolve the initial invoice subtotal after every active service has a usable voucher. */
-                public function calculateProformaSubtotal(iterable $operationalItems, iterable $additionalCharges, iterable $adjustments = []): ?float
-                {
-                    $items = collect($operationalItems);
-                    if (! $this->allServicesHaveVoucher($items)) {
-                        return null;
-                    }
-                    $operationalSubtotal = (float) $items
-                        ->filter(fn ($item) => ! in_array((string) ($item->status ?? ''), [BookingItem::STATUS_CANCELLED, BookingItem::STATUS_NOT_USED], true))
-                        ->sum(fn ($item) => (float) ($item->total ?? 0));
-                    $additionalChargesSubtotal = (float) collect($additionalCharges)
-                        ->sum(fn ($charge) => (float) ($charge->total ?? 0));
-                    $adjustmentNet = (float) collect($adjustments)->sum(function ($adjustment): float {
-                        $amount = (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0);
-                        return in_array((string) ($adjustment->impact_type ?? ''), ['credit', 'refund'], true) ? -$amount : $amount;
-                    });
-                    $subtotal = max(0, round($operationalSubtotal + $additionalChargesSubtotal + $adjustmentNet, 2));
-            
-                    return $subtotal > 0 ? $subtotal : null;
-                }
-            
-                public function allServicesHaveVoucher(iterable $items): bool
-                {
-                    $eligibleStatuses = [
-                        BookingItemVoucher::STATUS_GENERATED,
-                        BookingItemVoucher::STATUS_SENT_TO_VENDOR,
-                        BookingItemVoucher::STATUS_CONFIRMED_BY_VENDOR,
-                        BookingItemVoucher::STATUS_REISSUED,
-                        BookingItemVoucher::STATUS_USED,
-                    ];
-            
-                    return collect($items)
-                        ->filter(fn ($item) => ! in_array((string) ($item->status ?? ''), [BookingItem::STATUS_CANCELLED, BookingItem::STATUS_NOT_USED], true))
-                        ->every(fn ($item) => in_array((string) ($item->status ?? ''), [BookingItem::STATUS_BOOKED, BookingItem::STATUS_USED], true)
-                            && in_array((string) ($item->voucher?->status ?? ''), $eligibleStatuses, true));
-        });
+            }
+
+            $invoice = $invoice->fresh();
+
+            return $invoice->canBeIssued()
+                ? $this->issue($invoice)
+                : $invoice;
+            });
     }
+
+    /** Resolve the initial invoice subtotal after every active service has a usable voucher. */
+    public function calculateProformaSubtotal(iterable $operationalItems, iterable $additionalCharges, iterable $adjustments = []): ?float
+    {
+        $items = collect($operationalItems);
+        if (! $this->allServicesHaveVoucher($items)) {
+            return null;
+        }
+        $operationalSubtotal = (float) $items
+            ->filter(fn ($item) => ! in_array((string) ($item->status ?? ''), [BookingItem::STATUS_CANCELLED, BookingItem::STATUS_NOT_USED], true))
+            ->sum(fn ($item) => (float) ($item->total ?? 0));
+        $additionalChargesSubtotal = (float) collect($additionalCharges)
+            ->sum(fn ($charge) => (float) ($charge->total ?? 0));
+        $adjustmentNet = (float) collect($adjustments)->sum(function ($adjustment): float {
+            $amount = (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0);
+            return in_array((string) ($adjustment->impact_type ?? ''), ['credit', 'refund'], true) ? -$amount : $amount;
+        });
+        $subtotal = max(0, round($operationalSubtotal + $additionalChargesSubtotal + $adjustmentNet, 2));
+
+        return $subtotal > 0 ? $subtotal : null;
+    }
+
+    public function allServicesHaveVoucher(iterable $items): bool
+    {
+        $eligibleStatuses = [
+            BookingItemVoucher::STATUS_GENERATED,
+            BookingItemVoucher::STATUS_SENT_TO_VENDOR,
+            BookingItemVoucher::STATUS_CONFIRMED_BY_VENDOR,
+            BookingItemVoucher::STATUS_REISSUED,
+            BookingItemVoucher::STATUS_USED,
+        ];
+
+        return collect($items)
+            ->filter(fn ($item) => ! in_array((string) ($item->status ?? ''), [BookingItem::STATUS_CANCELLED, BookingItem::STATUS_NOT_USED], true))
+            ->every(fn ($item) => in_array((string) ($item->status ?? ''), [BookingItem::STATUS_BOOKED, BookingItem::STATUS_USED], true)
+                && in_array((string) ($item->voucher?->status ?? ''), $eligibleStatuses, true));
 
     public function generateFinalForBooking(Booking $booking): ?Invoice
     {
