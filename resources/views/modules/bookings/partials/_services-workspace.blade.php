@@ -773,7 +773,7 @@
                                                             :currency="$activeCurrencyCode"
                                                             :badge="$cancelFeeCurrencyBadge"
                                                             min="0"
-                                                            step="0.01"
+                                                           
                                                             required
                                                         />
                                                         <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($bookingExchangeRate) }}</p>
@@ -931,7 +931,7 @@
                                         </div>
                                         <div>
                                             <x-input-label :for="'edit-extra-price-'.$extraItem->id" :value="ui_phrase('Unit Price') . ' (' . $activeCurrencyCode . ')'" />
-                                            <x-money-input :id="'edit-extra-price-'.$extraItem->id" name="unit_price" :value="$extraPrice" :currency="$activeCurrencyCode" :badge="$cancelFeeCurrencyBadge" min="0.01" step="0.01" required />
+                                            <x-money-input :id="'edit-extra-price-'.$extraItem->id" name="unit_price" :value="$extraPrice" :currency="$activeCurrencyCode" :badge="$cancelFeeCurrencyBadge" min="0.01" required />
                                         </div>
                                         <div>
                                             <x-input-label :for="'edit-extra-provider-'.$extraItem->id" :value="ui_phrase('Service Provider / Vendor')" />
@@ -1001,7 +1001,7 @@
                                     </div>
                                     <div>
                                         <x-input-label for="cancel-extra-fee-edit-{{ $extraItem->id }}" :value="ui_phrase('Cancellation Fee')" />
-                                        <x-money-input id="cancel-extra-fee-edit-{{ $extraItem->id }}" name="cancellation_fee" :value="0" :currency="$activeCurrencyCode" :badge="$cancelFeeCurrencyBadge" min="0" step="0.01" />
+                                        <x-money-input id="cancel-extra-fee-edit-{{ $extraItem->id }}" name="cancellation_fee" :value="0" :currency="$activeCurrencyCode" :badge="$cancelFeeCurrencyBadge" min="0" />
                                     </div>
                                     @if ($extraItem->service_date && $extraItem->service_date->lt(today()))
                                         <label class="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-200">
