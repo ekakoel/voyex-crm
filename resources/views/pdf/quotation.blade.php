@@ -42,7 +42,7 @@
     $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
     $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
     $quotationCurrencySymbol = \App\Support\Currency::symbol($quotationCurrencyCode, $quotation->currency_symbol);
-    $quotationExchangeRateDisplay = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
+    $quotationExchangeRateDisplay = \App\Support\Currency::formatRate($quotationExchangeRate);
     $formatQuotationMoney = static function ($idrAmount) use ($quotationExchangeRate, $quotationCurrencySymbol, $quotationCurrencyCode): string {
         $amount = (float) $idrAmount / $quotationExchangeRate;
         return \App\Support\Currency::formatValue($amount, $quotationCurrencyCode, $quotationCurrencySymbol) . ' ' . $quotationCurrencyCode;
