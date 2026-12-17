@@ -321,3 +321,11 @@ Components created/standardized:
 
 - [x] Saved quotation exchange rates are resolved through `Currency::snapshotRate()`; missing/invalid foreign rates no longer silently become 1 in the audited transaction flows.
 - [x] Added and executed `CurrencySnapshotRateTest`; CI reports this focused unit test passed. Full Laravel suite remains blocked by missing `activity_logs` and migration foreign-key cleanup failures.
+
+
+## Booking Detail — Services & Operations Day Grouping (2026-12-17)
+
+- [x] Service Date cells display only the service date; the day label is not repeated inside each service row.
+- [x] Insert a full-width `Day 1`, `Day 2`, … separator row before each day group, spanning all seven table columns with `colspan="7"`.
+- [x] Keep regular quotation services and Extra Booking items in the same day group, ordered by the existing service timeline.
+- [x] Preserve the existing service row fields, statuses, confirmation numbers, quantities, and voucher PDF actions.
