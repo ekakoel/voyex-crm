@@ -552,6 +552,7 @@ return [
     'info' => '信息',
     'Input your registered email address.' => '输入你注册的邮箱地址。',
     'inquiries' => '询盘',
+    'total_inquiries' => '咨询总数',
     'Inquiries' => '询盘',
     'Inquiries (MTD)' => '询盘（本月至今）',
     'Inquiry' => '询盘',
