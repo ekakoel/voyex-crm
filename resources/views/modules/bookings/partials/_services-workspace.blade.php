@@ -806,7 +806,8 @@
                             ->sortByDesc('id')
                             ->first();
                         $extraAdjustmentInvoice = $extraServiceAdjustment?->generatedInvoice;
-                        $extraCanEdit = ! $extraAdjustmentInvoice || $extraAdjustmentInvoice->isEditable();
+                        $extraCanCancel = ! in_array((string) $extraItem->status, [\App\Models\BookingItem::STATUS_USED, \App\Models\BookingItem::STATUS_CANCELLED, \App\Models\BookingItem::STATUS_NOT_USED], true);
+                        $extraCanEdit = $extraCanCancel && (! $extraAdjustmentInvoice || $extraAdjustmentInvoice->isEditable());
                     @endphp
                     <tr>
                         <td class="px-4 py-3 text-sm">{{ $quotationItems->count() + $loop->iteration }}</td>
@@ -847,8 +848,10 @@
                                 @else
                                     <x-ui.status-badge :status="'unavailable'" size="xs" />
                                 @endif
-                                @if ($extraCanEdit && ! in_array((string) $extraItem->status, [\App\Models\BookingItem::STATUS_USED, \App\Models\BookingItem::STATUS_CANCELLED, \App\Models\BookingItem::STATUS_NOT_USED], true))
-                                    <button type="button" class="btn-outline-sm" title="{{ ui_phrase('Edit Booking Service') }}" aria-label="{{ ui_phrase('Edit Booking Service') }}" x-on:click="$dispatch('open-modal', 'edit-extra-service-{{ $extraItem->id }}')"><i class="fa-solid fa-pen"></i></button>
+                                @if ($extraCanCancel)
+                                    @if ($extraCanEdit)
+                                        <button type="button" class="btn-outline-sm" title="{{ ui_phrase('Edit Booking Service') }}" aria-label="{{ ui_phrase('Edit Booking Service') }}" x-on:click="$dispatch('open-modal', 'edit-extra-service-{{ $extraItem->id }}')"><i class="fa-solid fa-pen"></i></button>
+                                    @endif
                                     <button type="button" class="btn-outline-sm border-rose-300 text-rose-700" title="{{ ui_phrase('Cancel Extra Service') }}" aria-label="{{ ui_phrase('Cancel Extra Service') }}" x-on:click="$dispatch('open-modal', 'cancel-extra-service-edit-{{ $extraItem->id }}')"><i class="fa-solid fa-ban"></i></button>
                                 @endif
                             </div>
@@ -979,7 +982,7 @@
                             </div>
                         </x-modal>
                     @endif
-                    @if (! in_array((string) $extraItem->status, [\App\Models\BookingItem::STATUS_USED, \App\Models\BookingItem::STATUS_CANCELLED, \App\Models\BookingItem::STATUS_NOT_USED], true))
+                    @if ($extraCanCancel)
                         <x-modal name="cancel-extra-service-edit-{{ $extraItem->id }}" focusable maxWidth="2xl">
                             <div class="bg-white p-4 dark:bg-gray-900 sm:p-6">
                                 <div class="border-b border-gray-200 pb-4 dark:border-gray-700">
