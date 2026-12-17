@@ -200,10 +200,10 @@
                             <table class="app-table w-full">
                                 <thead>
                                     <tr>
-                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Service') }}</th>
-                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
                                         <th class="px-3 py-2 text-left">{{ ui_phrase('Day') }}</th>
                                         <th class="px-3 py-2 text-left">{{ ui_phrase('Service Date') }}</th>
+                                        <th class="px-3 py-2 text-left">{{ ui_phrase('Service') }}</th>
+                                        {{-- <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th> --}}
                                         <th class="px-3 py-2 text-left">{{ ui_phrase('Vendor') }}</th>
                                         <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
                                         <th class="px-3 py-2 text-right">{{ ui_phrase('Unit Price') }}</th>
@@ -218,10 +218,10 @@
                                             $scheduleVendorName = trim((string) ($bookingItem->vendor?->name ?? ''));
                                         @endphp
                                         <tr>
-                                            <td class="px-3 py-2 font-medium">{{ $scheduleServiceName !== '' ? $scheduleServiceName : ($scheduleDescription !== '' ? $scheduleDescription : '-') }}</td>
-                                            <td class="px-3 py-2">{{ $scheduleDescription !== '' ? $scheduleDescription : '-' }}</td>
                                             <td class="px-3 py-2">{{ (int) ($bookingItem->day_number ?? 0) > 0 ? ui_phrase('Day') . ' ' . (int) $bookingItem->day_number : '-' }}</td>
                                             <td class="px-3 py-2"><x-ui.date-display :date="$bookingItem->service_date ?? $invoice->booking->travel_date" format="m/d/Y" /></td>
+                                            <td class="px-3 py-2 font-medium">{{ $scheduleServiceName !== '' ? $scheduleServiceName : ($scheduleDescription !== '' ? $scheduleDescription : '-') }}</td>
+                                            {{-- <td class="px-3 py-2">{{ $scheduleDescription !== '' ? $scheduleDescription : '-' }}</td> --}}
                                             <td class="px-3 py-2">{{ $scheduleVendorName !== '' ? $scheduleVendorName : '-' }}</td>
                                             <td class="px-3 py-2 text-right">{{ (int) ($bookingItem->qty ?? 0) }}</td>
                                             <td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="$bookingItem->unit_price ?? 0" :quotation="$sourceQuotation" /></td>
