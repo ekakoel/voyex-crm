@@ -321,29 +321,38 @@ class PaymentController extends Controller
     private function buildPaymentIndexRows($payments): array
     {
         return $payments->getCollection()->map(function (Payment $payment): array {
+            $quotation = $payment->invoice?->booking?->quotation;
+            $quotationCurrencyCode = strtoupper((string) ($quotation?->currency_code ?? 'IDR')) ?: 'IDR';
+            $paymentStorageCurrencyCode = strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR';
+            $paymentStorageRate = $payment->exchange_rate_to_idr;
+            if (($paymentStorageRate === null || (float) $paymentStorageRate <= 0)
+                && $paymentStorageCurrencyCode === $quotationCurrencyCode) {
+                $paymentStorageRate = $quotation?->exchange_rate_to_idr;
+            }
+            $paymentStorageRate = \App\Support\Currency::snapshotRate($paymentStorageCurrencyCode, $paymentStorageRate);
+            $amountIdr = $payment->amount_idr !== null
+                ? (float) $payment->amount_idr
+                : (float) ($payment->amount ?? 0) * $paymentStorageRate;
+
             return [
                 'payment' => $payment,
                 'payment_number' => (string) ($payment->payment_number ?? '-'),
                 'invoice_number' => trim((string) ($payment->invoice?->invoice_number ?? '')) !== ''
                     ? (string) $payment->invoice->invoice_number
                     : '-',
-                'order_number' => trim((string) ($payment->invoice?->booking?->quotation?->order_number ?? '')) !== ''
-                    ? (string) $payment->invoice->booking->quotation->order_number
+                'order_number' => trim((string) ($quotation?->order_number ?? '')) !== ''
+                    ? (string) $quotation->order_number
                     : '-',
-                'customer_name' => trim((string) ($payment->invoice?->booking?->quotation?->inquiry?->customer?->name ?? '')) !== ''
-                    ? (string) $payment->invoice->booking->quotation->inquiry->customer->name
+                'customer_name' => trim((string) ($quotation?->inquiry?->customer?->name ?? '')) !== ''
+                    ? (string) $quotation->inquiry->customer->name
                     : '-',
-                'amount' => (float) ($payment->amount ?? 0),
-                'currency_code' => strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR',
-                'currency_symbol' => \App\Support\Currency::symbol(
-                    strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR',
-                    $payment->currency_symbol
-                ),
+                'amount_idr' => $amountIdr,
+                'currency_code' => $quotationCurrencyCode,
+                'currency_symbol' => \App\Support\Currency::symbol($quotationCurrencyCode, $quotation?->currency_symbol),
                 'payment_type' => (string) ($payment->payment_type ?? 'full_payment'),
                 'status' => (string) ($payment->status ?? 'pending'),
                 'show_url' => route('payments.show', $payment),
             ];
         })->all();
     }
-
 }
