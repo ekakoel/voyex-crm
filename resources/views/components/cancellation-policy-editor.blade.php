@@ -21,7 +21,7 @@
                     <option value="fixed" @selected(($rule['fee_type'] ?? 'fixed') === 'fixed')>{{ ui_phrase('Fixed') }}</option>
                     <option value="percent" @selected(($rule['fee_type'] ?? '') === 'percent')>{{ ui_phrase('Percent') }}</option>
                 </select>
-                <input type="number" min="0" step="0.01" name="cancellation_rules[{{ $idx }}][fee_value]" value="{{ $rule['fee_value'] ?? '' }}" class="app-input" placeholder="{{ ui_phrase('Fee Value') }}">
+                <input type="number" min="0" step="{{ ($rule['fee_type'] ?? 'fixed') === 'percent' ? '0.01' : '1' }}" name="cancellation_rules[{{ $idx }}][fee_value]" value="{{ $rule['fee_value'] ?? '' }}" class="app-input" placeholder="{{ ui_phrase('Fee Value') }}">
                 <input type="text" name="cancellation_rules[{{ $idx }}][description]" value="{{ $rule['description'] ?? '' }}" class="app-input md:col-span-2" placeholder="{{ ui_phrase('Description (optional)') }}">
                 <div class="md:col-span-6 flex justify-end">
                     <button type="button" class="btn-ghost text-xs remove-cancellation-policy-row">{{ ui_phrase('Remove') }}</button>
@@ -48,6 +48,19 @@
                     });
                 };
 
+                const bindFeePrecision = (scope) => {
+                    scope.querySelectorAll('[name$="[fee_type]"]').forEach((typeSelect) => {
+                        const row = typeSelect.closest('.grid');
+                        const feeValueInput = row?.querySelector('[name$="[fee_value]"]');
+                        if (!feeValueInput) return;
+                        const syncStep = () => {
+                            feeValueInput.step = typeSelect.value === 'percent' ? '0.01' : '1';
+                        };
+                        typeSelect.addEventListener('change', syncStep);
+                        syncStep();
+                    });
+                };
+
                 const bindRemove = (scope) => {
                     scope.querySelectorAll('.remove-cancellation-policy-row').forEach((btn) => {
                         btn.addEventListener('click', () => {
@@ -68,16 +81,18 @@
                             <option value="fixed">Fixed</option>
                             <option value="percent">Percent</option>
                         </select>
-                        <input type="number" min="0" step="0.01" name="cancellation_rules[${idx}][fee_value]" class="app-input" placeholder="Fee Value">
+                        <input type="number" min="0" step="1" name="cancellation_rules[${idx}][fee_value]" class="app-input" placeholder="Fee Value">
                         <input type="text" name="cancellation_rules[${idx}][description]" class="app-input md:col-span-2" placeholder="Description (optional)">
                         <div class="md:col-span-6 flex justify-end">
                             <button type="button" class="btn-ghost text-xs remove-cancellation-policy-row">Remove</button>
                         </div>
                     `;
                     rows.appendChild(div);
+                    bindFeePrecision(div);
                     bindRemove(div);
                 });
 
+                bindFeePrecision(editor);
                 bindRemove(editor);
             })();
         </script>
