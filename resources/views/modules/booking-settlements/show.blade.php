@@ -13,6 +13,7 @@
             $settlementCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
             $settlementCurrencySymbol = \App\Support\Currency::symbol($settlementCurrencyCode, $booking->quotation?->currency_symbol);
             $settlementExchangeRate = $settlementCurrencyCode === 'IDR' ? 1 : \App\Support\Currency::snapshotRate($settlementCurrencyCode, $booking->quotation?->exchange_rate_to_idr);
+            $canMutateSettlement = ! $booking->isLockedForChanges();
         @endphp
         <div class="module-card p-6 space-y-4">
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Summary') }}</h3>
