@@ -678,3 +678,12 @@ Lanjutan wajib:
 - Legacy charges with no valid day assignment remain visible without an invented Day/date. Existing amount, quantity, description, currency conversion, and total calculations are unchanged.
 - This is a Blade presentation-only update; no data migration, backfill, controller, model, route, query, or invoice behavior changes.
 - Source-level verification only; local PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
+## Booking Detail — Adjustment Summary Modal Action (2026-12-17)
+
+- Removed the View All Adjustment shortcut from Booking Detail > Adjustment Summary.
+- Added an icon-only eye action in each adjustment row to open its existing detail modal; adjustment number is display-only and no longer duplicates the modal trigger.
+- Removed the Full Detail text link from the modal so the detail action stays within the modal workflow.
+- The summary now renders all adjustments newest-first instead of limiting the list to five, preserving access to every adjustment after removal of View All.
+- No changes to adjustment permissions, routes, lifecycle, calculations, or persistence.
+- Source-level verification only; local PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
