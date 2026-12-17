@@ -5,7 +5,6 @@
         $managementIsLocked = $booking->isLockedForChanges();
         $canManageBooking = (bool) (auth()->user()?->can('update', $booking) ?? false);
         $paymentSatisfied = (bool) ($lifecycle['payment_satisfied'] ?? false);
-        $settlementCloseBlockers = is_array($settlementCloseBlockers ?? null) ? $settlementCloseBlockers : [];
         $proformaInvoice = $booking->invoices->firstWhere('invoice_type', 'proforma');
         $proformaCanBeUpdated = ! $proformaInvoice || $proformaInvoice->isEditable();
         $proformaOperationalItems = $booking->items
@@ -56,11 +55,7 @@
                     <a href="{{ route('bookings.reconciliation.show', $booking) }}" class="btn-secondary">{{ ui_phrase('Reconciliation') }}</a>
                 @endif
             @endcan
-            @can('booking_settlements.close_booking')
-                @if ($canManageBooking && (string) ($booking->settlement?->status ?? '') === 'settled' && $settlementCloseBlockers === [] && ! $managementIsLocked)
-                    <form method="POST" action="{{ route('bookings.settlement.close', $booking) }}">@csrf<button type="submit" class="btn-danger">{{ ui_phrase('Close Booking') }}</button></form>
-                @endif
-            @endcan
+
         </footer>
     </section>
 
