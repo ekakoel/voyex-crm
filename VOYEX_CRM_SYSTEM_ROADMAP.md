@@ -1,6 +1,6 @@
 Latest implementation note (2026-12-17 — Booking Workflow Guards, Action Visibility & UI Cleanup):
 - Kept `closed` as the only full final Booking state and `cancelled` as terminal/immutable; invoice issue/payment status no longer independently locks Booking editing.
-- Enforced policy/service guards for voucher mutations, reconciliation mutations, and settlement mutations. Voucher PDF preview remains read-only.
+- Enforced policy/service guards for voucher mutations, reconciliation mutations, and settlement mutations. Main Booking updates, voucher operations, final invoice generation, and settlement closure serialize on the Booking row. Voucher PDF preview remains read-only.
 - Final Invoice generation now requires reconciliation status (`reconciliation` or an existing `invoiced` draft refresh); the action is hidden before that stage.
 - Booking detail is read-only and now offers only Preview Voucher PDF per service. Removed the duplicate View Voucher modal, send/generate/manage controls, unused voucher presentation data, and unnecessary show-page source-update calculation.
 - Centralized invoice listing on Booking detail with links to invoice detail; payment recording remains in the invoice finance workflow. Removed the duplicate invoice list from edit action panels and kept Booking detail read-only.
