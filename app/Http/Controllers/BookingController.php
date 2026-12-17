@@ -438,7 +438,22 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'delete')) {
             return $this->denyBookingMutation($booking);
         }
-        $booking->delete();
+        $deleted = DB::transaction(function () use ($booking): bool {
+            $lockedBooking = Booking::query()->whereKey($booking->getKey())->lockForUpdate()->firstOrFail();
+            if ($lockedBooking->isLockedForChanges()) {
+                return false;
+            }
+
+            $lockedBooking->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return redirect()
+                ->route('bookings.show', $booking)
+                ->with('error', ui_phrase('Booking is final and cannot be deleted.'));
+        }
 
         return redirect()
             ->route('bookings.index')
