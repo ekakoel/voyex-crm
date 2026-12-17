@@ -10,6 +10,7 @@
                 <p class="text-sm text-gray-600">{{ $booking->booking_number }} @ {{ $booking->quotation?->inquiry?->customer?->name }}</p>
             </div>
         </div>
+        <div class="mb-3"><x-ui.transaction-currency-context :quotation="$booking->quotation" class="w-full" /></div>
         <div class="overflow-x-auto">
             <table class="app-table w-full text-sm">
                 <thead><tr><th>{{ ui_phrase('Number') }}</th><th>{{ ui_phrase('Type') }}</th><th>{{ ui_phrase('Impact Type') }}</th><th>{{ ui_phrase('Amount') }}</th><th>{{ ui_phrase('Status') }}</th><th>{{ ui_phrase('Action') }}</th></tr></thead>
@@ -20,18 +21,7 @@
                         <td>{{ ui_phrase($adj->adjustment_type) }}</td>
                         <td>{{ ui_phrase($adj->impact_type) }}</td>
                         <td>
-                            @php
-                                $adjustmentIsIdr = data_get($adj->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adj->currency_code ?? 'IDR')) === 'IDR';
-                                $adjustmentDisplayCurrency = $adjustmentIsIdr
-                                    ? strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))
-                                    : strtoupper((string) ($adj->currency_code ?? 'IDR'));
-                            @endphp
-                            @if ($adjustmentIsIdr)
-                                <x-ui.money :amount="(float) ($adj->amount ?? 0)" currency="IDR" :target-currency="$adjustmentDisplayCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate($adjustmentDisplayCurrency, $booking->quotation?->exchange_rate_to_idr)" />
-                            @else
-                                <x-money :amount="(float) ($adj->amount ?? 0)" :currency="$adjustmentDisplayCurrency" :target-currency="$adjustmentDisplayCurrency" :exchange-rate="1" />
-                            @endif
-                            <span class="text-xs text-gray-500">{{ $adjustmentDisplayCurrency }}</span>
+                            <x-ui.transaction-money :amount="(float) ($adj->calculated_amount ?? $adj->amount ?? 0)" :quotation="$booking->quotation" />
                         </td>
                         <td><x-status-badge :status="(string) $adj->status" size="xs" /></td>
                         <td><a class="btn-outline-sm" href="{{ route('booking-adjustments.show', $adj) }}">{{ ui_phrase('View') }}</a></td>
