@@ -155,3 +155,13 @@ Use shared money components where possible. A custom formatter using `number_for
 - Do not pre-format quotation amount labels or duplicate snapshot conversion in `QuotationController` or Blade views.
 - Quotation detail item and summary amounts must use the same shared component. For IDR quotations, hide the redundant currency/exchange-rate context and render only `Rp` amounts; non-IDR quotations retain quotation-currency + canonical-IDR dual display.
 - Keep the responsive display hierarchy identical across mobile, tablet, and desktop.
+
+
+## 6. Currency Input Runtime Update (2026-12-17)
+
+- The shared global money-input formatter reads the precision map derived from registered currency metadata. It must preserve explicit per-field currency metadata and must not overwrite quotation currency with session currency.
+- Use x-money-input for all monetary input controls. The component accepts optional precision and locale overrides for exceptional fields such as currency master rates.
+- Fixed amounts follow the currency decimal_places setting. Percentage values remain percentages and use the percent badge/precision, independent of currency.
+- IDR input uses whole-unit precision and Indonesian thousands grouping. The submit normalizer removes grouping separators while preserving the numeric value.
+- Quotation, booking, adjustment, invoice, payment and reconciliation input badges must use the linked quotation snapshot. Non-transaction master-data prices remain IDR/Rp.
+- IDR transaction context omits the exchange-rate summary. Foreign currency context shows only the quotation's saved exchange rate.
