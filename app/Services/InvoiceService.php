@@ -363,19 +363,22 @@ class InvoiceService
 
     public function confirmedPriorInvoicePaymentsIdr(Booking $booking): float
     {
-        $booking->loadMissing('invoices.payments');
+        $booking->loadMissing(['quotation', 'invoices.payments']);
 
         return round((float) $booking->invoices
             ->filter(fn (Invoice $invoice) => in_array((string) $invoice->invoice_type, self::SUPERSEDED_INVOICE_TYPES, true))
             ->flatMap(fn (Invoice $invoice) => $invoice->payments)
             ->filter(fn ($payment) => (string) $payment->status === 'confirmed')
             ->sum(function ($payment) use ($booking): float {
-                $amount = $payment->amount_idr !== null
-                    ? (float) $payment->amount_idr
-                    : (float) ($payment->amount ?? 0) * \App\Support\Currency::snapshotRate(
-                        strtoupper((string) ($payment->currency_code ?? 'IDR')),
-                        $payment->exchange_rate_to_idr ?? $booking->quotation?->exchange_rate_to_idr
-                    );
+                $amount = \App\Support\Currency::resolvePaymentAmountIdr(
+                    $payment->amount_idr,
+                    (float) ($payment->amount ?? 0),
+                    strtoupper((string) ($payment->currency_code ?? 'IDR')),
+                    $payment->exchange_rate_to_idr,
+                    strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')),
+                    $booking->quotation?->exchange_rate_to_idr
+                );
+
                 return (string) $payment->payment_type === 'refund' ? -$amount : $amount;
             }), 2);
     }
