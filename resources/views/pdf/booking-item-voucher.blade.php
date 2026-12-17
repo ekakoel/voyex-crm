@@ -30,7 +30,6 @@
         .compact { line-height: 1.15; }
         .stamp-box { min-height: 120px; }
         .signature-line { margin-top: 20px; border-top: 1px solid #111; }
-        .footer-note { margin-top: 0; font-size: 10px; line-height: 1.15; }
     </style>
 </head>
 <body>
@@ -149,9 +148,6 @@
         </table>
     </div>
     </div>
-    </div>
-    <div class="footer-note">
-        {{ ui_phrase('This voucher not valid unless officially signed & stamp. Please attach original voucher for billing.') }}
     </div>
 </body>
 </html>
