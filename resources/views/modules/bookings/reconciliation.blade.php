@@ -22,6 +22,7 @@
             \App\Support\Workflow\BookingWorkflow::STATUS_CANCELLED,
         ], true);
 
+        $canManageReconciliation = ! $isLocked && (bool) (auth()->user()?->can('update', $booking) ?? false);
         $items = $booking->items ?? collect();
         $totalItems = (int) $items->count();
         $usedItems = (int) $items->where('status', \App\Models\BookingItem::STATUS_USED)->count();
