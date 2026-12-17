@@ -6,7 +6,6 @@
 @section('content')
     @php
         $quotation = $payment->invoice?->booking?->quotation;
-        $invoiceCurrencyCode = strtoupper(trim((string) ($quotation?->currency_code ?? 'IDR'))) ?: 'IDR';
         $linkedInvoice = $payment->invoice;
         $linkedBooking = $linkedInvoice?->booking;
     @endphp
