@@ -3,20 +3,22 @@
 @section('page_title', ui_phrase('Booking Detail'))
 @section('page_subtitle', ui_phrase('Review complete booking and quotation information.'))
 
+@section('page_actions')
+    @can('update', $booking)
+        @if (! $booking->isFinal())
+            <a href="{{ route('bookings.edit', $booking) }}" class="btn-primary">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i><span>{{ ui_phrase('Edit') }}</span>
+            </a>
+        @endif
+    @endcan
+    <a href="{{ route('bookings.index') }}" class="btn-ghost" data-page-back-action><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>{{ ui_phrase('Back') }}</span></a>
+@endsection
+
 @section('content')
     <div
         class="space-y-6 module-page module-page--bookings"
     >
-        @section('page_actions')
-            @can('update', $booking)
-                @if (! $booking->isFinal())
-                    <a href="{{ route('bookings.edit', $booking) }}" class="btn-primary">
-                        <i class="fa-solid fa-pen" aria-hidden="true"></i><span>{{ ui_phrase('Edit') }}</span>
-                    </a>
-                @endif
-            @endcan
-            <a href="{{ route('bookings.index') }}" class="btn-ghost" data-page-back-action><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>{{ ui_phrase('Back') }}</span></a>
-        @endsection
+
 
         @php
             $bookingStepperSteps = collect($lifecycle['steps'] ?? [])->map(fn ($step) => [
