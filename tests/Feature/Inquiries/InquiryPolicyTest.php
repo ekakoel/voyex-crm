@@ -63,7 +63,10 @@ class InquiryPolicyTest extends TestCase
     {
         $inquiry = Inquiry::factory()->create(['handled_by' => $this->reservation->id, 'status' => 'new_request']);
         // Add quotation link
-        $inquiry->activeQuotation()->create(['inquiry_id' => $inquiry->id]);
+        $inquiry->activeQuotation()->create([
+            'quotation_number' => 'QUO-POLICY-'.$inquiry->id,
+            'validity_date' => now()->addDays(7)->toDateString(),
+        ]);
 
         $this->assertFalse($this->reservation->can('update', $inquiry));
     }
