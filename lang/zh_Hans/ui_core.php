@@ -1348,6 +1348,8 @@ return [
     "Record services and charges added after the original quotation and booking." => "记录原始报价和预订创建后新增的服务及费用。",
     "Add Operational Service" => "新增运营服务",
     "Use this for an extra service that requires provider confirmation and a voucher." => "用于需要供应商确认和凭证的额外服务。",
+    "Service Name" => "服务名称",
+    "Service Details" => "服务详情",
     "Service Description" => "服务说明",
     "Quantity" => "数量",
     "Service Provider / Vendor" => "服务供应商",
