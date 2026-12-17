@@ -187,6 +187,8 @@
                 name="contract_rate"
                 id="island-transfer-contract-rate"
                 :value="$contractRateValue"
+                currency="IDR"
+                badge="Rp"
                 min="0"
                 step="1"
             />
@@ -206,6 +208,8 @@
                 name="markup"
                 id="island-transfer-markup"
                 :value="$defaultMarkup"
+                currency="IDR"
+                badge="Rp"
                 min="0"
                 step="1"
             />
@@ -217,6 +221,8 @@
                 name="publish_rate"
                 id="island-transfer-publish-rate"
                 :value="$publishRateValue"
+                currency="IDR"
+                badge="Rp"
                 min="0"
                 step="1"
                 readonly
