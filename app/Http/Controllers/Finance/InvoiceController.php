@@ -116,7 +116,9 @@ class InvoiceController extends Controller
         abort_unless((int) $validated['invoice_id'] === (int) $invoice->id, 422);
         $type = (string) $validated['payment_type'];
         if (! $invoice->canReceivePayment($type)) {
-            return back()->withErrors(['payment' => ui_phrase('Invoice cannot receive payment for current status.')]);
+            return back()
+                ->withInput()
+                ->withErrors(['payment' => ui_phrase('Invoice cannot receive payment for current status.')]);
         }
 
         $validated['status'] = 'pending';
