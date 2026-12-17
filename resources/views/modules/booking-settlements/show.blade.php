@@ -10,9 +10,6 @@
 @section('content')
     <div class="space-y-6 module-page">
         @php
-            $settlementCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
-            $settlementCurrencySymbol = \App\Support\Currency::symbol($settlementCurrencyCode, $booking->quotation?->currency_symbol);
-            $settlementExchangeRate = $settlementCurrencyCode === 'IDR' ? 1 : \App\Support\Currency::snapshotRate($settlementCurrencyCode, $booking->quotation?->exchange_rate_to_idr);
             $canMutateSettlement = ! $booking->isLockedForChanges();
         @endphp
         <section class="app-card overflow-hidden">
@@ -21,8 +18,7 @@
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Booking No') }}</p><p>{{ $booking->booking_number }}</p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Status') }}</p><p><x-status-badge :status="(string) ($booking->status ?? 'confirmed')" size="xs" /></p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Settlement Status') }}</p><p><x-status-badge :status="(string) ($settlement?->status ?? 'pending_review')" size="xs" /></p></div>
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Quotation Currency') }}</p><p>{{ $settlementCurrencySymbol }} {{ $settlementCurrencyCode }}</p></div>
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $settlementCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($settlementExchangeRate) }}</p></div>
+                <div class="sm:col-span-2 xl:col-span-2"><x-ui.transaction-currency-context :quotation="$booking->quotation" class="w-full" /></div>
             </div>
         </div>
         </section>
@@ -55,11 +51,11 @@
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-5">
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total Invoice') }}</p><p><x-ui.money :amount="(float) ($summary['total_invoice_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate(strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')), $booking->quotation?->exchange_rate_to_idr)" /></p></div>
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Credits') }}</p><p>{{ \App\Support\Currency::formatValue((float) ($summary['total_credit_amount'] ?? 0) / $settlementExchangeRate, $settlementCurrencyCode, $settlementCurrencySymbol) }}</p></div>
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total Paid') }}</p><p><x-ui.money :amount="(float) ($summary['total_paid_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate(strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')), $booking->quotation?->exchange_rate_to_idr)" /></p></div>
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Outstanding') }}</p><p><x-ui.money :amount="(float) ($summary['outstanding_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate(strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')), $booking->quotation?->exchange_rate_to_idr)" /></p></div>
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Overpaid') }}</p><p><x-ui.money :amount="(float) ($summary['overpaid_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate(strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')), $booking->quotation?->exchange_rate_to_idr)" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total Invoice') }}</p><p><x-ui.transaction-money :amount="(float) ($summary['total_invoice_amount'] ?? 0)" :quotation="$booking->quotation" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Credits') }}</p><p><x-ui.transaction-money :amount="(float) ($summary['total_credit_amount'] ?? 0)" :quotation="$booking->quotation" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total Paid') }}</p><p><x-ui.transaction-money :amount="(float) ($summary['total_paid_amount'] ?? 0)" :quotation="$booking->quotation" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Outstanding') }}</p><p><x-ui.transaction-money :amount="(float) ($summary['outstanding_amount'] ?? 0)" :quotation="$booking->quotation" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Overpaid') }}</p><p><x-ui.transaction-money :amount="(float) ($summary['overpaid_amount'] ?? 0)" :quotation="$booking->quotation" /></p></div>
             </div>
 
             @if($blockers !== [])
