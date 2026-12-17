@@ -973,13 +973,17 @@
 
             const fieldName = String(field.getAttribute('name') || '').trim();
             const isMarkupField = /\bmarkup\b/i.test(fieldName) || field.dataset.hotelRate === 'markup';
-            if (!isMarkupField) {
+            const isFeeField = /\[fee_value\]|\bfee_value\b/i.test(fieldName);
+            if (!isMarkupField && !isFeeField) {
                 return null;
             }
 
             const candidates = [];
             if (fieldName.includes('[markup]')) {
                 candidates.push(fieldName.replace('[markup]', '[markup_type]'));
+            }
+            if (fieldName.includes('[fee_value]')) {
+                candidates.push(fieldName.replace('[fee_value]', '[fee_type]'));
             }
             if (/_markup$/i.test(fieldName)) {
                 candidates.push(fieldName.replace(/_markup$/i, '_markup_type'));
@@ -1000,7 +1004,7 @@
 
             const rowScope = field.closest('[data-row], tr, .grid, .space-y-3, .space-y-4');
             if (rowScope) {
-                const rowSelect = rowScope.querySelector('[data-hotel-rate="markup_type"], select[name*="markup_type"]');
+                const rowSelect = rowScope.querySelector('[data-hotel-rate="markup_type"], select[name*="markup_type"], select[name*="fee_type"]');
                 if (rowSelect) {
                     return rowSelect;
                 }
