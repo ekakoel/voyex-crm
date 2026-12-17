@@ -10,72 +10,6 @@
     @endphp
     <div
         class="space-y-6 module-page module-page--bookings"
-        data-no-booking-log-text="{{ ui_phrase('No booking log available.') }}"
-        x-data="{
-            voucher: {
-                number: '-',
-                status: '-',
-                item: '-',
-                roomGuests: '-',
-                bookingSummary: '-',
-                customer: '-',
-                tourName: '-',
-                qty: '-',
-                serviceDate: '-',
-                serviceTime: '-',
-                pickup: '-',
-                vendorName: '-',
-                vendorPhone: '-',
-                vendorEmail: '-',
-                toLocation: '-',
-                toContact: '-',
-                confirmation: '-',
-                contactedPerson: '-',
-                contactChannel: '-',
-                contactDetail: '-',
-            },
-            openVoucherModal(el) {
-                const text = (value) => String(value ?? '').trim() || '-';
-                const noBookingLogText = text(this.$el.dataset.noBookingLogText);
-                this.voucher.number = text(el.dataset.voucherNumber);
-                this.voucher.status = text(el.dataset.voucherStatus);
-                this.voucher.item = text(el.dataset.voucherItem);
-                this.voucher.roomGuests = text(el.dataset.voucherRoomGuests);
-                const bookingSummary = text(el.dataset.bookingSummary);
-                const bookingAt = text(el.dataset.bookingAt);
-                const bookingChannel = text(el.dataset.bookingChannel);
-                const bookingContacted = text(el.dataset.bookingContacted);
-                const bookingContactDetail = text(el.dataset.bookingContactDetail);
-                this.voucher.bookingSummary = bookingSummary !== '-'
-                    ? bookingSummary
-                    : `${bookingAt} | ${bookingChannel} | ${bookingContacted}`;
-                this.voucher.contactedPerson = bookingContacted;
-                this.voucher.contactChannel = bookingChannel;
-                this.voucher.contactDetail = bookingContactDetail;
-                this.voucher.customer = text(el.dataset.voucherCustomer);
-                this.voucher.tourName = text(el.dataset.voucherTourName);
-                this.voucher.qty = text(el.dataset.voucherQty);
-                this.voucher.serviceDate = text(el.dataset.voucherServiceDate);
-                this.voucher.serviceTime = text(el.dataset.voucherServiceTime);
-                this.voucher.pickup = text(el.dataset.voucherPickup);
-                this.voucher.vendorName = text(el.dataset.voucherVendorName);
-                this.voucher.vendorPhone = text(el.dataset.voucherVendorPhone);
-                this.voucher.vendorEmail = text(el.dataset.voucherVendorEmail);
-                this.voucher.toLocation = text(el.dataset.voucherToLocation);
-                this.voucher.toContact = text(el.dataset.voucherToContact);
-                this.voucher.confirmation = text(el.dataset.voucherConfirmation);
-                const bookingSummaryEl = document.getElementById('voucher-booking-summary');
-                if (bookingSummaryEl) {
-                    bookingSummaryEl.textContent = this.voucher.bookingSummary !== '-'
-                        ? this.voucher.bookingSummary
-                        : noBookingLogText;
-                }
-                window.dispatchEvent(new CustomEvent('booking-voucher-preview-updated', {
-                    detail: { ...this.voucher }
-                }));
-                this.$dispatch('open-modal', 'booking-voucher-modal');
-            }
-        }"
     >
         @section('page_actions')
             @can('update', $booking)
@@ -115,7 +49,9 @@
                     <x-ui.lock-alert :title="ui_phrase('Locked Booking')" :message="ui_phrase('This booking is locked for operational edits in current stage.')" type="warning" />
                 @endif
         
-                @include('modules.bookings.partials._next-action', ['lifecycle' => $lifecycle])
+                @if (! $booking->isLockedForChanges())
+                    @include('modules.bookings.partials._next-action', ['lifecycle' => $lifecycle])
+                @endif
         
                 <div class="space-y-6">
                         @can('bookings.operation.view')
@@ -430,26 +366,8 @@
                                                         <div class="flex flex-wrap justify-end gap-1">
                                                             @if ($extraVoucher)
                                                                 <x-ui.status-badge :status="(string) $extraVoucher->status" size="xs" />
-                                                                <a href="{{ route('booking-items.voucher.pdf', $extraItem) }}" target="_blank" rel="noopener" class="btn-outline-sm">{{ ui_phrase('View Voucher PDF') }}</a>
-                                                                @if (in_array((string) $extraVoucher->status, [\App\Models\BookingItemVoucher::STATUS_GENERATED, \App\Models\BookingItemVoucher::STATUS_REISSUED], true))
-                                                                    <form method="POST" action="{{ route('booking-items.voucher.send', $extraItem) }}" class="inline-flex" onsubmit="window.open('{{ route('booking-items.voucher.pdf', $extraItem) }}', '_blank', 'noopener');">
-                                                                        @csrf
-                                                                        <button type="submit" class="btn-outline-sm">{{ ui_phrase('Send Voucher') }}</button>
-                                                                    </form>
-                                                                @elseif ((string) $extraVoucher->status === \App\Models\BookingItemVoucher::STATUS_CANCELLED)
-                                                                    <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('Cancelled vouchers cannot be sent to the agent.') }}">{{ ui_phrase('Send Voucher') }}</button>
-                                                                @endif
-                                                            @elseif ((string) $extraItem->status === \App\Models\BookingItem::STATUS_BOOKED)
-                                                                <form method="POST" action="{{ route('booking-items.voucher.generate', $extraItem) }}">
-                                                                    @csrf
-                                                                    <button type="submit" class="btn-outline-sm">{{ ui_phrase('Generate Voucher') }}</button>
-                                                                </form>
-                                                            @elseif ((string) $extraItem->status === \App\Models\BookingItem::STATUS_CANCELLED)
-                                                                <x-ui.status-badge :status="'unavailable'" size="xs" />
-                                                                <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('No voucher is available for this cancelled service.') }}">{{ ui_phrase('View Voucher') }}</button>
-                                                                <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('No cancelled service voucher can be sent to the agent.') }}">{{ ui_phrase('Send Voucher') }}</button>
+                                                                <a href="{{ route('booking-items.voucher.pdf', $extraItem) }}" target="_blank" rel="noopener" class="btn-outline-sm">{{ ui_phrase('Preview Voucher PDF') }}</a>
                                                             @endif
-                                                            <a href="{{ route('bookings.extras.create', $booking) }}" class="btn-ghost">{{ ui_phrase('Manage Service') }}</a>
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -748,62 +666,12 @@
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                                     <div class="flex items-center justify-end gap-2">
                                                         @if ($item && $item->voucher)
-                                                            <x-ui.status-badge :status="(string) ($item->voucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)" size="xs" />
-                                                            @if (($sourceUpdatedMap[$item->id] ?? false) === true)
-                                                                <span class="text-xs text-amber-600 dark:text-amber-300">{{ ui_phrase('Source updated, voucher needs reissue.') }}</span>
-                                                            @endif
-                                                            <button
-                                                                type="button"
-                                                                class="btn-secondary-sm"
-                                                                title="{{ ui_phrase('View Voucher') }}"
-                                                                aria-label="{{ ui_phrase('View Voucher') }}"
-                                                                data-voucher-open="1"
-                                                                x-on:click.prevent="openVoucherModal($el)"
-                                                                data-voucher-number="{{ $item->voucher->voucher_number }}"
-                                                                data-voucher-status="{{ strtoupper((string) $item->voucher->status) }}"
-                                                                data-voucher-item="{{ $voucherServiceItem }}"
-                                                                data-voucher-room-guests="{{ $voucherRoomGuests }}"
-                                                                data-booking-summary="{{ $bookingSummaryForVoucher }}"
-                                                                data-booking-at="{{ $bookingAtValue }}"
-                                                                data-booking-channel="{{ $bookingChannelValue }}"
-                                                                data-booking-contacted="{{ $bookingContactedValue }}"
-                                                                data-booking-contact-detail="{{ $bookingContactDetailValue }}"
-                                                                data-voucher-qty="{{ $voucherQtyText }}"
-                                                                data-voucher-customer="{{ $booking->quotation?->inquiry?->customer?->name ?? '-' }}"
-                                                                data-voucher-tour-name="{{ $voucherTourName !== '' ? $voucherTourName : '-' }}"
-                                                                data-voucher-service-date="{{ $voucherServiceDate }}"
-                                                                data-voucher-service-time="{{ $item->voucher->service_time ?: '-' }}"
-                                                                data-voucher-pickup="{{ $item->voucher->pickup_location ?: '-' }}"
-                                                                data-voucher-vendor-name="{{ $voucherToName !== '' ? $voucherToName : '-' }}"
-                                                                data-voucher-vendor-phone="{{ $voucherVendorPhone !== '' ? $voucherVendorPhone : '-' }}"
-                                                                data-voucher-vendor-email="{{ $voucherVendorEmail !== '' ? $voucherVendorEmail : '-' }}"
-                                                                data-voucher-to-location="{{ $voucherToLocation }}"
-                                                                data-voucher-to-contact="{{ $voucherToContact }}"
-                                                                data-voucher-confirmation="{{ $voucherConfirmation !== '' ? $voucherConfirmation : '-' }}"
-                                                            >
-                                                                <i class="fa-solid fa-eye"></i><span class="sr-only">{{ ui_phrase('View Voucher') }}</span>
-                                                            </button>
-                                                            @if (in_array((string) $item->voucher->status, [\App\Models\BookingItemVoucher::STATUS_GENERATED, \App\Models\BookingItemVoucher::STATUS_REISSUED], true))
-                                                                <form method="POST" action="{{ route('booking-items.voucher.send', $item) }}" class="inline-flex" onsubmit="window.open('{{ route('booking-items.voucher.pdf', $item) }}', '_blank', 'noopener');">
-                                                                    @csrf
-                                                                    <button type="submit" class="btn-outline-sm" title="{{ ui_phrase('Send Voucher') }}" aria-label="{{ ui_phrase('Send Voucher') }}">
-                                                                        <i class="fa-solid fa-paper-plane"></i><span class="sr-only">{{ ui_phrase('Send Voucher') }}</span>
-                                                                    </button>
-                                                                </form>
-                                                            @elseif ((string) $item->voucher->status === \App\Models\BookingItemVoucher::STATUS_CANCELLED)
-                                                                <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('Cancelled vouchers cannot be sent to the agent.') }}" aria-label="{{ ui_phrase('Send Voucher') }}">
-                                                                    <i class="fa-solid fa-paper-plane"></i><span class="sr-only">{{ ui_phrase('Send Voucher') }}</span>
-                                                                </button>
-                                                            @endif
-                                                            <a href="{{ route('booking-items.voucher.pdf', $item) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('View Voucher PDF') }}" aria-label="{{ ui_phrase('View Voucher PDF') }}">
-                                                                <i class="fa-solid fa-file-pdf"></i><span class="sr-only">{{ ui_phrase('View Voucher PDF') }}</span>
+                                                            <x-ui.status-badge :status="(string) ($item->voucher->status ?? AppModelsBookingItemVoucher::STATUS_DRAFT)" size="xs" />
+                                                            <a href="{{ route('booking-items.voucher.pdf', $item) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('Preview Voucher PDF') }}" aria-label="{{ ui_phrase('Preview Voucher PDF') }}">
+                                                                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span class="sr-only">{{ ui_phrase('Preview Voucher PDF') }}</span>
                                                             </a>
                                                         @elseif ($isCancelled)
                                                             <x-ui.status-badge :status="'unavailable'" size="xs" />
-                                                            <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('No voucher is available for this cancelled service.') }}" aria-label="{{ ui_phrase('View Voucher') }}"><i class="fa-solid fa-eye"></i><span class="sr-only">{{ ui_phrase('View Voucher') }}</span></button>
-                                                            <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('No cancelled service voucher can be sent to the agent.') }}" aria-label="{{ ui_phrase('Send Voucher') }}"><i class="fa-solid fa-paper-plane"></i><span class="sr-only">{{ ui_phrase('Send Voucher') }}</span></button>
-                                                        @else
-                                                            <a href="{{ route('bookings.edit', $booking) }}#booking-services" class="btn-outline-sm">{{ ui_phrase('Manage in Booking Edit') }}</a>
                                                         @endif
                                                     </div>
                                                 </td>
@@ -860,130 +728,5 @@
         </div>
     </div>
 
-    <x-modal name="booking-voucher-modal" focusable maxWidth="2xl">
-        <div
-            class="p-5"
-            x-data="{
-                voucher: {
-                    number: '-',
-                    status: '-',
-                    item: '-',
-                    bookingSummary: '-',
-                    customer: '-',
-                    tourName: '-',
-                    qty: '-',
-                    serviceDate: '-',
-                    serviceTime: '-',
-                pickup: '-',
-                vendorName: '-',
-                vendorPhone: '-',
-                vendorEmail: '-',
-                toLocation: '-',
-                toContact: '-',
-                confirmation: '-',
-                contactedPerson: '-',
-                contactChannel: '-',
-                contactDetail: '-',
-                },
-            }"
-            x-init="
-                window.addEventListener('booking-voucher-preview-updated', (event) => {
-                    voucher = { ...voucher, ...(event.detail || {}) };
-                });
-            "
-        >
-            <div class="border border-gray-900 bg-white text-gray-900 dark:border-gray-200 dark:text-gray-100">
-                <div class="border-b border-gray-900 px-3 py-2 text-xs dark:border-gray-200">
-                    <p id="voucher-booking-summary">{{ ui_phrase('No booking log available.') }}</p>
-                </div>
-                <div class="grid grid-cols-12 border-b border-gray-900 dark:border-gray-200">
-                    <div class="col-span-5 border-r border-gray-900 p-3 dark:border-gray-200">
-                        <p class="text-xl font-bold">{{ $companyName }}</p>
-                        <p class="text-xs">{{ $companyAddress !== '' ? $companyAddress : '-' }}</p>
-                        <p class="text-xs">{{ ui_phrase('E-mail') }} : {{ $companyEmail !== '' ? $companyEmail : '-' }}</p>
-                    </div>
-                    <div class="col-span-7 p-3">
-                        <p class="text-4xl font-bold leading-none text-center">{{ ui_phrase('Voucher') }}</p>
-                        <div class="mt-2 grid grid-cols-[70px,1fr] text-sm">
-                            <p class="font-semibold">{{ ui_phrase('TO') }} :</p>
-                            <div>
-                                <p class="font-semibold" x-text="voucher.vendorName">-</p>
-                                <p class="mt-1 text-xs" x-text="voucher.toLocation">-</p>
-                                <p class="text-xs" x-text="voucher.toContact">-</p>
-                            </div>
-                            <p class="mt-1 font-semibold">{{ ui_phrase('No') }} :</p>
-                            <p class="mt-1 font-bold leading-tight" x-text="voucher.number">-</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-12 border-b border-gray-900 text-sm dark:border-gray-200">
-                    <div class="col-span-5 border-r border-gray-900 p-2 dark:border-gray-200">
-                        <p class="font-semibold">{{ ui_phrase('Tour / Name') }} :</p>
-                        <p x-text="voucher.tourName">-</p>
-                    </div>
-                    <div class="col-span-4 border-r border-gray-900 p-2 dark:border-gray-200">
-                        <p class="font-semibold">{{ ui_phrase('Total Pax') }} :</p>
-                        <p x-text="voucher.qty">-</p>
-                    </div>
-                    <div class="col-span-3 p-2">
-                        <p class="font-semibold">{{ ui_phrase('Issuing Date') }} :</p>
-                        <p>{{ now()->format('d-M-y') }}</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-12 border-b border-gray-900 text-sm dark:border-gray-200">
-                    <div class="col-span-9 border-r border-gray-900 p-2 dark:border-gray-200">
-                        <p class="font-semibold">{{ ui_phrase('Please provide bearer of this voucher with services as below:') }}</p>
-                        <p class="mt-2">{{ ui_phrase('Date') }} <span x-text="voucher.serviceDate">-</span></p>
-                        <p x-text="voucher.item">-</p>
-                        <p x-show="voucher.roomGuests !== '-'" x-text="voucher.roomGuests"></p>
-                        <p>{{ ui_phrase('Confirmation No') }} : #<span x-text="voucher.confirmation">-</span></p>
-                        <p class="mt-4">{{ ui_phrase("All other services not specified above are not for client's account") }}</p>
-                    </div>
-                    <div class="col-span-3 p-2">
-                        <p class="font-semibold">{{ ui_phrase('Official Stamp') }}</p>
-                        @if (is_file(public_path('assets/images/stempel_bali_kami.png')))
-                            <img
-                                src="{{ asset('assets/images/stempel_bali_kami.png') }}"
-                                alt="Official Stamp"
-                                class="mt-2 h-auto w-28 object-contain"
-                            >
-                        @else
-                            <div class="mt-10 text-xs text-gray-600 dark:text-gray-400">{{ ui_phrase('Stamp image not found') }}</div>
-                        @endif
-                        <p class="mt-2 font-semibold">{{ ui_phrase('Authorized Signature') }}</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-12 text-sm">
-                    <div class="col-span-5 border-r border-gray-900 p-2 dark:border-gray-200">
-                        <p class="font-semibold">{{ ui_phrase('Final service to be rendered as') }} :</p>
-                        <p class="mt-4">{{ ui_phrase('Confirmed By') }} : <span x-text="voucher.contactedPerson">-</span></p>
-                        <p class="mt-1">{{ ui_phrase('Contact Channel') }} : <span x-text="voucher.contactChannel">-</span></p>
-                        <p class="mt-1">{{ ui_phrase('Contact Detail') }} : <span x-text="voucher.contactDetail">-</span></p>
-                    </div>
-                    <div class="col-span-4 border-r border-gray-900 p-2 dark:border-gray-200">
-                        <p class="font-semibold">{{ ui_phrase('Tour Guide') }}:</p>
-                    </div>
-                    <div class="col-span-3 p-2">
-                        <p class="font-semibold">{{ ui_phrase('Remarks') }}</p>
-                    </div>
-                </div>
-            </div>
-            <p class="mt-2 text-xs text-gray-700 dark:text-gray-300">
-                {{ ui_phrase('This voucher not valid unless officially signed & stamp. Please attach original voucher for billing.') }}
-            </p>
-            <div class="mt-3 flex justify-end">
-                <button
-                    type="button"
-                    class="btn-ghost px-2 py-1 text-xs"
-                    x-on:click.prevent="$dispatch('close-modal', 'booking-voucher-modal')"
-                >
-                    {{ ui_phrase('Close') }}
-                </button>
-            </div>
-        </div>
-    </x-modal>
 @endsection
 
