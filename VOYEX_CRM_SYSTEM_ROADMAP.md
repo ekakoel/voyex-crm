@@ -1,3 +1,11 @@
+## 2026-12-17 — Invoice Detail Payment Detail Modal
+
+- Payment History Detail actions in Invoice Detail open a modal for the selected payment rather than navigating to another page.
+- Extracted a shared payment information card used in both the modal and standalone Payment Detail page, removing duplicated information/proof markup.
+- The standalone page remains because the Payments index and create/refund workflows still use its route; Invoice Impact, Booking Services, refund and lifecycle actions are retained.
+- No route or schema changes.
+- Source-level verification only; Blade compilation, MariaDB feature tests, and browser QA remain pending.
+
 ## 2026-12-17 — Invoice Detail Record Payment Modal
 
 - Moved the Invoice Detail Record Payment form into a modal triggered from the page header; the form is no longer part of the page's visible content flow.
