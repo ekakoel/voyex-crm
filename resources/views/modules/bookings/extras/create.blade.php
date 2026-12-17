@@ -170,7 +170,7 @@
                         $chargeQuantity = max(1, (int) data_get($charge->metadata, 'quantity', 1));
                         $chargeDayNumber = (int) data_get($charge->metadata, 'day_number', 0);
                         $chargeDayDate = $serviceDayOptions->get($chargeDayNumber);
-                        $chargeUnitPrice = (float) data_get($charge->metadata, 'unit_price_idr', (float) ($charge->calculated_amount ?? $charge->amount) / $chargeQuantity) / max($bookingExchangeRate, 0.00000001);
+                        $chargeUnitPrice = (float) data_get($charge->metadata, 'unit_price_idr', (float) ($charge->calculated_amount ?? $charge->amount) / $chargeQuantity)  / $bookingExchangeRate;
                     @endphp
                     <x-modal name="edit-extra-charge-{{ $charge->id }}" focusable maxWidth="2xl">
                         <div class="bg-white p-4 dark:bg-gray-900 sm:p-6">
