@@ -417,13 +417,13 @@ class BookingController extends Controller
      */
     public function destroy(Booking $booking)
     {
-        if (! $this->canManageBooking($booking, 'delete')) {
-            return $this->denyBookingMutation($booking);
-        }
         if ($booking->isLockedForChanges()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be deleted.'));
+        }
+        if (! $this->canManageBooking($booking, 'delete')) {
+            return $this->denyBookingMutation($booking);
         }
         $booking->delete();
 
@@ -434,13 +434,13 @@ class BookingController extends Controller
 
     public function cancel(Booking $booking)
     {
-        if (! $this->canManageBooking($booking, 'update')) {
-            return $this->denyBookingMutation($booking);
-        }
         if ($booking->isLockedForChanges()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be cancelled.'));
+        }
+        if (! $this->canManageBooking($booking, 'update')) {
+            return $this->denyBookingMutation($booking);
         }
 
         $invoiceStatus = (string) ($booking->invoice?->status ?? '');
