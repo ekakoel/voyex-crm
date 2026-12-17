@@ -161,6 +161,7 @@ return [
     'Booking ID' => 'Booking ID',
     'Booking Insights (This Month)' => 'Booking Insights (This Month)',
     'Booking is final and cannot be deleted.' => 'Booking is final and cannot be deleted.',
+    'Final invoice can only be generated after reconciliation is finalized.' => 'Final invoice can only be generated after reconciliation is finalized.',
     'Booking is final and cannot be edited.' => 'Booking is final and cannot be edited.',
     'Booking mode' => 'Booking mode',
     'Booking No' => 'Booking No',
