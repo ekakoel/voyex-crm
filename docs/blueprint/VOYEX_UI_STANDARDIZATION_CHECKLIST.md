@@ -329,3 +329,5 @@ Components created/standardized:
 - [x] Insert a full-width `Day 1`, `Day 2`, … separator row before each day group, spanning all seven table columns with `colspan="7"`.
 - [x] Keep regular quotation services and Extra Booking items in the same day group, ordered by the existing service timeline.
 - [x] Preserve the existing service row fields, statuses, confirmation numbers, quantities, and voucher PDF actions.
+
+- [x] Booking Detail > Additional Services & Charges groups charges by the persisted `metadata.day_number` and renders a full-width `colspan="5"` Day separator. The selected `metadata.service_date` is shown beside the Day label when present; legacy charges without a valid day remain visible without an invented day assignment.
