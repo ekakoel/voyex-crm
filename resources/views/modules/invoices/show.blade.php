@@ -318,50 +318,107 @@
             </x-ui.section-card>
         @endif
 
-        <x-ui.section-card :title="ui_phrase('Payment History')">
-            <x-ui.data-table>
-                <x-slot:head>
-                    <tr>
-                        <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Payment Number') }}</th>
-                        <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Payment Date') }}</th>
-                        <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Amount') }}</th>
-                        <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Type') }}</th>
-                        <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Status') }}</th>
-                        <th class="px-3 py-2 text-right text-xs font-semibold uppercase">{{ ui_phrase('Actions') }}</th>
-                    </tr>
-                </x-slot:head>
+        @php
+            $invoicePaymentRows = $invoice->payments->map(function ($payment) use ($sourceQuotation): array {
+                $paymentCurrencyCode = strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR';
 
-                @forelse($invoice->payments as $payment)
-                    <tr>
-                        <td class="px-3 py-2">{{ $payment->payment_number }}</td>
-                        <td class="px-3 py-2"><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></td>
-                        <td class="px-3 py-2">
-                            @php
-                                $paymentCurrencyCode = strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR';
-                                $paymentAmountIdr = \App\Support\Currency::resolvePaymentAmountIdr(
-                                    $payment->amount_idr,
-                                    (float) ($payment->amount ?? 0),
-                                    $paymentCurrencyCode,
-                                    $payment->exchange_rate_to_idr,
-                                    strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR')),
-                                    $sourceQuotation?->exchange_rate_to_idr
-                                );
-                            @endphp
-                            <x-ui.transaction-money :amount="$paymentAmountIdr" :quotation="$sourceQuotation" />
-                        </td>
-                        <td class="px-3 py-2">{{ ui_phrase((string) ($payment->payment_type ?? 'full_payment')) }}</td>
-                        <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($payment->status ?? 'pending')" size="xs" /></td>
-                        <td class="px-3 py-2 text-right"><a href="{{ route('payments.show', $payment) }}" class="btn-secondary-sm">{{ ui_phrase('Detail') }}</a></td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="px-3 py-4">
-                            <x-ui.empty-state :title="ui_phrase('No payments recorded yet.')" :description="ui_phrase('Record payment to update invoice payment status.')" />
-                        </td>
-                    </tr>
-                @endforelse
-            </x-ui.data-table>
+                return [
+                    'payment' => $payment,
+                    'amount_idr' => \App\Support\Currency::resolvePaymentAmountIdr(
+                        $payment->amount_idr,
+                        (float) ($payment->amount ?? 0),
+                        $paymentCurrencyCode,
+                        $payment->exchange_rate_to_idr,
+                        strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR')),
+                        $sourceQuotation?->exchange_rate_to_idr
+                    ),
+                ];
+            });
+        @endphp
+
+        <x-ui.section-card :title="ui_phrase('Payment History')" :description="ui_phrase('All payment records linked to this invoice, including their details and current status.')">
+            <div class="responsive-data-shell">
+                <div class="responsive-data-mobile space-y-3">
+                    @forelse ($invoicePaymentRows as $paymentRow)
+                        @php($payment = $paymentRow['payment'])
+                        <article class="responsive-item-card rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-gray-900 dark:text-gray-100">{{ $payment->payment_number }}</p>
+                                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400"><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /> · {{ ui_phrase((string) ($payment->payment_type ?? 'full_payment')) }}</p>
+                                </div>
+                                <x-ui.status-badge :status="(string) ($payment->status ?? 'pending')" size="xs" />
+                            </div>
+                            <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
+                                <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><x-ui.transaction-money :amount="$paymentRow['amount_idr']" :quotation="$sourceQuotation" /></div>
+                                <div><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method ?: '-' }}</p></div>
+                                <div class="col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p class="break-words">{{ $payment->reference_number ?: '-' }}</p></div>
+                                <div class="col-span-2 border-t border-gray-100 pt-2 dark:border-gray-700">
+                                    <p class="text-xs text-gray-500">{{ ui_phrase('Payment Details') }}</p>
+                                    <p class="mt-1 whitespace-pre-line break-words">{{ $payment->notes ?: '-' }}</p>
+                                    @if (filled($payment->rejection_reason))
+                                        <p class="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">{{ ui_phrase('Rejection Reason') }}: {{ $payment->rejection_reason }}</p>
+                                    @endif
+                                    <p class="mt-2 text-xs text-gray-500">{{ ui_phrase('Recorded By') }}: {{ $payment->creator?->name ?? '-' }}</p>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex justify-end border-t border-gray-100 pt-3 dark:border-gray-700">
+                                <a href="{{ route('payments.show', $payment) }}" class="btn-secondary-sm">{{ ui_phrase('Detail') }}</a>
+                            </div>
+                        </article>
+                    @empty
+                        <x-ui.empty-state :title="ui_phrase('No payments recorded yet.')" :description="ui_phrase('Record payment to update invoice payment status.')" />
+                    @endforelse
+                </div>
+
+                <div class="responsive-data-desktop overflow-x-auto">
+                    <x-ui.data-table>
+                        <x-slot:head>
+                            <tr>
+                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Payment Number') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Payment Date') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Type') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Method / Reference') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Payment Details') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold uppercase">{{ ui_phrase('Amount') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold uppercase">{{ ui_phrase('Status') }}</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold uppercase">{{ ui_phrase('Actions') }}</th>
+                            </tr>
+                        </x-slot:head>
+
+                        @forelse ($invoicePaymentRows as $paymentRow)
+                            @php($payment = $paymentRow['payment'])
+                            <tr>
+                                <td class="px-3 py-2 font-medium">{{ $payment->payment_number }}</td>
+                                <td class="px-3 py-2 whitespace-nowrap"><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></td>
+                                <td class="px-3 py-2">{{ ui_phrase((string) ($payment->payment_type ?? 'full_payment')) }}</td>
+                                <td class="px-3 py-2">
+                                    <p>{{ $payment->method ?: '-' }}</p>
+                                    <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Reference Number') }}: {{ $payment->reference_number ?: '-' }}</p>
+                                </td>
+                                <td class="px-3 py-2 min-w-56">
+                                    <p class="whitespace-pre-line break-words">{{ $payment->notes ?: '-' }}</p>
+                                    @if (filled($payment->rejection_reason))
+                                        <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ ui_phrase('Rejection Reason') }}: {{ $payment->rejection_reason }}</p>
+                                    @endif
+                                    <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Recorded By') }}: {{ $payment->creator?->name ?? '-' }}</p>
+                                </td>
+                                <td class="px-3 py-2 text-right whitespace-nowrap"><x-ui.transaction-money :amount="$paymentRow['amount_idr']" :quotation="$sourceQuotation" /></td>
+                                <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($payment->status ?? 'pending')" size="xs" /></td>
+                                <td class="px-3 py-2 text-right"><a href="{{ route('payments.show', $payment) }}" class="btn-secondary-sm">{{ ui_phrase('Detail') }}</a></td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="px-3 py-4">
+                                    <x-ui.empty-state :title="ui_phrase('No payments recorded yet.')" :description="ui_phrase('Record payment to update invoice payment status.')" />
+                                </td>
+                            </tr>
+                        @endforelse
+                    </x-ui.data-table>
+                </div>
+            </div>
         </x-ui.section-card>
+
         @if ($canRecordInvoicePayment)
             @php
                 $paymentCurrencyCode = strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR'));
