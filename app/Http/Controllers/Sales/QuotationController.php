@@ -1001,6 +1001,13 @@ class QuotationController extends Controller
                 'quotation_amount',
             ]);
             foreach ($quotations as $quotation) {
+                $currencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR')) ?: 'IDR';
+                $exchangeRate = \App\Support\Currency::snapshotRate($currencyCode, $quotation->exchange_rate_to_idr);
+                $quotationAmount = round(
+                    (float) ($quotation->final_amount ?? 0) / $exchangeRate,
+                    \App\Support\Currency::decimalPlaces($currencyCode)
+                );
+
                 fputcsv($handle, [
                     $quotation->quotation_number,
                     $quotation->order_number ?? '',
@@ -1012,9 +1019,9 @@ class QuotationController extends Controller
                     $quotation->status,
                     optional($quotation->validity_date)->format('Y-m-d'),
                     $quotation->final_amount,
-                    strtoupper((string) ($quotation->currency_code ?? 'IDR')),
-                    (float) ($quotation->exchange_rate_to_idr ?? 1),
-                    round((float) ($quotation->final_amount ?? 0) / \App\Support\Currency::snapshotRate(strtoupper((string) ($quotation->currency_code ?? 'IDR')), $quotation->exchange_rate_to_idr), \App\Support\Currency::decimalPlaces(strtoupper((string) ($quotation->currency_code ?? 'IDR')))),
+                    $currencyCode,
+                    $exchangeRate,
+                    $quotationAmount,
                 ]);
             }
             fclose($handle);
