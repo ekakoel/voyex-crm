@@ -117,17 +117,15 @@ class SettlementService
             return $invoice->payments->filter(fn ($payment) => (string) ($payment->status ?? '') === 'confirmed');
         });
         $totalPaidAmount = (float) $confirmedPayments->sum(function ($payment) use ($booking): float {
-            if ($payment->amount_idr !== null && $payment->amount_idr !== '') {
-                $amount = (float) $payment->amount_idr;
-                return (string) ($payment->payment_type ?? '') === 'refund' ? -$amount : $amount;
-            }
+            $amount = \App\Support\Currency::resolvePaymentAmountIdr(
+                $payment->amount_idr,
+                (float) ($payment->amount ?? 0),
+                strtoupper((string) ($payment->currency_code ?? 'IDR')),
+                $payment->exchange_rate_to_idr,
+                strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')),
+                $booking->quotation?->exchange_rate_to_idr
+            );
 
-            $currencyCode = strtoupper(trim((string) ($payment->currency_code ?? 'IDR'))) ?: 'IDR';
-            $exchangeRate = $currencyCode === 'IDR'
-                ? 1.0
-                : \App\Support\Currency::snapshotRate($currencyCode, $payment->exchange_rate_to_idr ?? $booking->quotation?->exchange_rate_to_idr);
-
-            $amount = (float) ($payment->amount ?? 0) * $exchangeRate;
             return (string) ($payment->payment_type ?? '') === 'refund' ? -$amount : $amount;
         });
 
@@ -144,14 +142,14 @@ class SettlementService
         $pendingRefundAmount = (float) $pendingPayments
             ->filter(fn ($payment) => (string) ($payment->payment_type ?? '') === 'refund')
             ->sum(function ($payment) use ($booking): float {
-                if ($payment->amount_idr !== null && $payment->amount_idr !== '') {
-                    return (float) $payment->amount_idr;
-                }
-                $currencyCode = strtoupper(trim((string) ($payment->currency_code ?? 'IDR'))) ?: 'IDR';
-                $rate = $currencyCode === 'IDR'
-                    ? 1.0
-                    : \App\Support\Currency::snapshotRate($currencyCode, $payment->exchange_rate_to_idr ?? $booking->quotation?->exchange_rate_to_idr);
-                return (float) ($payment->amount ?? 0) * $rate;
+                return \App\Support\Currency::resolvePaymentAmountIdr(
+                    $payment->amount_idr,
+                    (float) ($payment->amount ?? 0),
+                    strtoupper((string) ($payment->currency_code ?? 'IDR')),
+                    $payment->exchange_rate_to_idr,
+                    strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')),
+                    $booking->quotation?->exchange_rate_to_idr
+                );
             });
 
         return [
