@@ -256,6 +256,24 @@ class PaymentService
             $quotationCurrencyCode,
             $booking->quotation?->exchange_rate_to_idr
         );
+        $confirmedFinalPayments = $finalInvoice->confirmedPayments();
+        $hasInvalidLegacyPaymentRate = (clone $confirmedFinalPayments)
+            ->whereNull('amount_idr')
+            ->where('exchange_rate_to_idr', '<', 0)
+            ->exists();
+        $hasUnresolvableLegacyPaymentCurrency = (clone $confirmedFinalPayments)
+            ->whereNull('amount_idr')
+            ->where(function ($query) use ($quotationCurrencyCode): void {
+                $query->whereNull('exchange_rate_to_idr')
+                    ->orWhere('exchange_rate_to_idr', '=', 0);
+            })
+            ->whereRaw("COALESCE(NULLIF(UPPER(TRIM(currency_code)), ''), 'IDR') <> ?", [$quotationCurrencyCode])
+            ->exists();
+
+        if ($hasInvalidLegacyPaymentRate || $hasUnresolvableLegacyPaymentCurrency) {
+            throw new \InvalidArgumentException('A confirmed legacy payment is missing a valid exchange-rate snapshot for its currency.');
+        }
+
         $directPaid = (float) $finalInvoice->confirmedPayments()
             ->selectRaw(
                 "COALESCE(SUM(CASE WHEN payment_type = 'refund' THEN -1 ELSE 1 END * CASE
