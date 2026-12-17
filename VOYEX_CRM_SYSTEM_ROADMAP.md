@@ -2355,3 +2355,11 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 
 - Shared `Currency::formatValue()` now always separates the resolved currency symbol and amount with exactly one space, regardless of whether the symbol contains letters.
 - Added feature tests for common currency symbols and metadata-driven three-decimal precision. CI verification is pending.
+
+
+## 2026-12-17 — Booking Edit Blade Namespace Syntax Fix
+
+- Fixed the PHP namespace reference added for `$activeCurrencyDecimals` in `resources/views/modules/bookings/partials/_services-workspace.blade.php`.
+- The previous edit accidentally wrote doubled leading namespace separators (`\\App\\Support\\Currency`), which PHP parsed as an unexpected `\\` token. It is now the valid fully-qualified class reference `\App\Support\Currency::decimalPlaces(...)`.
+- Scope remains limited to the local precision resolver; no currency conversion or booking business logic changed.
+- Source inspection confirms the malformed doubled separators are no longer present in the target file. PHP lint, `php artisan view:cache`, targeted PHPUnit, and Edit Booking browser QA remain pending local runtime verification.
