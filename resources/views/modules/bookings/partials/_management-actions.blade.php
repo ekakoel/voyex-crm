@@ -23,6 +23,7 @@
                 'generated', 'sent_to_vendor', 'confirmed_by_vendor', 'reissued', 'used',
             ], true));
         $finalInvoice = $booking->invoices->firstWhere('invoice_type', 'final');
+        $finalInvoiceStageReady = in_array($managementStatus, ['reconciliation', 'invoiced'], true);
     @endphp
     <section class="app-card overflow-hidden">
         <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
@@ -73,7 +74,7 @@
                 @if ($canManageBooking && ! $managementIsLocked && $proformaItemsReady && $proformaCanBeUpdated)
                     <form method="POST" action="{{ route('bookings.invoices.proforma', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Generate Proforma') }}</button></form>
                 @endif
-                @if ($canManageBooking && ! $managementIsLocked && $finalServicesReady && (! $finalInvoice || in_array((string) $finalInvoice->status, ['draft', 'void', 'cancelled'], true)))
+                @if ($canManageBooking && ! $managementIsLocked && $finalInvoiceStageReady && $finalServicesReady && (! $finalInvoice || in_array((string) $finalInvoice->status, ['draft', 'void', 'cancelled'], true)))
                     <form method="POST" action="{{ route('bookings.invoices.final', $booking) }}">@csrf<button type="submit" class="btn-primary">{{ ui_phrase('Generate Final Invoice') }}</button></form>
                 @endif
             @endcan
