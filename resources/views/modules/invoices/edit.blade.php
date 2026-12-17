@@ -23,7 +23,7 @@
                 $invoiceDisplayAmount = static fn ($amount) => round((float) $amount / $invoiceExchangeRate, $invoiceCurrencyDecimals);
             @endphp
             <x-ui.section-card :title="ui_phrase('Invoice Form')">
-                <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Currency') }}: {{ $invoiceCurrencyCode }} · 1 {{ $invoiceCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($invoiceExchangeRate) }}</p>
+                <div class="mb-3"><x-ui.transaction-currency-context :quotation="$invoice->booking?->quotation" class="w-full" /></div>
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Invoice Number') }}</label>
@@ -59,7 +59,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Paid Amount') }}</label>
-                        <div class="mt-2"><x-ui.money :amount="(float) ($invoice->paid_amount ?? 0)" currency="IDR" :target-currency="$invoiceCurrencyCode" :target-symbol="$invoiceCurrencySymbol" :exchange-rate="$invoiceExchangeRate" /></div>
+                        <div class="mt-2"><x-ui.transaction-money :amount="(float) ($invoice->paid_amount ?? 0)" :quotation="$invoice->booking?->quotation" /></div>
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Notes') }}</label>
