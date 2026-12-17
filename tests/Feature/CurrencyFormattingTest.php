@@ -46,6 +46,12 @@ class CurrencyFormattingTest extends TestCase
         $this->assertSame('Rp 100', Currency::formatValue(100, 'IDR'));
     }
 
+    public function test_exchange_rates_use_one_shared_display_format(): void
+    {
+        $this->assertSame('18,800.25', Currency::formatRate(18800.25));
+        $this->assertSame('1', Currency::formatRate(1.0));
+    }
+
     public function test_currency_precision_is_read_from_registered_metadata(): void
     {
         $this->assertSame('KD 1,234.567', Currency::formatValue(1234.567, 'KWD'));
