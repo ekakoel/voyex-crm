@@ -875,9 +875,11 @@
         let normalized = raw;
 
         if (locale === 'id-ID') {
-            if (normalized.includes(',')) {
+            if (precision === 0) {
+                normalized = normalized.replace(/[.,]/g, '');
+            } else if (normalized.includes(',')) {
                 normalized = normalized.replace(/\./g, '').replace(',', '.');
-            } else if (!/^\d+\.\d{1,2}$/.test(normalized)) {
+            } else if (/^\d{1,3}(?:\.\d{3})+$/.test(normalized)) {
                 normalized = normalized.replace(/\./g, '');
             }
         } else {
