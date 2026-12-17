@@ -22,6 +22,7 @@
         .title { font-size: 14px; font-weight: 700; text-align: center; line-height: 1.2; }
         .brand { font-size: 14px; font-weight: 700; }
         .label { font-weight: 700; }
+        .service-name { display: inline-block; margin: 3px 0 5px; font-size: 14px; font-weight: 700; line-height: 1.25; }
         .center { text-align: center; }
         .right { text-align: right; }
         .bold { font-weight: 700; }
@@ -112,7 +113,11 @@
                 <td colspan="2">
                     <span class="label">{{ ui_phrase('Please provide bearer of this voucher with services as below:') }}</span><br><br>
                     {{ ui_phrase('Date') }} {{ $serviceDate }}<br>
-                    {{ $itemLabel }}<br>
+                    <span class="label">{{ ui_phrase('Service Name') }}:</span><br>
+                    <span class="service-name">{{ $preview['service_name'] ?? $itemLabel }}</span><br>
+                    @if (!empty($itemLabel) && $itemLabel !== ($preview['service_name'] ?? ''))
+                        <span class="label">{{ ui_phrase('Service Details') }}:</span> {{ $itemLabel }}<br>
+                    @endif
                     @if (!empty($preview['room_guests']))
                         {{ $preview['room_guests'] }}<br>
                     @endif
