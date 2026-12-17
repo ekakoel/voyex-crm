@@ -15,9 +15,9 @@
             $settlementExchangeRate = $settlementCurrencyCode === 'IDR' ? 1 : \App\Support\Currency::snapshotRate($settlementCurrencyCode, $booking->quotation?->exchange_rate_to_idr);
             $canMutateSettlement = ! $booking->isLockedForChanges();
         @endphp
-        <div class="module-card p-6 space-y-4">
-            <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Summary') }}</h3>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-5">
+        <section class="app-card overflow-hidden">
+            <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700"><h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Summary') }}</h3></header>
+            <div class="p-4"><div class="grid grid-cols-1 gap-4 sm:grid-cols-5">
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Booking No') }}</p><p>{{ $booking->booking_number }}</p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Status') }}</p><p><x-status-badge :status="(string) ($booking->status ?? 'confirmed')" size="xs" /></p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Settlement Status') }}</p><p><x-status-badge :status="(string) ($settlement?->status ?? 'pending_review')" size="xs" /></p></div>
@@ -25,9 +25,13 @@
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $settlementCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($settlementExchangeRate, 8, '.', ','), '0'), '.') }}</p></div>
             </div>
         </div>
+        </section>
 
-        <div class="module-card p-6 space-y-4">
-            <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Settlement Checklist') }}</h3>
+        <section class="app-card overflow-hidden">
+            <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+                <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Settlement Checklist') }}</h3>
+            </header>
+            <div class="space-y-4 p-4">
             @php
                 $checks = [
                     'Service Completed' => !in_array('service_not_completed', $blockers, true),
@@ -111,6 +115,7 @@
             @else
                 <x-ui.lock-alert :title="ui_phrase('Booking is final and cannot be edited.')" :message="ui_phrase('This booking is read-only because it has reached a terminal status.')" type="warning" />
             @endif
-        </div>
+            </div>
+        </section>
     </div>
 @endsection
