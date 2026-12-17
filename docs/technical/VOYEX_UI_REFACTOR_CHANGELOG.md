@@ -1,3 +1,13 @@
+## 2026-12-17 — Invoice Detail Payment Detail Modal
+
+- Replaced both mobile and desktop Payment History Detail links with buttons that open an invoice-scoped payment detail modal.
+- Extracted the shared payment information card to `resources/views/modules/payments/partials/information-card.blade.php`; it is reused by the Invoice Detail modal and the standalone Payment Detail page.
+- The shared card presents payment number/status/type/date, quotation-currency amount and exchange rate, method/reference, invoice/booking/customer context, confirmation/rejection timestamps, notes, rejection reason, and payment proof availability/preview.
+- Removed the duplicate payment-information block and duplicate proof rendering from `resources/views/modules/payments/show.blade.php`; retained Invoice Impact, Booking Services, refund form, and payment lifecycle actions.
+- Kept `payments.show` route/page because Payments index and payment/refund workflows still reference it. It is not dead code.
+- No route or database schema changes.
+- Source-level verification only; Blade compilation, PHPUnit/MariaDB tests, and browser QA remain pending local runtime validation.
+
 ## 2026-12-17 — Invoice Detail Record Payment Modal
 
 - Replaced the inline Record Payment section with an invoice-specific modal opened from the Invoice Detail header action.
