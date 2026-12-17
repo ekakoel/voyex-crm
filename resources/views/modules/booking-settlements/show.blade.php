@@ -22,7 +22,7 @@
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Status') }}</p><p><x-status-badge :status="(string) ($booking->status ?? 'confirmed')" size="xs" /></p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Settlement Status') }}</p><p><x-status-badge :status="(string) ($settlement?->status ?? 'pending_review')" size="xs" /></p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Quotation Currency') }}</p><p>{{ $settlementCurrencySymbol }} {{ $settlementCurrencyCode }}</p></div>
-                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $settlementCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($settlementExchangeRate, 8, '.', ','), '0'), '.') }}</p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $settlementCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($settlementExchangeRate) }}</p></div>
             </div>
         </div>
         </section>
