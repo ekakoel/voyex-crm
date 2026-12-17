@@ -132,10 +132,13 @@ class Currency
 
     public static function precisionMap(): array
     {
-        return array_map(
-            static fn (array $meta): int => max(0, (int) ($meta['decimal_places'] ?? 0)),
-            static::allMeta()
-        );
+        return static::allMeta()
+            ->mapWithKeys(
+                static fn (array $meta): array => [
+                    $meta['code'] => max(0, (int) ($meta['decimal_places'] ?? 0)),
+                ]
+            )
+            ->all();
     }
 
     /**
