@@ -4,7 +4,7 @@
 @section('page_subtitle', ui_phrase('Review actual service usage and finalize the booking before generating the final invoice.'))
 @section('page_actions')
     <a href="{{ route('bookings.show', $booking) }}" class="btn-ghost" data-page-back-action>
-        <i class="fa-solid fa-arrow-left mr-1"></i>{{ ui_phrase('Back to Booking Detail') }}
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>{{ ui_phrase('Back to Booking Detail') }}</span>
     </a>
 @endsection
 
