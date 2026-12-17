@@ -383,8 +383,9 @@ class BookingExtraService
     public function addAdditionalCharge(Booking $booking, array $data, int $actorId): BookingAdjustment
     {
         return DB::transaction(function () use ($booking, $data, $actorId): BookingAdjustment {
-            $booking = Booking::query()->with('quotation')->lockForUpdate()->findOrFail($booking->id);
+            $booking = Booking::query()->with('quotation.itinerary')->lockForUpdate()->findOrFail($booking->id);
             $this->assertBookingMutable($booking);
+            [$dayNumber, $serviceDate] = $this->resolveBookingServiceDay($booking, $data['day_number'] ?? null);
 
             [$currencyCode, $exchangeRate] = $this->quotationCurrency($booking);
             $qty = max(1, (int) $data['qty']);
@@ -413,12 +414,18 @@ class BookingExtraService
                 $exchangeRate,
                 $actorId,
                 $qty,
-                $unitPriceIdr
+                $unitPriceIdr,
+                [
+                    'day_number' => $dayNumber,
+                    'service_date' => $serviceDate->toDateString(),
+                ]
             );
 
             $booking->logActivity('booking.extra_charge_added', $booking, [
                 'adjustment_id' => $adjustment->id,
                 'adjustment_number' => $adjustment->adjustment_number,
+                'day_number' => $dayNumber,
+                'service_date' => $serviceDate->toDateString(),
                 'amount_idr' => $totalIdr,
             ]);
 
@@ -429,9 +436,10 @@ class BookingExtraService
     public function updateAdditionalCharge(Booking $booking, BookingAdjustment $adjustment, array $data, int $actorId): BookingAdjustment
     {
         return DB::transaction(function () use ($booking, $adjustment, $data, $actorId): BookingAdjustment {
-            $booking = Booking::query()->with('quotation')->lockForUpdate()->findOrFail($booking->id);
+            $booking = Booking::query()->with('quotation.itinerary')->lockForUpdate()->findOrFail($booking->id);
             $this->assertBookingMutable($booking);
             $adjustment = $booking->adjustments()->with('generatedInvoice')->lockForUpdate()->findOrFail($adjustment->id);
+            [$dayNumber, $serviceDate] = $this->resolveBookingServiceDay($booking, $data['day_number'] ?? null);
 
             if ((string) $adjustment->type !== 'extra_charge'
                 || data_get($adjustment->metadata, 'source') !== 'booking_extras'
@@ -465,6 +473,8 @@ class BookingExtraService
                 'unit_price_idr' => $unitPriceIdr,
                 'quotation_currency_code' => $currencyCode,
                 'quotation_exchange_rate_to_idr' => $exchangeRate,
+                'day_number' => $dayNumber,
+                'service_date' => $serviceDate->toDateString(),
                 'last_edited_by' => $actorId,
                 'last_edited_at' => now()->toIso8601String(),
             ]);
@@ -629,7 +639,8 @@ class BookingExtraService
         float $exchangeRate,
         int $actorId,
         int $qty = 1,
-        ?float $unitPriceIdr = null
+        ?float $unitPriceIdr = null,
+        array $metadata = []
     ): BookingAdjustment {
         return $this->adjustmentService->createAndApply($booking, [
             'booking_item_id' => $item?->id,
@@ -655,7 +666,7 @@ class BookingExtraService
                 'quantity' => $qty,
                 'unit_price_idr' => $unitPriceIdr,
                 'source_invoice_id' => $sourceInvoice?->id,
-            ],
+            ] + $metadata,
         ], $actorId);
     }
 
@@ -698,6 +709,27 @@ class BookingExtraService
             ],
             'model' => null,
         ];
+    }
+
+    private function resolveBookingServiceDay(Booking $booking, mixed $dayNumber): array
+    {
+        $dayNumber = filter_var($dayNumber, FILTER_VALIDATE_INT);
+        $durationDays = max(1, (int) ($booking->quotation?->duration_days ?? $booking->quotation?->itinerary?->duration_days ?? 1));
+
+        if (! $dayNumber || $dayNumber < 1 || $dayNumber > $durationDays) {
+            throw ValidationException::withMessages([
+                'day_number' => ui_phrase('Selected day is outside the booking duration.'),
+            ]);
+        }
+
+        $serviceDate = BookingServiceDateResolver::resolve($booking->travel_date, $dayNumber);
+        if (! $serviceDate) {
+            throw ValidationException::withMessages([
+                'day_number' => ui_phrase('Booking travel date is required to calculate the service day.'),
+            ]);
+        }
+
+        return [$dayNumber, $serviceDate];
     }
 
     private function quotationCurrency(Booking $booking): array
