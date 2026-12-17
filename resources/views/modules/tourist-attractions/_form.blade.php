@@ -138,6 +138,8 @@
                 name="contract_rate_per_pax"
                 :value="$contractRateValue"
                 id="tourist-contract-rate"
+                currency="IDR"
+                badge="Rp"
                 min="0"
                 step="1"
             />
@@ -157,6 +159,8 @@
                 name="markup"
                 :value="$defaultMarkup"
                 id="tourist-markup"
+                currency="IDR"
+                badge="Rp"
                 min="0"
                 step="1"
             />
@@ -168,6 +172,8 @@
                 name="publish_rate_per_pax"
                 id="tourist-publish-rate"
                 :value="$publishRateValue"
+                currency="IDR"
+                badge="Rp"
                 min="0"
                 step="1"
                 readonly
