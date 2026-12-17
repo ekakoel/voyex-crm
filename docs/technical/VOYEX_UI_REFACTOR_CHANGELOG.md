@@ -2706,3 +2706,11 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Added `Currency::symbol()` so quotation, booking, invoice, payment, PDF, and shared money components resolve currency symbols from the same metadata/snapshot rule. Explicit quotation symbols remain authoritative; metadata is the fallback; unknown IDR symbol falls back to `Rp`.
 
 - CI verification (2026-12-11): `CurrencySnapshotRateTest` passed and Date Format Guard passed. The overall Laravel suite remains failing (74 failed, 136 passed) because the test database lacks `activity_logs` and migration cleanup hits foreign-key drop errors; these are existing test-environment/schema failures, not failures from the new snapshot-rate unit test. Browser QA is still pending.
+
+
+## 2026-12-17 — Booking Edit Currency Precision Scope Fix
+
+- Fixed `resources/views/modules/bookings/partials/_services-workspace.blade.php` defining its own `$activeCurrencyDecimals` from `App\\Support\\Currency::decimalPlaces()` using the linked Booking quotation currency.
+- The Edit Booking page renders this partial directly and does not render the Booking `_form` first; relying on `$activeCurrencyDecimals` from `_form.blade.php` therefore caused an undefined-variable exception.
+- Both cancellation-fee and Booking Extra display rounding now use the precision resolved locally from the same quotation currency snapshot context. No currency conversion or persisted amount semantics changed.
+- Verification: source-level insertion point and direct-include path were inspected. PHP lint, Blade rendering, PHPUnit/MariaDB, and browser QA require the project runtime and remain pending.
