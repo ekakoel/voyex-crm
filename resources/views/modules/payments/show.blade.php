@@ -8,13 +8,16 @@
         $quotation = $payment->invoice?->booking?->quotation;
         $invoiceCurrencyCode = strtoupper(trim((string) ($quotation?->currency_code ?? 'IDR'))) ?: 'IDR';
         $invoiceCurrencySymbol = \App\Support\Currency::symbol($invoiceCurrencyCode, $quotation?->currency_symbol);
-        $paymentCurrencyCode = strtoupper(trim((string) ($payment->currency_code ?? 'IDR'))) ?: 'IDR';
-        $paymentCurrencySymbol = \App\Support\Currency::symbol($paymentCurrencyCode, $payment->currency_symbol ?: $quotation?->currency_symbol);
-        $paymentExchangeRate = \App\Support\Currency::snapshotRate($paymentCurrencyCode, $payment->exchange_rate_to_idr ?? $quotation?->exchange_rate_to_idr);
+        $paymentStorageCurrencyCode = strtoupper(trim((string) ($payment->currency_code ?? 'IDR'))) ?: 'IDR';
+        $paymentStorageRate = \App\Support\Currency::snapshotRate(
+            $paymentStorageCurrencyCode,
+            $payment->exchange_rate_to_idr ?? $quotation?->exchange_rate_to_idr
+        );
         $paymentAmountIdr = $payment->amount_idr !== null
             ? (float) $payment->amount_idr
-            : (float) ($payment->amount ?? 0) * $paymentExchangeRate;
-        $invoiceExchangeRate = \App\Support\Currency::snapshotRate($invoiceCurrencyCode, $quotation?->exchange_rate_to_idr);
+            : (float) ($payment->amount ?? 0) * $paymentStorageRate;
+        $paymentCurrencyCode = $invoiceCurrencyCode;
+        $paymentExchangeRate = \App\Support\Currency::snapshotRate($invoiceCurrencyCode, $quotation?->exchange_rate_to_idr);
         $proofUrl = $payment->proof_path ? route('payments.proof', $payment) : null;
         $proofExists = $payment->proof_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($payment->proof_path);
         $proofIsImage = $payment->proof_path && in_array(strtolower(pathinfo($payment->proof_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
@@ -55,9 +58,9 @@
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Status') }}</p><p><x-ui.status-badge :status="(string) $payment->status" size="xs" /></p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Type') }}</p><p>{{ ui_phrase((string) $payment->payment_type) }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Date') }}</p><p><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.money :amount="(float) ($payment->amount ?? 0)" :currency="$paymentCurrencyCode" :target-currency="$paymentCurrencyCode" :target-symbol="$paymentCurrencySymbol" :exchange-rate="1" /></p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $paymentCurrencyCode }} = {{ \App\Support\Currency::formatValue($paymentExchangeRate, 'IDR', 'Rp') }} IDR</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount in IDR') }}</p><p><x-ui.money :amount="$paymentAmountIdr" currency="IDR" target-currency="IDR" target-symbol="Rp" :exchange-rate="1" /></p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.transaction-money :amount="$paymentAmountIdr" :quotation="$quotation" dual /></p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $paymentCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($paymentExchangeRate) }}</p></div>
+                    
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method ?? '-' }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p>{{ $payment->reference_number ?? '-' }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p>{{ $payment->invoice?->invoice_number ?? '-' }}</p></div>
