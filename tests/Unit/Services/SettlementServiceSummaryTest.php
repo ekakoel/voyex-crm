@@ -7,7 +7,7 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Services\SettlementService;
 use Illuminate\Support\Collection;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class SettlementServiceSummaryTest extends TestCase
 {
