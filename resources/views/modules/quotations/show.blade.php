@@ -161,9 +161,7 @@
                 <div class="app-card p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                         <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Services') }}</h3>
-                        @if (strtoupper((string) ($quotation->currency_code ?? 'IDR')) !== 'IDR')
-                            <x-ui.transaction-currency-context :quotation="$quotation" />
-                        @endif
+                        <x-ui.transaction-currency-context :quotation="$quotation" />
                     </div>
                     @php
                         $groupedItemsByDay = $groupedItemsByDay ?? collect();
