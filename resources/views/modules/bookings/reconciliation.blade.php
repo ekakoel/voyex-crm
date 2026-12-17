@@ -326,15 +326,15 @@
             </x-ui.section-card>
         </div>
 
-        <x-ui.action-panel :title="ui_phrase('Finalize Actions')" :description="ui_phrase('Finalize reconciliation before generating final invoice.')">
-            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                @if ($canManageReconciliation && (string) ($booking->status ?? '') === 'service_completed')
+        @if ($canManageReconciliation && (string) ($booking->status ?? '') === 'service_completed')
+            <x-ui.action-panel :title="ui_phrase('Finalize Actions')" :description="ui_phrase('Finalize reconciliation before generating final invoice.')">
+                <footer class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                     <form method="POST" action="{{ route('bookings.reconciliation.finalize', $booking) }}">
                         @csrf
                         <button type="submit" class="btn-primary w-full justify-center sm:w-auto">{{ ui_phrase('Finalize Reconciliation') }}</button>
                     </form>
-                @endif
-            </div>
-        </x-ui.action-panel>
+                </footer>
+            </x-ui.action-panel>
+        @endif
     </div>
 @endsection
