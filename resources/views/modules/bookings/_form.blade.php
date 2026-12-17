@@ -286,7 +286,7 @@
                                 <td class="px-3 py-2">
                                     <x-money-input
                                         name="items[{{ $i }}][unit_price]"
-                                        :value="number_format($unitPrice, 0, '.', '')"
+                                        :value="number_format($unitPrice, $activeCurrencyDecimals, '.', '')"
                                         :currency="$activeCurrencyCode"
                                         :badge="$activeCurrencyLabel"
                                         type="text"
@@ -298,7 +298,7 @@
                                 </td>
                                 <td class="px-3 py-2">
                                     <x-money-input
-                                        :value="number_format($qty * $unitPrice, 0, '.', '')"
+                                        :value="number_format($qty * $unitPrice, $activeCurrencyDecimals, '.', '')"
                                         :currency="$activeCurrencyCode"
                                         :badge="$activeCurrencyLabel"
                                         type="text"
