@@ -22,6 +22,9 @@
                     <option value="percent" @selected(($rule['fee_type'] ?? '') === 'percent')>{{ ui_phrase('Percent') }}</option>
                 </select>
                 <input type="number" min="0" step="{{ ($rule['fee_type'] ?? 'fixed') === 'percent' ? '0.01' : '1' }}" name="cancellation_rules[{{ $idx }}][fee_value]" value="{{ $rule['fee_value'] ?? '' }}" class="app-input" placeholder="{{ ui_phrase('Fee Value') }}">
+                            data-money-input="1"
+                            data-money-currency="IDR"
+                            data-money-badge-default="Rp"
                 <input type="text" name="cancellation_rules[{{ $idx }}][description]" value="{{ $rule['description'] ?? '' }}" class="app-input md:col-span-2" placeholder="{{ ui_phrase('Description (optional)') }}">
                 <div class="md:col-span-6 flex justify-end">
                     <button type="button" class="btn-ghost text-xs remove-cancellation-policy-row">{{ ui_phrase('Remove') }}</button>
