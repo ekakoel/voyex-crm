@@ -264,7 +264,9 @@
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" :quotation="$booking->quotation" /></td>
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                                     <div class="flex flex-wrap justify-end gap-2">
-                                                        <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
+                                                        @can('module.invoices.access')
+                                                            <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
+                                                        @endcan
                                                     </div>
                                                 </td>
                                             </tr>
