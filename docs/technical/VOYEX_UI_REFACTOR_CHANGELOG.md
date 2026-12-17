@@ -10,6 +10,7 @@
 - Standardized IDR master-data price/markup badges and whole-unit precision in activity, food & beverage, tourist attraction, island transfer, and transport forms. Currency-master exchange-rate editors retain their dedicated precision; bulk IDR rates use whole-number input.
 - Hid redundant IDR exchange-rate summaries on quotation, booking, payment, dashboard, itinerary, and adjustment contexts.
 - Payment detail no longer displays an exchange-rate row for IDR transactions.
+- Cancellation policy fixed-fee inputs now carry explicit IDR metadata; percentage fee inputs switch to percentage precision and the generated rows receive the same metadata.
 - Added a regression assertion for the registered currency precision map in \`tests/Feature/CurrencyFormattingTest.php\`.
 - Validation: GitHub Actions on commit `0791951b5a15b9de38741cca7bf1e9e64262f24d` completed MariaDB migrations successfully and all schema-isolated tests passed. The main PHPUnit suite ran 127 tests / 396 assertions with one unrelated failure: `Tests\Feature\Inquiries\InquiryIndexTest::test_index_shows_kpi_cards` expected `Total Inquiries` but received `inquiries`. No currency-specific assertion failed in that run. A subsequent code update bound tourist-attraction and island-transfer master prices explicitly to IDR; final CI must be checked on the latest commit.
 
