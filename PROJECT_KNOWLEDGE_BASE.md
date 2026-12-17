@@ -622,3 +622,11 @@ Lanjutan wajib:
 - No controller, model, database, endpoint, payment lifecycle, or permission changes.
 - Commits on `main`: partial `ab250e54aba622e713708ca106a89dc962a5b792`; parent view `89897e3ba2e9aecd4ac0d55931b0fea7e60ba257`.
 - Source re-fetch review confirms the parent uses `@includeWhen` and the extracted partial retains the original form. Runtime PHP lint, `php artisan view:cache`, focused tests, and browser QA still require local runtime execution.
+
+
+## Payment Detail — Invoice Currency Variable Fix (2026-12-17)
+
+- Corrected the Payments Applied to Invoice amount resolver in `resources/views/modules/payments/show.blade.php`: replaced the undefined `$invoiceCurrencyCode` reference with the linked quotation currency snapshot (`$quotation?->currency_code ?? 'IDR'`).
+- The view already loads the linked quotation at the top, so this avoids extra queries and keeps conversion aligned with the quotation currency. IDR is used only when no quotation is linked.
+- No changes to payment amount resolution rules, invoice balances, routes, schema, or payment lifecycle.
+- Local Blade compilation, PHP lint, PHPUnit/MariaDB, and browser QA remain pending.
