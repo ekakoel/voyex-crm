@@ -32,7 +32,7 @@
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Total') }}</p><p id="payment-summary-total">{{ $formatInvoiceCurrencyAmount($selectedInvoice->total_amount ?? 0) }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Paid') }}</p><p id="payment-summary-paid">{{ $formatInvoiceCurrencyAmount($selectedInvoice->paid_amount ?? 0) }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Balance') }}</p><p id="payment-summary-balance">{{ $formatInvoiceCurrencyAmount($selectedInvoice->balance_amount ?? 0) }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p id="payment-summary-exchange-rate">1 {{ $paymentCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($paymentExchangeRate, 8, '.', ','), '0'), '.') }}</p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p id="payment-summary-exchange-rate">1 {{ $paymentCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($paymentExchangeRate) }}</p></div>
                     @if ($bookingsModuleEnabled)
                         <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p id="payment-summary-booking">{{ $selectedInvoice->booking?->booking_number ?? '-' }}</p></div>
                     @endif
