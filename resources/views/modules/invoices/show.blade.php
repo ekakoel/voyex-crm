@@ -15,7 +15,6 @@
         $invoiceCurrentStep = in_array((string) ($invoice->status ?? ''), ['overpaid'], true) ? 'paid' : (string) ($invoice->status ?? 'draft');
         $invoiceIsLocked = in_array((string) ($invoice->status ?? ''), ['paid', 'overpaid', 'void', 'cancelled'], true);
         $sourceQuotation = $invoice->booking?->quotation;
-        $invoiceExchangeRate = \App\Support\Currency::snapshotRate(strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR')), $sourceQuotation?->exchange_rate_to_idr);
         $invoiceAdditionalCharges = $invoice->booking?->additionalCharges ?? collect();
         $invoiceBookingExtraCharges = ($invoice->booking?->adjustments ?? collect())
             ->filter(function ($adjustment) use ($invoice): bool {
