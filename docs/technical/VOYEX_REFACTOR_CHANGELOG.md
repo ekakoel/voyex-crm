@@ -779,4 +779,5 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Persisted `day_number` and `service_date` in BookingAdjustment metadata and allowed eligible charge edits to update the assignment.
 - Displayed the assigned day/date in responsive Booking Extras history and Booking Adjustment Detail. Legacy records remain readable without fabricated dates.
 - Added all new UI phrases to English, Traditional Chinese, and Simplified Chinese dictionaries.
-- Verification: source-level review only. PHP lint, PHPUnit/MariaDB, invoice/PDF rendering, and browser QA have not yet been run.
+- Added `tests/Unit/BookingExtraServiceDayAssignmentTest.php` for date resolution, duration bounds, and missing travel-date validation.
+- Verification: Date Format Guard passed. Laravel Tests workflow is still running; PHP lint, invoice/PDF rendering, and browser QA remain pending.
