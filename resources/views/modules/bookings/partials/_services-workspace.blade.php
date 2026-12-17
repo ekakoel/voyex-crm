@@ -776,7 +776,7 @@
                                                             step="0.01"
                                                             required
                                                         />
-                                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($bookingExchangeRate, 8, '.', ','), '0'), '.') }}</p>
+                                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($bookingExchangeRate) }}</p>
                                                     </div>
                                                 </div>
                                             </div>
