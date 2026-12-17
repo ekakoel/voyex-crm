@@ -263,7 +263,6 @@ class BookingController extends Controller
     {
         $booking->load([
             'quotation.inquiry.customer',
-            'quotation.inquiry.creator',
             'quotation.itinerary.destination',
             'quotation.items',
             'items.serviceable',
@@ -271,7 +270,7 @@ class BookingController extends Controller
             'items.voucher',
             'items.vendor',
             'items.adjustments.generatedInvoice',
-            'items.latestBookingLog.creator',
+            'items.latestBookingLog',
             'additionalCharges',
             'invoices.payments',
             'adjustments.bookingItem',
