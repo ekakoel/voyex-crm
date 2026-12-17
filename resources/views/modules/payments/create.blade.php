@@ -15,7 +15,7 @@
         $paymentCurrencySymbol = \App\Support\Currency::symbol($paymentCurrencyCode, $selectedInvoice?->booking?->quotation?->currency_symbol);
         $paymentExchangeRate = $paymentCurrencyCode === 'IDR' ? 1 : \App\Support\Currency::snapshotRate($paymentCurrencyCode, $selectedInvoice?->booking?->quotation?->exchange_rate_to_idr);
         $paymentCurrencyDecimals = \App\Support\Currency::decimalPlaces($paymentCurrencyCode);
-        $formatInvoiceCurrencyAmount = static fn ($amount) => \\App\\Support\\Currency::formatValue(
+        $formatInvoiceCurrencyAmount = static fn ($amount) => \App\Support\Currency::formatValue(
             (float) $amount / $paymentExchangeRate,
             $paymentCurrencyCode,
             $paymentCurrencySymbol
@@ -36,7 +36,7 @@
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Total') }}</p><p id="payment-summary-total">{{ $formatInvoiceCurrencyAmount($selectedInvoice->total_amount ?? 0) }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Paid') }}</p><p id="payment-summary-paid">{{ $formatInvoiceCurrencyAmount($selectedInvoice->paid_amount ?? 0) }}</p></div>
                     <div><p class="text-xs text-gray-500">{{ ui_phrase('Balance') }}</p><p id="payment-summary-balance">{{ $formatInvoiceCurrencyAmount($selectedInvoice->balance_amount ?? 0) }}</p></div>
-                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p id="payment-summary-exchange-rate">1 {{ $paymentCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($paymentExchangeRate) }}</p></div>
+                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p id="payment-summary-exchange-rate">{{ $paymentCurrencySymbol }} {{ $paymentCurrencyCode }} · 1 {{ $paymentCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($paymentExchangeRate) }}</p></div>
                     @if ($bookingsModuleEnabled)
                         <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p id="payment-summary-booking">{{ $selectedInvoice->booking?->booking_number ?? '-' }}</p></div>
                     @endif
@@ -193,7 +193,7 @@
                 total: formatInvoiceAmount(option.dataset.total, currency, symbol, rate, option.dataset.decimals),
                 paid: formatInvoiceAmount(option.dataset.paid, currency, symbol, rate, option.dataset.decimals),
                 balance: formatInvoiceAmount(option.dataset.balance, currency, symbol, rate, option.dataset.decimals),
-                'exchange-rate': `1 ${currency} = IDR ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(rate)}`,
+                'exchange-rate': `${symbol} ${currency} · 1 ${currency} = IDR ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(rate)}`,
                 booking: option.dataset.bookingNumber || '-',
                 customer: option.dataset.customerName || '-'
             };
