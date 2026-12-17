@@ -98,7 +98,7 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice)
     {
-        $invoice->load(['booking.items.quotationItem', 'booking.items.serviceable', 'booking.items.vendor', 'booking.items.adjustments', 'booking.additionalCharges', 'booking.adjustments', 'booking.quotation.inquiry.customer', 'generatedBy', 'payments.creator', 'payments.confirmer', 'payments.rejector', 'installments']);
+        $invoice->load(['booking.items.quotationItem', 'booking.items.serviceable', 'booking.items.vendor', 'booking.items.adjustments', 'booking.additionalCharges', 'booking.adjustments', 'booking.quotation.inquiry.customer', 'generatedBy', 'payments', 'installments']);
         $canManageInvoice = $this->canManageInvoiceByInquiryHandler($invoice);
         $canRecordInvoicePayment = auth()->check()
             && (int) $invoice->generated_by === (int) auth()->id()
