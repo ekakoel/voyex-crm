@@ -21,38 +21,62 @@
 
 <x-ui.section-card :title="ui_phrase('Payment Information')">
     <div class="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Number') }}</p><p class="font-medium">{{ $payment->payment_number }}</p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Status') }}</p><p><x-ui.status-badge :status="(string) $payment->status" size="xs" /></p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Type') }}</p><p>{{ ui_phrase((string) $payment->payment_type) }}</p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Date') }}</p><p><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.transaction-money :amount="$detailAmountIdr" :quotation="$detailQuotation" dual /></p></div>
-        @if ($detailCurrencyCode !== 'IDR')
+        @if (filled($payment->payment_number))
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Number') }}</p><p class="font-medium">{{ $payment->payment_number }}</p></div>
+        @endif
+        @if (filled($payment->status))
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Status') }}</p><p><x-ui.status-badge :status="(string) $payment->status" size="xs" /></p></div>
+        @endif
+        @if (filled($payment->payment_type))
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Type') }}</p><p>{{ ui_phrase((string) $payment->payment_type) }}</p></div>
+        @endif
+        @if ($payment->payment_date)
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Payment Date') }}</p><p><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></p></div>
+        @endif
+        @if ($detailAmountIdr !== null)
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.transaction-money :amount="$detailAmountIdr" :quotation="$detailQuotation" dual /></p></div>
+        @endif
+        @if ($detailCurrencyCode !== 'IDR' && $detailExchangeRate !== null)
             <div><p class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</p><p>1 {{ $detailCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($detailExchangeRate) }}</p></div>
         @endif
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method ?: '-' }}</p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p class="break-words">{{ $payment->reference_number ?: '-' }}</p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p>{{ $detailInvoice?->invoice_number ?? '-' }}</p></div>
-        @if ($detailBookingsModuleEnabled)
-            <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p>{{ $detailBooking?->booking_number ?? '-' }}</p></div>
+        @if (filled($payment->method))
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Method') }}</p><p>{{ $payment->method }}</p></div>
         @endif
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Customer') }}</p><p>{{ $detailBooking?->quotation?->inquiry?->customer?->name ?? '-' }}</p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Confirmed At') }}</p><p><x-local-time :value="$payment->confirmed_at" /></p></div>
-        <div><p class="text-xs text-gray-500">{{ ui_phrase('Rejected At') }}</p><p><x-local-time :value="$payment->rejected_at" /></p></div>
-        <div class="md:col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Notes') }}</p><p class="whitespace-pre-line break-words">{{ $payment->notes ?: '-' }}</p></div>
-        <div class="md:col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Rejection Reason') }}</p><p class="whitespace-pre-line break-words">{{ $payment->rejection_reason ?: '-' }}</p></div>
-    </div>
-    <div class="mt-4 border-t border-gray-100 pt-4 text-sm dark:border-gray-700">
-        <p class="text-xs text-gray-500">{{ ui_phrase('Payment Proof') }}</p>
-        @if (! $payment->proof_path)
-            <p class="mt-2 text-gray-500">{{ ui_phrase('No payment proof was uploaded.') }}</p>
-        @elseif (! $detailProofExists)
-            <p class="mt-2 text-rose-600">{{ ui_phrase('Payment proof file is missing from storage.') }}</p>
-        @elseif ($detailProofIsImage)
-            <a href="{{ $detailProofUrl }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
-                <img loading="lazy" src="{{ $detailProofUrl }}" alt="{{ ui_phrase('Payment proof') }}" class="max-h-44 max-w-full object-contain">
-            </a>
-        @else
-            <a href="{{ $detailProofUrl }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex text-primary-600 hover:underline">{{ ui_phrase('View payment proof') }}</a>
+        @if (filled($payment->reference_number))
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Reference Number') }}</p><p class="break-words">{{ $payment->reference_number }}</p></div>
+        @endif
+        @if (filled($detailInvoice?->invoice_number))
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Invoice') }}</p><p>{{ $detailInvoice->invoice_number }}</p></div>
+        @endif
+        @if ($detailBookingsModuleEnabled && filled($detailBooking?->booking_number))
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking') }}</p><p>{{ $detailBooking->booking_number }}</p></div>
+        @endif
+        @if (filled($detailBooking?->quotation?->inquiry?->customer?->name))
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Customer') }}</p><p>{{ $detailBooking->quotation->inquiry->customer->name }}</p></div>
+        @endif
+        @if ($payment->confirmed_at)
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Confirmed At') }}</p><p><x-local-time :value="$payment->confirmed_at" /></p></div>
+        @endif
+        @if ($payment->rejected_at)
+            <div><p class="text-xs text-gray-500">{{ ui_phrase('Rejected At') }}</p><p><x-local-time :value="$payment->rejected_at" /></p></div>
+        @endif
+        @if (filled($payment->notes))
+            <div class="md:col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Notes') }}</p><p class="whitespace-pre-line break-words">{{ $payment->notes }}</p></div>
+        @endif
+        @if (filled($payment->rejection_reason))
+            <div class="md:col-span-2"><p class="text-xs text-gray-500">{{ ui_phrase('Rejection Reason') }}</p><p class="whitespace-pre-line break-words">{{ $payment->rejection_reason }}</p></div>
         @endif
     </div>
+    @if ($detailProofExists)
+        <div class="mt-4 border-t border-gray-100 pt-4 text-sm dark:border-gray-700">
+            <p class="text-xs text-gray-500">{{ ui_phrase('Payment Proof') }}</p>
+            @if ($detailProofIsImage)
+                <a href="{{ $detailProofUrl }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+                    <img loading="lazy" src="{{ $detailProofUrl }}" alt="{{ ui_phrase('Payment proof') }}" class="max-h-44 max-w-full object-contain">
+                </a>
+            @else
+                <a href="{{ $detailProofUrl }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex text-primary-600 hover:underline">{{ ui_phrase('View payment proof') }}</a>
+            @endif
+        </div>
+    @endif
 </x-ui.section-card>
