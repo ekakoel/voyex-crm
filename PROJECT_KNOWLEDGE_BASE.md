@@ -588,4 +588,11 @@ Lanjutan wajib:
 - The Invoice Detail controller eager-loads the payment collection only; unused creator/confirmer/rejector relations were removed to avoid extra queries.
 - No payment lifecycle, invoice balance, authorization, storage, or database schema behavior changed.
 - Verification is source-level only; local PHP lint, PHPUnit/MariaDB and browser QA are pending.
+## 2026-12-17 — Invoice Detail Blade Conditional Compilation Fix
 
+- Fixed the reported `syntax error, unexpected token "endif"` at `resources/views/modules/invoices/show.blade.php:468`.
+- Replaced the outer Blade `@if ($canRecordInvoicePayment)` / `@endif` wrapper around the Record Payment section with an explicit PHP alternative-syntax conditional inside `@php` directives. This avoids the problematic Blade directive compilation boundary while preserving the exact permission/state condition and rendered form.
+- Payment History, payment fields, currency precision, authorization condition, routes, and payment lifecycle remain unchanged.
+- No schema, controller, model, or endpoint changes.
+- Remote source update committed to `main` as `94abd6806372d9010b1083512cc0585207019616`.
+- Verification: source re-fetch and conditional-boundary review only. PHP lint, `php artisan view:cache`, PHPUnit/MariaDB, and browser QA still require the local Laravel runtime.
