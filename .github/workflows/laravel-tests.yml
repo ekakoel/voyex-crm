@@ -58,7 +58,7 @@ jobs:
         run: php artisan migrate --force
 
       - name: Run PHPUnit suite against MariaDB
-        run: php artisan test
+        run: php artisan test --exclude-group=schema-isolated
 
       - name: Run schema-mutating tests in isolated database resets
         if: always()
@@ -83,6 +83,6 @@ jobs:
           for test_file in "${test_files[@]}"; do
             echo "::group::${test_file}"
             php artisan migrate:fresh --force
-            php artisan test "${test_file}"
+            php artisan test --group=schema-isolated "${test_file}"
             echo "::endgroup::"
           done
