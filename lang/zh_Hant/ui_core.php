@@ -1371,6 +1371,8 @@ return [
     "Record services and charges added after the original quotation and booking." => "記錄原始報價與預訂建立後新增的服務及費用。",
     "Add Operational Service" => "新增營運服務",
     "Use this for an extra service that requires provider confirmation and a voucher." => "用於需要供應商確認及憑證的額外服務。",
+    "Service Name" => "服務名稱",
+    "Service Details" => "服務詳情",
     "Service Description" => "服務說明",
     "Quantity" => "數量",
     "Service Provider / Vendor" => "服務供應商",
