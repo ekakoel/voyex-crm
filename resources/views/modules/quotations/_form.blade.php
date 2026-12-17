@@ -1055,7 +1055,7 @@
                     return Number.isFinite(parsed) ? parsed : 0;
                 };
                 const formatExchangeRate = (value) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(Math.max(0, Number(value) || 0));
-                let rateToIdr = parseExchangeRate(document.getElementById('quotation-exchange-rate')?.value || 1);
+                let rateToIdr = parseExchangeRate(document.getElementById('quotation-exchange-rate')?.value);
                 const i18n = {
                     selectItineraryFirst: @json(ui_phrase('Please select an itinerary first.')),
                     durationGuardMessage: @json(ui_phrase('Duration cannot be shorter than the last assigned service day. Remove or move services first.')),
