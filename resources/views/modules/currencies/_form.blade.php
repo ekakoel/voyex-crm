@@ -35,9 +35,11 @@
                 min="0.000001"
                 step="0.000001"
                 wrapperClass="mt-1"
+                inputClass="w-full"
                 compact
                 required
-            />            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('1 unit currency = ? IDR') }}</p>
+            />
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('1 unit currency = ? IDR') }}</p>
             @error('rate_to_idr') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
         </div>
         <div>
