@@ -302,7 +302,8 @@ class InquiryController extends Controller
         }
 
         if ($tab === 'in_progress') {
-            $query->where(function (Builder $subQuery) use ($inProgressStatuses): void {
+            $query->whereNull('deleted_at')
+                ->where(function (Builder $subQuery) use ($inProgressStatuses): void {
                 $subQuery
                     ->whereIn('status', $inProgressStatuses)
                     ->orWhereHas('itineraries')
@@ -315,7 +316,8 @@ class InquiryController extends Controller
         }
 
         // New tab: only raw leads without any sales activity
-        $query->whereIn('status', $newStatuses)
+        $query->whereNull('deleted_at')
+            ->whereIn('status', $newStatuses)
             ->whereDoesntHave('itineraries')
             ->whereDoesntHave('activeQuotation')
             ->whereDoesntHave('itineraries.quotation');
