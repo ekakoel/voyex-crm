@@ -172,17 +172,15 @@
                                 </div>
 
                                 <div class="flex justify-end border-t border-gray-100 pt-3 dark:border-gray-800 md:col-span-2 md:border-0 md:pt-0">
-                                    @if (! $isLocked)
+                                    @if ($canManageReconciliation)
                                         <button type="button" class="btn-outline-sm w-full justify-center md:w-auto" x-on:click="$dispatch('open-modal', 'booking-reconciliation-item-{{ $item->id }}')">
-                                            <i class="fa-solid fa-sliders mr-1"></i>{{ ui_phrase('Manage') }}
+                                            <i class="fa-solid fa-sliders mr-1" aria-hidden="true"></i>{{ ui_phrase('Manage') }}
                                         </button>
-                                    @else
-                                        <span class="text-xs text-gray-500">{{ ui_phrase('Locked') }}</span>
                                     @endif
                                 </div>
                             </div>
 
-                            @if (! $isLocked)
+                            @if ($canManageReconciliation)
                                 <x-modal name="booking-reconciliation-item-{{ $item->id }}" focusable maxWidth="2xl">
                                     <div class="bg-white p-4 dark:bg-gray-900 sm:p-6">
                                         <div class="flex items-start justify-between gap-3 border-b border-gray-200 pb-3 dark:border-gray-700">
@@ -329,16 +327,10 @@
 
         <x-ui.action-panel :title="ui_phrase('Finalize Actions')" :description="ui_phrase('Finalize reconciliation before generating final invoice.')">
             <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                @if (! $isLocked && (string) ($booking->status ?? '') === 'service_completed')
+                @if ($canManageReconciliation && (string) ($booking->status ?? '') === 'service_completed')
                     <form method="POST" action="{{ route('bookings.reconciliation.finalize', $booking) }}">
                         @csrf
                         <button type="submit" class="btn-primary w-full justify-center sm:w-auto">{{ ui_phrase('Finalize Reconciliation') }}</button>
-                    </form>
-                @endif
-                @if ((string) ($booking->status ?? '') === 'reconciliation')
-                    <form method="POST" action="{{ route('bookings.invoices.final', $booking) }}">
-                        @csrf
-                        <button type="submit" class="btn-secondary w-full justify-center sm:w-auto">{{ ui_phrase('Generate Final Invoice') }}</button>
                     </form>
                 @endif
             </div>
