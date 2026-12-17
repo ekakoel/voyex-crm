@@ -536,7 +536,11 @@
                                         </tbody>
                                     </table>
                                 </div>
-                            </div>
+                                </div>
+                                <footer class="flex items-center justify-end gap-4 border-t border-gray-200 px-4 py-3 dark:border-gray-700">
+                                    <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Additional Services & Charges Total') }}</span>
+                                    <span class="text-base font-bold"><x-ui.transaction-money :amount="$booking->additionalCharges->sum(fn ($charge) => (float) ($charge->total ?? 0))" :quotation="$booking->quotation" /></span>
+                                </footer>
                             </section>
                         @endif
                     
