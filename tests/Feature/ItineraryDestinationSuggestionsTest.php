@@ -14,11 +14,13 @@ class ItineraryDestinationSuggestionsTest extends TestCase
     {
         parent::setUp();
 
+        Schema::disableForeignKeyConstraints();
         Schema::dropIfExists('destinations');
         Schema::dropIfExists('activities');
         Schema::dropIfExists('tourist_attractions');
         Schema::dropIfExists('food_beverages');
         Schema::dropIfExists('vendors');
+        Schema::enableForeignKeyConstraints();
         Schema::create('destinations', function (Blueprint $table): void {
             $table->id();
             $table->string('code', 30)->unique();
@@ -82,11 +84,13 @@ class ItineraryDestinationSuggestionsTest extends TestCase
 
     protected function tearDown(): void
     {
+        Schema::disableForeignKeyConstraints();
         Schema::dropIfExists('food_beverages');
         Schema::dropIfExists('tourist_attractions');
         Schema::dropIfExists('activities');
         Schema::dropIfExists('vendors');
         Schema::dropIfExists('destinations');
+        Schema::enableForeignKeyConstraints();
 
         parent::tearDown();
     }
