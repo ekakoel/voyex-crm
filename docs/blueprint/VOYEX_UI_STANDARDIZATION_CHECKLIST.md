@@ -19,6 +19,17 @@ Scope: UI documentation and implementation tracking
 - [x] Apply the same rule through the shared partial on standalone Payment Detail.
 - [ ] Run Blade compilation, focused payment feature tests on MariaDB, and browser QA.
 
+## Booking Detail — Consistent Booking Services & Operations Rows (2026-12-17)
+
+- Booking Services & Operations renders quotation services and Extra Booking items with the same table row structure: service date, description, status, confirmation number, quantity, and actions.
+- Extra Booking is identified by a compact "(Extra Booking)" label beside the description; its description is not moved into a separate layout.
+- Extra items use the same operational status presentation as standard services (Cancelled, Booked, Unbooked), based on cancellation state and booking-log availability.
+- Confirmation number uses the latest booking log first, then the voucher confirmation code when the log value is empty.
+- Voucher status and Preview Voucher PDF use the same compact status badge and PDF icon action for both item types. Cancelled items without a voucher retain the unavailable indicator.
+- Extra-only catalog/provider/location/unit-price sub-lines and the text-style PDF action were removed from this table to keep every row consistent.
+- Existing service date/day, quantity, voucher route, and booking behavior are preserved. No schema, controller, or query changes were introduced.
+- Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
 ## Global Quality Gate (Wajib di Setiap Step UI)
 - [ ] Semua text user-facing memakai helper translation existing.
 - [ ] Semua page title, subtitle, breadcrumb, button, action, table header, form label, placeholder, alert, modal, empty state, dan status label translated.
