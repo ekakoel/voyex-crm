@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
+/** @group schema-isolated */
 class QuotationStatusServiceTest extends TestCase
 {
     protected function setUp(): void
