@@ -1,3 +1,12 @@
+## Booking Item Voucher PDF — Service Identification (2026-12-17)
+
+- Every individual Booking Item Voucher PDF must identify the actual service clearly beneath “Please provide bearer of this voucher with services as below:”.
+- The service name is rendered as a distinct, bold, prominent Service Name line. It is resolved from the Booking Item polymorphic service record (serviceable.name); hotel vouchers use the related Hotel name. Booking Item description is the fallback for records without a serviceable name, including post-booking extras.
+- Provider booking/package information is kept separately as Service Details when it differs from the service name. Hotel room and guest information remains visible as additional detail.
+- Service name and details are prepared in BookingItemVoucherController; the PDF Blade template only renders the prepared values. No database schema, voucher lifecycle, or booking data is changed.
+- New labels are translated in English, Traditional Chinese, and Simplified Chinese.
+- QA for this remote source update: source-level review only; PHP lint, PDF rendering, and browser QA were not run.
+
 ## Booking Extras & Post-Booking Changes (2026-12-14)
 
 - `Booking Extras` is the entry point for recording services and charges added after the original Booking; it is separate from quotation-derived `Additional Services & Charges`.
