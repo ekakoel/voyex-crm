@@ -549,6 +549,7 @@ return [
     'info' => '資訊',
     'Input your registered email address.' => '輸入你註冊的郵箱地址。',
     'inquiries' => '詢盤',
+    'total_inquiries' => '諮詢總數',
     'Inquiries' => '詢盤',
     'Inquiries (MTD)' => '詢盤（本月至今）',
     'Inquiry' => '詢問',
