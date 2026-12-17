@@ -1,3 +1,11 @@
+## 2026-12-17 — PHPUnit Schema Isolation Strategy (Correction)
+
+- Schema-mutating test classes now carry the PHPUnit group `schema-isolated`; the shared suite runs with `--exclude-group=schema-isolated`.
+- CI runs those grouped test files individually with `--group=schema-isolated`, applying `php artisan migrate:fresh --force` before each file on the dedicated MariaDB testing database.
+- This replaces file-path exclusion configuration, which did not exclude the classes from the main test run as intended.
+- The isolated group covers custom-schema fixtures for quotation, inquiry, destination, guest, and voucher tests. Their teardown routines disable and re-enable foreign-key checks while dropping their own fixture tables.
+- No production schema or application workflow changes are part of this correction. The CI run after this grouping change is the authoritative verification.
+
 ## 2026-12-17 — PHPUnit MariaDB Isolation & Fixture Corrections
 
 - CI now applies the project migrations to the dedicated `voyex_crm_testing` MariaDB database before running PHPUnit.
