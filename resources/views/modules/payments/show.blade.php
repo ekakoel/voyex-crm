@@ -7,7 +7,6 @@
     @php
         $quotation = $payment->invoice?->booking?->quotation;
         $invoiceCurrencyCode = strtoupper(trim((string) ($quotation?->currency_code ?? 'IDR'))) ?: 'IDR';
-        $invoiceCurrencySymbol = \App\Support\Currency::symbol($invoiceCurrencyCode, $quotation?->currency_symbol);
         $paymentStorageCurrencyCode = strtoupper(trim((string) ($payment->currency_code ?? 'IDR'))) ?: 'IDR';
         $paymentAmountIdr = \App\Support\Currency::resolvePaymentAmountIdr(
             $payment->amount_idr,
