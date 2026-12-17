@@ -549,3 +549,9 @@ Lanjutan wajib:
 - The resolved day/date are stored in `BookingAdjustment.metadata` alongside the existing Booking Extras source, quantity, currency snapshot, and canonical IDR amount. Editing an eligible charge can update its day/date while retaining the existing adjustment/invoice safeguards.
 - Booking Extras history (mobile and desktop), Booking Adjustment Detail, and the linked Proforma/Adjustment/Final Invoice detail display the selected day and service date. Invoice rows are scoped to adjustments included in that invoice; final invoices show the applied Booking Extras charges used by reconciliation. Existing historical charges without day/date metadata remain readable and show `-`; no dates are guessed or backfilled.
 - Added `tests/Unit/BookingExtraServiceDayAssignmentTest.php` covering day-to-date resolution, out-of-duration rejection, and missing Booking travel-date rejection. PHP lint, targeted PHPUnit/MariaDB tests, invoice rendering, and browser QA remain pending because the repository was updated through GitHub source APIs without a local checkout/runtime.
+
+## 2026-12-17 — Shared Currency Formatter Spacing
+
+- Standardized `Currency::formatValue()` to always render exactly one space between currency symbol and amount for every registered currency symbol, including `$`, `¥`, `NT$`, and `Rp`.
+- Preserved metadata-driven precision from `currencies.decimal_places` and added feature coverage for a three-decimal registered currency.
+- Added `tests/Feature/CurrencyFormattingTest.php`; CI verification is pending.
