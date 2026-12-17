@@ -324,15 +324,14 @@ class PaymentController extends Controller
             $quotation = $payment->invoice?->booking?->quotation;
             $quotationCurrencyCode = strtoupper((string) ($quotation?->currency_code ?? 'IDR')) ?: 'IDR';
             $paymentStorageCurrencyCode = strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR';
-            $paymentStorageRate = $payment->exchange_rate_to_idr;
-            if (($paymentStorageRate === null || (float) $paymentStorageRate <= 0)
-                && $paymentStorageCurrencyCode === $quotationCurrencyCode) {
-                $paymentStorageRate = $quotation?->exchange_rate_to_idr;
-            }
-            $paymentStorageRate = \App\Support\Currency::snapshotRate($paymentStorageCurrencyCode, $paymentStorageRate);
-            $amountIdr = $payment->amount_idr !== null
-                ? (float) $payment->amount_idr
-                : (float) ($payment->amount ?? 0) * $paymentStorageRate;
+            $amountIdr = \App\Support\Currency::resolvePaymentAmountIdr(
+                $payment->amount_idr,
+                (float) ($payment->amount ?? 0),
+                $paymentStorageCurrencyCode,
+                $payment->exchange_rate_to_idr,
+                $quotationCurrencyCode,
+                $quotation?->exchange_rate_to_idr
+            );
 
             return [
                 'payment' => $payment,
