@@ -181,6 +181,7 @@
                                 <div>
                                     <x-input-label for="extra-charge-day-{{ $charge->id }}" :value="ui_phrase('Booking Day')" />
                                     <select id="extra-charge-day-{{ $charge->id }}" name="day_number" class="app-input" required>
+                                        <option value="" @selected($chargeDayNumber < 1)>{{ ui_phrase('Select a booking day') }}</option>
                                         @foreach ($serviceDayOptions as $dayNumber => $serviceDayDate)
                                             @if ($serviceDayDate)
                                                 <option value="{{ $dayNumber }}" @selected($chargeDayNumber === (int) $dayNumber)>{{ ui_phrase('Day :day', ['day' => $dayNumber]) }} — {{ $serviceDayDate }}</option>
