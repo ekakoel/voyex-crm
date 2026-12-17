@@ -771,3 +771,12 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Booking summary metrics now use the full filtered dataset rather than only the current page.
 - Duplicate status dropdowns were removed from the index filters; Booking stage tabs group related operational statuses into a simpler navigation.
 - No database schema changes and no new modules.
+
+## 2026-12-17 — Booking Extras Additional Charge Service Date
+
+- Added a required Booking Day selector to Add Additional Charge, limited to the quotation/itinerary duration and dates resolved from the Booking travel date.
+- Enforced day-range and date-resolution validation inside the locked Booking Extra service transaction; browser-supplied service dates are not accepted as authoritative.
+- Persisted `day_number` and `service_date` in BookingAdjustment metadata and allowed eligible charge edits to update the assignment.
+- Displayed the assigned day/date in responsive Booking Extras history and Booking Adjustment Detail. Legacy records remain readable without fabricated dates.
+- Added all new UI phrases to English, Traditional Chinese, and Simplified Chinese dictionaries.
+- Verification: source-level review only. PHP lint, PHPUnit/MariaDB, invoice/PDF rendering, and browser QA have not yet been run.
