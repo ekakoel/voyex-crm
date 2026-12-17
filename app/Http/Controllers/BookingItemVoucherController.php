@@ -29,6 +29,7 @@ class BookingItemVoucherController extends Controller
 
     public function generate(BookingItem $bookingItem)
     {
+        $this->authorizeBookingMutation($bookingItem);
         $bookingItem->loadMissing('voucher');
         $wasReplacement = (string) ($bookingItem->voucher?->status ?? '') === BookingItemVoucher::STATUS_CANCELLED;
         $voucher = $this->voucherService->generateOrRefresh($bookingItem);
@@ -61,6 +62,8 @@ class BookingItemVoucherController extends Controller
 
     public function upsert(Request $request, BookingItem $bookingItem)
     {
+        $this->authorizeBookingMutation($bookingItem);
+
         $validated = $request->validate([
             'tour_name' => ['nullable', 'string', 'max:255'],
             'service_date' => ['nullable', 'date'],
@@ -76,6 +79,12 @@ class BookingItemVoucherController extends Controller
                 ->whereKey($bookingItem->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
+            $booking = $lockedBookingItem->booking()->lockForUpdate()->firstOrFail();
+            if ($booking->isLockedForChanges()) {
+                throw ValidationException::withMessages([
+                    'booking_item_id' => ui_phrase('This booking is finalized and cannot be changed.'),
+                ]);
+            }
             $this->voucherService->assertVoucherEligible($lockedBookingItem);
 
             $voucher = $lockedBookingItem->voucher()->lockForUpdate()->first();
@@ -111,6 +120,7 @@ class BookingItemVoucherController extends Controller
 
     public function reissue(BookingItem $bookingItem)
     {
+        $this->authorizeBookingMutation($bookingItem);
         $voucher = $this->voucherService->reissue($bookingItem);
         $bookingItem->booking?->logActivity('voucher.reissued', $bookingItem->booking, [
             'booking_item_id' => (int) $bookingItem->id,
@@ -126,9 +136,16 @@ class BookingItemVoucherController extends Controller
 
     public function markSent(BookingItem $bookingItem)
     {
+        $this->authorizeBookingMutation($bookingItem);
         $bookingItem->loadMissing(['booking', 'voucher']);
         $voucher = DB::transaction(function () use ($bookingItem) {
             $lockedItem = BookingItem::query()->whereKey($bookingItem->getKey())->lockForUpdate()->firstOrFail();
+            $booking = $lockedItem->booking()->lockForUpdate()->firstOrFail();
+            if ($booking->isLockedForChanges()) {
+                throw ValidationException::withMessages([
+                    'booking_item_id' => ui_phrase('This booking is finalized and cannot be changed.'),
+                ]);
+            }
             $voucher = $lockedItem->voucher()->lockForUpdate()->firstOrFail();
             $from = (string) $voucher->status;
             $to = BookingItemVoucher::STATUS_SENT_TO_VENDOR;
@@ -154,6 +171,14 @@ class BookingItemVoucherController extends Controller
 
         return redirect()->route('bookings.show', $bookingItem->booking_id)
             ->with('success', ui_phrase('Voucher marked as sent successfully.'));
+    }
+
+    private function authorizeBookingMutation(BookingItem $bookingItem): void
+    {
+        $booking = $bookingItem->booking;
+
+        abort_unless($booking, 404);
+        $this->authorize('update', $booking);
     }
 
     public function pdf(BookingItem $bookingItem)
