@@ -521,35 +521,59 @@
                         </div>
                         </section>
                         @if ($booking->additionalCharges->isNotEmpty())
+                            @php
+                                $additionalChargesByDay = $booking->additionalCharges
+                                    ->groupBy(fn ($charge) => (int) data_get($charge->metadata, 'day_number', 0))
+                                    ->sortKeys();
+                                $additionalChargeIndex = 0;
+                            @endphp
                             <section id="booking-additional-charges" class="app-card overflow-hidden">
                                 <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
                                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Additional Services & Charges') }}</h3>
                                 </header>
                                 <div class="p-4">
-                                <div class="overflow-x-auto">
-                                    <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                        <thead class="table-header">
-                                            <tr>
-                                                <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">#</th>
-                                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
-                                                <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
-                                                <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
-                                                <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                                            @foreach ($booking->additionalCharges as $charge)
+                                    <div class="overflow-x-auto">
+                                        <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                            <thead class="table-header">
                                                 <tr>
-                                                    <td class="px-4 py-3 text-center text-sm text-gray-500 dark:text-gray-400">{{ $loop->iteration }}</td>
-                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $charge->description }}</td>
-                                                    <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ (int) $charge->qty }}</td>
-                                                    <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) $charge->unit_price" :quotation="$booking->quotation" /></td>
-                                                    <td class="px-4 py-3 text-right text-sm font-semibold text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) $charge->total" :quotation="$booking->quotation" /></td>
+                                                    <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">#</th>
+                                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
+                                                    <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
+                                                    <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
+                                                    <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
                                                 </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
+                                            </thead>
+                                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                                @foreach ($additionalChargesByDay as $dayNumber => $dayCharges)
+                                                    @if ($dayNumber > 0)
+                                                        @php
+                                                            $dayServiceDate = $dayCharges
+                                                                ->map(fn ($charge) => trim((string) data_get($charge->metadata, 'service_date', '')))
+                                                                ->first(fn ($date) => $date !== '');
+                                                        @endphp
+                                                        <tr class="bg-gray-50 dark:bg-gray-800/70">
+                                                            <td colspan="5" class="px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
+                                                                {{ ui_phrase('Day :day', ['day' => $dayNumber]) }}
+                                                                @if ($dayServiceDate !== '')
+                                                                    <span class="ml-2 text-xs font-normal text-gray-500 dark:text-gray-400">{{ $dayServiceDate }}</span>
+                                                                @endif
+                                                            </td>
+                                                        </tr>
+                                                    @endif
+                                                    @foreach ($dayCharges as $charge)
+                                                        @php $additionalChargeIndex++; @endphp
+                                                        <tr>
+                                                            <td class="px-4 py-3 text-center text-sm text-gray-500 dark:text-gray-400">{{ $additionalChargeIndex }}</td>
+                                                            <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $charge->description }}</td>
+                                                            <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ (int) $charge->qty }}</td>
+                                                            <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) $charge->unit_price" :quotation="$booking->quotation" /></td>
+                                                            <td class="px-4 py-3 text-right text-sm font-semibold text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) $charge->total" :quotation="$booking->quotation" /></td>
+                                                        </tr>
+                                                    @endforeach
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                                 <footer class="flex items-center justify-end gap-4 border-t border-gray-200 px-4 py-3 dark:border-gray-700">
                                     <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Additional Services & Charges Total') }}</span>
