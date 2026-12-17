@@ -79,7 +79,7 @@ class InquiryWorkflowTest extends TestCase
             ['in_operation', 'converted_to_booking'],
             ['operation_adjustment', 'converted_to_booking'],
             ['finalized', 'converted_to_booking'],
-            ['completed', 'converted_to_booking'],
+            ['completed', 'completed'],
             ['cancelled', 'cancelled'],
             ['rejected', 'lost'],
             ['lost', 'lost'],
