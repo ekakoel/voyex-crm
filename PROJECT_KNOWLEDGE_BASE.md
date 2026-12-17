@@ -579,3 +579,13 @@ Lanjutan wajib:
 - Corrected it to the valid fully-qualified reference `\App\Support\Currency::decimalPlaces($activeCurrencyCode)`.
 - When updating PHP/Blade source through serialized tool payloads, verify the actual stored source has single namespace separators. A JSON-escaped representation of a single PHP backslash appears doubled; inspect the actual returned file content rather than guessing.
 - Runtime PHP lint, Blade cache compilation, PHPUnit, and browser QA remain pending.
+
+## 2026-12-17 — Invoice Detail Payment Record Visibility
+
+- Invoice Detail Payment History now exposes all linked payment records with payment date, type, method, reference number, notes, optional rejection reason, amount, and current status.
+- The desktop layout follows the shared data-table pattern; mobile/tablet use responsive payment cards.
+- Amounts continue to use canonical IDR resolution and the linked quotation currency snapshot. Existing Payment Detail links remain available.
+- The Invoice Detail controller eager-loads the payment collection only; unused creator/confirmer/rejector relations were removed to avoid extra queries.
+- No payment lifecycle, invoice balance, authorization, storage, or database schema behavior changed.
+- Verification is source-level only; local PHP lint, PHPUnit/MariaDB and browser QA are pending.
+
