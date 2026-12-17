@@ -165,6 +165,7 @@ class InvoiceService
             ->filter(fn ($item) => ! in_array((string) ($item->status ?? ''), [BookingItem::STATUS_CANCELLED, BookingItem::STATUS_NOT_USED], true))
             ->every(fn ($item) => in_array((string) ($item->status ?? ''), [BookingItem::STATUS_BOOKED, BookingItem::STATUS_USED], true)
                 && in_array((string) ($item->voucher?->status ?? ''), $eligibleStatuses, true));
+    }
 
     public function generateFinalForBooking(Booking $booking): ?Invoice
     {
