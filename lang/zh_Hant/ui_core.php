@@ -1371,6 +1371,8 @@ return [
     "Additional services and charges are informational billable items. They do not require vendor booking, confirmation, vouchers, or operational management." => "額外服務與費用僅供列示及向客戶收費，無需供應商預訂、確認、憑證或營運管理。",
     "Additional Services & Charges Total" => "額外服務與費用總額",
     "Select a booking day" => "選擇預訂日期",
+    "Booking Extra Charges" => "預訂額外費用",
+    "Post-booking charges with their assigned service day and date." => "顯示預訂後新增費用所指定的服務日與日期。",
     "Booking Day" => "預訂日期",
     "Booking travel date is required to select a service day." => "必須先設定預訂出發日期，才能選擇服務日期。",
     "Select the day when this charge applies." => "選擇此費用適用的服務日期。",
