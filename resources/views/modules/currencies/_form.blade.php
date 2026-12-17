@@ -25,16 +25,19 @@
         </div>
         <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Rate to IDR') }}</label>
-            <input
-                type="number"
+            <x-money-input
                 name="rate_to_idr"
-                value="{{ old('rate_to_idr', $currency->rate_to_idr ?? '') }}"
+                :value="old('rate_to_idr', $currency->rate_to_idr ?? '')"
+                currency="IDR"
+                badge="IDR"
+                precision="6"
+                locale="en-US"
                 min="0.000001"
                 step="0.000001"
-                class="mt-1 w-full dark:border-gray-600 app-input"
+                wrapperClass="mt-1"
+                compact
                 required
-            >
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('1 unit currency = ? IDR') }}</p>
+            />            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('1 unit currency = ? IDR') }}</p>
             @error('rate_to_idr') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
         </div>
         <div>
