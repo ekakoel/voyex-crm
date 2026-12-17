@@ -306,7 +306,7 @@
                                     $prefillCancellationFeeValue = $matchedValue;
                                 } else {
                                     $prefillCancellationFeeType = 'nominal';
-                                    $prefillCancellationFeeValue = round($matchedValue / $bookingExchangeRate, 2);
+                                    $prefillCancellationFeeValue = round($matchedValue / $bookingExchangeRate, $activeCurrencyDecimals);
                                 }
                             }
                         }
@@ -880,7 +880,7 @@
                                 $extraProvider,
                                 $extraLocation,
                             ], fn ($value) => trim((string) $value) !== ''));
-                            $extraPrice = $activeCurrencyCode === 'IDR' ? (float) $extraItem->unit_price : round((float) $extraItem->unit_price / $bookingExchangeRate, 2);
+                            $extraPrice = round((float) $extraItem->unit_price / $bookingExchangeRate, $activeCurrencyDecimals);
                         @endphp
                         <x-modal name="edit-extra-service-{{ $extraItem->id }}" focusable maxWidth="4xl">
                             <div class="bg-white p-4 dark:bg-gray-900 sm:p-6">
