@@ -2789,3 +2789,12 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Extra-only catalog/provider/location/unit-price sub-lines and the text-style PDF action were removed from this table to keep every row consistent.
 - Existing service date/day, quantity, voucher route, and booking behavior are preserved. No schema, controller, or query changes were introduced.
 - Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
+
+## 2026-12-17 — Booking Detail Service Day Grouping
+
+- Updated `resources/views/modules/bookings/show.blade.php` so the Service Date column contains only the date for both quotation services and Extra Booking rows.
+- Added a full-width day separator (`Day 1`, `Day 2`, …) before the first service row for each day. The separator spans all seven table columns using `colspan="7"`.
+- Standard and Extra Booking services remain in the same sorted day timeline; existing row numbering, descriptions, statuses, confirmation numbers, quantities, and voucher PDF actions are preserved.
+- No controller, model, route, database, or service lifecycle changes.
+- Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
