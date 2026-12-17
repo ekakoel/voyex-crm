@@ -5,11 +5,12 @@
 @endphp
 
 @if ($additionalCharges->isNotEmpty())
-    <div id="booking-additional-charges" class="module-card p-6 space-y-4">
-        <div>
+    <section id="booking-additional-charges" class="app-card overflow-hidden">
+        <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Additional Services & Charges') }}</h3>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Additional services and charges are informational billable items. They do not require vendor booking, confirmation, vouchers, or operational management.') }}</p>
-        </div>
+        </header>
+        <div class="space-y-4 p-4">
         <div class="overflow-x-auto">
             <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="table-header">
@@ -38,5 +39,6 @@
             <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Additional Services & Charges Total') }}</span>
             <span class="text-base font-bold"><x-ui.money :amount="$additionalCharges->sum(fn ($charge) => (float) ($charge->total ?? 0))" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></span>
         </div>
-    </div>
+        </div>
+    </section>
 @endif
