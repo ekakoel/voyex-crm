@@ -1,3 +1,10 @@
+## 2026-12-17 — PHPUnit Discovery Warning Cleanup
+
+- Renamed `tests/Feature/Inquiries/InquiryTest.php` to `InquiryIndexTest.php` to match the primary `InquiryIndexTest` class declared in the file.
+- PHPUnit 10 had reported a test-runner warning because it inferred `InquiryTest` from the filename, although that class did not exist. The 96 shared tests and 127 isolated tests passed, but the warning caused PHPUnit to return a failing exit status.
+- The rename removes the discovery warning without changing test behavior or production code.
+- Final CI verification is pending.
+
 ## 2026-12-17 — Direct PHPUnit Invocation in CI
 
 - The shared and schema-isolated CI suites now invoke `vendor/bin/phpunit` directly while retaining the project `phpunit.xml` bootstrap/configuration.
