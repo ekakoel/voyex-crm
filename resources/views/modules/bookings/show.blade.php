@@ -10,12 +10,12 @@
         @section('page_actions')
             @can('update', $booking)
                 @if (! $booking->isFinal())
-                    <a href="{{ route('bookings.edit', $booking) }}"  class="btn-primary">
-                        {{ ui_phrase('Edit') }}
+                    <a href="{{ route('bookings.edit', $booking) }}" class="btn-primary">
+                        <i class="fa-solid fa-pen" aria-hidden="true"></i><span>{{ ui_phrase('Edit') }}</span>
                     </a>
                 @endif
             @endcan
-            <a href="{{ route('bookings.index') }}"  class="btn-ghost" data-page-back-action>{{ ui_phrase('Back') }}</a>
+            <a href="{{ route('bookings.index') }}" class="btn-ghost" data-page-back-action><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>{{ ui_phrase('Back') }}</span></a>
         @endsection
 
         @php
@@ -467,8 +467,6 @@
                                                     $baseDisplayName = trim($baseDisplayName . ' | ' . $providerDisplayName);
                                                 }
                                                 $displayDescription = ($itemType !== '' ? ($itemType . ': ') : '') . $baseDisplayName;
-                                                $vendorProviderValue = $vendorName;
-                                                $itemTypeValue = $itemType !== '' ? $itemType : '';
                                                 $voucherConfirmation = trim((string) ($latestBookingLog?->confirmation_number ?? ''));
                                                 if ($voucherConfirmation === '') {
                                                     $voucherConfirmation = trim((string) ($item?->voucher?->confirmation_code ?? '-'));
@@ -492,7 +490,7 @@
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                                     <div class="flex items-center justify-end gap-2">
                                                         @if ($item && $item->voucher)
-                                                            <x-ui.status-badge :status="(string) ($item->voucher->status ?? \\App\\Models\\BookingItemVoucher::STATUS_DRAFT)" size="xs" />
+                                                            <x-ui.status-badge :status="(string) ($item->voucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)" size="xs" />
                                                             <a href="{{ route('booking-items.voucher.pdf', $item) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('Preview Voucher PDF') }}" aria-label="{{ ui_phrase('Preview Voucher PDF') }}">
                                                                 <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span class="sr-only">{{ ui_phrase('Preview Voucher PDF') }}</span>
                                                             </a>
