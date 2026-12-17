@@ -1,3 +1,14 @@
+## 2026-12-17 — PHPUnit MariaDB Isolation & Fixture Corrections
+
+- CI now applies the project migrations to the dedicated `voyex_crm_testing` MariaDB database before running PHPUnit.
+- Tests that deliberately drop/recreate shared application tables are excluded from the shared suite and executed one test file at a time, with `php artisan migrate:fresh --force` before each file. This prevents custom test schemas from leaking into unrelated test classes.
+- Foreign-key checks are disabled while destructive test fixtures clean up their own schema, then re-enabled.
+- Corrected the Settlement summary unit test to extend the Laravel test base so framework services (including the config repository) are bootstrapped.
+- Updated lifecycle fixtures to include a valid approved quotation/inquiry and persisted paid amount; aligned the expected settlement action key with the lifecycle service.
+- Updated the Inquiry/Quotation status mapping expectation for a completed quotation and added missing quotation-item validation columns to the Quotation Action Resolver fixture.
+- No production schema, migration, or application workflow behavior was changed by these test-only corrections.
+- Verification status: GitHub Actions is running the shared PHPUnit suite and isolated schema-mutating test files. Final counts and remaining failures will be recorded after the run completes.
+
 ## Booking Edit Lock — Closed Status Only (2026-12-17)
 
 - A Booking becomes fully immutable when its status is `closed`; `cancelled` remains terminal and immutable.
