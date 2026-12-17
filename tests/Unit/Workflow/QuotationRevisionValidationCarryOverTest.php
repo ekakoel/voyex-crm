@@ -11,6 +11,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
+/** @group schema-isolated */
 class QuotationRevisionValidationCarryOverTest extends TestCase
 {
     protected function setUp(): void
