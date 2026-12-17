@@ -10,7 +10,7 @@
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Additional Services & Charges') }}</h3>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Additional services and charges are informational billable items. They do not require vendor booking, confirmation, vouchers, or operational management.') }}</p>
         </header>
-        <div class="space-y-4 p-4">
+        <div class="p-4">
         <div class="overflow-x-auto">
             <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="table-header">
@@ -35,10 +35,10 @@
                 </tbody>
             </table>
         </div>
-        <div class="flex items-center justify-end gap-4 border-t border-gray-200 pt-3 dark:border-gray-700">
+        </div>
+        <footer class="flex items-center justify-end gap-4 border-t border-gray-200 px-4 py-3 dark:border-gray-700">
             <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Additional Services & Charges Total') }}</span>
             <span class="text-base font-bold"><x-ui.money :amount="$additionalCharges->sum(fn ($charge) => (float) ($charge->total ?? 0))" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></span>
-        </div>
-        </div>
+        </footer>
     </section>
 @endif
