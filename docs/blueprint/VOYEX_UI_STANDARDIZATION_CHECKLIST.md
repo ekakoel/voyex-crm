@@ -331,3 +331,5 @@ Components created/standardized:
 - [x] Preserve the existing service row fields, statuses, confirmation numbers, quantities, and voucher PDF actions.
 
 - [x] Booking Detail > Additional Services & Charges groups charges by the persisted `metadata.day_number` and renders a full-width `colspan="5"` Day separator. The selected `metadata.service_date` is shown beside the Day label when present; legacy charges without a valid day remain visible without an invented day assignment.
+
+- [x] Booking Detail > Adjustment Summary provides an icon-only eye action per adjustment to open its detail modal; the View All action is removed. The summary now lists all booking adjustments so removing the index shortcut does not hide older adjustment records.
