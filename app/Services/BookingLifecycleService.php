@@ -182,6 +182,7 @@ class BookingLifecycleService
     public function timeline(Booking $booking, int $limit = 20): array
     {
         $booking->loadMissing([
+            'quotation',
             'activities.user',
             'invoices.payments.creator',
             'invoices.payments.confirmer',
@@ -223,11 +224,23 @@ class BookingLifecycleService
                 $invoice = ($booking->invoices ?? collect())->firstWhere('id', (int) $paymentLog->subject_id);
                 $payment = $invoice?->payments?->firstWhere('id', $paymentId);
                 $paymentNumber = trim((string) ($properties['payment_number'] ?? $payment?->payment_number ?? ''));
-                $currencyCode = strtoupper((string) ($payment?->currency_code ?? 'IDR')) ?: 'IDR';
-                $currencySymbol = \App\Support\Currency::symbol($currencyCode, $payment?->currency_symbol);
-                $amount = $payment
-                    ? \App\Support\Currency::formatValue((float) ($payment->amount ?? 0), $currencyCode, $currencySymbol).' '.$currencyCode
-                    : '';
+                $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
+                $currencySymbol = \App\Support\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
+                $quotationRate = \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
+                $amount = '';
+                if ($payment) {
+                    $paymentStorageCurrency = strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR';
+                    $paymentStorageRate = $payment->exchange_rate_to_idr;
+                    if (($paymentStorageRate === null || (float) $paymentStorageRate <= 0)
+                        && $paymentStorageCurrency === $currencyCode) {
+                        $paymentStorageRate = $booking->quotation?->exchange_rate_to_idr;
+                    }
+                    $paymentStorageRate = \App\Support\Currency::snapshotRate($paymentStorageCurrency, $paymentStorageRate);
+                    $paymentAmountIdr = $payment->amount_idr !== null
+                        ? (float) $payment->amount_idr
+                        : (float) ($payment->amount ?? 0) * $paymentStorageRate;
+                    $amount = \App\Support\Currency::formatValue($paymentAmountIdr / $quotationRate, $currencyCode, $currencySymbol).' '.$currencyCode;
+                }
                 $descriptions = array_filter([
                     $invoice?->invoice_number ? ui_phrase('Invoice').' '.$invoice->invoice_number : null,
                     $paymentNumber !== '' ? ui_phrase('Payment').' '.$paymentNumber : null,
