@@ -96,3 +96,10 @@ Before closing a currency-related change, verify:
 ## 7. Change-control rule
 
 Any change to currency storage, conversion, formatting, symbol spacing, precision, snapshot propagation, or payment reconciliation must update this document and the relevant project standards. Do not refactor currency behavior based only on a single page; audit the shared component and every affected transaction surface first.
+
+## 2026-12-17 — Shared Currency Symbol Spacing
+
+- `App\\Support\\Currency::formatValue()` now always inserts exactly one space between the resolved currency symbol and formatted amount, including punctuation-only symbols such as `$` and `¥`.
+- Decimal precision remains sourced from `currencies.decimal_places`; no currency-code formatting branches were introduced.
+- Added `tests/Feature/CurrencyFormattingTest.php` to cover `$`, `¥`, `NT$`, `Rp`, and a registered three-decimal currency.
+- Runtime CI verification is pending.
