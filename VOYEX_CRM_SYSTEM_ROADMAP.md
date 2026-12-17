@@ -2372,3 +2372,10 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - The previous edit accidentally wrote doubled leading namespace separators (`\\App\\Support\\Currency`), which PHP parsed as an unexpected `\\` token. It is now the valid fully-qualified class reference `\App\Support\Currency::decimalPlaces(...)`.
 - Scope remains limited to the local precision resolver; no currency conversion or booking business logic changed.
 - Source inspection confirms the malformed doubled separators are no longer present in the target file. PHP lint, `php artisan view:cache`, targeted PHPUnit, and Edit Booking browser QA remain pending local runtime verification.
+## 2026-12-17 — Invoice Detail `unexpected token endif` Fix
+
+- Corrected `resources/views/modules/invoices/show.blade.php:468` by changing the Record Payment section's outer conditional from Blade `@if/@endif` to an explicit PHP `if: / endif;` block wrapped in `@php` directives.
+- The `$canRecordInvoicePayment` condition and the Record Payment UI are unchanged; only the template conditional compilation boundary changed.
+- Payment History, currency handling, permissions, and payment lifecycle remain unchanged. No database or API changes.
+- Code commit: `94abd6806372d9010b1083512cc0585207019616` on `main`.
+- Runtime verification remains pending: PHP lint, Blade view cache compilation, PHPUnit/MariaDB, and browser QA.
