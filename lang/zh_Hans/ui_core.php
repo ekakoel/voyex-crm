@@ -162,6 +162,7 @@ return [
     'Booking ID' => '预订编号',
     'Booking Insights (This Month)' => '预订洞察（本月至今）',
     'Booking is final and cannot be deleted.' => '预订已最终确认，无法删除。',
+    'Final invoice can only be generated after reconciliation is finalized.' => '只有在完成对账后，才能生成最终发票。',
     'Booking is final and cannot be edited.' => '预订已最终确认，无法编辑。',
     'Booking mode' => '预订模式',
     'Booking No' => '预订编号',
