@@ -638,3 +638,13 @@ Lanjutan wajib:
 - Source is the already-loaded `$sourceQuotation?->order_number`; missing legacy values render as `-` without guessing or generating a number.
 - No extra database query, schema, route, controller, or payment lifecycle changes.
 - Runtime Blade compilation, PHP lint, PHPUnit/MariaDB, and browser QA remain pending.
+
+
+## Invoice Payment Details Modal — Hide Missing Information (2026-12-17)
+
+- The Order Number case reference is rendered only when the linked quotation has a non-empty order_number.
+- In the shared Payment Information card, every optional field is conditionally rendered only when its value exists: payment type/date, amount/rate, method/reference, invoice/booking/customer, confirmation/rejection timestamps, notes, rejection reason, and proof.
+- Empty values no longer produce placeholder dashes or empty labels. Missing or deleted proof files are hidden instead of showing a missing-file message.
+- The shared partial is also used by standalone Payment Detail, so the same clean-data rule applies consistently in both contexts.
+- Required status/identity data remains visible when present. No fallback values are fabricated, and no database query, route, schema, or payment lifecycle behavior changes.
+- Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
