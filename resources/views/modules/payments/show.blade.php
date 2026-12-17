@@ -9,15 +9,14 @@
         $invoiceCurrencyCode = strtoupper(trim((string) ($quotation?->currency_code ?? 'IDR'))) ?: 'IDR';
         $invoiceCurrencySymbol = \App\Support\Currency::symbol($invoiceCurrencyCode, $quotation?->currency_symbol);
         $paymentStorageCurrencyCode = strtoupper(trim((string) ($payment->currency_code ?? 'IDR'))) ?: 'IDR';
-        $paymentStorageRate = $payment->exchange_rate_to_idr;
-        if (($paymentStorageRate === null || (float) $paymentStorageRate <= 0)
-            && $paymentStorageCurrencyCode === $invoiceCurrencyCode) {
-            $paymentStorageRate = $quotation?->exchange_rate_to_idr;
-        }
-        $paymentStorageRate = \App\Support\Currency::snapshotRate($paymentStorageCurrencyCode, $paymentStorageRate);
-        $paymentAmountIdr = $payment->amount_idr !== null
-            ? (float) $payment->amount_idr
-            : (float) ($payment->amount ?? 0) * $paymentStorageRate;
+        $paymentAmountIdr = \App\Support\Currency::resolvePaymentAmountIdr(
+            $payment->amount_idr,
+            (float) ($payment->amount ?? 0),
+            $paymentStorageCurrencyCode,
+            $payment->exchange_rate_to_idr,
+            $invoiceCurrencyCode,
+            $quotation?->exchange_rate_to_idr
+        );
         $paymentCurrencyCode = $invoiceCurrencyCode;
         $paymentExchangeRate = \App\Support\Currency::snapshotRate($invoiceCurrencyCode, $quotation?->exchange_rate_to_idr);
         $proofUrl = $payment->proof_path ? route('payments.proof', $payment) : null;
