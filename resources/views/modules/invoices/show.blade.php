@@ -369,7 +369,7 @@
                                 </div>
                             </div>
                             <div class="mt-3 flex justify-end border-t border-gray-100 pt-3 dark:border-gray-700">
-                                <a href="{{ route('payments.show', $payment) }}" class="btn-secondary-sm">{{ ui_phrase('Detail') }}</a>
+                                <button type="button" class="btn-secondary-sm" x-on:click="$dispatch('open-modal', 'invoice-payment-detail-{{ $payment->id }}')">{{ ui_phrase('Detail') }}</button>
                             </div>
                         </article>
                     @empty
@@ -409,7 +409,7 @@
                                 </td>
                                 <td class="px-3 py-2 text-right whitespace-nowrap"><x-ui.transaction-money :amount="$paymentRow['amount_idr']" :quotation="$sourceQuotation" /></td>
                                 <td class="px-3 py-2"><x-ui.status-badge :status="(string) ($payment->status ?? 'pending')" size="xs" /></td>
-                                <td class="px-3 py-2 text-right"><a href="{{ route('payments.show', $payment) }}" class="btn-secondary-sm">{{ ui_phrase('Detail') }}</a></td>
+                                <td class="px-3 py-2 text-right"><button type="button" class="btn-secondary-sm" x-on:click="$dispatch('open-modal', 'invoice-payment-detail-{{ $payment->id }}')">{{ ui_phrase('Detail') }}</button></td>
                             </tr>
                         @empty
                             <tr>
@@ -422,6 +422,21 @@
                 </div>
             </div>
         </x-ui.section-card>
+
+        @foreach ($invoice->payments as $payment)
+            <x-modal name="invoice-payment-detail-{{ $payment->id }}" maxWidth="3xl">
+                <div class="bg-white p-4 dark:bg-gray-900 sm:p-6">
+                    <div class="mb-4 flex items-start justify-between gap-4 border-b border-gray-200 pb-4 dark:border-gray-700">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">{{ ui_phrase('Payment Details') }}</p>
+                            <h2 class="mt-1 text-lg font-semibold text-gray-900 dark:text-gray-100">{{ $payment->payment_number }}</h2>
+                        </div>
+                        <button type="button" class="btn-ghost" x-on:click="$dispatch('close-modal', 'invoice-payment-detail-{{ $payment->id }}')">{{ ui_phrase('Close') }}</button>
+                    </div>
+                    @include('modules.payments.partials.information-card', ['payment' => $payment, 'invoice' => $invoice, 'quotation' => $sourceQuotation])
+                </div>
+            </x-modal>
+        @endforeach
 
         @includeWhen($canRecordInvoicePayment, 'modules.invoices.partials.record-payment-form')
     </div>
