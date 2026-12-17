@@ -613,6 +613,8 @@ class HotelConfirmationValidationTest extends TestCase
 
     private function dropSchema(): void
     {
+        Schema::disableForeignKeyConstraints();
+
         foreach ([
             'quotation_voucher_items',
             'quotation_vouchers',
@@ -638,6 +640,8 @@ class HotelConfirmationValidationTest extends TestCase
         ] as $table) {
             Schema::dropIfExists($table);
         }
+
+        Schema::enableForeignKeyConstraints();
     }
 
     private function makeUser(): User
