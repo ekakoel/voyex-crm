@@ -1,7 +1,5 @@
 @php
     $additionalCharges = $booking->additionalCharges ?? collect();
-    $additionalChargeCurrency = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
-    $additionalChargeRate = $additionalChargeCurrency === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($additionalChargeCurrency, $booking->quotation?->exchange_rate_to_idr);
 @endphp
 
 @if ($additionalCharges->isNotEmpty())
@@ -28,8 +26,8 @@
                             <td class="px-3 py-2">{{ $index + 1 }}</td>
                             <td class="px-3 py-2">{{ $charge->description }}</td>
                             <td class="px-3 py-2 text-right">{{ (int) $charge->qty }}</td>
-                            <td class="px-3 py-2 text-right"><x-ui.money :amount="(float) $charge->unit_price" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></td>
-                            <td class="px-3 py-2 text-right font-semibold"><x-ui.money :amount="(float) $charge->total" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></td>
+                            <td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="(float) $charge->unit_price" :quotation="$booking->quotation" /></td>
+                            <td class="px-3 py-2 text-right font-semibold"><x-ui.transaction-money :amount="(float) $charge->total" :quotation="$booking->quotation" /></td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -38,7 +36,7 @@
         </div>
         <footer class="flex items-center justify-end gap-4 border-t border-gray-200 px-4 py-3 dark:border-gray-700">
             <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Additional Services & Charges Total') }}</span>
-            <span class="text-base font-bold"><x-ui.money :amount="$additionalCharges->sum(fn ($charge) => (float) ($charge->total ?? 0))" currency="IDR" :target-currency="$additionalChargeCurrency" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="$additionalChargeRate" /></span>
+            <span class="text-base font-bold"><x-ui.transaction-money :amount="$additionalCharges->sum(fn ($charge) => (float) ($charge->total ?? 0))" :quotation="$booking->quotation" /></span>
         </footer>
     </section>
 @endif
