@@ -326,36 +326,47 @@
                                                     $extraItem = $serviceEntry['record'];
                                                     $extraLog = $extraItem->latestBookingLog;
                                                     $extraVoucher = $extraItem->voucher;
-                                                    $extraSnapshot = data_get($extraItem->serviceable_meta, 'catalog_snapshot', []);
-                                                    $extraProvider = trim((string) ($extraLog?->vendor_provider_item_name ?? '')) ?: trim((string) ($extraItem->vendor?->name ?? ''));
-                                                    $extraLocation = trim((string) data_get($extraSnapshot, 'location', ''));
-                                                    $extraCategory = trim((string) data_get($extraSnapshot, 'category', ''));
+                                                    $extraIsCancelled = (string) ($extraItem->status ?? '') === \App\Models\BookingItem::STATUS_CANCELLED;
+                                                    $extraIsBooked = $extraLog !== null;
+                                                    $extraConfirmation = trim((string) ($extraLog?->confirmation_number ?? ''));
+                                                    if ($extraConfirmation === '') {
+                                                        $extraConfirmation = trim((string) ($extraVoucher?->confirmation_code ?? ''));
+                                                    }
                                                 @endphp
-                                                <tr>
-                                                    <td class="px-4 py-3 text-sm text-gray-500">{{ $index + 1 }}</td>
-                                                    <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
+                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $index + 1 }}</td>
+                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
                                                         @if ($extraItem->day_number)
                                                             <span class="block text-xs font-semibold">{{ ui_phrase('Day :day', ['day' => (int) $extraItem->day_number]) }}</span>
                                                         @endif
                                                         <x-ui.date-display :date="$extraItem->service_date" format="Y-m-d" />
                                                     </td>
                                                     <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
-                                                        <div class="font-medium">{{ $extraItem->description }}</div>
-                                                        <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-                                                            @if ($extraCategory !== '') <span>{{ ui_phrase($extraCategory) }}</span> @endif
-                                                            @if ($extraProvider !== '') <span>{{ ui_phrase('Service Provider / Vendor') }}: {{ $extraProvider }}</span> @endif
-                                                            @if ($extraLocation !== '') <span>{{ ui_phrase('Location') }}: {{ $extraLocation }}</span> @endif
-                                                            <span>{{ ui_phrase('Unit Price') }}: <x-ui.transaction-money :amount="(float) $extraItem->unit_price" :quotation="$booking->quotation" /></span>
+                                                        <div class="flex flex-wrap items-center gap-2">
+                                                            <span class="font-medium">{{ $extraItem->description }}</span>
+                                                            <span class="inline-flex rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">({{ ui_phrase('Extra Booking') }})</span>
                                                         </div>
                                                     </td>
-                                                    <td class="px-4 py-3 text-sm"><x-ui.status-badge :status="(string) $extraItem->status" size="xs" /></td>
-                                                    <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{{ $extraLog?->confirmation_number ?: '-' }}</td>
-                                                    <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{{ (int) $extraItem->qty }}</td>
-                                                    <td class="px-4 py-3 text-right">
-                                                        <div class="flex flex-wrap justify-end gap-1">
+                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
+                                                        @if ($extraIsCancelled)
+                                                            <span class="inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">{{ ui_phrase('Cancelled') }}</span>
+                                                        @elseif ($extraIsBooked)
+                                                            <span class="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{{ ui_phrase('Booked') }}</span>
+                                                        @else
+                                                            <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">{{ ui_phrase('Unbooked') }}</span>
+                                                        @endif
+                                                    </td>
+                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $extraConfirmation !== '' ? $extraConfirmation : '-' }}</td>
+                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ (int) $extraItem->qty }}</td>
+                                                    <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
+                                                        <div class="flex items-center justify-end gap-2">
                                                             @if ($extraVoucher)
-                                                                <x-ui.status-badge :status="(string) $extraVoucher->status" size="xs" />
-                                                                <a href="{{ route('booking-items.voucher.pdf', $extraItem) }}" target="_blank" rel="noopener" class="btn-outline-sm">{{ ui_phrase('Preview Voucher PDF') }}</a>
+                                                                <x-ui.status-badge :status="(string) ($extraVoucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)" size="xs" />
+                                                                <a href="{{ route('booking-items.voucher.pdf', $extraItem) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('Preview Voucher PDF') }}" aria-label="{{ ui_phrase('Preview Voucher PDF') }}">
+                                                                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span class="sr-only">{{ ui_phrase('Preview Voucher PDF') }}</span>
+                                                                </a>
+                                                            @elseif ($extraIsCancelled)
+                                                                <x-ui.status-badge :status="'unavailable'" size="xs" />
                                                             @endif
                                                         </div>
                                                     </td>
