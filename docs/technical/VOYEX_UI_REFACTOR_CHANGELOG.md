@@ -2759,3 +2759,11 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - The payment amount resolver now receives the linked quotation currency code (`$quotation?->currency_code ?? 'IDR'`), consistent with the existing quotation snapshot context already loaded by the view.
 - No new variable, query, route, schema, or payment calculation behavior was introduced; IDR remains the safe fallback when no linked quotation is available.
 - Source-level verification only; local PHP lint, `php artisan view:cache`, PHPUnit/MariaDB, and browser QA remain pending.
+
+
+## 2026-12-17 — Invoice Payment Details Modal Order Number
+
+- Added the linked quotation's `order_number` to each Invoice Detail > Payment Details modal, above the shared payment information card.
+- The Order Number is displayed as the case/service reference so users can identify which quotation case the invoice payment belongs to. Missing legacy values display `-`; no value is generated or inferred.
+- Reuses the already-loaded `$sourceQuotation` relationship; no extra query, controller, route, schema, or payment lifecycle change.
+- Local Blade compilation, PHP lint, PHPUnit/MariaDB, and browser QA remain pending.
