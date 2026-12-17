@@ -53,6 +53,11 @@ class InvoiceService
                 throw new \RuntimeException('Booking is final and cannot be edited.');
             }
 
+            $bookingStatus = BookingWorkflow::normalizeStatus((string) ($booking->status ?? ''));
+            if (in_array($bookingStatus, [BookingWorkflow::STATUS_RECONCILIATION, BookingWorkflow::STATUS_INVOICED, BookingWorkflow::STATUS_SETTLED], true)) {
+                throw new \RuntimeException('Proforma invoice cannot be generated after reconciliation is finalized.');
+            }
+
             $booking->loadMissing(['items.voucher', 'items.quotationItem', 'additionalCharges', 'adjustments.invoice', 'invoices']);
             $operationalItems = $booking->items
                 ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
