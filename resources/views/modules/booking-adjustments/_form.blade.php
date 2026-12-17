@@ -6,7 +6,6 @@
     $booking->loadMissing('quotation');
     $adjustmentQuotation = $booking->quotation;
     $adjustmentCurrencyCode = strtoupper((string) ($adjustmentQuotation?->currency_code ?? 'IDR'));
-    $adjustmentCurrencyMeta = \App\Support\Currency::meta($adjustmentCurrencyCode);
     $adjustmentCurrencySymbol = \App\Support\Currency::symbol($adjustmentCurrencyCode, $adjustmentQuotation?->currency_symbol);
     $adjustmentExchangeRate = $adjustmentCurrencyCode === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($adjustmentCurrencyCode, $adjustmentQuotation?->exchange_rate_to_idr);
     $adjustmentCurrencyDecimals = \App\Support\Currency::decimalPlaces($adjustmentCurrencyCode);
