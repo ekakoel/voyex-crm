@@ -518,6 +518,7 @@
                                     <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
                                         <thead class="table-header">
                                             <tr>
+                                                <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">#</th>
                                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
                                                 <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
                                                 <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
@@ -527,6 +528,7 @@
                                         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                             @foreach ($booking->additionalCharges as $charge)
                                                 <tr>
+                                                    <td class="px-4 py-3 text-center text-sm text-gray-500 dark:text-gray-400">{{ $loop->iteration }}</td>
                                                     <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $charge->description }}</td>
                                                     <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">{{ (int) $charge->qty }}</td>
                                                     <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) $charge->unit_price" :quotation="$booking->quotation" /></td>
