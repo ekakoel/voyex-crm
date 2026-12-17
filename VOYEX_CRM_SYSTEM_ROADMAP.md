@@ -1,3 +1,12 @@
+## 2026-12-17 — Invoice Detail Payment Record Visibility
+
+- Improved Invoice Detail > Payment History to show all payment records linked to the invoice, including their type, date, method, reference number, notes, optional rejection reason, amount and current status.
+- Desktop uses the shared data-table pattern; mobile/tablet use responsive cards for readable details without forcing horizontal scrolling.
+- Payment amounts continue to resolve from canonical `amount_idr` with the established legacy fallback and display through the linked quotation currency snapshot.
+- Existing Payment Detail navigation and payment lifecycle behavior are unchanged. No migration or new endpoint was added.
+- Removed unused creator/confirmer/rejector eager loading from the Invoice Detail request.
+- Source-level review completed; PHP lint, PHPUnit/MariaDB tests and browser QA still require local runtime validation.
+
 ## 2026-12-17 — Inquiry Feature Test Discovery & Authorization Fixtures
 
 - Split the former multi-class `InquiryTest.php` into dedicated `InquiryIndexTest`, `InquiryDetailNotesTest`, `InquiryPolicyTest`, and `InquiryToggleStatusTest` files so PHPUnit discovers every test class deterministically.
