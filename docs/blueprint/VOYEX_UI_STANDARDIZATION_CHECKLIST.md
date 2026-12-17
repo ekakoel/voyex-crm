@@ -3,6 +3,15 @@
 Last Updated: 2026-12-17
 Scope: UI documentation and implementation tracking
 
+## Invoice Detail — Payment Detail Modal (2026-12-17)
+
+- [x] Invoice Detail > Payment History opens each payment's detail in a modal on mobile and desktop.
+- [x] Shared payment information card is used by both Invoice Detail modal and standalone Payment Detail page.
+- [x] Payment information includes currency-aware amount/rate, status, payment type/date, method, reference, invoice/booking/customer context, confirmation/rejection timestamps, notes, rejection reason, and proof availability/preview.
+- [x] Removed duplicate payment-information and payment-proof markup from the standalone Payment Detail page.
+- [x] Preserved the standalone Payment Detail route because Payments index and post-create/refund workflows still use it; Invoice Impact, Booking Services, refund, and lifecycle actions remain active.
+- [ ] Run Blade compilation, focused payment feature tests on MariaDB, and browser QA for modal open/close, proof links, and standalone Payment Detail actions.
+
 ## Global Quality Gate (Wajib di Setiap Step UI)
 - [ ] Semua text user-facing memakai helper translation existing.
 - [ ] Semua page title, subtitle, breadcrumb, button, action, table header, form label, placeholder, alert, modal, empty state, dan status label translated.
