@@ -245,3 +245,11 @@ Contoh baseline:
 - Do not hardcode currency codes, symbol spacing, decimal precision, or locale lists in Blade/JavaScript. IDR is the only explicit base-currency branch; all foreign currencies use registered metadata.
 - Quotation-linked amounts must pass the quotation's saved rate and symbol. A missing/invalid snapshot is an error, not permission to use session/master rates.
 - Currency input badges must use the selected currency metadata and update when the quotation selection changes.
+
+## Currency Input Runtime Update (2026-12-17)
+
+- \`x-money-input\` accepts optional \`precision\` and \`locale\` overrides in addition to \`currency\` and \`badge\`.
+- The global money enhancer reads the registered precision map from \`App\\Support\\Currency::precisionMap()\`; do not duplicate currency precision maps in Blade or JavaScript.
+- Each explicit money input retains its own \`data-money-currency\`. This is required for master-data IDR values, quotation-linked foreign-currency inputs, and currency-master rate editors.
+- Fixed amounts use currency precision; markup/cancellation percentages use two percentage decimals and a \`%\` badge.
+- IDR inputs use Indonesian thousands grouping and whole-unit normalization. All form submissions still send canonical numeric strings without grouping separators.
