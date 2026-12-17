@@ -1,3 +1,10 @@
+## 2026-12-17 — Inquiry Notification Test Module Setup
+
+- The notification feature test now explicitly enables the `inquiries` module and flushes the ModuleService cache before making the request.
+- The test creates the `Reservation` role and grants `module.inquiries.access`, matching the route middleware and controller authorization contract.
+- This addresses the 404 from the disabled module gate; it does not weaken or bypass production middleware.
+- Verification is pending the next MariaDB CI run.
+
 ## 2026-12-17 — Missing Customer Factory
 
 - Added `database/factories/CustomerFactory.php` because `InquiryFactory` already depends on `Customer::factory()`, while the Customer model had no matching factory class.
