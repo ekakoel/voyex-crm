@@ -82,7 +82,7 @@ class BookingItemVoucherController extends Controller
             $booking = $lockedBookingItem->booking()->lockForUpdate()->firstOrFail();
             if ($booking->isLockedForChanges()) {
                 throw ValidationException::withMessages([
-                    'booking_item_id' => ui_phrase('This booking is finalized and cannot be changed.'),
+                    'booking_item_id' => ui_phrase('Booking is final and cannot be edited.'),
                 ]);
             }
             $this->voucherService->assertVoucherEligible($lockedBookingItem);
