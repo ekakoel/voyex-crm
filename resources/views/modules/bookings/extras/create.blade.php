@@ -19,6 +19,7 @@
     $currencyMinimumUnit = 1 / (10 ** $currencyDecimals);
 @endphp
 <div class="app-card-stack module-page">
+    <div class="mb-3"><x-ui.transaction-currency-context :quotation="$booking->quotation" class="w-full" /></div>
     <x-ui.section-card :title="ui_phrase('Services Added')">
         @if ($extraItems->isEmpty())
             <x-ui.empty-state :title="ui_phrase('No services added yet.')" :description="ui_phrase('Services added to this booking will appear here.')" />
