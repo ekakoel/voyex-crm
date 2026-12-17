@@ -23,7 +23,7 @@
                 $invoiceDisplayAmount = static fn ($amount) => round((float) $amount / $invoiceExchangeRate, $invoiceCurrencyDecimals);
             @endphp
             <x-ui.section-card :title="ui_phrase('Invoice Form')">
-                <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Currency') }}: {{ $invoiceCurrencyCode }} · 1 {{ $invoiceCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($invoiceExchangeRate, 8, '.', ','), '0'), '.') }}</p>
+                <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Currency') }}: {{ $invoiceCurrencyCode }} · 1 {{ $invoiceCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($invoiceExchangeRate) }}</p>
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Invoice Number') }}</label>
