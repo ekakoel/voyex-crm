@@ -250,7 +250,9 @@
                                             <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
                                             <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Paid') }}</th>
                                             <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Balance') }}</th>
-                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Actions') }}</th>
+                                            @can('module.invoices.access')
+                                                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Actions') }}</th>
+                                            @endcan
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -262,17 +264,15 @@
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->total_amount ?? 0)" :quotation="$booking->quotation" /></td>
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->paid_amount ?? 0)" :quotation="$booking->quotation" /></td>
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" :quotation="$booking->quotation" /></td>
-                                                <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
-                                                    <div class="flex flex-wrap justify-end gap-2">
-                                                        @can('module.invoices.access')
-                                                            <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
-                                                        @endcan
-                                                    </div>
-                                                </td>
+                                                @can('module.invoices.access')
+                                                    <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
+                                                        <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
+                                                    </td>
+                                                @endcan
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="7" class="px-4 py-6 text-sm text-gray-500">
+                                                <td colspan="{{ auth()->user()?->can('module.invoices.access') ? 7 : 6 }}" class="px-4 py-6 text-sm text-gray-500">
                                                     {{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Invoices')]) }}
                                                 </td>
                                             </tr>
