@@ -241,7 +241,7 @@ class SettlementService
     public function closeBooking(Booking $booking, int $actorId, ?string $notes = null): Booking
     {
         return DB::transaction(function () use ($booking, $actorId, $notes): Booking {
-            $booking->refresh();
+            $booking = Booking::query()->whereKey($booking->getKey())->lockForUpdate()->firstOrFail();
             $booking->loadMissing(['settlement']);
             $settlement = $booking->settlement;
             if (! $settlement || ! $settlement->isSettled()) {
