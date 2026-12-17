@@ -4,6 +4,8 @@
         $managementRawStatus = (string) ($booking->status ?? '');
         $managementIsLocked = $booking->isLockedForChanges();
         $canManageBooking = (bool) (auth()->user()?->can('update', $booking) ?? false);
+        $paymentSatisfied = (bool) ($lifecycle['payment_satisfied'] ?? false);
+        $settlementCloseBlockers = is_array($settlementCloseBlockers ?? null) ? $settlementCloseBlockers : [];
         $proformaInvoice = $booking->invoices->firstWhere('invoice_type', 'proforma');
         $proformaCanBeUpdated = ! $proformaInvoice || $proformaInvoice->isEditable();
         $proformaOperationalItems = $booking->items
@@ -29,7 +31,7 @@
         </header>
         <footer class="flex flex-wrap gap-2 p-4">
             @can('bookings.operation.prepare')
-                @if ($canManageBooking && ! $managementIsLocked && in_array($managementStatus, ['created', 'ready_to_operate'], true) && $managementRawStatus !== 'ready_to_operate')
+                @if ($canManageBooking && ! $managementIsLocked && in_array($managementStatus, ['created', 'ready_to_operate'], true) && $managementRawStatus !== 'ready_to_operate' && $paymentSatisfied)
                     <form method="POST" action="{{ route('bookings.operation.ready', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Mark Ready to Operate') }}</button></form>
                 @endif
             @endcan
@@ -54,7 +56,7 @@
                 @endif
             @endcan
             @can('booking_settlements.close_booking')
-                @if ($canManageBooking && (string) ($booking->settlement?->status ?? '') === 'settled' && ! $managementIsLocked)
+                @if ($canManageBooking && (string) ($booking->settlement?->status ?? '') === 'settled' && $settlementCloseBlockers === [] && ! $managementIsLocked)
                     <form method="POST" action="{{ route('bookings.settlement.close', $booking) }}">@csrf<button type="submit" class="btn-danger">{{ ui_phrase('Close Booking') }}</button></form>
                 @endif
             @endcan
