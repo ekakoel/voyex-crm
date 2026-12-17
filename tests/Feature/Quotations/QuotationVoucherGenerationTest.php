@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
+/** @group schema-isolated */
 class QuotationVoucherGenerationTest extends TestCase
 {
     private QuotationVoucherService $service;
