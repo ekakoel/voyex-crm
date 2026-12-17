@@ -16,6 +16,7 @@
             ->sortBy(fn ($item) => sprintf('%08d-%012d', (int) ($item->day_number ?? 0), (int) $item->id))
             ->values();
         $activeCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+        $activeCurrencyDecimals = \\App\\Support\\Currency::decimalPlaces($activeCurrencyCode);
         $activeCurrencySymbol = \App\Support\Currency::symbol($activeCurrencyCode, $booking->quotation?->currency_symbol);
         $cancelFeeCurrencyBadge = $activeCurrencySymbol !== '' ? $activeCurrencySymbol : $activeCurrencyCode;
         $bookingExchangeRate = $activeCurrencyCode === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($activeCurrencyCode, $booking->quotation?->exchange_rate_to_idr);
