@@ -126,9 +126,7 @@ class Currency
             $isIdr ? ',' : '.',
             $isIdr ? '.' : ','
         );
-        $symbolNeedsSpace = preg_match('/[A-Za-z]/u', $resolvedSymbol) === 1;
-
-        return $resolvedSymbol.($symbolNeedsSpace ? ' ' : '').$number;
+        return $resolvedSymbol.' '.$number;
     }
 
     public static function format(?float $amount, string $fromCurrency = 'IDR', ?string $toCurrency = null): string
