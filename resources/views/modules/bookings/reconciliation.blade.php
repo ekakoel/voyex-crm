@@ -43,7 +43,7 @@
         $displayCurrency = strtoupper(trim((string) ($booking->quotation?->currency_code ?? ''))) ?: 'IDR';
         $displayCurrencySymbol = \App\Support\Currency::symbol($displayCurrency, $booking->quotation?->currency_symbol);
         $bookingExchangeRate = $displayCurrency === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($displayCurrency, $booking->quotation?->exchange_rate_to_idr);
-        $bookingExchangeRateLabel = rtrim(rtrim(number_format($bookingExchangeRate, 8, '.', ','), '0'), '.');
+        $bookingExchangeRateLabel = \App\Support\Currency::formatRate($bookingExchangeRate);
     @endphp
 
     <div class="space-y-5 module-page module-page--bookings min-w-0">
