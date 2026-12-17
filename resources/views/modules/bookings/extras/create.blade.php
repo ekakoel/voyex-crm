@@ -126,6 +126,7 @@
                                 <p class="font-semibold text-sm">{{ $charge->title }}</p>
                                 <x-ui.status-badge :status="$charge->status" size="xs" />
                             </div>
+                            <p class="text-xs text-gray-500">{{ ui_phrase('Booking Day') }}: {{ data_get($charge->metadata, 'day_number') ? ui_phrase('Day :day', ['day' => (int) data_get($charge->metadata, 'day_number')]) : '-' }} · {{ data_get($charge->metadata, 'service_date') ? \App\Support\DateTimeDisplay::date(data_get($charge->metadata, 'service_date')) : '-' }}</p>
                             <p class="text-xs text-gray-500">{{ ui_phrase('Qty') }} {{ (int) data_get($charge->metadata, 'quantity', 1) }} · {{ $charge->reason }}</p>
                             <div class="flex items-center justify-between">
                                 <x-ui.transaction-money :amount="(float) ($charge->calculated_amount ?? $charge->amount)" :quotation="$booking->quotation" />
@@ -138,10 +139,11 @@
                 </div>
                 <div class="responsive-data-desktop overflow-x-auto">
                     <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
-                        <thead class="table-header"><tr><th class="px-4 py-3 text-left text-xs font-semibold uppercase">{{ ui_phrase('Description') }}</th><th class="px-4 py-3 text-center text-xs font-semibold uppercase">{{ ui_phrase('Qty') }}</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">{{ ui_phrase('Total') }}</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase">{{ ui_phrase('Status') }}</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">{{ ui_phrase('Actions') }}</th></tr></thead>
+                        <thead class="table-header"><tr><th class="px-4 py-3 text-left text-xs font-semibold uppercase">{{ ui_phrase('Booking Day') }}</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase">{{ ui_phrase('Description') }}</th><th class="px-4 py-3 text-center text-xs font-semibold uppercase">{{ ui_phrase('Qty') }}</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">{{ ui_phrase('Total') }}</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase">{{ ui_phrase('Status') }}</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">{{ ui_phrase('Actions') }}</th></tr></thead>
                         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                             @foreach ($extraCharges as $charge)
                                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
+                                    <td class="px-4 py-3 text-sm"><span class="font-medium">{{ data_get($charge->metadata, 'day_number') ? ui_phrase('Day :day', ['day' => (int) data_get($charge->metadata, 'day_number')]) : '-' }}</span><span class="mt-1 block text-xs text-gray-500">{{ data_get($charge->metadata, 'service_date') ? \App\Support\DateTimeDisplay::date(data_get($charge->metadata, 'service_date')) : '-' }}</span></td>
                                     <td class="px-4 py-3 text-sm"><span class="font-medium">{{ $charge->title }}</span><span class="mt-1 block text-xs text-gray-500">{{ $charge->reason }}</span></td>
                                     <td class="px-4 py-3 text-center text-sm">{{ (int) data_get($charge->metadata, 'quantity', 1) }}</td>
                                     <td class="px-4 py-3 text-right text-sm"><x-ui.transaction-money :amount="(float) ($charge->calculated_amount ?? $charge->amount)" :quotation="$booking->quotation" /></td>
@@ -163,6 +165,7 @@
                 @if (! $charge->generatedInvoice || $charge->generatedInvoice->isEditable())
                     @php
                         $chargeQuantity = max(1, (int) data_get($charge->metadata, 'quantity', 1));
+                        $chargeDayNumber = (int) data_get($charge->metadata, 'day_number', 0);
                         $chargeUnitPrice = (float) data_get($charge->metadata, 'unit_price_idr', (float) ($charge->calculated_amount ?? $charge->amount) / $chargeQuantity) / max($bookingExchangeRate, 0.00000001);
                     @endphp
                     <x-modal name="edit-extra-charge-{{ $charge->id }}" focusable maxWidth="2xl">
@@ -175,6 +178,16 @@
                                 @csrf
                                 @method('PATCH')
                                 <div><x-input-label for="extra-charge-description-{{ $charge->id }}" :value="ui_phrase('Description')" /><input id="extra-charge-description-{{ $charge->id }}" name="description" class="app-input" maxlength="255" value="{{ $charge->title }}" required></div>
+                                <div>
+                                    <x-input-label for="extra-charge-day-{{ $charge->id }}" :value="ui_phrase('Booking Day')" />
+                                    <select id="extra-charge-day-{{ $charge->id }}" name="day_number" class="app-input" required>
+                                        @foreach ($serviceDayOptions as $dayNumber => $serviceDayDate)
+                                            @if ($serviceDayDate)
+                                                <option value="{{ $dayNumber }}" @selected($chargeDayNumber === (int) $dayNumber)>{{ ui_phrase('Day :day', ['day' => $dayNumber]) }} — {{ $serviceDayDate }}</option>
+                                            @endif
+                                        @endforeach
+                                    </select>
+                                </div>
                                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     <div><x-input-label for="extra-charge-qty-{{ $charge->id }}" :value="ui_phrase('Quantity')" /><input id="extra-charge-qty-{{ $charge->id }}" name="qty" type="number" min="1" max="100000" class="app-input" value="{{ $chargeQuantity }}" required></div>
                                     <div><x-input-label for="extra-charge-price-{{ $charge->id }}" :value="ui_phrase('Unit Price') . ' (' . $currencyCode . ')'" /><x-money-input id="extra-charge-price-{{ $charge->id }}" name="unit_price" :value="$chargeUnitPrice" :currency="$currencyCode" :badge="$currencySymbol" min="0.01" step="0.01" required /></div>
@@ -279,6 +292,21 @@
                 <div class="md:col-span-2">
                     <x-input-label for="charge_description" :value="ui_phrase('Description')" />
                     <input id="charge_description" name="description" class="app-input" maxlength="255" value="{{ old('kind') === 'additional_charge' ? old('description') : '' }}" required>
+                </div>
+                <div>
+                    <x-input-label for="charge_day" :value="ui_phrase('Booking Day')" />
+                    <select id="charge_day" name="day_number" class="app-input" required>
+                        @foreach ($serviceDayOptions as $dayNumber => $serviceDayDate)
+                            @if ($serviceDayDate)
+                                <option value="{{ $dayNumber }}" @selected((string) old('day_number', '1') === (string) $dayNumber)>{{ ui_phrase('Day :day', ['day' => $dayNumber]) }} — {{ $serviceDayDate }}</option>
+                            @endif
+                        @endforeach
+                    </select>
+                    @if ($serviceDayOptions->filter()->isEmpty())
+                        <p class="mt-1 text-xs text-red-600">{{ ui_phrase('Booking travel date is required to select a service day.') }}</p>
+                    @else
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Select the day when this charge applies.') }}</p>
+                    @endif
                 </div>
                 <div>
                     <x-input-label for="charge_qty" :value="ui_phrase('Quantity')" />
