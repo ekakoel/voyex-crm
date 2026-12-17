@@ -1106,13 +1106,18 @@ function initHotelRooms(root = document) {
                             <option value="fixed">Fixed</option>
                             <option value="percent">Percent</option>
                         </select>
-                        <input type="number" min="0" step="0.01" name="rooms[${roomIndex}][cancellation_rules][${ruleIndex}][fee_value]" class="app-input" placeholder="Fee Value">
+                        <input type="number" min="0" step="1" name="rooms[${roomIndex}][cancellation_rules][${ruleIndex}][fee_value]" class="app-input" placeholder="Fee Value">
                         <input type="text" name="rooms[${roomIndex}][cancellation_rules][${ruleIndex}][description]" class="app-input md:col-span-2" placeholder="Description (optional)">
                         <div class="md:col-span-6 flex justify-end">
                             <button type="button" class="btn-ghost-sm" data-remove-cancel-rule>Remove</button>
                         </div>
                     `;
                     rulesContainer.appendChild(wrapper);
+                    const feeTypeSelect = wrapper.querySelector('[name$="[fee_type]"]');
+                    const feeValueInput = wrapper.querySelector('[name$="[fee_value]"]');
+                    feeTypeSelect?.addEventListener('change', () => {
+                        if (feeValueInput) feeValueInput.step = feeTypeSelect.value === 'percent' ? '0.01' : '1';
+                    });
                     return;
                 }
                 const removeRuleButton = event.target.closest('[data-remove-cancel-rule]');
