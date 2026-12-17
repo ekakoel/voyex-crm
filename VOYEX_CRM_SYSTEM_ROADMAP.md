@@ -1,3 +1,9 @@
+Latest implementation note (2026-12-17 — Booking Edit Lock Based on Closed Status):
+- Booking edit/delete and policy-authorized mutation are locked when Booking status is `closed`; `cancelled` remains immutable as a terminal state.
+- Removed Final Invoice status as an independent full Booking lock. Issuing or paying a Final Invoice no longer makes the entire Booking read-only before the explicit close action.
+- Settlement validation and the close workflow remain unchanged. Documentation synchronized in Project Knowledge Base and technical changelog.
+- Source-level review only; automated tests and browser QA were not run in this remote repository session.
+
 Latest implementation note (2026-12-17 — Booking Item Voucher PDF Service Name Visibility):
 - Updated each Booking Item Voucher PDF to show a distinct, prominent Service Name immediately beneath “Please provide bearer of this voucher with services as below:”.
 - Service names resolve from the related serviceable record; hotel vouchers use the hotel name. Booking Item description is the fallback for non-serviceable extras.
