@@ -1,8 +1,8 @@
-# VOYEX CRM
+# CRM BALI KAMI
 
 Last Updated: 2026-05-18
 
-Voyex CRM adalah CRM khusus travel agent dengan flow utama:
+CRM BALI KAMI adalah CRM khusus travel agent dengan flow utama:
 
 `Customer -> Inquiry -> Itinerary -> Quotation -> Booking -> Invoice`
 

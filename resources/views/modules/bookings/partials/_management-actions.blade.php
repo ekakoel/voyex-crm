@@ -4,6 +4,24 @@
         $bookingExchangeRate = $bookingCurrencyCode === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($bookingCurrencyCode, $booking->quotation?->exchange_rate_to_idr);
         $managementStatus = \App\Support\Workflow\BookingWorkflow::normalizeStatus((string) ($booking->status ?? ''));
         $managementRawStatus = (string) ($booking->status ?? '');
+        $managementIsLocked = $booking->isFinal() || $booking->isCancelled();
+        $proformaInvoice = $booking->invoices->firstWhere('invoice_type', 'proforma');
+        $proformaCanBeUpdated = ! $proformaInvoice || $proformaInvoice->isEditable();
+        $proformaOperationalItems = $booking->items
+            ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
+            ->reject(fn ($item) => in_array((string) ($item->status ?? ''), ['cancelled', 'not_used'], true));
+        $proformaItemsReady = $proformaOperationalItems->isNotEmpty() && $proformaOperationalItems->every(fn ($item) => in_array((string) ($item->status ?? ''), ['booked', 'used'], true)
+            && in_array((string) ($item->voucher?->status ?? ''), [
+                'generated', 'sent_to_vendor', 'confirmed_by_vendor', 'reissued', 'used',
+            ], true));
+        $finalServices = $booking->items
+            ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual')
+            ->reject(fn ($item) => in_array((string) ($item->status ?? ''), ['cancelled', 'not_used'], true));
+        $finalServicesReady = $finalServices->isNotEmpty() && $finalServices->every(fn ($item) => in_array((string) ($item->status ?? ''), ['booked', 'used'], true)
+            && in_array((string) ($item->voucher?->status ?? ''), [
+                'generated', 'sent_to_vendor', 'confirmed_by_vendor', 'reissued', 'used',
+            ], true));
+        $finalInvoice = $booking->invoices->firstWhere('invoice_type', 'final');
     @endphp
     <div class="module-card p-6 space-y-4">
         <div>
@@ -22,14 +40,20 @@
                 @endif
             @endcan
             @can('bookings.operation.complete')
-                @if ((string) ($booking->status ?? '') === 'in_operation')
+                @if (! $managementIsLocked && $managementRawStatus === 'in_operation')
                     <form method="POST" action="{{ route('bookings.operation.complete', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Complete Service') }}</button></form>
                 @endif
             @endcan
             @can('booking_settlements.view')
-                <a href="{{ route('bookings.settlement.show', $booking) }}" class="btn-secondary">{{ ui_phrase('Settlement Review') }}</a>
+                @if (! $booking->isCancelled())
+                    <a href="{{ route('bookings.settlement.show', $booking) }}" class="btn-secondary">{{ ui_phrase('Settlement Review') }}</a>
+                @endif
             @endcan
-            <a href="{{ route('bookings.reconciliation.show', $booking) }}" class="btn-secondary">{{ ui_phrase('Reconciliation') }}</a>
+            @can('module.bookings.update')
+                @if (in_array($managementRawStatus, ['service_completed', 'reconciliation'], true) && ! $booking->isCancelled())
+                    <a href="{{ route('bookings.reconciliation.show', $booking) }}" class="btn-secondary">{{ ui_phrase('Reconciliation') }}</a>
+                @endif
+            @endcan
             @can('booking_settlements.close_booking')
                 @if ((string) ($booking->settlement?->status ?? '') === 'settled' && ! $booking->isFinal())
                     <form method="POST" action="{{ route('bookings.settlement.close', $booking) }}">@csrf<button type="submit" class="btn-danger">{{ ui_phrase('Close Booking') }}</button></form>
@@ -44,12 +68,13 @@
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Invoice, payment, adjustment, and settlement follow-up.') }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <form method="POST" action="{{ route('bookings.invoices.proforma', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Generate Proforma') }}</button></form>
-            @if ($managementStatus === 'reconciliation')
-                <form method="POST" action="{{ route('bookings.invoices.final', $booking) }}">@csrf<button type="submit" class="btn-primary">{{ ui_phrase('Generate Final Invoice') }}</button></form>
-            @endif
-            @can('booking_adjustments.create')
-                <a href="{{ route('bookings.adjustments.create', $booking) }}" class="btn-secondary">{{ ui_phrase('Create Adjustment') }}</a>
+            @can('module.bookings.update')
+                @if (! $managementIsLocked && $proformaItemsReady && $proformaCanBeUpdated)
+                    <form method="POST" action="{{ route('bookings.invoices.proforma', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Generate Proforma') }}</button></form>
+                @endif
+                @if (! $managementIsLocked && $finalServicesReady && (! $finalInvoice || in_array((string) $finalInvoice->status, ['draft', 'void', 'cancelled'], true)))
+                    <form method="POST" action="{{ route('bookings.invoices.final', $booking) }}">@csrf<button type="submit" class="btn-primary">{{ ui_phrase('Generate Final Invoice') }}</button></form>
+                @endif
             @endcan
             @can('booking_adjustments.view')
                 <a href="{{ route('bookings.adjustments.index', $booking) }}" class="btn-ghost">{{ ui_phrase('View Adjustments') }}</a>

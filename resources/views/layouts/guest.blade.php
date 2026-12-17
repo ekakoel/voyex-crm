@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         @include('layouts.partials.page-transition-init')
         @php
-            $appTitle = config('app.name', 'VOYEX CRM');
+            $appTitle = config('app.name', 'CRM BALI KAMI');
             $faviconUrl = null;
             $faviconMime = 'image/x-icon';
 

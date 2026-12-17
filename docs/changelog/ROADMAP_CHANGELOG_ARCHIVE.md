@@ -79,7 +79,7 @@ Use this file for detailed historical records.
   - UI fix: Activity Timeline in Itinerary detail page now shows all changes to Activity/Attraction/F&B/Itinerary records.
   - no breaking changes; all existing `created_by`/`updated_by` functionality preserved; codebase gained activity audit trail.
   - added documentation file: `ACTIVITY_LOG_FIX.md` with detailed analysis, implementation guide, and verification steps.
-- Login branding now uses dynamic company name from database (`company_settings.company_name`) instead of hardcoded `VOYEX CRM`.
+- Login branding now uses dynamic company name from database (`company_settings.company_name`) instead of hardcoded `CRM BALI KAMI`.
 - Added new view composer `App\Http\View\CompanyBrandComposer`:
   - safely reads `company_name` with fallback to `config('app.name')` when table/data is unavailable.
   - prevents login page failure on fresh setup before migration.

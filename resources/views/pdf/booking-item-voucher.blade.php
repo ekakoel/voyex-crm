@@ -61,6 +61,9 @@
 
     <div class="sheet">
     <div class="voucher-wrap">
+    @if ($isCancelledVoucher ?? false)
+        <div style="margin-bottom:4px; padding:6px; border:2px solid #b91c1c; color:#b91c1c; font-size:16px; font-weight:700; text-align:center;">{{ strtoupper((string) ui_phrase('CANCELLED VOUCHER - NOT VALID FOR SERVICE')) }}</div>
+    @endif
     <div class="outer">
         <table class="row row-no-border">
             <tr>
@@ -110,7 +113,10 @@
                     <span class="label">{{ ui_phrase('Please provide bearer of this voucher with services as below:') }}</span><br><br>
                     {{ ui_phrase('Date') }} {{ $serviceDate }}<br>
                     {{ $itemLabel }}<br>
-                    {{ ui_phrase('Confirmation No') }} : {{ $confirmation }}<br><br>
+                    @if (!empty($preview['room_guests']))
+                        {{ $preview['room_guests'] }}<br>
+                    @endif
+                    {{ ui_phrase('Confirmation No') }} : #{{ ltrim($confirmation, '#') }}<br><br>
                     {{ ui_phrase("All other services not specified above are not for client's account") }}
                 </td>
                 <td class="stamp-box">

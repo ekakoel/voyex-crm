@@ -10,12 +10,16 @@ use Illuminate\Support\Facades\DB;
 
 class PaymentService
 {
-    public function __construct(private readonly BookingLifecycleService $bookingLifecycleService) {}
+    public function __construct(
+        private readonly BookingLifecycleService $bookingLifecycleService,
+        private readonly InvoiceService $invoiceService,
+    ) {}
 
     public function createPayment(Invoice $invoice, array $payload, ?UploadedFile $proofFile, int $actorId): Payment
     {
         return DB::transaction(function () use ($invoice, $payload, $proofFile, $actorId): Payment {
-            $invoice->refresh();
+            $invoice = Invoice::query()->whereKey($invoice->getKey())->lockForUpdate()->firstOrFail();
+            $invoice->loadMissing('booking.quotation');
 
             $type = (string) ($payload['payment_type'] ?? 'full_payment');
             if (! $invoice->canReceivePayment($type)) {
@@ -28,6 +32,20 @@ class PaymentService
                 ? 1.0
                 : \App\Support\Currency::snapshotRate($currencyCode, $quotation?->exchange_rate_to_idr);
             $paymentAmount = (float) ($payload['amount'] ?? 0);
+            if ($type === 'refund') {
+                $confirmedNetIdr = (float) $invoice->confirmedPayments()
+                    ->selectRaw("COALESCE(SUM(CASE WHEN payment_type = 'refund' THEN -1 ELSE 1 END * CASE WHEN amount_idr IS NOT NULL THEN amount_idr ELSE amount * COALESCE(NULLIF(exchange_rate_to_idr, 0), ?) END), 0) as aggregate", [$exchangeRateToIdr])
+                    ->value('aggregate');
+                $pendingRefundsIdr = (float) $invoice->payments()
+                    ->where('payment_type', 'refund')
+                    ->whereIn('status', ['pending', 'waiting_confirmation'])
+                    ->selectRaw("COALESCE(SUM(CASE WHEN amount_idr IS NOT NULL THEN amount_idr ELSE amount * COALESCE(NULLIF(exchange_rate_to_idr, 0), ?) END), 0) as aggregate", [$exchangeRateToIdr])
+                    ->value('aggregate');
+                $requestedRefundIdr = round($paymentAmount * $exchangeRateToIdr, 2);
+                if ($requestedRefundIdr <= 0 || $requestedRefundIdr > max(0, $confirmedNetIdr - $pendingRefundsIdr)) {
+                    throw new \RuntimeException('Refund amount exceeds the confirmed refundable payment balance.');
+                }
+            }
 
             $proofPath = null;
             if ($proofFile) {
@@ -78,13 +96,16 @@ class PaymentService
     public function confirmPayment(Payment $payment, int $actorId): Payment
     {
         return DB::transaction(function () use ($payment, $actorId): Payment {
-            $payment->refresh();
+            $payment = Payment::query()->whereKey($payment->getKey())->lockForUpdate()->firstOrFail();
             if (! $payment->canBeConfirmed()) {
                 throw new \RuntimeException('Payment cannot be confirmed.');
             }
-            $invoice = $payment->invoice()->firstOrFail();
+            $invoice = Invoice::query()->whereKey($payment->invoice_id)->lockForUpdate()->firstOrFail();
             if (! in_array((string) $invoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true)) {
                 throw new \RuntimeException('Payment cannot be confirmed for current invoice status.');
+            }
+            if (in_array((string) ($invoice->invoice_type ?? ''), ['credit_note', 'refund'], true)) {
+                throw new \RuntimeException('Credit notes cannot receive customer payments.');
             }
 
             $payment->status = 'confirmed';
@@ -174,9 +195,9 @@ class PaymentService
     {
         $invoice->loadMissing(['confirmedPayments', 'booking.quotation']);
         $quotationExchangeRate = \App\Support\Currency::snapshotRate(strtoupper((string) ($invoice->booking?->quotation?->currency_code ?? 'IDR')), $invoice->booking?->quotation?->exchange_rate_to_idr);
-        $confirmedPaid = (float) ($invoice->confirmedPayments()
+        $confirmedDirectPaid = (float) ($invoice->confirmedPayments()
             ->selectRaw(
-                "COALESCE(SUM(CASE
+                "COALESCE(SUM(CASE WHEN payment_type = 'refund' THEN -1 ELSE 1 END * CASE
                     WHEN amount_idr IS NOT NULL THEN amount_idr
                     WHEN COALESCE(NULLIF(UPPER(TRIM(currency_code)), ''), 'IDR') = 'IDR' THEN amount
                     ELSE amount * COALESCE(NULLIF(exchange_rate_to_idr, 0), ?)
@@ -184,6 +205,7 @@ class PaymentService
                 [$quotationExchangeRate]
             )
             ->value('aggregate') ?? 0);
+        $confirmedPaid = round($confirmedDirectPaid + (float) ($invoice->credit_applied_amount ?? 0), 2);
         $before = [
             'status' => $invoice->status,
             'paid_amount' => (float) ($invoice->paid_amount ?? 0),
@@ -192,6 +214,7 @@ class PaymentService
         $invoice->paid_amount = $confirmedPaid;
         $invoice->recalculateBalance();
         $invoice->save();
+        $this->syncInstallmentPayments($invoice, $confirmedDirectPaid);
         $fresh = $invoice->fresh();
         $after = [
             'status' => $fresh->status,
@@ -206,7 +229,58 @@ class PaymentService
             ]);
         }
 
+        if (in_array((string) ($fresh->invoice_type ?? ''), ['proforma', 'adjustment', 'additional_charge', 'cancellation_fee', 'credit_note', 'refund'], true)) {
+            $this->syncFinalInvoiceCredit($fresh);
+        }
+
         return $fresh;
+    }
+
+    private function syncFinalInvoiceCredit(Invoice $proforma): void
+    {
+        $booking = $proforma->booking()->with(['invoices.payments'])->first();
+        if (! $booking) {
+            return;
+        }
+
+        $finalInvoice = $booking->invoices
+            ->first(fn (Invoice $invoice) => (string) $invoice->invoice_type === 'final'
+                && ! in_array((string) $invoice->status, ['void', 'cancelled', 'revised'], true));
+        if (! $finalInvoice) {
+            return;
+        }
+
+        $creditApplied = $this->invoiceService->confirmedPriorInvoicePaymentsIdr($booking);
+        $directPaid = (float) $finalInvoice->confirmedPayments()
+            ->selectRaw("COALESCE(SUM(CASE WHEN payment_type = 'refund' THEN -1 ELSE 1 END * CASE WHEN amount_idr IS NOT NULL THEN amount_idr ELSE amount * COALESCE(NULLIF(exchange_rate_to_idr, 0), 1) END), 0) as aggregate")
+            ->value('aggregate');
+        $finalInvoice->credit_applied_amount = $creditApplied;
+        $finalInvoice->paid_amount = round($creditApplied + $directPaid, 2);
+        $finalInvoice->balance_amount = max((float) $finalInvoice->total_amount - (float) $finalInvoice->paid_amount, 0);
+        if ((string) $finalInvoice->status !== 'draft') {
+            $finalInvoice->recalculateBalance();
+        }
+        $finalInvoice->save();
+        $this->syncInstallmentPayments($finalInvoice, $directPaid);
+    }
+
+    private function syncInstallmentPayments(Invoice $invoice, float $directPaid): void
+    {
+        if (! $invoice->relationLoaded('installments')) {
+            $invoice->load('installments');
+        }
+        if ($invoice->installments->isEmpty()) {
+            return;
+        }
+
+        $remainingPaid = max(0, round($directPaid, 2));
+        foreach ($invoice->installments as $installment) {
+            $applied = min((float) $installment->amount_idr, $remainingPaid);
+            $installment->paid_amount_idr = round($applied, 2);
+            $installment->status = $applied >= (float) $installment->amount_idr ? 'paid' : 'pending';
+            $installment->save();
+            $remainingPaid = round(max(0, $remainingPaid - $applied), 2);
+        }
     }
 
     public function generatePaymentNumber(): string

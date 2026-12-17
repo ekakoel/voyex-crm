@@ -16,6 +16,7 @@
                 number: '-',
                 status: '-',
                 item: '-',
+                roomGuests: '-',
                 bookingSummary: '-',
                 customer: '-',
                 tourName: '-',
@@ -39,6 +40,7 @@
                 this.voucher.number = text(el.dataset.voucherNumber);
                 this.voucher.status = text(el.dataset.voucherStatus);
                 this.voucher.item = text(el.dataset.voucherItem);
+                this.voucher.roomGuests = text(el.dataset.voucherRoomGuests);
                 const bookingSummary = text(el.dataset.bookingSummary);
                 const bookingAt = text(el.dataset.bookingAt);
                 const bookingChannel = text(el.dataset.bookingChannel);
@@ -76,12 +78,6 @@
         }"
     >
         @section('page_actions')
-            @can('bookings.operation.spk.view')
-                <a href="{{ route('bookings.spk', $booking) }}" target="_blank" rel="noopener" class="btn-secondary">{{ ui_phrase('View SPK') }}</a>
-            @endcan
-            @can('bookings.operation.spk.print')
-                <a href="{{ route('bookings.spk.print', $booking) }}" target="_blank" rel="noopener" class="btn-secondary">{{ ui_phrase('Print SPK') }}</a>
-            @endcan
             @can('update', $booking)
                 @if (! $booking->isFinal())
                     <a href="{{ route('bookings.edit', $booking) }}"  class="btn-primary">
@@ -98,7 +94,7 @@
                 'label' => ui_phrase($step['label']),
             ])->all();
             $bookingStatusCurrent = (string) ($lifecycle['status'] ?? 'created');
-            $bookingIsLocked = in_array($bookingStatusCurrent, ['reconciliation', 'closed', 'cancelled'], true);
+            $bookingIsLocked = in_array($bookingStatusCurrent, ['reconciliation', 'closed', 'cancelled'], true) || $booking->isLockedForChanges();
         @endphp
         <div class="module-grid-8-4 min-w-0">
             <div class="module-grid-main">
@@ -106,7 +102,6 @@
                     <a href="#booking-overview" class="btn-outline-sm">{{ ui_phrase('Overview') }}</a>
                     <a href="#booking-finance" class="btn-outline-sm">{{ ui_phrase('Finance') }}</a>
                     <a href="#booking-adjustments" class="btn-outline-sm">{{ ui_phrase('Adjustments') }}</a>
-                    <a href="#booking-settlement" class="btn-outline-sm">{{ ui_phrase('Settlement') }}</a>
                     <a href="#booking-services" class="btn-outline-sm">{{ ui_phrase('Services & Operations') }}</a>
                     <a href="#booking-activity" class="btn-outline-sm">{{ ui_phrase('Activity') }}</a>
                 </nav>
@@ -195,30 +190,6 @@
                         </div>
         
         
-                        <div class="app-card p-4 space-y-3">
-                            <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Voucher Status Summary') }}</h3>
-                            @php
-                                $operationalBookingItems = $booking->items
-                                    ->reject(fn ($item) => (string) ($item->quotationItem?->itinerary_item_type ?? '') === 'manual');
-                                $voucherSummary = [
-                                    'total_items' => $operationalBookingItems->count(),
-                                    'with_voucher' => $operationalBookingItems->filter(fn ($i) => $i->voucher !== null)->count(),
-                                    'generated' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \App\Models\BookingItemVoucher::STATUS_GENERATED)->count(),
-                                    'reissued' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \App\Models\BookingItemVoucher::STATUS_REISSUED)->count(),
-                                    'used' => $operationalBookingItems->filter(fn ($i) => (string) ($i->voucher->status ?? '') === \App\Models\BookingItemVoucher::STATUS_USED)->count(),
-                                ];                    @endphp
-                            <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Items') }}</p><p>{{ (int) $voucherSummary['total_items'] }}</p></div>
-                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('With Voucher') }}</p><p>{{ (int) $voucherSummary['with_voucher'] }}</p></div>
-                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Generated') }}</p><p>{{ (int) $voucherSummary['generated'] }}</p></div>
-                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Reissued') }}</p><p>{{ (int) $voucherSummary['reissued'] }}</p></div>
-                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Used') }}</p><p>{{ (int) $voucherSummary['used'] }}</p></div>
-                            </div>
-                        </div>
-        
-                        
-        
-                        
                         @endcan
         
                         @can('booking_adjustments.view')
@@ -232,16 +203,14 @@
                             @php
                                 $adjustmentSummary = [
                                     'total' => $booking->adjustments->count(),
-                                    'pending_approval' => $booking->adjustments->where('status', 'pending_approval')->count(),
-                                    'approved' => $booking->adjustments->where('status', 'approved')->count(),
-                                    'applied' => $booking->adjustments->where('status', 'applied')->count(),
+                                    'charges' => $booking->adjustments->whereIn('impact_type', ['charge'])->count(),
+                                    'credits' => $booking->adjustments->whereIn('impact_type', ['credit', 'refund'])->count(),
                                 ];
                             @endphp
-                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total') }}</p><p>{{ (int) $adjustmentSummary['total'] }}</p></div>
-                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Pending Approval') }}</p><p>{{ (int) $adjustmentSummary['pending_approval'] }}</p></div>
-                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Approved') }}</p><p>{{ (int) $adjustmentSummary['approved'] }}</p></div>
-                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Applied') }}</p><p>{{ (int) $adjustmentSummary['applied'] }}</p></div>
+                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Charges') }}</p><p>{{ (int) $adjustmentSummary['charges'] }}</p></div>
+                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Credits') }}</p><p>{{ (int) $adjustmentSummary['credits'] }}</p></div>
                             </div>
                             @php
                                 $recentAdjustments = $booking->adjustments->sortByDesc('created_at')->take(5);
@@ -253,7 +222,7 @@
                                             <tr>
                                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Number') }}</th>
                                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Type') }}</th>
-                                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
+                                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
                                                 <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
                                             </tr>
                                         </thead>
@@ -261,12 +230,14 @@
                                             @foreach ($recentAdjustments as $adjustment)
                                                 <tr>
                                                     <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
-                                                        <a href="{{ route('booking-adjustments.show', $adjustment) }}" class="text-primary-600">
+                                                        <button type="button" class="text-left text-primary-600 hover:underline" x-on:click="$dispatch('open-modal', 'booking-adjustment-summary-{{ $adjustment->id }}')">
                                                             {{ $adjustment->adjustment_number }}
-                                                        </a>
+                                                        </button>
                                                     </td>
                                                     <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ ui_phrase((string) ($adjustment->type ?: $adjustment->adjustment_type)) }}</td>
-                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) $adjustment->status" size="xs" /></td>
+                                                    <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                                                        {{ trim((string) ($adjustment->description ?? '')) ?: (trim((string) ($adjustment->reason ?? '')) ?: (trim((string) ($adjustment->title ?? '')) ?: '-')) }}
+                                                    </td>
                                                     <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                                         @if (data_get($adjustment->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adjustment->currency_code ?? 'IDR')) === 'IDR')
                                                             <x-ui.transaction-money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" :quotation="$booking->quotation" />
@@ -279,45 +250,51 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                @foreach ($recentAdjustments as $adjustment)
+                                    @php
+                                        $adjustmentDescription = trim((string) ($adjustment->description ?? ''));
+                                        $adjustmentReason = trim((string) ($adjustment->reason ?? ''));
+                                    @endphp
+                                    <x-modal name="booking-adjustment-summary-{{ $adjustment->id }}" maxWidth="2xl">
+                                        <div class="space-y-4 p-6">
+                                            <div class="flex items-start justify-between gap-4">
+                                                <div>
+                                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ $adjustment->adjustment_number }}</h3>
+                                                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{{ $adjustment->title }}</p>
+                                                </div>
+                                            </div>
+                                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Type') }}</p><p>{{ ui_phrase((string) ($adjustment->adjustment_type ?? $adjustment->type)) }}</p></div>
+                                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Impact Type') }}</p><p>{{ ui_phrase((string) $adjustment->impact_type) }}</p></div>
+                                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Amount') }}</p><p><x-ui.transaction-money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" :quotation="$booking->quotation" /></p></div>
+                                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Booking Item') }}</p><p>{{ $adjustment->bookingItem?->description ?? '-' }}</p></div>
+                                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Related Invoice') }}</p><p>{{ $adjustment->invoice?->invoice_number ?? '-' }}</p></div>
+                                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Generated Invoice') }}</p>
+                                                    @if ($adjustment->generatedInvoice)
+                                                        <a class="text-primary-600 hover:underline" href="{{ route('invoices.show', $adjustment->generatedInvoice) }}">{{ $adjustment->generatedInvoice->invoice_number }}</a>
+                                                    @else
+                                                        <p>-</p>
+                                                    @endif
+                                                </div>
+                                                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Created By') }}</p><p>{{ $adjustment->creator?->name ?? '-' }}</p></div>
+                                                @if ($adjustmentDescription !== '')
+                                                    <div class="sm:col-span-2"><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Description') }}</p><p class="whitespace-pre-line">{{ $adjustmentDescription }}</p></div>
+                                                @endif
+                                                @if ($adjustmentReason !== '')
+                                                    <div class="sm:col-span-2"><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Reason') }}</p><p class="whitespace-pre-line">{{ $adjustmentReason }}</p></div>
+                                                @endif
+                                            </div>
+                                            <div class="flex justify-end gap-2 border-t pt-3">
+                                                <a href="{{ route('booking-adjustments.show', $adjustment) }}" class="btn-secondary">{{ ui_phrase('Full Detail') }}</a>
+                                                <button type="button" class="btn-ghost" x-on:click="$dispatch('close-modal', 'booking-adjustment-summary-{{ $adjustment->id }}')">{{ ui_phrase('Close') }}</button>
+                                            </div>
+                                        </div>
+                                    </x-modal>
+                                @endforeach
                             @endif
                         </div>
                         @endcan
         
-                        @can('booking_settlements.view')
-                        <div id="booking-settlement" class="app-card p-4 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Settlement Summary') }}</h3>
-                                <span class="text-xs text-gray-500">{{ ui_phrase('Settlement details and actions are available in Booking Management.') }}</span>
-                            </div>
-                            @php
-                                $settlementStatus = (string) ($booking->settlement?->status ?? 'pending_review');
-                                $settlementBlockers = (array) data_get($booking->settlement?->metadata, 'blockers', []);
-                            @endphp
-                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                <div>
-                                    <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Settlement Status') }}</p>
-                                    <p class="mt-1"><x-ui.status-badge :status="$settlementStatus" size="xs" /></p>
-                                </div>
-                                <div>
-                                    <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Outstanding Amount') }}</p>
-                                    <p class="text-sm text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) ($booking->settlement?->outstanding_amount ?? 0)" :quotation="$booking->quotation" /></p>
-                                </div>
-                                <div>
-                                    <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Overpaid Amount') }}</p>
-                                    <p class="text-sm text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) ($booking->settlement?->overpaid_amount ?? 0)" :quotation="$booking->quotation" /></p>
-                                </div>
-                                <div>
-                                    <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Blockers') }}</p>
-                                    <p class="text-sm text-gray-800 dark:text-gray-100">{{ count($settlementBlockers) }}</p>
-                                </div>
-                            </div>
-                            @if ($settlementBlockers !== [])
-                                <div class="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                                    {{ ui_phrase('Settlement blockers: :list', ['list' => implode(', ', $settlementBlockers)]) }}
-                                </div>
-                            @endif
-                        </div>
-                        @endcan
                         <div id="booking-finance" class="app-card overflow-hidden">
                             <div class="p-4">
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Invoice Summary') }}</h3>
@@ -377,6 +354,25 @@
                                 $quotationItems = ($booking->quotation?->items ?? collect())
                                     ->filter(fn ($item) => (string) ($item->itinerary_item_type ?? '') !== 'manual')
                                     ->values();
+                                $bookingExtraItems = $booking->items
+                                    ->filter(fn ($item) => data_get($item->serviceable_meta, 'origin') === 'booking_extra')
+                                    ->values();
+                                $serviceTimeline = $quotationItems->map(function ($quotationItem) use ($booking) {
+                                    $dayNumber = (int) ($quotationItem->day_number ?? 0);
+                                    $serviceDate = \App\Support\BookingServiceDateResolver::resolve(
+                                        $booking->travel_date,
+                                        $dayNumber,
+                                        $quotationItem->service_date ?? null
+                                    )?->format('Y-m-d') ?? '9999-12-31';
+
+                                    return ['kind' => 'quotation', 'day' => $dayNumber, 'date' => $serviceDate, 'id' => (int) $quotationItem->id, 'record' => $quotationItem];
+                                })->concat($bookingExtraItems->map(fn ($extraItem) => [
+                                    'kind' => 'extra',
+                                    'day' => (int) ($extraItem->day_number ?? 0),
+                                    'date' => optional($extraItem->service_date)->format('Y-m-d') ?? '9999-12-31',
+                                    'id' => (int) $extraItem->id,
+                                    'record' => $extraItem,
+                                ]))->sortBy(fn ($entry) => sprintf('%08d-%s-%012d', $entry['day'], $entry['date'], $entry['id']))->values();
                             @endphp
                             <div class="overflow-x-auto">
                                 <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -392,11 +388,73 @@
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                                        @forelse ($quotationItems as $index => $quotationItem)
+                                        @forelse ($serviceTimeline as $index => $serviceEntry)
+                                            @if ($serviceEntry['kind'] === 'extra')
+                                                @php
+                                                    $extraItem = $serviceEntry['record'];
+                                                    $extraLog = $extraItem->latestBookingLog;
+                                                    $extraVoucher = $extraItem->voucher;
+                                                    $extraSnapshot = data_get($extraItem->serviceable_meta, 'catalog_snapshot', []);
+                                                    $extraProvider = trim((string) ($extraLog?->vendor_provider_item_name ?? '')) ?: trim((string) ($extraItem->vendor?->name ?? ''));
+                                                    $extraLocation = trim((string) data_get($extraSnapshot, 'location', ''));
+                                                    $extraCategory = trim((string) data_get($extraSnapshot, 'category', ''));
+                                                @endphp
+                                                <tr>
+                                                    <td class="px-4 py-3 text-sm text-gray-500">{{ $index + 1 }}</td>
+                                                    <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                                                        @if ($extraItem->day_number)
+                                                            <span class="block text-xs font-semibold">{{ ui_phrase('Day :day', ['day' => (int) $extraItem->day_number]) }}</span>
+                                                        @endif
+                                                        <x-ui.date-display :date="$extraItem->service_date" format="Y-m-d" />
+                                                    </td>
+                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
+                                                        <div class="font-medium">{{ $extraItem->description }}</div>
+                                                        <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                                                            @if ($extraCategory !== '') <span>{{ ui_phrase($extraCategory) }}</span> @endif
+                                                            @if ($extraProvider !== '') <span>{{ ui_phrase('Service Provider / Vendor') }}: {{ $extraProvider }}</span> @endif
+                                                            @if ($extraLocation !== '') <span>{{ ui_phrase('Location') }}: {{ $extraLocation }}</span> @endif
+                                                            <span>{{ ui_phrase('Unit Price') }}: <x-ui.transaction-money :amount="(float) $extraItem->unit_price" :quotation="$booking->quotation" /></span>
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-4 py-3 text-sm"><x-ui.status-badge :status="(string) $extraItem->status" size="xs" /></td>
+                                                    <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{{ $extraLog?->confirmation_number ?: '-' }}</td>
+                                                    <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{{ (int) $extraItem->qty }}</td>
+                                                    <td class="px-4 py-3 text-right">
+                                                        <div class="flex flex-wrap justify-end gap-1">
+                                                            @if ($extraVoucher)
+                                                                <x-ui.status-badge :status="(string) $extraVoucher->status" size="xs" />
+                                                                <a href="{{ route('booking-items.voucher.pdf', $extraItem) }}" target="_blank" rel="noopener" class="btn-outline-sm">{{ ui_phrase('View Voucher PDF') }}</a>
+                                                                @if (in_array((string) $extraVoucher->status, [\App\Models\BookingItemVoucher::STATUS_GENERATED, \App\Models\BookingItemVoucher::STATUS_REISSUED], true))
+                                                                    <form method="POST" action="{{ route('booking-items.voucher.send', $extraItem) }}" class="inline-flex" onsubmit="window.open('{{ route('booking-items.voucher.pdf', $extraItem) }}', '_blank', 'noopener');">
+                                                                        @csrf
+                                                                        <button type="submit" class="btn-outline-sm">{{ ui_phrase('Send Voucher') }}</button>
+                                                                    </form>
+                                                                @elseif ((string) $extraVoucher->status === \App\Models\BookingItemVoucher::STATUS_CANCELLED)
+                                                                    <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('Cancelled vouchers cannot be sent to the agent.') }}">{{ ui_phrase('Send Voucher') }}</button>
+                                                                @endif
+                                                            @elseif ((string) $extraItem->status === \App\Models\BookingItem::STATUS_BOOKED)
+                                                                <form method="POST" action="{{ route('booking-items.voucher.generate', $extraItem) }}">
+                                                                    @csrf
+                                                                    <button type="submit" class="btn-outline-sm">{{ ui_phrase('Generate Voucher') }}</button>
+                                                                </form>
+                                                            @elseif ((string) $extraItem->status === \App\Models\BookingItem::STATUS_CANCELLED)
+                                                                <x-ui.status-badge :status="'unavailable'" size="xs" />
+                                                                <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('No voucher is available for this cancelled service.') }}">{{ ui_phrase('View Voucher') }}</button>
+                                                                <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('No cancelled service voucher can be sent to the agent.') }}">{{ ui_phrase('Send Voucher') }}</button>
+                                                            @endif
+                                                            <a href="{{ route('bookings.extras.create', $booking) }}" class="btn-ghost">{{ ui_phrase('Manage Service') }}</a>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            @else
+                                            @php
+                                                $quotationItem = $serviceEntry['record'];
+                                            @endphp
                                             @php
                                                 $item = $bookedItemsByQuotationItemId->get($quotationItem->id);
                                                 $latestBookingLog = $item?->latestBookingLog;
                                                 $displayBookingLog = $latestBookingLog;
+                                                $isCancelled = (string) ($item?->status ?? '') === \App\Models\BookingItem::STATUS_CANCELLED;
                                                 $isBooked = $latestBookingLog !== null;
                                                 $qty = $isBooked ? (int) ($item->qty ?? 0) : (int) ($quotationItem->qty ?? 0);
                                                 $dayNumber = (int) ($quotationItem->day_number ?? 0);
@@ -575,6 +633,12 @@
                                                 if ($voucherServiceItem === '') {
                                                     $voucherServiceItem = trim((string) ($displayDescription ?: $item?->description ?: $quotationItem->description ?: '-'));
                                                 }
+                                                if ($rawItemType === 'HotelRoom') {
+                                                    $hotelName = trim((string) ($serviceable?->hotel?->name ?? ''));
+                                                    $roomName = trim((string) ($serviceable?->rooms ?? ''));
+                                                    $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
+                                                    $voucherServiceItem = $hotelName !== '' ? $hotelName : $voucherServiceItem;
+                                                }
                                                 $voucherVendorName = trim((string) ($latestBookingLog?->vendor_provider_item_name ?? ''));
                                                 if ($voucherVendorName === '') {
                                                     $voucherVendorName = trim((string) ($item?->voucher?->vendor_contact_name ?? $vendorProviderValue ?? '-'));
@@ -600,6 +664,16 @@
                                                 $voucherQtyText = (string) (int) ($item?->qty ?? 0);
                                                 if ($latestBookingLog) {
                                                     $voucherQtyText = (string) ((int) ($latestBookingLog->pax_adult ?? 0) + (int) ($latestBookingLog->pax_child ?? 0));
+                                                }
+                                                $voucherRoomGuests = '';
+                                                if ($rawItemType === 'HotelRoom') {
+                                                    $roomName = trim((string) ($serviceable?->rooms ?? ''));
+                                                    $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
+                                                    $guestCount = (int) ($item?->qty ?? 0);
+                                                    $voucherRoomGuests = trim(implode(' | ', array_filter([
+                                                        $roomName !== '' ? $roomName : '',
+                                                        $guestCount > 0 ? $guestCount . ' ' . ui_phrase('Guest') : '',
+                                                    ])));
                                                 }
                                                 $bookingAtValue = optional($displayBookingLog?->booked_at)->format('Y-m-d (H:i)') ?? '-';
                                                 $bookingChannelValue = trim((string) ($displayBookingLog?->contact_channel ?? '')) ?: '-';
@@ -654,7 +728,9 @@
                                                 <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $serviceDate }}</td>
                                                 <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $displayDescription }}</td>
                                                 <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
-                                                    @if ($isBooked)
+                                                    @if ($isCancelled)
+                                                        <span class="inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">{{ ui_phrase('Cancelled') }}</span>
+                                                    @elseif ($isBooked)
                                                         <span class="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{{ ui_phrase('Booked') }}</span>
                                                     @else
                                                         <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">{{ ui_phrase('Unbooked') }}</span>
@@ -664,11 +740,8 @@
                                                 <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $qty }}</td>
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                                     <div class="flex items-center justify-end gap-2">
-                                                        @if ($isBooked && $item && $item->voucher && (string) $item->voucher->status !== \App\Models\BookingItemVoucher::STATUS_CANCELLED)
+                                                        @if ($item && $item->voucher)
                                                             <x-ui.status-badge :status="(string) ($item->voucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)" size="xs" />
-                                                            @if (!empty($item->voucher->revision_number))
-                                                                <span class="text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Revision') }} R{{ (int) $item->voucher->revision_number }}</span>
-                                                            @endif
                                                             @if (($sourceUpdatedMap[$item->id] ?? false) === true)
                                                                 <span class="text-xs text-amber-600 dark:text-amber-300">{{ ui_phrase('Source updated, voucher needs reissue.') }}</span>
                                                             @endif
@@ -682,6 +755,7 @@
                                                                 data-voucher-number="{{ $item->voucher->voucher_number }}"
                                                                 data-voucher-status="{{ strtoupper((string) $item->voucher->status) }}"
                                                                 data-voucher-item="{{ $voucherServiceItem }}"
+                                                                data-voucher-room-guests="{{ $voucherRoomGuests }}"
                                                                 data-booking-summary="{{ $bookingSummaryForVoucher }}"
                                                                 data-booking-at="{{ $bookingAtValue }}"
                                                                 data-booking-channel="{{ $bookingChannelValue }}"
@@ -702,9 +776,25 @@
                                                             >
                                                                 <i class="fa-solid fa-eye"></i><span class="sr-only">{{ ui_phrase('View Voucher') }}</span>
                                                             </button>
-                                                            <a href="{{ route('booking-items.voucher.pdf', $item) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('Preview Voucher PDF') }}" aria-label="{{ ui_phrase('Preview Voucher PDF') }}">
-                                                                <i class="fa-solid fa-file-pdf"></i><span class="sr-only">{{ ui_phrase('Preview Voucher PDF') }}</span>
+                                                            @if (in_array((string) $item->voucher->status, [\App\Models\BookingItemVoucher::STATUS_GENERATED, \App\Models\BookingItemVoucher::STATUS_REISSUED], true))
+                                                                <form method="POST" action="{{ route('booking-items.voucher.send', $item) }}" class="inline-flex" onsubmit="window.open('{{ route('booking-items.voucher.pdf', $item) }}', '_blank', 'noopener');">
+                                                                    @csrf
+                                                                    <button type="submit" class="btn-outline-sm" title="{{ ui_phrase('Send Voucher') }}" aria-label="{{ ui_phrase('Send Voucher') }}">
+                                                                        <i class="fa-solid fa-paper-plane"></i><span class="sr-only">{{ ui_phrase('Send Voucher') }}</span>
+                                                                    </button>
+                                                                </form>
+                                                            @elseif ((string) $item->voucher->status === \App\Models\BookingItemVoucher::STATUS_CANCELLED)
+                                                                <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('Cancelled vouchers cannot be sent to the agent.') }}" aria-label="{{ ui_phrase('Send Voucher') }}">
+                                                                    <i class="fa-solid fa-paper-plane"></i><span class="sr-only">{{ ui_phrase('Send Voucher') }}</span>
+                                                                </button>
+                                                            @endif
+                                                            <a href="{{ route('booking-items.voucher.pdf', $item) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('View Voucher PDF') }}" aria-label="{{ ui_phrase('View Voucher PDF') }}">
+                                                                <i class="fa-solid fa-file-pdf"></i><span class="sr-only">{{ ui_phrase('View Voucher PDF') }}</span>
                                                             </a>
+                                                        @elseif ($isCancelled)
+                                                            <x-ui.status-badge :status="'unavailable'" size="xs" />
+                                                            <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('No voucher is available for this cancelled service.') }}" aria-label="{{ ui_phrase('View Voucher') }}"><i class="fa-solid fa-eye"></i><span class="sr-only">{{ ui_phrase('View Voucher') }}</span></button>
+                                                            <button type="button" class="btn-outline-sm cursor-not-allowed opacity-50" disabled title="{{ ui_phrase('No cancelled service voucher can be sent to the agent.') }}" aria-label="{{ ui_phrase('Send Voucher') }}"><i class="fa-solid fa-paper-plane"></i><span class="sr-only">{{ ui_phrase('Send Voucher') }}</span></button>
                                                         @else
                                                             <a href="{{ route('bookings.edit', $booking) }}#booking-services" class="btn-outline-sm">{{ ui_phrase('Manage in Booking Edit') }}</a>
                                                         @endif
@@ -712,16 +802,16 @@
                                                 </td>
                                             </tr>
         
+                                            @endif
                                         @empty
                                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                                                <td colspan="9" class="px-4 py-6 text-sm text-gray-500 dark:text-gray-400">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                                                <td colspan="7" class="px-4 py-6 text-sm text-gray-500 dark:text-gray-400">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
                                 </table>
                             </div>
                         </div>
-                        @include('modules.bookings.partials._booking-extras-summary', ['booking' => $booking])
                         @if ($booking->additionalCharges->isNotEmpty())
                             <div id="booking-finance" class="app-card overflow-hidden">
                                 <div class="p-4">
@@ -795,7 +885,7 @@
                 });
             "
         >
-            <div class="border border-gray-900 text-gray-900 dark:border-gray-200 dark:text-gray-100">
+            <div class="border border-gray-900 bg-white text-gray-900 dark:border-gray-200 dark:text-gray-100">
                 <div class="border-b border-gray-900 px-3 py-2 text-xs dark:border-gray-200">
                     <p id="voucher-booking-summary">{{ ui_phrase('No booking log available.') }}</p>
                 </div>
@@ -840,7 +930,8 @@
                         <p class="font-semibold">{{ ui_phrase('Please provide bearer of this voucher with services as below:') }}</p>
                         <p class="mt-2">{{ ui_phrase('Date') }} <span x-text="voucher.serviceDate">-</span></p>
                         <p x-text="voucher.item">-</p>
-                        <p>{{ ui_phrase('Confirmation No') }} : <span x-text="voucher.confirmation">-</span></p>
+                        <p x-show="voucher.roomGuests !== '-'" x-text="voucher.roomGuests"></p>
+                        <p>{{ ui_phrase('Confirmation No') }} : #<span x-text="voucher.confirmation">-</span></p>
                         <p class="mt-4">{{ ui_phrase("All other services not specified above are not for client's account") }}</p>
                     </div>
                     <div class="col-span-3 p-2">

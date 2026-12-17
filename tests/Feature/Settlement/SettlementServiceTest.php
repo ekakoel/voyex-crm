@@ -60,6 +60,32 @@ class SettlementServiceTest extends TestCase
         $service->closeBooking($booking, $actorId);
     }
 
+    public function test_cannot_close_if_services_are_not_reconciled(): void
+    {
+        [$booking, $actorId] = $this->makeBookingGraph('service_completed', 1000, 1000);
+        DB::table('booking_items')->where('booking_id', $booking->id)->update(['status' => 'active']);
+
+        $service = app(SettlementService::class);
+        $settlement = $service->reviewBooking($booking, $actorId);
+
+        $this->assertContains('services_unreconciled', (array) data_get($settlement->metadata, 'blockers', []));
+        $this->expectException(\RuntimeException::class);
+        $service->closeBooking($booking, $actorId);
+    }
+
+    public function test_cannot_close_if_quotation_is_not_eligible(): void
+    {
+        [$booking, $actorId] = $this->makeBookingGraph('service_completed', 1000, 1000);
+        DB::table('quotations')->where('id', $booking->quotation_id)->update(['status' => 'draft']);
+
+        $service = app(SettlementService::class);
+        $settlement = $service->reviewBooking($booking, $actorId);
+
+        $this->assertContains('quotation_missing_or_ineligible', (array) data_get($settlement->metadata, 'blockers', []));
+        $this->expectException(\RuntimeException::class);
+        $service->closeBooking($booking, $actorId);
+    }
+
     public function test_settlement_uses_idr_snapshot_for_foreign_currency_payments(): void
     {
         [$booking] = $this->makeBookingGraph('service_completed', 1600000, 100);
@@ -118,7 +144,7 @@ class SettlementServiceTest extends TestCase
             'inquiry_number' => 'INQ-STL-'.mt_rand(100000, 999999),
             'customer_id' => $customerId,
             'source' => 'web',
-            'status' => 'registered',
+            'status' => 'converted_to_booking',
             'priority' => 'normal',
             'assigned_to' => null,
             'deadline' => null,
@@ -131,7 +157,7 @@ class SettlementServiceTest extends TestCase
         $quotationId = DB::table('quotations')->insertGetId([
             'quotation_number' => 'QTN-STL-'.mt_rand(100000, 999999),
             'inquiry_id' => $inquiryId,
-            'status' => 'accepted',
+            'status' => 'converted_to_booking',
             'validity_date' => $now->copy()->addDays(7)->toDateString(),
             'sub_total' => $invoiceTotal,
             'discount_type' => null,
@@ -150,10 +176,22 @@ class SettlementServiceTest extends TestCase
             'updated_at' => $now,
         ]);
 
+        DB::table('booking_items')->insert([
+            'booking_id' => $bookingId,
+            'description' => 'Settled service',
+            'qty' => 1,
+            'unit_price' => $invoiceTotal,
+            'total' => $invoiceTotal,
+            'status' => 'used',
+            'dispatch_status' => 'completed',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
         $invoiceId = DB::table('invoices')->insertGetId([
             'invoice_number' => 'INV-STL-'.mt_rand(100000, 999999),
             'booking_id' => $bookingId,
-            'invoice_type' => 'full_payment',
+            'invoice_type' => 'final',
             'invoice_date' => $now->toDateString(),
             'due_date' => $now->copy()->addDays(14)->toDateString(),
             'subtotal' => $invoiceTotal,

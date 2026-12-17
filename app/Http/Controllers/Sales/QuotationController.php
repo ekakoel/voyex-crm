@@ -1357,7 +1357,7 @@ class QuotationController extends Controller
         return [
             'itinerary' => $itinerary,
             'scheduleByDay' => $scheduleByDay,
-            'companyName' => (string) config('app.name', 'Voyex CRM'),
+            'companyName' => (string) config('app.name', 'CRM BALI KAMI'),
             'companyTagline' => (string) env('COMPANY_TAGLINE', 'Travel Itinerary & Experience Planner'),
             'companyLogoDataUri' => $this->resolveCompanyLogoDataUri(),
         ];
@@ -4765,7 +4765,7 @@ SVG;
         }
 
         $invoiceStatus = (string) ($invoice->status ?? '');
-        if (in_array($invoiceStatus, ['paid', 'overpaid'], true)) {
+        if (in_array($invoiceStatus, ['paid', 'overpaid'], true) && (float) ($invoice->paid_amount ?? 0) > 0) {
             return $invoiceStatus;
         }
 
@@ -4773,7 +4773,7 @@ SVG;
         if ($payments->contains(fn ($payment): bool => in_array((string) ($payment->status ?? ''), ['pending', 'waiting_confirmation'], true))) {
             return 'waiting_confirmation';
         }
-        if ((float) ($invoice->paid_amount ?? 0) > 0 || $payments->contains(fn ($payment): bool => (string) ($payment->status ?? '') === 'confirmed')) {
+        if ((float) ($invoice->paid_amount ?? 0) > 0) {
             return 'partially_paid';
         }
 

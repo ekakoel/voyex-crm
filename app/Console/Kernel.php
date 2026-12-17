@@ -36,6 +36,14 @@ class Kernel extends ConsoleKernel
             ->timezone((string) config('app.schedule_timezone', config('app.timezone')))
             ->dailyAt('00:05')
             ->withoutOverlapping();
+        $schedule->command('bookings:advance-due-lifecycle')
+            ->timezone((string) config('app.schedule_timezone', config('app.timezone')))
+            ->dailyAt('00:15')
+            ->withoutOverlapping();
+        $schedule->command('billing:send-installment-reminders')
+            ->timezone((string) config('app.schedule_timezone', config('app.timezone')))
+            ->dailyAt('09:00')
+            ->withoutOverlapping();
     }
 
     /**

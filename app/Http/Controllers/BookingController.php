@@ -23,6 +23,7 @@ use App\Services\BookingSnapshotService;
 use App\Services\BookingVoucherService;
 use App\Services\CancellationPolicyService;
 use App\Services\InvoiceService;
+use App\Services\Quotation\QuotationFollowUpNotificationService;
 use App\Services\Quotation\QuotationWorkflowService;
 use App\Support\CompanySettingsCache;
 use App\Support\Concerns\ResolvesInquiryHandler;
@@ -46,7 +47,8 @@ class BookingController extends Controller
         private readonly BookingSnapshotService $bookingSnapshotService,
         private readonly CancellationPolicyService $cancellationPolicyService,
         private readonly QuotationWorkflowService $quotationWorkflowService,
-        private readonly BookingLifecycleService $bookingLifecycleService
+        private readonly BookingLifecycleService $bookingLifecycleService,
+        private readonly QuotationFollowUpNotificationService $quotationFollowUpNotificationService
     ) {}
 
     /**
@@ -237,8 +239,6 @@ class BookingController extends Controller
             );
             $this->syncLifecycleAfterBooking($quotation->fresh());
 
-            $this->invoiceService->generateForBooking($booking);
-
             return $booking;
         });
     }
@@ -270,12 +270,16 @@ class BookingController extends Controller
             'items.quotationItem',
             'items.voucher',
             'items.vendor',
+            'items.adjustments.generatedInvoice',
             'items.latestBookingLog.creator',
             'additionalCharges',
             'invoices.payments',
+            'adjustments.bookingItem',
+            'adjustments.invoice',
+            'adjustments.payment',
             'adjustments.generatedInvoice',
-            'settlement.reviewer',
-            'settlement.finalizer',
+            'adjustments.creator',
+            'adjustments.applier',
             'activities' => fn ($query) => $query->latest('id')->limit(30),
             'activities.user',
         ]);
@@ -313,25 +317,6 @@ class BookingController extends Controller
         ));
     }
 
-    public function showSpk(Booking $booking)
-    {
-        $user = request()->user();
-        if (! $user?->can('bookings.operation.spk.view') && ! $user?->can('bookings.operation.spk.print')) {
-            abort(403);
-        }
-
-        $booking->load([
-            'quotation.inquiry.customer',
-            'items.serviceable',
-            'items.latestBookingLog',
-        ]);
-        $booking->logActivity('operation.spk_viewed', $booking, [
-            'booking_id' => $booking->id,
-        ]);
-
-        return view('modules.bookings.spk', compact('booking'));
-    }
-
     /**
      * Show the form for editing the specified resource.
      */
@@ -340,7 +325,7 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
         }
-        if ($booking->isFinal()) {
+        if ($booking->isLockedForChanges()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be edited.'));
@@ -352,8 +337,10 @@ class BookingController extends Controller
             'quotation.inquiry.customer',
             'quotation.items.serviceable',
             'items.serviceable',
+            'items.quotationItem',
             'items.voucher',
             'items.vendor',
+            'items.adjustments.generatedInvoice',
             'items.latestBookingLog.creator',
             'additionalCharges',
             'invoices.payments',
@@ -408,7 +395,7 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
         }
-        if ($booking->isFinal()) {
+        if ($booking->isLockedForChanges()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be edited.'));
@@ -453,7 +440,7 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'delete')) {
             return $this->denyBookingMutation($booking);
         }
-        if ($booking->isFinal()) {
+        if ($booking->isLockedForChanges()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be deleted.'));
@@ -470,7 +457,7 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
         }
-        if ($booking->isFinal()) {
+        if ($booking->isLockedForChanges()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be cancelled.'));
@@ -532,7 +519,10 @@ class BookingController extends Controller
             if (! $invoice) {
                 return redirect()
                     ->route('bookings.show', $booking)
-                    ->with('error', ui_phrase('Proforma invoice cannot be generated yet. Ensure all operational services are booked with valid vouchers and at least one billable item is included.'));
+                    ->with('error', ui_phrase('Generate a valid voucher for every active booking service before generating the initial invoice.'));
+            }
+            if ($invoice->canBeIssued()) {
+                $invoice = $this->invoiceService->issue($invoice);
             }
         } catch (RuntimeException $e) {
             return redirect()
@@ -586,7 +576,7 @@ class BookingController extends Controller
         if (! $request->user()?->can('bookings.operation.prepare')) {
             abort(403);
         }
-        if ($booking->isFinal() || $booking->isCancelled()) {
+        if ($booking->isLockedForChanges()) {
             return redirect()->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be edited.'));
         }
@@ -654,6 +644,7 @@ class BookingController extends Controller
             'to_status' => BookingWorkflow::STATUS_SERVICE_COMPLETED,
         ]);
         $advancedTo = $this->bookingLifecycleService->advanceIfReady($booking, 'service_completed');
+        $this->quotationFollowUpNotificationService->createBookingReviewForBooking($booking);
 
         return redirect()->route('bookings.show', $booking)
             ->with('success', ui_phrase($advancedTo === BookingWorkflow::STATUS_RECONCILIATION
@@ -666,7 +657,7 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
         }
-        if ($booking->isFinal()) {
+        if ($booking->isLockedForChanges()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be edited.'));
@@ -687,6 +678,8 @@ class BookingController extends Controller
             ->withCount('bookingLogs')
             ->where('quotation_item_id', $quotationItem->id)
             ->first();
+        $wasCancelledBookingItem = $existingBookingItem
+            && (string) $existingBookingItem->status === BookingItem::STATUS_CANCELLED;
         if ($existingBookingItem
             && (int) ($existingBookingItem->booking_logs_count ?? 0) > 0
             && (string) $existingBookingItem->status !== BookingItem::STATUS_CANCELLED
@@ -797,6 +790,14 @@ class BookingController extends Controller
                 ->with('warning', ui_phrase(extension_loaded('gd') ? 'Service was booked successfully, but voucher or proforma invoice generation needs to be retried.' : 'Service was booked, but voucher issuance is blocked because PHP GD is not enabled. Enable GD and retry voucher generation.'));
         }
         $this->syncProviderContactFromBookingInput($quotationItem, $validated);
+        if ($wasCancelledBookingItem) {
+            $this->bookingAdjustmentService->recordServiceChange(
+                $booking,
+                $bookingItem,
+                ['status' => ['from' => BookingItem::STATUS_CANCELLED, 'to' => BookingItem::STATUS_BOOKED]],
+                (int) (auth()->id() ?? 0)
+            );
+        }
 
         $successMessage = 'Service item booked successfully and voucher generated.';
 
@@ -814,7 +815,7 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
         }
-        if ($booking->isFinal() || $booking->isCancelled()) {
+        if ($booking->isLockedForChanges()) {
             return redirect()->route('bookings.edit', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be edited.'));
         }
@@ -1195,7 +1196,7 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
         }
-        if ($booking->isFinal()) {
+        if ($booking->isLockedForChanges()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be edited.'));
@@ -1234,9 +1235,10 @@ class BookingController extends Controller
             'confirmation_number' => ['required', 'string', 'max:255'],
             'pax_adult' => ['required', 'integer', 'min:0'],
             'pax_child' => ['required', 'integer', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        $latestLog->update([
+        $serviceLogChanges = [
             'vendor_provider_item_name' => trim((string) ($validated['vendor_provider_item_name'] ?? '')) ?: null,
             'contact_channel' => trim((string) ($validated['contact_channel'] ?? '')) ?: null,
             'contact_value' => trim((string) ($validated['contact_value'] ?? '')) ?: null,
@@ -1246,16 +1248,35 @@ class BookingController extends Controller
             'pax_adult' => max(0, (int) ($validated['pax_adult'] ?? 0)),
             'pax_child' => max(0, (int) ($validated['pax_child'] ?? 0)),
             'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
-        ]);
-        if ((string) ($bookingItem->status ?? '') === BookingItem::STATUS_CANCELLED) {
-            $bookingItem->update([
-                'status' => BookingItem::STATUS_BOOKED,
-                'cancellation_fee' => 0,
-                'cancellation_fee_calculated' => 0,
-                'cancellation_fee_overridden' => false,
-                'cancelled_at' => null,
-            ]);
+        ];
+        $changedServiceDetails = [];
+        foreach ($serviceLogChanges as $field => $newValue) {
+            $oldValue = $latestLog->{$field};
+            if ((string) ($oldValue ?? '') !== (string) ($newValue ?? '')) {
+                $changedServiceDetails[$field] = ['from' => $oldValue, 'to' => $newValue];
+            }
         }
+
+        DB::transaction(function () use ($latestLog, $serviceLogChanges, $bookingItem, $changedServiceDetails, $booking): void {
+            $latestLog->update($serviceLogChanges);
+            if ((string) ($bookingItem->status ?? '') === BookingItem::STATUS_CANCELLED) {
+                $bookingItem->update([
+                    'status' => BookingItem::STATUS_BOOKED,
+                    'cancellation_fee' => 0,
+                    'cancellation_fee_calculated' => 0,
+                    'cancellation_fee_overridden' => false,
+                    'cancelled_at' => null,
+                ]);
+            }
+            if ($changedServiceDetails !== []) {
+                $this->bookingAdjustmentService->recordServiceChange(
+                    $booking,
+                    $bookingItem,
+                    $changedServiceDetails,
+                    (int) (auth()->id() ?? 0)
+                );
+            }
+        });
 
         $bookingItem->loadMissing(['serviceable', 'booking.items', 'booking.quotation.inquiry.customer', 'booking.quotation.itinerary']);
         if ((string) $bookingItem->status === BookingItem::STATUS_BOOKED) {
@@ -1274,7 +1295,7 @@ class BookingController extends Controller
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
         }
-        if ($booking->isFinal() || (string) $booking->status === 'cancelled') {
+        if ($booking->isLockedForChanges()) {
             return redirect()
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Cancelled or closed booking cannot be changed.'));
@@ -1357,36 +1378,29 @@ class BookingController extends Controller
                 ? round($itemTotal * ($feeInput / 100), 2)
                 : round($feeInput * $bookingExchangeRate, 2));
 
-        DB::transaction(function () use ($booking, $bookingItem, $finalFee, $isManualFallback, $cancelledAt, $policyResult, $feeType, $feeInput): void {
-            $bookingItem->update([
-                'status' => BookingItem::STATUS_CANCELLED,
-                'cancellation_fee' => $finalFee,
-                'cancellation_fee_calculated' => $finalFee,
-                'cancellation_fee_overridden' => $isManualFallback,
-                'cancelled_at' => $cancelledAt,
-                'cancellation_policy_snapshot' => $this->buildCancellationSnapshotPayload($bookingItem, $booking, $policyResult, $isManualFallback, $feeType, $feeInput, $finalFee),
-            ]);
-
-            $voucher = $bookingItem->voucher()->lockForUpdate()->first();
-            if ($voucher && $voucher->status !== \App\Models\BookingItemVoucher::STATUS_USED) {
-                $voucher->update([
-                    'status' => \App\Models\BookingItemVoucher::STATUS_CANCELLED,
-                    'updated_by' => auth()->id(),
-                ]);
-            }
-        });
-        $this->persistServiceCancellationPolicyTextIfMissing(
-            $quotationItem,
-            trim((string) ($validated['cancellation_policy_text'] ?? ''))
+        $sourceInvoice = $booking->invoices()
+            ->whereIn('status', ['issued', 'partially_paid', 'paid', 'overpaid'])
+            ->whereIn('invoice_type', ['final', 'proforma'])
+            ->latest('id')
+            ->first();
+        $cancellationSnapshot = $this->buildCancellationSnapshotPayload(
+            $bookingItem,
+            $booking,
+            $policyResult,
+            $isManualFallback,
+            $feeType,
+            $feeInput,
+            $finalFee
         );
-        if ($isManualFallback) {
-            $this->persistCancellationPolicyDefaultIfMissing($quotationItem, $booking, $feeType, $feeInput);
-        }
+        $cancellationSnapshot['requested_cancelled_at'] = $cancelledAt->toIso8601String();
+        $cancellationSnapshot['requested_policy_text'] = trim((string) ($validated['cancellation_policy_text'] ?? '')) ?: null;
 
-        $adjustment = $this->bookingAdjustmentService->createCancellationFeeFromItem(
+        $adjustment = $this->bookingAdjustmentService->createCancellationRequest(
             $bookingItem,
             $finalFee,
-            (string) data_get($policyResult, 'description', '')
+            (string) data_get($policyResult, 'description', ''),
+            $cancellationSnapshot,
+            $sourceInvoice?->id ? (int) $sourceInvoice->id : null
         );
         if ($adjustment) {
             $booking->logActivity('adjustment.auto_cancellation_adjustment_created', $booking, [
@@ -1398,11 +1412,9 @@ class BookingController extends Controller
             ]);
         }
 
-        $this->bookingLifecycleService->advanceIfReady($booking, 'service_item_cancelled');
-
         return redirect()
-            ->route('bookings.edit', $booking)
-            ->with('success', ui_phrase('Service item cancelled successfully.'));
+            ->route('booking-adjustments.show', $adjustment)
+            ->with('success', ui_phrase('Service cancellation was applied to the booking. Any financial impact is recorded in the adjustment and invoice workflow.'));
     }
 
     private function persistCancellationPolicyDefaultIfMissing(QuotationItem $quotationItem, Booking $booking, string $feeType, float $feeInput): void
@@ -1881,6 +1893,9 @@ class BookingController extends Controller
 
         $invoice = $this->invoiceService->generateProformaForBooking($booking);
         if ($invoice) {
+            if ($invoice->canBeIssued()) {
+                $invoice = $this->invoiceService->issue($invoice);
+            }
             $booking->logActivity('invoice.proforma_generated', $booking, [
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number,
@@ -2151,8 +2166,8 @@ class BookingController extends Controller
         $firstItem = (int) ($bookings->firstItem() ?? 1);
 
         return $bookings->getCollection()->values()->map(function (Booking $booking, int $index) use ($user, $firstItem): array {
-            $canEdit = (bool) ($user?->can('update', $booking) ?? false) && ! $booking->isFinal();
-            $canDelete = (bool) ($user?->can('delete', $booking) ?? false) && ! $booking->isFinal();
+            $canEdit = (bool) ($user?->can('update', $booking) ?? false) && ! $booking->isLockedForChanges();
+            $canDelete = (bool) ($user?->can('delete', $booking) ?? false) && ! $booking->isLockedForChanges();
             $canCancel = $canEdit && ! $booking->isCancelled();
             $displayStatus = BookingWorkflow::normalizeStatus((string) ($booking->status ?? ''));
 

@@ -30,6 +30,10 @@
             @php
                 $checks = [
                     'Service Completed' => !in_array('service_not_completed', $blockers, true),
+                    'All Services Reconciled' => !in_array('services_unreconciled', $blockers, true),
+                    'Final Invoice Generated' => !in_array('final_invoice_missing', $blockers, true),
+                    'Quotation Eligible' => !in_array('quotation_missing_or_ineligible', $blockers, true),
+                    'Inquiry Eligible' => !in_array('inquiry_missing_or_ineligible', $blockers, true),
                     'Invoice Balance Clear' => !in_array('outstanding_balance', $blockers, true),
                     'Pending Payment Clear' => !in_array('pending_payment', $blockers, true),
                     'Pending Adjustment Clear' => !in_array('pending_adjustment', $blockers, true),
@@ -45,8 +49,9 @@
                 @endforeach
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-5">
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total Invoice') }}</p><p><x-ui.money :amount="(float) ($summary['total_invoice_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate(strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')), $booking->quotation?->exchange_rate_to_idr)" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Credits') }}</p><p>{{ \App\Support\Currency::formatValue((float) ($summary['total_credit_amount'] ?? 0) / $settlementExchangeRate, $settlementCurrencyCode, $settlementCurrencySymbol) }}</p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total Paid') }}</p><p><x-ui.money :amount="(float) ($summary['total_paid_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate(strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')), $booking->quotation?->exchange_rate_to_idr)" /></p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Outstanding') }}</p><p><x-ui.money :amount="(float) ($summary['outstanding_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate(strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')), $booking->quotation?->exchange_rate_to_idr)" /></p></div>
                 <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Overpaid') }}</p><p><x-ui.money :amount="(float) ($summary['overpaid_amount'] ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'))" :target-symbol="$booking->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate(strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')), $booking->quotation?->exchange_rate_to_idr)" /></p></div>
@@ -54,7 +59,23 @@
 
             @if($blockers !== [])
                 <div class="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                    {{ ui_phrase('Blockers detected: :list', ['list' => implode(', ', $blockers)]) }}
+                    <p class="font-semibold">{{ ui_phrase('Complete these items before closing:') }}</p>
+                    <ul class="mt-2 list-disc space-y-1 pl-5">
+                        @foreach($blockers as $blocker)
+                            <li>{{ ui_phrase(match ($blocker) {
+                                'service_not_completed' => 'Services have not been marked completed.',
+                                'services_unreconciled' => 'One or more services still need a used / not used decision.',
+                                'final_invoice_missing' => 'Final invoice has not been generated.',
+                                'quotation_missing_or_ineligible' => 'Linked quotation is missing or has not reached an eligible status.',
+                                'inquiry_missing_or_ineligible' => 'Linked inquiry is missing or has not reached an eligible status.',
+                                'outstanding_balance' => 'Invoice still has an outstanding balance.',
+                                'pending_payment' => 'One or more payments are awaiting confirmation.',
+                                'pending_adjustment' => 'One or more booking adjustments are still pending.',
+                                'overpayment_unresolved' => 'Overpayment or refund still needs to be resolved.',
+                                default => str_replace('_', ' ', ucfirst($blocker)),
+                            }) }}</li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
 

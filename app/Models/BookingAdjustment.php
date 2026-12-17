@@ -25,6 +25,7 @@ class BookingAdjustment extends Model
         'discount_adjustment',
         'pax_change',
         'date_change',
+        'service_change',
         'vendor_change',
         'manual_adjustment',
     ];

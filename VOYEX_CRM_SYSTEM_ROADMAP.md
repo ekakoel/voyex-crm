@@ -31,7 +31,7 @@ Latest implementation note (2026-12-11 — Single Voucher Preview Action on Edit
 - Preview Voucher PDF remains the only voucher-viewing action, using the established PDF voucher template as the single presentation source.
 - No database or voucher-generation behavior changed. Source-level review only; PHPUnit and browser QA were not run.
 
-# VOYEX CRM -- SYSTEM ROADMAP
+# CRM BALI KAMI -- SYSTEM ROADMAP
 
 Latest implementation note (2026-12-11 — Hotel Booking Grouping by Exact Room):
 - Edit Booking > Booking Services & Operations now groups hotel nights only when both `hotels_id` and `HotelRoom` `serviceable_id` match.
@@ -282,7 +282,7 @@ Auto Reminder Engine | TODO | Not implemented
 
 # MANDATORY CHANGE LOG & DOCUMENTATION POLICY (REQUIRED)
 
-Kebijakan ini wajib untuk setiap update code (penambahan, perubahan, pengurangan) di project VOYEX CRM.
+Kebijakan ini wajib untuk setiap update code (penambahan, perubahan, pengurangan) di project CRM BALI KAMI.
 
 1. Setiap perubahan code WAJIB dicatat di bagian `# CHANGELOG (LATEST)` pada file ini.
 2. Setiap perubahan code WAJIB memperbarui minimal 1 file dokumentasi `.md` yang paling relevan dengan scope perubahan.
@@ -306,7 +306,7 @@ Kebijakan ini wajib untuk setiap update code (penambahan, perubahan, pengurangan
 - 2026-12-11
   - Removed the per-service Manage Operations feature from Edit Booking, including its modal, dispatch/issue workspace, and obsolete action controls/columns.
   - Removed dispatch update and operation issue routes/controller methods, issue controller/model/relation, related eager loading, and dispatch/driver/guide/issue permissions.
-  - Kept booking lifecycle transitions, voucher readiness, automatic due-service completion, SPK, invoices, reconciliation, adjustments, and settlement intact.
+  - Kept booking lifecycle transitions, voucher readiness, automatic due-service completion, invoices, reconciliation, adjustments, and settlement intact.
   - Kept legacy issue table and dispatch-related columns in the database to preserve historical records; active application code no longer uses issue tracking. Internal dispatch status remains only for automatic service completion.
   - Updated the in-app manual, project knowledge base, and technical changelog.
   - QA: source-level reference audit completed; Date Format Guard passed; GitHub Laravel Tests failed during the PHPUnit/MariaDB step (job summary exposes no failure detail); browser QA not run.

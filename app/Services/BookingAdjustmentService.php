@@ -11,6 +11,96 @@ class BookingAdjustmentService
 {
     public function __construct(private readonly AdjustmentService $adjustmentService) {}
 
+    public function recordServiceChange(Booking $booking, BookingItem $bookingItem, array $changes, ?int $actorId = null): BookingAdjustment
+    {
+        $keys = array_keys($changes);
+        $type = count($keys) === 1 && $keys[0] === 'service_date'
+            ? 'date_change'
+            : (count($keys) === 1 && $keys[0] === 'vendor_provider_item_name' ? 'vendor_change' : 'service_change');
+
+        return $this->createAdjustmentRecord($booking, [
+            'booking_item_id' => $bookingItem->id,
+            'adjustment_type' => $type,
+            'type' => $type,
+            'title' => 'Service Booking Updated - '.trim((string) ($bookingItem->description ?? 'Service item')),
+            'description' => 'Operational booking details were changed from the booking service action.',
+            'reason' => 'Service booking details updated.',
+            'amount_type' => 'fixed',
+            'amount' => 0,
+            'calculated_amount' => 0,
+            'impact_type' => 'non_financial',
+            'metadata' => [
+                'auto_generated' => true,
+                'source' => 'booking_service_update',
+                'changes' => $changes,
+            ],
+        ]);
+    }
+
+    public function createCancellationRequest(
+        BookingItem $bookingItem,
+        float $feeAmount,
+        ?string $reason,
+        array $cancellationSnapshot,
+        ?int $sourceInvoiceId = null
+    ): BookingAdjustment {
+        $booking = $bookingItem->booking()->with('quotation')->firstOrFail();
+        $existingRequest = BookingAdjustment::query()
+            ->where('booking_id', $booking->id)
+            ->where('booking_item_id', $bookingItem->id)
+            ->whereIn('status', ['draft', 'pending_approval', 'approved', 'applied'])
+            ->whereJsonContains('metadata->source', 'booking_item_cancellation')
+            ->latest('id')
+            ->first();
+        if ($existingRequest) {
+            return $existingRequest;
+        }
+
+        $itemTotal = max(0, (float) ($bookingItem->total ?? 0));
+        $feeAmount = min($itemTotal, max(0, round($feeAmount, 2)));
+        $creditAmount = $sourceInvoiceId ? max(0, round($itemTotal - $feeAmount, 2)) : 0.0;
+        $impactType = $creditAmount > 0
+            ? 'credit'
+            : ($sourceInvoiceId ? 'non_financial' : ($feeAmount > 0 ? 'charge' : 'non_financial'));
+        $amount = $creditAmount > 0 ? $creditAmount : ($sourceInvoiceId ? 0 : $feeAmount);
+        $type = $creditAmount > 0
+            ? 'refund'
+            : ($sourceInvoiceId ? 'cancel_item' : ($feeAmount > 0 ? 'cancellation_fee' : 'cancel_item'));
+        $invoiceId = $sourceInvoiceId;
+
+        $adjustment = $this->createAdjustmentRecord($booking, [
+            'booking_item_id' => $bookingItem->id,
+            'invoice_id' => $invoiceId,
+            'adjustment_type' => $type,
+            'type' => $type,
+            'title' => ($creditAmount > 0 ? 'Cancellation Credit - ' : 'Cancel Service - ').trim((string) ($bookingItem->description ?? 'Item')),
+            'description' => 'Service cancellation applied immediately. Any resulting credit or charge follows the invoice flow.',
+            'reason' => trim((string) $reason) ?: 'Service item cancelled.',
+            'amount_type' => 'fixed',
+            'amount' => $amount,
+            'calculated_amount' => $amount,
+            'impact_type' => $impactType,
+            'metadata' => [
+                'source' => 'booking_item_cancellation',
+                'source_invoice_id' => $invoiceId,
+                'amount_storage_currency' => 'IDR',
+                'credit_amount_idr' => $creditAmount,
+                'cancellation_fee_idr' => $feeAmount,
+                'operation' => [
+                    'action' => 'cancel_booking_item',
+                    'booking_item_id' => (int) $bookingItem->id,
+                    'cancelled_at' => data_get($cancellationSnapshot, 'requested_cancelled_at', now()->toIso8601String()),
+                    'cancellation_fee' => $feeAmount,
+                    'cancellation_fee_calculated' => $feeAmount,
+                    'cancellation_fee_overridden' => (bool) data_get($cancellationSnapshot, 'manual_fallback', false),
+                    'cancellation_policy_snapshot' => $cancellationSnapshot,
+                ],
+            ],
+        ]);
+
+        return $adjustment;
+    }
+
     public function createCancellationFeeFromItem(BookingItem $bookingItem, float $feeAmount, ?string $reason = null): ?BookingAdjustment
     {
         $booking = $bookingItem->booking()->with('quotation')->first();
@@ -31,7 +121,7 @@ class BookingAdjustmentService
         if ($sourceInvoice) {
             $creditAmount = max(0, round($itemTotal - $feeAmount, 2));
             if ($creditAmount > 0) {
-                return $this->createDraft($booking, [
+                return $this->createAdjustmentRecord($booking, [
                     'booking_item_id' => $bookingItem->id,
                     'invoice_id' => $sourceInvoice->id,
                     'adjustment_type' => 'refund',
@@ -55,7 +145,7 @@ class BookingAdjustmentService
 
             // Keep an audit link to the already-issued invoice even when the
             // cancellation fee equals the original service value and no credit is due.
-            $marker = $this->createDraft($booking, [
+            $marker = $this->createAdjustmentRecord($booking, [
                 'booking_item_id' => $bookingItem->id,
                 'invoice_id' => $sourceInvoice->id,
                 'adjustment_type' => 'cancel_item',
@@ -94,7 +184,7 @@ class BookingAdjustmentService
             return $existing;
         }
 
-        return $this->createDraft($booking, [
+        return $this->createAdjustmentRecord($booking, [
             'booking_item_id' => $bookingItem->id,
             'adjustment_type' => 'cancellation_fee',
             'type' => 'cancellation_fee',
@@ -123,7 +213,7 @@ class BookingAdjustmentService
 
         $amount = round(max(0, (float) ($bookingItem->total ?? 0)), 2);
 
-        return $this->createDraft($booking, [
+        return $this->createAdjustmentRecord($booking, [
             'booking_item_id' => $bookingItem->id,
             'adjustment_type' => 'add_item',
             'type' => 'add_item',
@@ -151,7 +241,7 @@ class BookingAdjustmentService
             return $existing;
         }
 
-        return $this->createDraft($booking, [
+        return $this->createAdjustmentRecord($booking, [
             'booking_item_id' => $newBookingItem->id,
             'adjustment_type' => 'replace_item',
             'type' => 'replace_item',
@@ -172,7 +262,7 @@ class BookingAdjustmentService
         ]);
     }
 
-    private function createDraft(Booking $booking, array $payload): BookingAdjustment
+    private function createAdjustmentRecord(Booking $booking, array $payload): BookingAdjustment
     {
         $payload['quotation_id'] = (int) ($booking->quotation_id ?? 0) ?: null;
         $payload['currency_code'] = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
@@ -183,13 +273,13 @@ class BookingAdjustmentService
         ]);
         $payload['created_by'] = auth()->id();
 
-        return $this->adjustmentService->createDraft($booking, $payload, (int) (auth()->id() ?? 0));
+        return $this->adjustmentService->createAndApply($booking, $payload, (int) (auth()->id() ?? 0));
     }
 
     private function findDraftByAutoKey(Booking $booking, string $autoKey): ?BookingAdjustment
     {
         return $booking->adjustments()
-            ->whereIn('status', ['draft', 'pending_approval', 'approved'])
+            ->whereIn('status', ['draft', 'pending_approval', 'approved', 'applied'])
             ->whereJsonContains('metadata->auto_key', $autoKey)
             ->latest('id')
             ->first();

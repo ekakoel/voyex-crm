@@ -15,7 +15,9 @@
     <span class="inline-flex items-center rounded-full border border-sky-300 bg-white px-2 py-1 font-semibold text-sky-800 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-200">
         {{ $transactionCurrencySymbol }} {{ $transactionCurrencyCode }}
     </span>
-    <span class="text-sky-800 dark:text-sky-300">
-        {{ ui_phrase('Exchange Rate') }}: 1 {{ $transactionCurrencyCode }} = IDR {{ $transactionExchangeRateLabel }}
-    </span>
+    @if ($transactionCurrencyCode !== 'IDR')
+        <span class="text-sky-800 dark:text-sky-300">
+            {{ ui_phrase('Exchange Rate') }}: 1 {{ $transactionCurrencyCode }} = IDR {{ $transactionExchangeRateLabel }}
+        </span>
+    @endif
 </div>

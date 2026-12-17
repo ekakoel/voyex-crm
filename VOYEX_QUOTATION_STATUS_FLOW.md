@@ -1,4 +1,4 @@
-# VOYEX CRM — Quotation Status Flow
+# CRM BALI KAMI — Quotation Status Flow
 
 Dokumen ini menjelaskan alur status quotation dari awal sampai akhir, termasuk hubungan dengan validation, follow-up, customer response, revision, booking, invoice, payment, dan operation.
 

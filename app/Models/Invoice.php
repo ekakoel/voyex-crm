@@ -47,6 +47,7 @@ class Invoice extends Model
         'tax_amount',
         'total_amount',
         'paid_amount',
+        'credit_applied_amount',
         'balance_amount',
         'status',
         'notes',
@@ -62,6 +63,7 @@ class Invoice extends Model
         'tax_amount' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'paid_amount' => 'decimal:2',
+        'credit_applied_amount' => 'decimal:2',
         'balance_amount' => 'decimal:2',
         'paid_at' => 'datetime',
     ];
@@ -84,6 +86,11 @@ class Invoice extends Model
     public function confirmedPayments()
     {
         return $this->hasMany(Payment::class)->where('status', 'confirmed');
+    }
+
+    public function installments()
+    {
+        return $this->hasMany(InvoiceInstallment::class)->orderBy('installment_number');
     }
 
     public function adjustments()
@@ -113,7 +120,36 @@ class Invoice extends Model
 
     public function isEditable(): bool
     {
-        return ! in_array((string) $this->status, ['paid', 'overpaid', 'void', 'cancelled'], true);
+        return $this->canBeEdited();
+    }
+
+    public function canBeEdited(): bool
+    {
+        return (string) $this->status === 'draft' && ! $this->hasActivePayments();
+    }
+
+    public function canBeIssued(): bool
+    {
+        return (string) $this->status === 'draft' && ! $this->hasActivePayments();
+    }
+
+    public function canBeVoided(): bool
+    {
+        return in_array((string) $this->status, ['draft', 'issued'], true) && ! $this->hasActivePayments();
+    }
+
+    public function canBeCancelled(): bool
+    {
+        return in_array((string) $this->status, ['draft', 'issued'], true) && ! $this->hasActivePayments();
+    }
+
+    public function hasActivePayments(): bool
+    {
+        if ($this->relationLoaded('payments')) {
+            return $this->payments->contains(fn (Payment $payment): bool => ! in_array((string) $payment->status, ['rejected', 'cancelled'], true));
+        }
+
+        return $this->payments()->whereNotIn('status', ['rejected', 'cancelled'])->exists();
     }
 
     public function recalculateBalance(): void
@@ -126,10 +162,12 @@ class Invoice extends Model
             $this->status = $this->isDraft() ? 'draft' : 'issued';
         } elseif ($paid < $total) {
             $this->status = 'partially_paid';
-        } elseif ($paid === $total) {
+        } elseif ($paid >= $total) {
             $this->status = 'paid';
             $this->paid_at = $this->paid_at ?: now();
-        } else {
+        }
+
+        if ($paid > $total) {
             $this->status = 'overpaid';
             $this->paid_at = $this->paid_at ?: now();
         }
@@ -138,6 +176,14 @@ class Invoice extends Model
     public function canReceivePayment(string $paymentType = 'full_payment'): bool
     {
         $status = (string) ($this->status ?? '');
+        if (in_array((string) ($this->invoice_type ?? ''), ['credit_note', 'refund'], true)) {
+            return false;
+        }
+        if ($paymentType === 'refund') {
+            return in_array($status, ['issued', 'partially_paid', 'paid', 'overpaid'], true)
+                && (float) ($this->paid_amount ?? 0) > 0;
+        }
+
         if (in_array($status, ['void', 'cancelled', 'draft'], true)) {
             return false;
         }

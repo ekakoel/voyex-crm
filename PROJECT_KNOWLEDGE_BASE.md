@@ -32,7 +32,7 @@
 - The invoice show query eager-loads Booking Item service and vendor relations to avoid per-row N+1 queries. Existing invoice totals, additional charges, payment history, lifecycle, and permissions are unchanged.
 - Cancelled and not-used booking items remain excluded from the schedule.
 
-# Voyex CRM - Project Knowledge Base
+# CRM BALI KAMI - Project Knowledge Base
 
 Last Updated: 2026-06-29
 
@@ -45,7 +45,7 @@ Status: Source of truth aktif
 
 ## 1. System Identity
 
-Voyex CRM adalah sistem CRM travel agent end-to-end:
+CRM BALI KAMI adalah sistem CRM travel agent end-to-end:
 
 `Customer -> Inquiry -> Itinerary -> Quotation -> Booking -> Voucher/Operation -> Invoice -> Payment -> Settlement -> Closed`
 
@@ -369,7 +369,7 @@ Jika terjadi konflik dokumen, urutan prioritas:
 - Edit Booking no longer provides the per-service `Manage Operations` modal or dispatch/issue follow-up workspace.
 - Removed the related dispatch update endpoint, issue-report endpoints, controller/model/view, eager-loaded issue relations, and obsolete permissions for dispatch, driver/guide assignment, and operation issue reporting.
 - The Booking Services table no longer displays dispatch/issue management controls or columns. Booking detail no longer displays issue counts or dispatch-status columns.
-- Booking lifecycle actions, voucher generation/preview, automatic service-date completion, SPK, invoice, reconciliation, adjustment, and settlement workflows remain independent and must continue to work.
+- Booking lifecycle actions, voucher generation/preview, automatic service-date completion, invoice, reconciliation, adjustment, and settlement workflows remain independent and must continue to work.
 - `dispatch_status` is retained only as an internal state used by voucher readiness and automatic due-service completion; it is not a user-managed dispatch feature.
 - Legacy `booking_item_issues` table and old dispatch-related columns are intentionally retained to avoid destructive loss of historical records. No active application code reads or writes issue records; do not restore the removed UI/routes without a new product decision.
 
@@ -441,7 +441,7 @@ Lanjutan wajib:
 - Use `App\\Support\\Currency::formatValue()` / shared `<x-money>`, `<x-ui.money>`, and `<x-ui.transaction-money>` components. Do not build page-specific currency formatters or hardcoded currency-code allowlists.
 - Missing/invalid rates must not silently fall back to guessed rates or 1. FX sync iterates active registered currencies and skips provider-unsupported currencies without replacing their saved rates.
 - Preserve canonical IDR storage and payment `amount_idr` reconciliation semantics.
-- Persistent implementation record: `09 - Projects/Bali Kami CRM/Voyex CRM — Multi-Currency Engineering Standard.md` in the BKT Obsidian/Engram vault.
+- Persistent implementation record: `09 - Projects/Bali Kami CRM/CRM BALI KAMI — Multi-Currency Engineering Standard.md` in the BKT Obsidian/Engram vault.
 - `App\\Support\\Currency::symbol()` is the shared symbol resolver; explicit quotation snapshot symbol wins, then currency master metadata, then code fallback (`Rp` for IDR).
 - `App\\Support\\Currency::snapshotRate()` is mandatory for persisted quotation exchange rates. IDR resolves to 1; invalid foreign snapshot rates throw and must not be replaced with 1 or guessed rates.
 

@@ -445,7 +445,7 @@
     "View": "View",
     "View all": "View all",
     "View log detail": "View log detail",
-    "VOYEX CRM": "VOYEX CRM",
+    "CRM BALI KAMI": "CRM BALI KAMI",
     "Website": "Website",
     "Weekly Booking Trend": "Weekly Booking Trend",
     "With Driver": "With Driver",
@@ -570,7 +570,6 @@
     "Booking service marked as completed.": "Booking service marked as completed.",
     "Selected booking item is not part of this booking.": "Selected booking item is not part of this booking.",
     "Operation issue has been reported.": "Operation issue has been reported.",
-    "View SPK": "View SPK",
     "Service Dispatch Checklist": "Service Dispatch Checklist",
     "Service Item": "Service Item",
     "Vendor Confirmation": "Vendor Confirmation",
@@ -588,8 +587,6 @@
     "Vendor confirmation has been recorded.": "Vendor confirmation has been recorded.",
     "Dispatch information has been updated.": "Dispatch information has been updated.",
     "Booking item issue has been reported.": "Booking item issue has been reported.",
-    "SPK": "SPK",
-    "Service Order / SPK": "Service Order / SPK",
     "Generated at": "Generated at",
     "Operational Service Items": "Operational Service Items",
     "Driver": "Driver",
@@ -598,6 +595,5 @@
     "ready": "Ready",
     "completed": "Completed",
     "issue_reported": "Issue Reported",
-    "Print SPK": "Print SPK",
     "__NUMBER__": "__NUMBER__"
 }

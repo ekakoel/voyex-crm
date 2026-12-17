@@ -97,6 +97,21 @@ class Booking extends Model
         return $this->status === self::FINAL_STATUS;
     }
 
+    public function isLockedForChanges(): bool
+    {
+        if ($this->isFinal() || $this->isCancelled()) {
+            return true;
+        }
+
+        $statuses = ['issued', 'partially_paid', 'paid', 'overpaid', 'revised'];
+        if ($this->relationLoaded('invoices')) {
+            return $this->invoices->contains(fn (Invoice $invoice) => (string) $invoice->invoice_type === 'final'
+                && in_array((string) $invoice->status, $statuses, true));
+        }
+
+        return $this->invoices()->where('invoice_type', 'final')->whereIn('status', $statuses)->exists();
+    }
+
     public function isCancelled(): bool
     {
         return $this->status === 'cancelled';

@@ -1,7 +1,7 @@
 {
-  "name": "VOYEX CRM",
-  "short_name": "VOYEX CRM",
-  "description": "VOYEX CRM mobile web app",
+  "name": "CRM BALI KAMI",
+  "short_name": "CRM BALI KAMI",
+  "description": "CRM BALI KAMI mobile web app",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -5,6 +5,14 @@
 @php
     $descriptionText = trim(preg_replace('/\\s+/u', ' ', strip_tags(html_entity_decode((string) $adjustment->description, ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
     $reasonText = trim(preg_replace('/\\s+/u', ' ', strip_tags(html_entity_decode((string) $adjustment->reason, ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+    $adjustmentQuoteCurrency = strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? data_get($adjustment->metadata, 'quotation_currency_code') ?? 'IDR')) ?: 'IDR';
+    $adjustmentQuoteRate = \App\Support\Currency::snapshotRate(
+        $adjustmentQuoteCurrency,
+        data_get($adjustment->metadata, 'quotation_exchange_rate_to_idr')
+            ?? $adjustment->booking?->quotation?->exchange_rate_to_idr
+    );
+    $adjustmentStorageCurrency = strtoupper((string) data_get($adjustment->metadata, 'amount_storage_currency', $adjustment->currency_code ?? 'IDR')) ?: 'IDR';
+    $adjustmentAmount = (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0);
 @endphp
 <div class="module-page space-y-4">
     <div class="module-card p-6 space-y-3">
@@ -19,10 +27,10 @@
             <div>
                 <span class="text-xs text-gray-500">{{ ui_phrase('Amount') }}</span>
                 <p>
-                    @if (data_get($adjustment->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adjustment->currency_code ?? 'IDR')) === 'IDR')
-                        <x-ui.money :amount="(float) ($adjustment->amount ?? 0)" currency="IDR" :target-currency="strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? 'IDR'))" :target-symbol="$adjustment->booking?->quotation?->currency_symbol" :exchange-rate="\App\Support\Currency::snapshotRate($adjustmentQuoteCurrency, $adjustment->booking?->quotation?->exchange_rate_to_idr)" />
+                    @if ($adjustmentStorageCurrency === 'IDR')
+                        <x-ui.money :amount="$adjustmentAmount" currency="IDR" :target-currency="$adjustmentQuoteCurrency" :target-symbol="$adjustment->booking?->quotation?->currency_symbol" :exchange-rate="$adjustmentQuoteRate" />
                     @else
-                        <x-money :amount="(float) ($adjustment->amount ?? 0)" :currency="strtoupper((string) ($adjustment->currency_code ?? 'IDR'))" :target-currency="strtoupper((string) ($adjustment->currency_code ?? 'IDR'))" :exchange-rate="1" />
+                        <x-money :amount="$adjustmentAmount" :currency="$adjustmentStorageCurrency" :target-currency="$adjustmentStorageCurrency" :exchange-rate="1" />
                     @endif
                 </p>
             </div>
@@ -33,10 +41,6 @@
             </div>
             <div>
                 <span class="text-xs text-gray-500">{{ ui_phrase('Exchange Rate') }}</span>
-                @php
-                    $adjustmentQuoteCurrency = strtoupper((string) ($adjustment->booking?->quotation?->currency_code ?? 'IDR'));
-                    $adjustmentQuoteRate = \App\Support\Currency::snapshotRate($adjustmentQuoteCurrency, $adjustment->booking?->quotation?->exchange_rate_to_idr);
-                @endphp
                 <p>1 {{ $adjustmentQuoteCurrency }} = IDR {{ rtrim(rtrim(number_format($adjustmentQuoteRate, 8, '.', ','), '0'), '.') }}</p>
             </div>
         </div>
@@ -51,23 +55,8 @@
         @endif
 
         <div class="flex flex-wrap gap-2 pt-2 border-t">
-            @if ($adjustment->isDraft() && auth()->user()?->can('booking_adjustments.update'))
-                <a href="{{ route('booking-adjustments.edit', $adjustment) }}" class="btn-secondary">{{ ui_phrase('Edit') }}</a>
-            @endif
-            @if ($adjustment->canSubmit() && auth()->user()?->can('booking_adjustments.submit'))
-                <form method="POST" action="{{ route('booking-adjustments.submit', $adjustment) }}">@csrf<button class="btn-secondary">{{ ui_phrase('Submit') }}</button></form>
-            @endif
-            @if ($adjustment->canApprove() && auth()->user()?->can('booking_adjustments.approve'))
-                <form method="POST" action="{{ route('booking-adjustments.approve', $adjustment) }}">@csrf<button class="btn-secondary">{{ ui_phrase('Approve') }}</button></form>
-            @endif
-            @if ($adjustment->canReject() && auth()->user()?->can('booking_adjustments.reject'))
-                <form method="POST" action="{{ route('booking-adjustments.reject', $adjustment) }}" class="flex gap-2">@csrf<input name="rejection_reason" class="app-input" placeholder="{{ ui_phrase('Rejection reason') }}"><button class="btn-danger">{{ ui_phrase('Reject') }}</button></form>
-            @endif
-            @if ($adjustment->canApply() && auth()->user()?->can('booking_adjustments.apply'))
-                <form method="POST" action="{{ route('booking-adjustments.apply', $adjustment) }}">@csrf<button class="btn-primary">{{ ui_phrase('Apply') }}</button></form>
-            @endif
-            @if ($adjustment->canCancel() && auth()->user()?->can('booking_adjustments.cancel'))
-                <form method="POST" action="{{ route('booking-adjustments.cancel', $adjustment) }}">@csrf<button class="btn-ghost">{{ ui_phrase('Cancel') }}</button></form>
+            @if ($adjustment->isApplied())
+                <span class="text-sm text-green-700">{{ ui_phrase('Adjustment applied to booking') }}</span>
             @endif
         </div>
     </div>

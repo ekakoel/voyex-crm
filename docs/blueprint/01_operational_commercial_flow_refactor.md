@@ -1,4 +1,4 @@
-# VOYEX CRM Operational Commercial Flow Refactor
+# CRM BALI KAMI Operational Commercial Flow Refactor
 
 Last Updated: 2026-06-25
 Status: In Progress

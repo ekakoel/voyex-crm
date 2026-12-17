@@ -4,7 +4,7 @@ Last Updated: 2026-05-21
 Scope: UI standard component reference
 
 ## Tujuan
-- Menjadi referensi komponen reusable untuk seluruh module VOYEX CRM.
+- Menjadi referensi komponen reusable untuk seluruh module CRM BALI KAMI.
 - Menjaga konsistensi visual, perilaku, dan i18n (`ui_phrase()`).
 
 ## Komponen Reusable UI (Standard Layer)

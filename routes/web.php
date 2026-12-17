@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\VendorController as AdminVendorController;
 use App\Http\Controllers\Administrator\DashboardController as AdministratorDashboardController;
 use App\Http\Controllers\BookingAdjustmentController;
 use App\Http\Controllers\BookingExtraController;
+use App\Http\Controllers\BookingNotificationController;
 use App\Http\Controllers\BookingReconciliationController;
 use App\Http\Controllers\BookingSettlementController;
 use App\Http\Controllers\DashboardRedirectController;
@@ -938,6 +939,13 @@ Route::middleware('auth')->group(function () {
                 'permission:module.invoices.access',
                 'module.permission:invoices',
             ]);
+        Route::post('invoices/{invoice}/payments', [FinanceInvoiceController::class, 'storePayment'])
+            ->name('invoices.payments.store')
+            ->middleware([
+                'module:invoices',
+                'permission:module.invoices.access',
+                'module.permission:invoices',
+            ]);
         Route::get('invoices/{invoice}/edit', [FinanceInvoiceController::class, 'edit'])
             ->name('invoices.edit')
             ->middleware([
@@ -975,32 +983,25 @@ Route::middleware('auth')->group(function () {
             ]);
         Route::get('payments', [FinancePaymentController::class, 'index'])
             ->name('payments.index')
-            ->middleware([
-                'module:invoices',
-                'permission:module.invoices.access',
-                'permission:payments.view',
-            ]);
+            ->middleware([]);
+        Route::get('payments/pending-count', [FinancePaymentController::class, 'pendingCount'])
+            ->name('payments.pending-count')
+            ->middleware([]);
         Route::get('payments/create', [FinancePaymentController::class, 'create'])
             ->name('payments.create')
-            ->middleware([
-                'module:invoices',
-                'permission:module.invoices.access',
-                'permission:payments.create',
-            ]);
+            ->middleware([]);
         Route::post('payments', [FinancePaymentController::class, 'store'])
             ->name('payments.store')
-            ->middleware([
-                'module:invoices',
-                'permission:module.invoices.access',
-                'permission:payments.create',
-            ]);
+            ->middleware([]);
+        Route::post('payments/{payment}/refunds', [FinancePaymentController::class, 'storeRefund'])
+            ->name('payments.refunds.store')
+            ->middleware(['module:invoices', 'permission:payments.create']);
         Route::get('payments/{payment}', [FinancePaymentController::class, 'show'])
             ->name('payments.show')
-            ->middleware([
-                'module:invoices',
-                'permission:module.invoices.access',
-                'permission:payments.view',
-            ]);
+            ->middleware([]);
+        Route::get('payments/{payment}/proof', [FinancePaymentController::class, 'proof'])
+            ->name('payments.proof')
+            ->middleware([]);
         Route::post('payments/{payment}/confirm', [FinancePaymentController::class, 'confirm'])
             ->name('payments.confirm')
             ->middleware([
@@ -1045,6 +1046,20 @@ Route::middleware('auth')->group(function () {
                 'permission:module.bookings.access',
                 'module.permission:bookings',
             ]);
+        Route::get('bookings/notifications/poll', [BookingNotificationController::class, 'poll'])
+            ->name('bookings.notifications.poll')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'module.permission:bookings',
+            ]);
+        Route::post('bookings/notifications/{notification}/read', [BookingNotificationController::class, 'read'])
+            ->name('bookings.notifications.read')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'module.permission:bookings',
+            ]);
         Route::resource('bookings', \App\Http\Controllers\BookingController::class)
             ->middleware([
                 'module:bookings',
@@ -1059,8 +1074,32 @@ Route::middleware('auth')->group(function () {
                 'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
+        Route::get('bookings/{booking}/extras/catalog', [BookingExtraController::class, 'catalog'])
+            ->name('bookings.extras.catalog')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'permission:module.bookings.update',
+                'module.permission:bookings',
+            ]);
         Route::post('bookings/{booking}/extras', [BookingExtraController::class, 'store'])
             ->name('bookings.extras.store')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'permission:module.bookings.update',
+                'module.permission:bookings',
+            ]);
+        Route::patch('bookings/{booking}/extras/charges/{adjustment}', [BookingExtraController::class, 'updateCharge'])
+            ->name('bookings.extras.charges.update')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'permission:module.bookings.update',
+                'module.permission:bookings',
+            ]);
+        Route::patch('bookings/{booking}/extras/services/{bookingItem}', [BookingExtraController::class, 'updateService'])
+            ->name('bookings.extras.services.update')
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
@@ -1083,84 +1122,12 @@ Route::middleware('auth')->group(function () {
                 'permission:booking_adjustments.view',
                 'module.permission:bookings',
             ]);
-        Route::get('bookings/{booking}/adjustments/create', [BookingAdjustmentController::class, 'create'])
-            ->name('bookings.adjustments.create')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:booking_adjustments.create',
-                'module.permission:bookings',
-            ]);
-        Route::post('bookings/{booking}/adjustments', [BookingAdjustmentController::class, 'store'])
-            ->name('bookings.adjustments.store')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:booking_adjustments.create',
-                'module.permission:bookings',
-            ]);
         Route::get('booking-adjustments/{adjustment}', [BookingAdjustmentController::class, 'show'])
             ->name('booking-adjustments.show')
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
                 'permission:booking_adjustments.view',
-                'module.permission:bookings',
-            ]);
-        Route::get('booking-adjustments/{adjustment}/edit', [BookingAdjustmentController::class, 'edit'])
-            ->name('booking-adjustments.edit')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:booking_adjustments.update',
-                'module.permission:bookings',
-            ]);
-        Route::patch('booking-adjustments/{adjustment}', [BookingAdjustmentController::class, 'update'])
-            ->name('booking-adjustments.update')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:booking_adjustments.update',
-                'module.permission:bookings',
-            ]);
-        Route::post('booking-adjustments/{adjustment}/submit', [BookingAdjustmentController::class, 'submit'])
-            ->name('booking-adjustments.submit')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:booking_adjustments.submit',
-                'module.permission:bookings',
-            ]);
-        Route::post('booking-adjustments/{adjustment}/approve', [BookingAdjustmentController::class, 'approve'])
-            ->name('booking-adjustments.approve')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:booking_adjustments.approve',
-                'module.permission:bookings',
-            ]);
-        Route::post('booking-adjustments/{adjustment}/reject', [BookingAdjustmentController::class, 'reject'])
-            ->name('booking-adjustments.reject')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:booking_adjustments.reject',
-                'module.permission:bookings',
-            ]);
-        Route::post('booking-adjustments/{adjustment}/apply', [BookingAdjustmentController::class, 'apply'])
-            ->name('booking-adjustments.apply')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:booking_adjustments.apply',
-                'module.permission:bookings',
-            ]);
-        Route::post('booking-adjustments/{adjustment}/cancel', [BookingAdjustmentController::class, 'cancel'])
-            ->name('booking-adjustments.cancel')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:booking_adjustments.cancel',
                 'module.permission:bookings',
             ]);
         Route::post('bookings/{booking}/services/{quotationItem}/book', [\App\Http\Controllers\BookingController::class, 'bookServiceItem'])
@@ -1259,22 +1226,6 @@ Route::middleware('auth')->group(function () {
                 'permission:bookings.operation.complete',
                 'module.permission:bookings',
             ]);
-        Route::get('bookings/{booking}/spk', [\App\Http\Controllers\BookingController::class, 'showSpk'])
-            ->name('bookings.spk')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:bookings.operation.spk.view',
-                'module.permission:bookings',
-            ]);
-        Route::get('bookings/{booking}/spk/print', [\App\Http\Controllers\BookingController::class, 'showSpk'])
-            ->name('bookings.spk.print')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:bookings.operation.spk.print',
-                'module.permission:bookings',
-            ]);
         Route::get('bookings/{booking}/reconciliation', [BookingReconciliationController::class, 'show'])
             ->name('bookings.reconciliation.show')
             ->middleware([
@@ -1350,6 +1301,14 @@ Route::middleware('auth')->group(function () {
             ->middleware([
                 'module:bookings',
                 'permission:module.bookings.access',
+                'module.permission:bookings',
+            ]);
+        Route::post('booking-items/{bookingItem}/voucher/send', [\App\Http\Controllers\BookingItemVoucherController::class, 'markSent'])
+            ->name('booking-items.voucher.send')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
         Route::get('bookings/export/csv', [\App\Http\Controllers\BookingController::class, 'exportCsv'])

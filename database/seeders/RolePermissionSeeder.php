@@ -66,8 +66,6 @@ class RolePermissionSeeder extends Seeder
                 'bookings.operation.prepare',
                 'bookings.operation.start',
                 'bookings.operation.complete',
-                'bookings.operation.spk.view',
-                'bookings.operation.spk.print',
                 'booking_adjustments.view',
                 'booking_adjustments.create',
                 'booking_adjustments.update',
@@ -110,15 +108,12 @@ class RolePermissionSeeder extends Seeder
                 'module.invoices.access',
                 'payments.view',
                 'payments.create',
-                'payments.confirm',
                 'payments.reject',
                 'payments.cancel',
                 'bookings.operation.view',
                 'bookings.operation.prepare',
                 'bookings.operation.start',
                 'bookings.operation.complete',
-                'bookings.operation.spk.view',
-                'bookings.operation.spk.print',
                 'booking_adjustments.view',
                 'booking_adjustments.approve',
                 'booking_adjustments.reject',
@@ -145,13 +140,27 @@ class RolePermissionSeeder extends Seeder
                 'booking_settlements.review',
                 'booking_settlements.mark_settled',
             ],
-            'Accountant' => [
+            'Finance Director' => [
                 'dashboard.finance.view',
                 'module.bookings.access',
                 'module.invoices.access',
                 'payments.view',
                 'payments.create',
                 'payments.confirm',
+                'payments.reject',
+                'payments.cancel',
+                'booking_adjustments.view',
+                'booking_adjustments.apply',
+                'booking_settlements.view',
+                'booking_settlements.review',
+                'booking_settlements.mark_settled',
+            ],
+            'Accountant' => [
+                'dashboard.finance.view',
+                'module.bookings.access',
+                'module.invoices.access',
+                'payments.view',
+                'payments.create',
                 'payments.reject',
                 'payments.cancel',
                 'booking_adjustments.view',
@@ -177,8 +186,6 @@ class RolePermissionSeeder extends Seeder
                 'bookings.operation.prepare',
                 'bookings.operation.start',
                 'bookings.operation.complete',
-                'bookings.operation.spk.view',
-                'bookings.operation.spk.print',
                 'booking_adjustments.view',
                 'booking_adjustments.create',
                 'booking_adjustments.update',
@@ -203,6 +210,17 @@ class RolePermissionSeeder extends Seeder
                 'locations.resolve_google_map',
             ],
         ];
+
+        // Payment confirmation is limited to finance approvers and operational managers.
+        foreach (['Administrator', 'Super Admin', 'Manager', 'Finance', 'Director', 'Accountant'] as $roleName) {
+            if (! isset($defaults[$roleName])) {
+                continue;
+            }
+            $defaults[$roleName] = array_values(array_diff($defaults[$roleName], ['payments.confirm']));
+        }
+        foreach (['Super Admin', 'Manager', 'Finance', 'Finance Director'] as $roleName) {
+            $defaults[$roleName][] = 'payments.confirm';
+        }
 
         // Keep access-matrix privilege explicit (not bundled into generic admin defaults by exclusion rule only).
         // If needed, assign this permission per-role from Role & Permissions screen.

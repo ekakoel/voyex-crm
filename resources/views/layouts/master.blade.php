@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('layouts.partials.page-transition-init')
     @php
-        $appTitle = trim((string) ($companySettings->company_name ?? ui_phrase('VOYEX CRM')));
+        $appTitle = trim((string) ($companySettings->company_name ?? ui_phrase('CRM BALI KAMI')));
         $logoPath = $companySettings->logo_path ?? null;
         $logoVersion = !empty($companySettings?->updated_at) ? $companySettings->updated_at->timestamp : null;
         $logoUrl = $logoPath
@@ -33,12 +33,12 @@
             default => 'image/x-icon',
         };
     @endphp
-    <title>{{ $appTitle !== '' ? $appTitle : ui_phrase('VOYEX CRM') }}</title>
+    <title>{{ $appTitle !== '' ? $appTitle : ui_phrase('CRM BALI KAMI') }}</title>
     <meta name="theme-color" content="#0f172a">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="{{ $appTitle !== '' ? $appTitle : ui_phrase('VOYEX CRM') }}">
+    <meta name="apple-mobile-web-app-title" content="{{ $appTitle !== '' ? $appTitle : ui_phrase('CRM BALI KAMI') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     @if ($faviconUrl)
         <link rel="icon" type="{{ $faviconMime }}" href="{{ $faviconUrl }}">
@@ -75,13 +75,13 @@
                 @if ($logoUrl)
                     <img
                         src="{{ $logoUrl }}"
-                        alt="{{ $appTitle !== '' ? $appTitle : ui_phrase('VOYEX CRM') }} {{ ui_phrase('Logo') }}"
+                        alt="{{ $appTitle !== '' ? $appTitle : ui_phrase('CRM BALI KAMI') }} {{ ui_phrase('Logo') }}"
                         class="h-8 w-8 rounded-lg object-cover border border-white/20 shrink-0"
                     >
                 @endif
                 <div class="text-xl font-bold whitespace-nowrap overflow-hidden"
                      :class="sidebarCollapsed ? 'md:hidden' : 'block'">
-                    {{ $appTitle !== '' ? $appTitle : ui_phrase('VOYEX CRM') }}
+                    {{ $appTitle !== '' ? $appTitle : ui_phrase('CRM BALI KAMI') }}
                 </div>
             </div>
 
@@ -257,6 +257,8 @@
                 @php
                     $editorManualNotif = is_array($editorManualItemNotification ?? null) ? $editorManualItemNotification : ['visible' => false, 'count' => 0];
                     $editorManualCount = (int) ($editorManualNotif['count'] ?? 0);
+                    $bookingNotif = is_array($bookingNotification ?? null) ? $bookingNotification : ['visible' => false, 'count' => 0];
+                    $bookingCount = (int) ($bookingNotif['count'] ?? 0);
                     $quotationFollowUpNotif = is_array($quotationFollowUpNotification ?? null) ? $quotationFollowUpNotification : ['visible' => false, 'count' => 0];
                     $quotationFollowUpCount = (int) ($quotationFollowUpNotif['count'] ?? 0);
                     $inquiryAttentionNotif = is_array($inquiryAttentionNotification ?? null) ? $inquiryAttentionNotification : ['visible' => false, 'count' => 0];
@@ -265,7 +267,67 @@
                     $inquiryAssignmentCount = (int) ($inquiryAssignmentNotif['count'] ?? 0);
                     $itineraryAssignmentNotif = is_array($itineraryAssignmentNotification ?? null) ? $itineraryAssignmentNotification : ['visible' => false, 'count' => 0];
                     $itineraryAssignmentCount = (int) ($itineraryAssignmentNotif['count'] ?? 0);
+                    $paymentReviewNotif = is_array($paymentReviewNotification ?? null) ? $paymentReviewNotification : ['visible' => false, 'count' => 0];
+                    $paymentReviewCount = (int) ($paymentReviewNotif['count'] ?? 0);
                 @endphp
+
+                @if (($paymentReviewNotif['visible'] ?? false))
+                    <a
+                        href="{{ route('payments.index', ['status' => 'pending']) }}"
+                        class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-300 dark:hover:bg-amber-900/30"
+                        title="{{ ui_phrase('Payments awaiting verification') }}"
+                        aria-label="{{ ui_phrase('Payments awaiting verification') }}"
+                        data-payment-review-bell="1"
+                    >
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                        <span class="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white {{ $paymentReviewCount > 0 ? '' : 'hidden' }}" data-payment-review-count="1">
+                            {{ $paymentReviewCount > 99 ? '99+' : $paymentReviewCount }}
+                        </span>
+                    </a>
+                    <span class="hidden" data-payment-review-notifier="1" data-endpoint="{{ route('payments.pending-count') }}"></span>
+                @endif
+
+                @if (($bookingNotif['visible'] ?? false))
+                    <div
+                        class="relative"
+                        x-data="{ open: false, items: [] }"
+                        data-booking-notification-wrapper="1"
+                    >
+                        <button
+                            type="button"
+                            class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-900/20 dark:text-blue-300 dark:hover:bg-blue-900/30"
+                            title="{{ ui_phrase('Booking Notifications') }}"
+                            aria-label="{{ ui_phrase('Booking Notifications') }}"
+                            data-booking-notification-bell="1"
+                            x-on:click="open = ! open"
+                        >
+                            <i class="fa-solid fa-suitcase-rolling"></i>
+                            <span class="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white {{ $bookingCount > 0 ? '' : 'hidden' }}" data-booking-notification-count="1">
+                                {{ $bookingCount > 99 ? '99+' : $bookingCount }}
+                            </span>
+                        </button>
+                        <div
+                            x-show="open"
+                            x-cloak
+                            x-on:click.outside="open = false"
+                            class="absolute right-0 z-20 mt-2 w-80 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900"
+                        >
+                            <div class="border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 dark:border-gray-800 dark:text-gray-200">
+                                {{ ui_phrase('Booking Notifications') }}
+                            </div>
+                            <div class="max-h-80 overflow-y-auto" data-booking-notification-list="1">
+                                <div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Loading') }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <span
+                        class="hidden"
+                        data-booking-notification-notifier="1"
+                        data-endpoint="{{ route('bookings.notifications.poll') }}"
+                        data-read-endpoint-template="{{ url('bookings/notifications/__ID__/read') }}"
+                        data-user-id="{{ auth()->id() }}"
+                    ></span>
+                @endif
 
                 @if (($quotationFollowUpNotif['visible'] ?? false))
                     <div
@@ -998,7 +1060,9 @@
         enhanceAddButtons(document);
         enhanceRemoveButtons(document);
         localizeTimes(document);
+        initBookingNotificationNotifier();
         initQuotationFollowUpNotifier();
+        initPaymentReviewNotifier();
         initEditorManualItemNotifier();
         initInquiryAttentionNotifier();
         initInquiryAssignmentNotifier();
@@ -1123,6 +1187,148 @@
             }
             node.setAttribute('title', `${iso} UTC`);
         });
+    }
+
+    function initBookingNotificationNotifier() {
+        const configNode = document.querySelector('[data-booking-notification-notifier="1"]');
+        if (!configNode || configNode.dataset.bound === '1') {
+            return;
+        }
+        configNode.dataset.bound = '1';
+
+        const endpoint = configNode.getAttribute('data-endpoint');
+        const readEndpointTemplate = configNode.getAttribute('data-read-endpoint-template') || '';
+        const userId = configNode.getAttribute('data-user-id') || '0';
+        const bellNode = document.querySelector('[data-booking-notification-bell="1"]');
+        const countNode = bellNode ? bellNode.querySelector('[data-booking-notification-count="1"]') : null;
+        const listNode = document.querySelector('[data-booking-notification-list="1"]');
+        const storageKey = `booking_notification_latest_${userId}`;
+
+        if (!endpoint || !bellNode || !countNode || !listNode) {
+            return;
+        }
+
+        let bootstrapped = false;
+
+        const severityClass = (severity) => {
+            if (severity === 'danger') return 'border-l-rose-500';
+            if (severity === 'warning') return 'border-l-amber-500';
+            return 'border-l-blue-500';
+        };
+        const escapeHtml = (value) => String(value || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+
+        const setBellCount = (count) => {
+            const safeCount = Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0;
+            bellNode.classList.remove('hidden');
+            if (safeCount > 0) {
+                countNode.classList.remove('hidden');
+                countNode.textContent = safeCount > 99 ? '99+' : String(safeCount);
+            } else {
+                countNode.classList.add('hidden');
+                countNode.textContent = '0';
+            }
+        };
+
+        const markRead = async (id) => {
+            if (!id || !readEndpointTemplate) return;
+            try {
+                await fetch(readEndpointTemplate.replace('__ID__', String(id)), {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                    },
+                    credentials: 'same-origin',
+                });
+            } catch (_) {
+                // Ignore read marker network error.
+            }
+        };
+
+        const renderItems = (items) => {
+            if (!Array.isArray(items) || items.length === 0) {
+                listNode.innerHTML = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No unread booking notifications'))}</div>`;
+                return;
+            }
+
+            listNode.innerHTML = items.map((item) => {
+                const id = item.id || '';
+                const title = escapeHtml(item.title || '');
+                const booking = escapeHtml(item.booking_number || item.quotation_number || '-');
+                const customer = escapeHtml(item.customer_name || '-');
+                const due = escapeHtml(item.due_at ? new Date(item.due_at).toLocaleString() : '-');
+                const url = item.action_url || '#';
+                return `
+                    <a href="${url}" data-booking-notification-read-id="${id}" class="block border-l-4 ${severityClass(item.severity)} border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
+                        <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
+                            <i class="fa-solid fa-suitcase-rolling"></i>
+                            <span>${title}</span>
+                        </div>
+                        <div class="mt-1 text-gray-600 dark:text-gray-300">${booking} - ${customer}</div>
+                        <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${due}</div>
+                    </a>
+                `;
+            }).join('');
+
+            listNode.querySelectorAll('[data-booking-notification-read-id]').forEach((node) => {
+                node.addEventListener('click', () => {
+                    markRead(node.getAttribute('data-booking-notification-read-id'));
+                });
+            });
+        };
+
+        const poll = async () => {
+            if (document.hidden) {
+                return;
+            }
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                });
+                if (!response.ok) {
+                    return;
+                }
+                const payload = await response.json();
+                if (!payload || payload.enabled !== true) {
+                    setBellCount(0);
+                    renderItems([]);
+                    return;
+                }
+
+                setBellCount(Number(payload.count || 0));
+                renderItems(payload.items || []);
+
+                const latestId = payload.latest && payload.latest.id ? String(payload.latest.id) : '';
+                const previousLatestId = sessionStorage.getItem(storageKey) || '';
+                if (!bootstrapped) {
+                    if (latestId) sessionStorage.setItem(storageKey, latestId);
+                    bootstrapped = true;
+                    return;
+                }
+                if (latestId && latestId !== previousLatestId) {
+                    sessionStorage.setItem(storageKey, latestId);
+                }
+            } catch (_) {
+                // Ignore polling network error.
+            }
+        };
+
+        poll();
+        if (window.__bookingNotificationPollIntervalId) {
+            window.clearInterval(window.__bookingNotificationPollIntervalId);
+        }
+        window.__bookingNotificationPollIntervalId = window.setInterval(poll, 20000);
     }
 
     function initQuotationFollowUpNotifier() {
@@ -1264,6 +1470,36 @@
             window.clearInterval(window.__quotationFollowUpPollIntervalId);
         }
         window.__quotationFollowUpPollIntervalId = window.setInterval(poll, 20000);
+    }
+
+    function initPaymentReviewNotifier() {
+        if (window.__paymentReviewNotifierBound === true) return;
+        const configNode = document.querySelector('[data-payment-review-notifier="1"]');
+        const bellNode = document.querySelector('[data-payment-review-bell="1"]');
+        const countNode = bellNode?.querySelector('[data-payment-review-count="1"]');
+        const endpoint = configNode?.getAttribute('data-endpoint');
+        if (!configNode || !bellNode || !countNode || !endpoint) return;
+
+        window.__paymentReviewNotifierBound = true;
+        const poll = async () => {
+            try {
+                const response = await fetch(endpoint, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                });
+                if (!response.ok) return;
+                const payload = await response.json();
+                const count = Math.max(0, Number(payload.count) || 0);
+                countNode.textContent = count > 99 ? '99+' : String(count);
+                countNode.classList.toggle('hidden', count === 0);
+            } catch (_) {
+                // Keep the server-rendered count if polling is temporarily unavailable.
+            }
+        };
+
+        poll();
+        if (window.__paymentReviewPollIntervalId) window.clearInterval(window.__paymentReviewPollIntervalId);
+        window.__paymentReviewPollIntervalId = window.setInterval(poll, 20000);
     }
 
     function initEditorManualItemNotifier() {

@@ -15,7 +15,7 @@ class CompanySettingController extends Controller
     public function edit()
     {
         $settings = CompanySetting::query()->firstOrCreate([], [
-            'company_name' => 'VOYEX CRM',
+            'company_name' => 'CRM BALI KAMI',
             'tagline' => 'Smart Travel CRM Platform',
         ]);
 
@@ -30,7 +30,7 @@ class CompanySettingController extends Controller
     public function update(Request $request)
     {
         $settings = CompanySetting::query()->firstOrCreate([], [
-            'company_name' => 'VOYEX CRM',
+            'company_name' => 'CRM BALI KAMI',
             'tagline' => 'Smart Travel CRM Platform',
         ]);
 

@@ -9,7 +9,7 @@ Scope: UI documentation only
 - Menurunkan risiko error operasional dengan visibility status, lock, dan action yang jelas.
 - Menjadi acuan implementasi bertahap UI refactor setelah operational workflow selesai.
 
-## 2. Prinsip UI VOYEX CRM
+## 2. Prinsip UI CRM BALI KAMI
 - Konsisten: struktur halaman dan komponen sama lintas module.
 - Jelas: status workflow, lock state, dan next action terlihat langsung.
 - Efisien: minim klik untuk action utama.

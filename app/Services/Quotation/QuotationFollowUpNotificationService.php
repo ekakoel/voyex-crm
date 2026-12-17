@@ -2,8 +2,11 @@
 
 namespace App\Services\Quotation;
 
+use App\Models\Booking;
 use App\Models\Quotation;
 use App\Models\QuotationFollowUpNotification;
+use App\Support\Workflow\BookingWorkflow;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -45,7 +48,55 @@ class QuotationFollowUpNotificationService
         );
     }
 
+    public function createBookingReviewForBooking(Booking $booking, ?string $message = null, ?int $userId = null): ?QuotationFollowUpNotification
+    {
+        $booking->loadMissing('quotation.inquiry');
+        $quotation = $booking->quotation;
+        if (! $quotation) {
+            return null;
+        }
+
+        $notice = $this->createForQuotation(
+            $quotation,
+            QuotationFollowUpNotification::TYPE_BOOKING_REVIEW_REQUIRED,
+            'Booking review required',
+            $message ?: 'Review services, final invoice and payments before closing booking '.$booking->booking_number.'.',
+            'warning',
+            now(),
+            $userId
+        );
+
+        if ($notice) {
+            $actionUrl = route('bookings.show', $booking);
+            if ((string) $notice->action_url !== $actionUrl) {
+                $notice->forceFill(['action_url' => $actionUrl])->save();
+            }
+        }
+
+        return $notice;
+    }
+
     public function unreadPayloadForUser($user): array
+    {
+        return $this->buildUnreadPayload($user, function (Builder $query): void {
+            $query->where('notification_type', '!=', QuotationFollowUpNotification::TYPE_BOOKING_REVIEW_REQUIRED);
+        });
+    }
+
+    public function unreadBookingReviewPayloadForUser($user): array
+    {
+        return $this->buildUnreadPayload($user, function (Builder $query): void {
+            $query->where('notification_type', QuotationFollowUpNotification::TYPE_BOOKING_REVIEW_REQUIRED)
+                ->whereHas('quotation.booking', function (Builder $bookingQuery): void {
+                    $bookingQuery->whereNotIn('status', [
+                        BookingWorkflow::STATUS_CLOSED,
+                        BookingWorkflow::STATUS_CANCELLED,
+                    ]);
+                });
+        });
+    }
+
+    private function buildUnreadPayload($user, ?callable $constraint = null): array
     {
         if (! $user || ! Schema::hasTable('quotation_follow_up_notifications')) {
             return [
@@ -57,15 +108,23 @@ class QuotationFollowUpNotificationService
         }
 
         $query = QuotationFollowUpNotification::query()
-            ->with(['quotation.inquiry.customer'])
+            ->with(['quotation.booking', 'quotation.inquiry.customer'])
             ->where('user_id', (int) $user->id)
-            ->where('is_read', false)
-            ->latest('due_at')
-            ->latest('id');
+            ->where('is_read', false);
+
+        if ($constraint !== null) {
+            $constraint($query);
+        }
+
+        $query->latest('due_at')->latest('id');
 
         $count = (clone $query)->count();
         $items = (clone $query)->limit(8)->get()->map(function (QuotationFollowUpNotification $notification): array {
             $quotation = $notification->quotation;
+            $booking = $quotation?->booking;
+            $fallbackUrl = $booking
+                ? route('bookings.show', $booking)
+                : ($quotation ? route('quotations.show', $quotation) : '#');
 
             return [
                 'id' => (int) $notification->id,
@@ -74,9 +133,11 @@ class QuotationFollowUpNotificationService
                 'severity' => (string) ($notification->severity ?? 'info'),
                 'type' => (string) $notification->notification_type,
                 'icon' => (string) ($notification->icon ?? 'fa-headset'),
-                'action_url' => (string) ($notification->action_url ?: ($quotation ? route('quotations.show', $quotation) : '#')),
+                'action_url' => (string) ($notification->action_url ?: $fallbackUrl),
                 'due_at' => optional($notification->due_at)->toIso8601String(),
                 'quotation_number' => (string) ($quotation?->quotation_number ?? '-'),
+                'booking_id' => $booking ? (int) $booking->id : null,
+                'booking_number' => (string) ($booking?->booking_number ?? '-'),
                 'customer_name' => (string) ($quotation?->inquiry?->customer?->name ?? $quotation?->inquiry?->customer?->company_name ?? '-'),
             ];
         })->values()->all();

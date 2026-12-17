@@ -11,6 +11,7 @@
                     $dotClass = match ($entry['type'] ?? 'activity') {
                         'voucher' => 'bg-violet-500',
                         'booking' => 'bg-sky-500',
+                        'payment' => 'bg-amber-500',
                         default => 'bg-emerald-500',
                     };
                     $at = $entry['at'] ?? null;

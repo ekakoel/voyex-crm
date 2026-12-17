@@ -2304,7 +2304,7 @@ class ItineraryController extends Controller
                 'itineraryIncludeHtml' => $itineraryIncludeHtml,
                 'itineraryExcludeHtml' => $itineraryExcludeHtml,
                 'itineraryTermConditionsHtml' => $itineraryTermConditionsHtml,
-                'companyName' => (string) config('app.name', 'Voyex CRM'),
+                'companyName' => (string) config('app.name', 'CRM BALI KAMI'),
                 'companyTagline' => ui_phrase((string) env('COMPANY_TAGLINE', 'Travel Itinerary & Experience Planner')),
                 'companyLogoDataUri' => $this->resolveCompanyLogoDataUri(),
                 'pdfFontFamilyCss' => $pdfFontConfig['family_css'],

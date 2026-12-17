@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @php($appTitle = trim((string) ($companyName ?? config('app.name', 'VOYEX CRM'))))
+    @php($appTitle = trim((string) ($companyName ?? config('app.name', 'CRM BALI KAMI'))))
     @php($loginTagline = trim((string) ($companyTagline ?? 'Smart Travel CRM Platform')))
     @php($loginFooterSuffix = trim((string) ($companyFooterNote ?? '')) ?: 'All rights reserved.')
     <title>{{ ui_phrase('Forgot Password') }} | {{ $appTitle }}</title>

@@ -1,6 +1,6 @@
-# UI/UX PROMPT — VOYEX CRM QUOTATION WORKFLOW EXPERIENCE
+# UI/UX PROMPT — CRM BALI KAMI QUOTATION WORKFLOW EXPERIENCE
 
-Design and implement a modern, clear, high-performance UI/UX for the VOYEX CRM quotation workflow.
+Design and implement a modern, clear, high-performance UI/UX for the CRM BALI KAMI quotation workflow.
 
 The goal is to make the quotation process easy to understand for Reservation, Manager, Finance, and Operations users.
 

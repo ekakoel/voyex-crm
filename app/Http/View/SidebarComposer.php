@@ -9,6 +9,7 @@ use App\Services\ModuleService;
 use App\Support\CompanySettingsCache;
 use App\Support\InquiryDeadlineReminder;
 use App\Support\SchemaInspector;
+use App\Support\Workflow\BookingWorkflow;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -40,11 +41,13 @@ class SidebarComposer
 
         $view->with('currentCurrency', $currentCurrency);
         $view->with('currencyOptions', $currencyOptions);
+        $view->with('bookingNotification', $this->buildBookingNotification($user, $enabledModules));
         $view->with('quotationFollowUpNotification', $this->buildQuotationFollowUpNotification($user, $enabledModules));
         $view->with('editorManualItemNotification', $this->buildEditorManualItemNotification($user, $enabledModules));
         $view->with('inquiryAttentionNotification', $this->buildInquiryAttentionNotification($user, $enabledModules));
         $view->with('inquiryAssignmentNotification', $this->buildInquiryAssignmentNotification($user, $enabledModules));
         $view->with('itineraryAssignmentNotification', $this->buildItineraryAssignmentNotification($user, $enabledModules));
+        $view->with('paymentReviewNotification', $this->buildPaymentReviewNotification($user));
     }
 
     /**
@@ -138,6 +141,12 @@ class SidebarComposer
                         'icon' => 'file-invoice-dollar',
                         'module' => 'invoices',
                         'roles' => ['Administrator', 'Super Admin', 'Finance', 'Director'],
+                    ],
+                    [
+                        'title' => 'Payment',
+                        'route' => 'payments.index',
+                        'icon' => 'money-bill-wave',
+                        'always_visible' => true,
                     ],
                 ],
             ],
@@ -290,6 +299,21 @@ class SidebarComposer
         ];
     }
 
+    private function buildPaymentReviewNotification($user): array
+    {
+        $visible = $user && ($user->isSuperAdmin() || $user->hasAnyRole(['Administrator', 'Director', 'Finance']));
+        if (! $visible) {
+            return ['visible' => false, 'count' => 0];
+        }
+
+        return [
+            'visible' => true,
+            'count' => (int) \App\Models\Payment::query()
+                ->where('status', 'pending')
+                ->count(),
+        ];
+    }
+
     /**
      * Filter menu recursively by module toggle and role access.
      *
@@ -314,7 +338,7 @@ class SidebarComposer
                 continue;
             }
 
-            if ($user && ! $user->isSuperAdmin()) {
+            if ($user && ! $user->isSuperAdmin() && ($item['always_visible'] ?? false) !== true) {
                 $requiredPermission = $item['permission'] ?? (! empty($item['module']) ? "module.{$item['module']}.access" : null);
                 if ($requiredPermission && ! $user->can($requiredPermission)) {
                     continue;
@@ -335,7 +359,13 @@ class SidebarComposer
                 }
             }
 
-            if (! empty($item['module']) && ! ($enabledModules[$item['module']] ?? (bool) config('modules.fail_open', false))) {
+            if (($item['always_visible'] ?? false) === true && ! $user) {
+                continue;
+            }
+
+            if (($item['always_visible'] ?? false) !== true
+                && ! empty($item['module'])
+                && ! ($enabledModules[$item['module']] ?? (bool) config('modules.fail_open', false))) {
                 continue;
             }
 
@@ -518,7 +548,54 @@ class SidebarComposer
             now()->addSeconds(20),
             fn (): int => (int) QuotationFollowUpNotification::query()
                 ->where('user_id', (int) $user->id)
+                ->where('notification_type', '!=', QuotationFollowUpNotification::TYPE_BOOKING_REVIEW_REQUIRED)
                 ->where('is_read', false)
+                ->count()
+        );
+
+        return [
+            'visible' => true,
+            'count' => max(0, (int) $count),
+        ];
+    }
+
+    /**
+     * @param  mixed  $user
+     * @param  array<string, bool>  $enabledModules
+     * @return array{visible: bool, count: int}
+     */
+    private function buildBookingNotification($user, array $enabledModules): array
+    {
+        $empty = [
+            'visible' => false,
+            'count' => 0,
+        ];
+
+        if (! $user || ! SchemaInspector::hasTable('quotation_follow_up_notifications')) {
+            return $empty;
+        }
+
+        if (! ($enabledModules['bookings'] ?? false)) {
+            return $empty;
+        }
+
+        if (! $user->can('module.bookings.access')) {
+            return $empty;
+        }
+
+        $count = Cache::remember(
+            "sidebar:booking_notification:{$user->id}",
+            now()->addSeconds(20),
+            fn (): int => (int) QuotationFollowUpNotification::query()
+                ->where('user_id', (int) $user->id)
+                ->where('notification_type', QuotationFollowUpNotification::TYPE_BOOKING_REVIEW_REQUIRED)
+                ->where('is_read', false)
+                ->whereHas('quotation.booking', function (Builder $query): void {
+                    $query->whereNotIn('status', [
+                        BookingWorkflow::STATUS_CLOSED,
+                        BookingWorkflow::STATUS_CANCELLED,
+                    ]);
+                })
                 ->count()
         );
 

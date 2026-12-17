@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Module;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -44,8 +45,6 @@ class PermissionSeeder extends Seeder
         'bookings.operation.prepare',
         'bookings.operation.start',
         'bookings.operation.complete',
-        'bookings.operation.spk.view',
-        'bookings.operation.spk.print',
         'booking_adjustments.view',
         'booking_adjustments.create',
         'booking_adjustments.update',
@@ -67,6 +66,19 @@ class PermissionSeeder extends Seeder
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $obsoleteSpkPermissionIds = Permission::query()
+            ->whereIn('name', ['bookings.operation.spk.view', 'bookings.operation.spk.print'])
+            ->pluck('id');
+        if ($obsoleteSpkPermissionIds->isNotEmpty()) {
+            if (Schema::hasTable('role_has_permissions')) {
+                DB::table('role_has_permissions')->whereIn('permission_id', $obsoleteSpkPermissionIds)->delete();
+            }
+            if (Schema::hasTable('model_has_permissions')) {
+                DB::table('model_has_permissions')->whereIn('permission_id', $obsoleteSpkPermissionIds)->delete();
+            }
+            Permission::query()->whereIn('id', $obsoleteSpkPermissionIds)->delete();
+        }
 
         if (! Schema::hasTable('modules')) {
             return;

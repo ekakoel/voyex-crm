@@ -10,7 +10,7 @@ class CompanyBrandComposer
 {
     public function compose(View $view): void
     {
-        $companyName = config('app.name', 'VOYEX CRM');
+        $companyName = config('app.name', 'CRM BALI KAMI');
         $companyTagline = 'Smart Travel CRM Platform';
         $companyFooterNote = '';
         $companyLogoUrl = null;

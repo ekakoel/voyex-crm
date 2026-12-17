@@ -20,6 +20,8 @@ class QuotationFollowUpNotification extends Model
 
     public const TYPE_AUTO_STATUS_REVIEW_REQUIRED = 'quotation_auto_status_review_required';
 
+    public const TYPE_BOOKING_REVIEW_REQUIRED = 'booking_review_required';
+
     protected $fillable = [
         'quotation_id',
         'user_id',

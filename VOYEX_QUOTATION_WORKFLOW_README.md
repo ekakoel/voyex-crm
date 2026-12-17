@@ -1,4 +1,4 @@
-# VOYEX CRM — Quotation Workflow Optimization Blueprint
+# CRM BALI KAMI — Quotation Workflow Optimization Blueprint
 
 ## Phase 3 Status Standardization Note
 
@@ -38,7 +38,7 @@ php artisan quotations:normalize-status --apply
 
 ## 1. Context
 
-Project VOYEX CRM is already running, but the current workflow for Inquiry, Itinerary, Quotation, Booking, Invoice, Payment, and Operation is not yet optimal.
+Project CRM BALI KAMI is already running, but the current workflow for Inquiry, Itinerary, Quotation, Booking, Invoice, Payment, and Operation is not yet optimal.
 
 The system must be improved so every quotation has a clear workflow status, clear next action, clear PIC/handler, clear validation state, clear revision history, and clear connection to booking, invoice, payment, and actual operation.
 

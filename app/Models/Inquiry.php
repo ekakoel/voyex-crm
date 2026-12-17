@@ -29,6 +29,7 @@ class Inquiry extends Model
         'under_negotiation',
         'accepted',
         'converted_to_booking',
+        'completed',
         'lost',
         'cancelled',
         'expired',
@@ -38,6 +39,7 @@ class Inquiry extends Model
 
     public const TERMINAL_STATUSES = [
         self::FINAL_STATUS,
+        'completed',
         'lost',
         'cancelled',
         'expired',

@@ -8,6 +8,7 @@
     'min' => 0,
     'required' => false,
     'readonly' => false,
+    'disabled' => false,
     'placeholder' => null,
     'currency' => null,
     'badge' => null,
@@ -50,6 +51,7 @@
             @if ($min !== null) min="{{ $min }}" @endif
             @if ($required) required @endif
             @if ($readonly) readonly @endif
+            @if ($disabled) disabled @endif
             @if ($placeholder) placeholder="{{ $placeholder }}" @endif
             data-money-input="1"
             data-money-currency="{{ $activeCurrencyCode }}"

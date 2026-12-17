@@ -1,6 +1,6 @@
-# CODEX EXECUTION PROMPT — VOYEX CRM QUOTATION WORKFLOW REFACTOR
+# CODEX EXECUTION PROMPT — CRM BALI KAMI QUOTATION WORKFLOW REFACTOR
 
-You are working on an existing Laravel project named VOYEX CRM.
+You are working on an existing Laravel project named CRM BALI KAMI.
 
 Repository context:
 - Project already runs.

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('company_settings', function (Blueprint $table) {
             $table->id();
-            $table->string('company_name')->default('VOYEX CRM');
+            $table->string('company_name')->default('CRM BALI KAMI');
             $table->string('legal_name')->nullable();
             $table->string('contact_email')->nullable();
             $table->string('contact_phone')->nullable();

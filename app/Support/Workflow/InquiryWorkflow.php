@@ -53,8 +53,8 @@ class InquiryWorkflow
             QuotationStatus::WaitingPayment->value,
             QuotationStatus::InOperation->value,
             QuotationStatus::OperationAdjustment->value,
-            QuotationStatus::Finalized->value,
-            QuotationStatus::Completed->value => Inquiry::FINAL_STATUS,
+            QuotationStatus::Finalized->value => Inquiry::FINAL_STATUS,
+            QuotationStatus::Completed->value => 'completed',
             QuotationStatus::Cancelled->value => 'cancelled',
             QuotationStatus::Rejected->value,
             QuotationStatus::Lost->value => 'lost',
@@ -79,6 +79,7 @@ class InquiryWorkflow
         }
 
         foreach ([
+            'completed',
             Inquiry::FINAL_STATUS,
             'accepted',
             'under_negotiation',

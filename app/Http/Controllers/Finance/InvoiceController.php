@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Finance;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Finance\InvoiceLifecycleActionRequest;
 use App\Http\Requests\Finance\UpdateInvoiceRequest;
+use App\Http\Requests\Finance\StorePaymentRequest;
 use App\Models\Invoice;
 use App\Services\InvoiceService;
+use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
@@ -14,7 +16,8 @@ use Illuminate\Validation\Rule;
 class InvoiceController extends Controller
 {
     public function __construct(
-        private readonly InvoiceService $invoiceService
+        private readonly InvoiceService $invoiceService,
+        private readonly PaymentService $paymentService
     ) {}
 
     public function index(Request $request)
@@ -95,9 +98,32 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice)
     {
-        $invoice->load(['booking.items.quotationItem', 'booking.items.serviceable', 'booking.items.vendor', 'booking.items.adjustments', 'booking.additionalCharges', 'booking.adjustments', 'booking.quotation.inquiry.customer', 'generatedBy', 'payments.creator', 'payments.confirmer', 'payments.rejector']);
+        $invoice->load(['booking.items.quotationItem', 'booking.items.serviceable', 'booking.items.vendor', 'booking.items.adjustments', 'booking.additionalCharges', 'booking.adjustments', 'booking.quotation.inquiry.customer', 'generatedBy', 'payments.creator', 'payments.confirmer', 'payments.rejector', 'installments']);
+        $canManageInvoice = $this->canManageInvoiceByInquiryHandler($invoice);
+        $canRecordInvoicePayment = auth()->check()
+            && (int) $invoice->generated_by === (int) auth()->id()
+            && $invoice->canReceivePayment();
 
-        return view('modules.invoices.show', compact('invoice'));
+        return view('modules.invoices.show', compact('invoice', 'canManageInvoice', 'canRecordInvoicePayment'));
+    }
+
+    public function storePayment(StorePaymentRequest $request, Invoice $invoice)
+    {
+        $user = $request->user();
+        abort_unless($user && (int) $invoice->generated_by === (int) $user->id, 403);
+
+        $validated = $request->validated();
+        abort_unless((int) $validated['invoice_id'] === (int) $invoice->id, 422);
+        $type = (string) $validated['payment_type'];
+        if (! $invoice->canReceivePayment($type)) {
+            return back()->withErrors(['payment' => ui_phrase('Invoice cannot receive payment for current status.')]);
+        }
+
+        $validated['status'] = 'pending';
+        $this->paymentService->createPayment($invoice, $validated, $request->file('proof_file'), (int) $user->id);
+
+        return redirect()->route('invoices.show', $invoice)
+            ->with('success', ui_phrase('Payment recorded successfully and is awaiting confirmation.'));
     }
 
     public function edit(Invoice $invoice)
@@ -106,7 +132,7 @@ class InvoiceController extends Controller
         if (! $this->canManageInvoiceByInquiryHandler($invoice)) {
             return $this->denyInvoiceMutation($invoice);
         }
-        if (! $invoice->isEditable()) {
+        if (! $invoice->canBeEdited()) {
             return redirect()
                 ->route('invoices.show', $invoice)
                 ->with('error', ui_phrase('Issued/paid/void/cancelled invoice cannot be edited directly.'));
@@ -120,7 +146,7 @@ class InvoiceController extends Controller
         if (! $this->canManageInvoiceByInquiryHandler($invoice)) {
             return $this->denyInvoiceMutation($invoice);
         }
-        if (! $invoice->isEditable()) {
+        if (! $invoice->canBeEdited()) {
             return redirect()
                 ->route('invoices.show', $invoice)
                 ->with('error', ui_phrase('Issued/paid/void/cancelled invoice cannot be edited directly.'));
@@ -158,12 +184,21 @@ class InvoiceController extends Controller
         if (! $this->canManageInvoiceByInquiryHandler($invoice)) {
             return $this->denyInvoiceMutation($invoice);
         }
-        if (! $invoice->isEditable()) {
+        if (! $invoice->canBeIssued()) {
             return redirect()
                 ->route('invoices.show', $invoice)
-                ->with('error', ui_phrase('Issued/paid/void/cancelled invoice cannot be edited directly.'));
+                ->with('error', ui_phrase('Only draft invoices without active payments can be issued.'));
         }
-        $invoice = $this->invoiceService->issue($invoice);
+        $validated = $request->validated();
+        try {
+            $invoice = $this->invoiceService->issue(
+                $invoice,
+                (int) ($validated['installment_count'] ?? 1),
+                $validated['first_due_date'] ?? null,
+            );
+        } catch (\RuntimeException $exception) {
+            return redirect()->route('invoices.show', $invoice)->withErrors(['invoice' => ui_phrase($exception->getMessage())]);
+        }
 
         return redirect()
             ->route('invoices.show', $invoice)
@@ -175,10 +210,10 @@ class InvoiceController extends Controller
         if (! $this->canManageInvoiceByInquiryHandler($invoice)) {
             return $this->denyInvoiceMutation($invoice);
         }
-        if ($invoice->isPaid()) {
+        if (! $invoice->canBeVoided()) {
             return redirect()
                 ->route('invoices.show', $invoice)
-                ->with('error', ui_phrase('Paid/overpaid invoice cannot be voided.'));
+                ->with('error', ui_phrase('Invoice cannot be voided after a payment has been recorded or its status has changed.'));
         }
         $invoice = $this->invoiceService->markVoid($invoice, (string) ($request->validated('notes') ?? ''));
 
@@ -192,10 +227,10 @@ class InvoiceController extends Controller
         if (! $this->canManageInvoiceByInquiryHandler($invoice)) {
             return $this->denyInvoiceMutation($invoice);
         }
-        if ($invoice->isPaid()) {
+        if (! $invoice->canBeCancelled()) {
             return redirect()
                 ->route('invoices.show', $invoice)
-                ->with('error', ui_phrase('Paid/overpaid invoice cannot be cancelled.'));
+                ->with('error', ui_phrase('Invoice cannot be cancelled after a payment has been recorded or its status has changed.'));
         }
         $invoice = $this->invoiceService->cancel($invoice, (string) ($request->validated('notes') ?? ''));
 
@@ -209,6 +244,10 @@ class InvoiceController extends Controller
         $user = auth()->user();
         if (! $user || ! $user->can('module.invoices.update')) {
             return false;
+        }
+
+        if ($user->isSuperAdmin() || $user->hasAnyRole(['Administrator', 'Director', 'Finance', 'Finance Director'])) {
+            return true;
         }
 
         $inquiry = $invoice->booking?->quotation?->inquiry;

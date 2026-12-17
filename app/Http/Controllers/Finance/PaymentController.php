@@ -6,17 +6,32 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Finance\PaymentLifecycleActionRequest;
 use App\Http\Requests\Finance\StorePaymentRequest;
 use App\Models\Invoice;
+use App\Models\Booking;
 use App\Models\Payment;
 use App\Services\PaymentService;
+use App\Services\SettlementService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Throwable;
 
 class PaymentController extends Controller
 {
     public function __construct(
-        private readonly PaymentService $paymentService
+        private readonly PaymentService $paymentService,
+        private readonly SettlementService $settlementService
     ) {}
+
+    public function pendingCount(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user && ($user->isSuperAdmin() || $user->hasAnyRole(['Administrator', 'Director', 'Finance'])), 403);
+
+        return response()->json([
+            'count' => Payment::query()->where('status', 'pending')->count(),
+        ]);
+    }
 
     public function index(Request $request)
     {
@@ -67,11 +82,16 @@ class PaymentController extends Controller
 
     public function create(Request $request)
     {
+        $user = $request->user();
+        $canRecordForAnyInvoice = $user->isSuperAdmin()
+            || $user->hasAnyRole(['Finance', 'Director']);
+        $eligibleInvoices = $this->eligibleInvoicesQuery($user, $canRecordForAnyInvoice);
         $invoiceId = (int) $request->input('invoice_id');
-        $invoice = $invoiceId > 0 ? Invoice::query()->with('booking.quotation.inquiry.customer')->find($invoiceId) : null;
-        $invoices = Invoice::query()
+        $invoice = $invoiceId > 0
+            ? (clone $eligibleInvoices)->with('booking.quotation.inquiry.customer')->find($invoiceId)
+            : null;
+        $invoices = $eligibleInvoices
             ->with('booking.quotation.inquiry.customer')
-            ->whereIn('status', ['issued', 'partially_paid', 'paid', 'overpaid'])
             ->latest('id')
             ->limit(200)
             ->get();
@@ -82,7 +102,12 @@ class PaymentController extends Controller
     public function store(StorePaymentRequest $request)
     {
         $validated = $request->validated();
-        $invoice = Invoice::query()->findOrFail((int) $validated['invoice_id']);
+        $validated['status'] = 'pending';
+        $user = $request->user();
+        $canRecordForAnyInvoice = $user->isSuperAdmin()
+            || $user->hasAnyRole(['Finance', 'Director']);
+        $invoice = $this->eligibleInvoicesQuery($user, $canRecordForAnyInvoice)
+            ->findOrFail((int) $validated['invoice_id']);
         $actorId = (int) (auth()->id() ?? 0);
 
         try {
@@ -103,11 +128,130 @@ class PaymentController extends Controller
             ->with('success', ui_phrase('Payment recorded successfully.'));
     }
 
+    private function eligibleInvoicesQuery($user, bool $canRecordForAnyInvoice)
+    {
+        return Invoice::query()
+            ->when(! $canRecordForAnyInvoice, fn ($query) => $query->where('generated_by', (int) $user->id))
+            ->where('balance_amount', '>', 0)
+            ->whereIn('status', ['issued', 'partially_paid']);
+    }
+
     public function show(Payment $payment)
     {
-        $payment->load(['invoice.booking.quotation.inquiry.customer', 'creator', 'confirmer', 'rejector']);
+        $payment->load([
+            'invoice.payments.creator',
+            'invoice.booking.quotation.inquiry.customer',
+            'invoice.booking.quotation.itinerary',
+            'invoice.booking.quotation.items.serviceable',
+            'invoice.booking.items.serviceable',
+            'invoice.booking.items.vendor',
+            'invoice.booking.items.voucher',
+            'invoice.booking.items.latestBookingLog.creator',
+            'invoice.booking.invoices.payments',
+            'invoice.booking.adjustments.generatedInvoice',
+            'creator',
+            'confirmer',
+            'rejector',
+        ]);
+        $booking = $payment->invoice?->booking;
+        $booking?->items?->loadMorph('serviceable', [
+            \App\Models\Activity::class => ['vendor'],
+            \App\Models\FoodBeverage::class => ['vendor'],
+            \App\Models\IslandTransfer::class => ['vendor'],
+            \App\Models\TransportUnit::class => ['vendor'],
+            \App\Models\HotelRoom::class => ['hotel'],
+            \App\Models\TouristAttraction::class => ['destination'],
+        ]);
+        $settlementSummary = $booking ? $this->settlementService->calculateSettlementSummary($booking) : [];
+        $hasIssuedCreditNote = $booking?->adjustments?->contains(function ($adjustment): bool {
+            $creditInvoice = $adjustment->generatedInvoice;
+            return $adjustment->isApplied()
+                && in_array((string) ($adjustment->impact_type ?? ''), ['credit', 'refund'], true)
+                && $creditInvoice
+                && (string) $creditInvoice->invoice_type === 'credit_note'
+                && in_array((string) $creditInvoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true);
+        }) ?? false;
+        $canRecordRefund = request()->user()?->can('payments.create')
+            && $payment->isConfirmed()
+            && $hasIssuedCreditNote
+            && (float) ($settlementSummary['refundable_amount'] ?? 0) > 0
+            && $payment->invoice?->canReceivePayment('refund');
 
-        return view('modules.payments.show', compact('payment'));
+        return view('modules.payments.show', compact('payment', 'canRecordRefund', 'settlementSummary'));
+    }
+
+    public function storeRefund(Request $request, Payment $payment)
+    {
+        abort_unless($request->user()?->can('payments.create'), 403);
+        $payment->loadMissing(['invoice.booking.quotation', 'invoice.booking.adjustments.generatedInvoice']);
+        $invoice = $payment->invoice;
+        $booking = $invoice?->booking;
+        abort_unless($payment->isConfirmed() && $invoice && $booking, 422);
+
+        $hasIssuedCreditNote = $booking->adjustments->contains(function ($adjustment): bool {
+            $creditInvoice = $adjustment->generatedInvoice;
+            return $adjustment->isApplied()
+                && in_array((string) ($adjustment->impact_type ?? ''), ['credit', 'refund'], true)
+                && $creditInvoice
+                && (string) $creditInvoice->invoice_type === 'credit_note'
+                && in_array((string) $creditInvoice->status, ['issued', 'partially_paid', 'paid', 'overpaid'], true);
+        });
+        $summary = $this->settlementService->calculateSettlementSummary($booking);
+        abort_unless($hasIssuedCreditNote && (float) ($summary['refundable_amount'] ?? 0) > 0, 422);
+
+        $validated = $request->validate([
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'payment_date' => ['required', 'date'],
+            'method' => ['nullable', 'string', 'max:100'],
+            'reference_number' => ['nullable', 'string', 'max:150'],
+            'proof_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf,webp', 'max:5120'],
+            'notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
+        $exchangeRate = \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
+        try {
+            $refund = DB::transaction(function () use ($booking, $invoice, $payment, $validated, $currencyCode, $exchangeRate, $request) {
+                Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+                $freshBooking = Booking::query()
+                    ->with(['quotation', 'invoices.payments', 'adjustments.generatedInvoice'])
+                    ->findOrFail($booking->id);
+                $freshSummary = $this->settlementService->calculateSettlementSummary($freshBooking);
+                if ((float) $validated['amount'] * $exchangeRate > (float) ($freshSummary['refundable_amount'] ?? 0)) {
+                    throw new \RuntimeException('Refund cannot exceed the booking overpaid amount.');
+                }
+
+                $freshInvoice = Invoice::query()->findOrFail($invoice->id);
+                return $this->paymentService->createPayment($freshInvoice, array_merge($validated, [
+                    'payment_type' => 'refund',
+                    'currency_code' => $currencyCode,
+                    'status' => 'pending',
+                    'notes' => trim((string) ($validated['notes'] ?? ''))."\nRefund for payment {$payment->payment_number}",
+                ]), $request->file('proof_file'), (int) $request->user()->id);
+            });
+        } catch (Throwable $e) {
+            return back()->withInput()->withErrors(['amount' => ui_phrase($e->getMessage())]);
+        }
+
+        return redirect()->route('payments.show', $refund)
+            ->with('success', ui_phrase('Refund recorded and is awaiting confirmation.'));
+    }
+
+    public function proof(Payment $payment)
+    {
+        abort_unless(trim((string) $payment->proof_path) !== '', 404);
+
+        $disk = Storage::disk('public');
+        abort_unless($disk->exists($payment->proof_path), 404);
+
+        $path = $disk->path($payment->proof_path);
+        $mimeType = $disk->mimeType($payment->proof_path) ?: 'application/octet-stream';
+
+        return response()->file($path, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="'.basename($path).'"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=300',
+        ]);
     }
 
     public function confirm(PaymentLifecycleActionRequest $request, Payment $payment)
@@ -183,16 +327,23 @@ class PaymentController extends Controller
                 'invoice_number' => trim((string) ($payment->invoice?->invoice_number ?? '')) !== ''
                     ? (string) $payment->invoice->invoice_number
                     : '-',
+                'order_number' => trim((string) ($payment->invoice?->booking?->quotation?->order_number ?? '')) !== ''
+                    ? (string) $payment->invoice->booking->quotation->order_number
+                    : '-',
                 'customer_name' => trim((string) ($payment->invoice?->booking?->quotation?->inquiry?->customer?->name ?? '')) !== ''
                     ? (string) $payment->invoice->booking->quotation->inquiry->customer->name
                     : '-',
                 'amount' => (float) ($payment->amount ?? 0),
-                'currency_code' => (string) ($payment->currency_code ?? 'IDR'),
-                'currency_symbol' => trim((string) ($payment->currency_symbol ?? $payment->invoice?->booking?->quotation?->currency_symbol ?? '')) ?: (string) ($payment->currency_code ?? 'IDR'),
+                'currency_code' => strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR',
+                'currency_symbol' => \App\Support\Currency::symbol(
+                    strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR',
+                    $payment->currency_symbol
+                ),
                 'payment_type' => (string) ($payment->payment_type ?? 'full_payment'),
                 'status' => (string) ($payment->status ?? 'pending'),
                 'show_url' => route('payments.show', $payment),
             ];
         })->all();
     }
+
 }

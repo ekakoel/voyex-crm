@@ -1,4 +1,4 @@
-# Voyex CRM Project Guidelines
+# CRM BALI KAMI Project Guidelines
 
 Last Updated: 2026-05-18
 

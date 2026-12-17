@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\BookingItemVoucher;
 use App\Models\Invoice;
+use App\Models\ActivityLog;
 use App\Support\Workflow\BookingWorkflow;
 
 class BookingLifecycleService
@@ -55,6 +56,8 @@ class BookingLifecycleService
         $proformaInvoice = $invoices->first(fn ($invoice) => (string) ($invoice->invoice_type ?? '') === 'proforma'
             && ! in_array((string) $invoice->status, ['void', 'cancelled'], true));
         $paymentSatisfied = $this->isPaymentSatisfied($booking);
+        $quotation = $booking->quotation;
+        $inquiry = $quotation?->inquiry;
 
         $allItemsReady = $this->allItemsReady($items);
         $allItemsResolved = $this->allItemsResolved($items);
@@ -73,6 +76,13 @@ class BookingLifecycleService
             'has_final_invoice' => $hasFinalInvoice,
         ]);
 
+        if (! $quotation || ! in_array((string) $quotation->status, ['approved', 'converted_to_booking', 'booking_created', 'booking_in_progress', 'in_operation', 'finalized', 'completed'], true)) {
+            $this->pushBlocker($blockers, 'quotation_invalid', 'Quotation missing or not eligible for closure', 1, null, null);
+        }
+        if ($quotation && (! $inquiry || ! in_array((string) $inquiry->status, ['accepted', 'converted_to_booking', 'completed'], true))) {
+            $this->pushBlocker($blockers, 'inquiry_invalid', 'Linked inquiry missing or not eligible for closure', 1, null, null);
+        }
+
         return [
             'status' => $status,
             'raw_status' => $rawStatus,
@@ -83,6 +93,8 @@ class BookingLifecycleService
             'payment_satisfied' => $paymentSatisfied,
             'has_proforma' => $hasProforma,
             'has_final_invoice' => $hasFinalInvoice,
+            'quotation' => $quotation,
+            'inquiry' => $inquiry,
             'all_items_ready' => $allItemsReady,
             'all_items_resolved' => $allItemsResolved,
             'next_action' => $this->resolveNextAction($booking, $rawStatus, $status, $counts, [
@@ -156,14 +168,7 @@ class BookingLifecycleService
         }
 
         foreach ($invoices as $invoice) {
-            if (in_array((string) ($invoice->status ?? ''), ['paid', 'overpaid'], true)) {
-                return true;
-            }
-
-            $hasConfirmedPayment = $invoice->payments->contains(
-                fn ($payment) => (string) ($payment->status ?? '') === 'confirmed'
-            );
-            if ($hasConfirmedPayment) {
+            if ((float) ($invoice->paid_amount ?? 0) > 0) {
                 return true;
             }
         }
@@ -178,6 +183,9 @@ class BookingLifecycleService
     {
         $booking->loadMissing([
             'activities.user',
+            'invoices.payments.creator',
+            'invoices.payments.confirmer',
+            'invoices.payments.rejector',
             'items.latestBookingLog.creator',
             'items.voucher',
         ]);
@@ -192,6 +200,48 @@ class BookingLifecycleService
                 'actor' => (string) ($activity->user?->name ?? ''),
                 'at' => $activity->created_at,
             ];
+        }
+
+        $invoiceIds = ($booking->invoices ?? collect())->pluck('id')->map(fn ($id) => (int) $id)->all();
+        if ($invoiceIds !== []) {
+            $paymentLogs = ActivityLog::query()
+                ->with('user:id,name')
+                ->where('module', 'Invoice')
+                ->whereIn('action', [
+                    'payment.created',
+                    'payment.confirmed',
+                    'payment.rejected',
+                    'payment.cancelled',
+                ])
+                ->whereIn('subject_id', $invoiceIds)
+                ->latest('id')
+                ->get();
+
+            foreach ($paymentLogs as $paymentLog) {
+                $properties = (array) ($paymentLog->properties ?? []);
+                $paymentId = (int) ($properties['payment_id'] ?? 0);
+                $invoice = ($booking->invoices ?? collect())->firstWhere('id', (int) $paymentLog->subject_id);
+                $payment = $invoice?->payments?->firstWhere('id', $paymentId);
+                $paymentNumber = trim((string) ($properties['payment_number'] ?? $payment?->payment_number ?? ''));
+                $currencyCode = strtoupper((string) ($payment?->currency_code ?? 'IDR')) ?: 'IDR';
+                $currencySymbol = \App\Support\Currency::symbol($currencyCode, $payment?->currency_symbol);
+                $amount = $payment
+                    ? \App\Support\Currency::formatValue((float) ($payment->amount ?? 0), $currencyCode, $currencySymbol).' '.$currencyCode
+                    : '';
+                $descriptions = array_filter([
+                    $invoice?->invoice_number ? ui_phrase('Invoice').' '.$invoice->invoice_number : null,
+                    $paymentNumber !== '' ? ui_phrase('Payment').' '.$paymentNumber : null,
+                    $amount !== '' ? $amount : null,
+                ]);
+
+                $entries[] = [
+                    'type' => 'payment',
+                    'title' => $this->activityTitle((string) $paymentLog->action),
+                    'description' => implode(' · ', $descriptions),
+                    'actor' => (string) ($paymentLog->user?->name ?? ''),
+                    'at' => $paymentLog->created_at,
+                ];
+            }
         }
 
         foreach ($booking->items ?? collect() as $item) {
@@ -428,6 +478,10 @@ class BookingLifecycleService
             'operation.service_completed' => 'Service completed',
             'invoice.proforma_generated' => 'Proforma invoice generated',
             'invoice.final_generated' => 'Final invoice generated',
+            'payment.created' => 'Payment recorded',
+            'payment.confirmed' => 'Payment confirmed',
+            'payment.rejected' => 'Payment rejected',
+            'payment.cancelled' => 'Payment cancelled',
             'settlement.reviewed' => 'Settlement reviewed',
             'settlement.settled' => 'Settlement marked as settled',
         ];

@@ -22,17 +22,29 @@
     <div class="space-y-6 module-page module-page--invoices">
         <x-ui.page-header :title="ui_phrase('Invoice Detail')" :subtitle="$bookingsModuleEnabled ? ui_phrase('Monitor invoice status, payment history, and quotation linkage.') : ui_phrase('Monitor invoice status, payment history, and quotation context.')">
             <x-slot:actions>
-                @if ($invoice->isEditable())
+                @if ($canManageInvoice && $invoice->canBeEdited())
                     <a href="{{ route('invoices.edit', $invoice) }}" class="btn-primary">{{ ui_phrase('Edit') }}</a>
-                    <form method="POST" action="{{ route('invoices.issue', $invoice) }}" class="inline">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Issue') }}</button></form>
                 @endif
-                @can('payments.create')
-                    @if ($invoice->canReceivePayment())
-                        <a href="{{ route('payments.create', ['invoice_id' => $invoice->id]) }}" class="btn-primary">{{ ui_phrase('Record Payment') }}</a>
-                    @endif
-                @endcan
-                @if (! $invoice->isPaid() && ! in_array((string) $invoice->status, ['void', 'cancelled'], true))
+                @if ($canManageInvoice && $invoice->canBeIssued())
+                    <form method="POST" action="{{ route('invoices.issue', $invoice) }}" class="flex flex-wrap items-end gap-2">@csrf
+                        @if ((string) $invoice->invoice_type === 'final')
+                            <label class="text-xs">{{ ui_phrase('Monthly Installments') }}
+                                <input type="number" name="installment_count" min="1" max="24" value="{{ old('installment_count', 1) }}" class="app-input mt-1 w-24">
+                            </label>
+                            <label class="text-xs">{{ ui_phrase('First Due Date') }}
+                                <input type="date" name="first_due_date" value="{{ old('first_due_date', optional($invoice->due_date)->format('Y-m-d')) }}" class="app-input mt-1">
+                            </label>
+                        @endif
+                        <button type="submit" class="btn-secondary">{{ ui_phrase('Issue') }}</button>
+                    </form>
+                @endif
+                @if ($canRecordInvoicePayment)
+                    <a href="#invoice-payment-form" class="btn-primary">{{ ui_phrase('Record Payment') }}</a>
+                @endif
+                @if ($canManageInvoice && $invoice->canBeVoided())
                     <form method="POST" action="{{ route('invoices.void', $invoice) }}" class="inline">@csrf<button type="submit" class="btn-danger">{{ ui_phrase('Void') }}</button></form>
+                @endif
+                @if ($canManageInvoice && $invoice->canBeCancelled())
                     <form method="POST" action="{{ route('invoices.cancel', $invoice) }}" class="inline">@csrf<button type="submit" class="btn-ghost">{{ ui_phrase('Cancel Invoice') }}</button></form>
                 @endif
                 <a href="{{ route('invoices.index') }}" class="btn-ghost">{{ ui_phrase('Back') }}</a>
@@ -72,48 +84,30 @@
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Tax') }}</span><x-ui.transaction-money :amount="$invoice->tax_amount ?? 0" :quotation="$sourceQuotation" /></div>
                     <div class="flex items-center justify-between font-semibold"><span>{{ ui_phrase('Total') }}</span><x-ui.transaction-money :amount="$invoice->total_amount ?? 0" :quotation="$sourceQuotation" /></div>
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Paid') }}</span><x-ui.transaction-money :amount="$invoice->paid_amount ?? 0" :quotation="$sourceQuotation" /></div>
+                    @if ((float) ($invoice->credit_applied_amount ?? 0) > 0)
+                        <div class="flex items-center justify-between text-xs text-gray-500"><span>{{ ui_phrase('Payment Credit from Initial Invoice') }}</span><x-ui.transaction-money :amount="$invoice->credit_applied_amount" :quotation="$sourceQuotation" /></div>
+                    @endif
                     <div class="flex items-center justify-between"><span>{{ ui_phrase('Balance') }}</span><x-ui.transaction-money :amount="$invoice->balance_amount ?? 0" :quotation="$sourceQuotation" /></div>
                 </div>
             </x-ui.section-card>
         </div>
 
-        @if ($bookingsModuleEnabled && $invoiceAdditionalCharges->isNotEmpty())
-            <x-ui.section-card :title="ui_phrase('Additional Services & Charges')" :description="ui_phrase('Additional services and charges billed from the linked quotation.')">
+        @if ($invoice->installments->isNotEmpty())
+            <x-ui.section-card :title="ui_phrase('Payment Schedule')" :description="ui_phrase('Monthly obligations are paid in order; confirmed payments reduce the earliest unpaid installment.')">
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
-                        <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-300">
-                            <tr>
-                                <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
-                                <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
-                                <th class="px-3 py-2 text-right">{{ ui_phrase('Unit Price') }}</th>
-                                <th class="px-3 py-2 text-right">{{ ui_phrase('Total') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                            @foreach ($invoiceAdditionalCharges as $charge)
-                                <tr>
-                                    <td class="px-3 py-2 font-medium text-gray-800 dark:text-gray-100">{{ $charge->description ?: '-' }}</td>
-                                    <td class="px-3 py-2 text-right">{{ (int) ($charge->qty ?? 0) }}</td>
-                                    <td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="$charge->unit_price ?? 0" :quotation="$sourceQuotation" /></td>
-                                    <td class="px-3 py-2 text-right font-semibold"><x-ui.transaction-money :amount="$charge->total ?? 0" :quotation="$sourceQuotation" /></td>
-                                </tr>
+                    <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="table-header"><tr><th class="px-4 py-3 text-left">{{ ui_phrase('Installment') }}</th><th class="px-4 py-3 text-left">{{ ui_phrase('Due Date') }}</th><th class="px-4 py-3 text-right">{{ ui_phrase('Amount') }}</th><th class="px-4 py-3 text-right">{{ ui_phrase('Paid') }}</th><th class="px-4 py-3 text-left">{{ ui_phrase('Status') }}</th></tr></thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                            @foreach ($invoice->installments as $installment)
+                                <tr><td class="px-4 py-3">{{ ui_phrase('Installment :number', ['number' => $installment->installment_number]) }}</td><td class="px-4 py-3"><x-ui.date-display :date="$installment->due_date" format="Y-m-d" /></td><td class="px-4 py-3 text-right"><x-ui.transaction-money :amount="$installment->amount_idr" :quotation="$sourceQuotation" /></td><td class="px-4 py-3 text-right"><x-ui.transaction-money :amount="$installment->paid_amount_idr" :quotation="$sourceQuotation" /></td><td class="px-4 py-3"><x-ui.status-badge :status="$installment->status" size="xs" /></td></tr>
                             @endforeach
                         </tbody>
-                        <tfoot class="border-t border-gray-200 dark:border-gray-700">
-                            <tr>
-                                <td colspan="3" class="px-3 py-2 text-right font-semibold">{{ ui_phrase('Additional Services & Charges Total') }}</td>
-                                <td class="px-3 py-2 text-right font-bold">
-                                    <x-ui.transaction-money
-                                        :amount="$invoiceAdditionalCharges->sum(fn ($charge) => (float) ($charge->total ?? 0))"
-                                        :quotation="$sourceQuotation"
-                                    />
-                                </td>
-                            </tr>
-                        </tfoot>
                     </table>
                 </div>
             </x-ui.section-card>
         @endif
+
+        
 
         @if ($bookingsModuleEnabled && $invoice->booking?->items?->isNotEmpty())
             @php
@@ -225,7 +219,45 @@
                 </x-ui.section-card>
             @endif
         @endif
-
+        
+        @if ($bookingsModuleEnabled && $invoiceAdditionalCharges->isNotEmpty())
+            <x-ui.section-card :title="ui_phrase('Additional Services & Charges')" :description="ui_phrase('Additional services and charges billed from the linked quotation.')">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
+                        <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-300">
+                            <tr>
+                                <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
+                                <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
+                                <th class="px-3 py-2 text-right">{{ ui_phrase('Unit Price') }}</th>
+                                <th class="px-3 py-2 text-right">{{ ui_phrase('Total') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            @foreach ($invoiceAdditionalCharges as $charge)
+                                <tr>
+                                    <td class="px-3 py-2 font-medium text-gray-800 dark:text-gray-100">{{ $charge->description ?: '-' }}</td>
+                                    <td class="px-3 py-2 text-right">{{ (int) ($charge->qty ?? 0) }}</td>
+                                    <td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="$charge->unit_price ?? 0" :quotation="$sourceQuotation" /></td>
+                                    <td class="px-3 py-2 text-right font-semibold"><x-ui.transaction-money :amount="$charge->total ?? 0" :quotation="$sourceQuotation" /></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot class="border-t border-gray-200 dark:border-gray-700">
+                            <tr>
+                                <td colspan="3" class="px-3 py-2 text-right font-semibold">{{ ui_phrase('Additional Services & Charges Total') }}</td>
+                                <td class="px-3 py-2 text-right font-bold">
+                                    <x-ui.transaction-money
+                                        :amount="$invoiceAdditionalCharges->sum(fn ($charge) => (float) ($charge->total ?? 0))"
+                                        :quotation="$sourceQuotation"
+                                    />
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </x-ui.section-card>
+        @endif
+        
         <x-ui.section-card :title="ui_phrase('Payment History')">
             <x-ui.data-table>
                 <x-slot:head>
@@ -268,5 +300,54 @@
                 @endforelse
             </x-ui.data-table>
         </x-ui.section-card>
+        @if ($canRecordInvoicePayment)
+            @php
+                $paymentCurrencyCode = strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR'));
+                $paymentCurrencySymbol = \App\Support\Currency::symbol($paymentCurrencyCode, $sourceQuotation?->currency_symbol);
+            @endphp
+            <x-ui.section-card id="invoice-payment-form" :title="ui_phrase('Record Payment')" :description="ui_phrase('New payment records remain pending until confirmed by an authorized user.')">
+                <form method="POST" action="{{ route('invoices.payments.store', $invoice) }}" enctype="multipart/form-data" class="space-y-4">
+                    @csrf
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div>
+                            <label class="block text-sm font-medium">{{ ui_phrase('Payment Type') }} *</label>
+                            <select name="payment_type" class="mt-1 app-input" required>
+                                @foreach(\App\Models\Payment::TYPE_OPTIONS as $type)
+                                    <option value="{{ $type }}" @selected(old('payment_type', 'full_payment') === $type)>{{ ui_phrase($type) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">{{ ui_phrase('Payment Date') }} *</label>
+                            <input type="date" name="payment_date" value="{{ old('payment_date', now()->format('Y-m-d')) }}" class="mt-1 app-input" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">{{ ui_phrase('Amount') }} *</label>
+                            <x-money-input name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" min="0.01" step="0.01" required class="mt-1 app-input" />
+                        </div>
+                        <input type="hidden" name="invoice_id" value="{{ $invoice->id }}">
+                        <input type="hidden" name="currency_code" value="{{ $paymentCurrencyCode }}">
+                        <div>
+                            <label class="block text-sm font-medium">{{ ui_phrase('Method') }}</label>
+                            <input type="text" name="method" value="{{ old('method') }}" class="mt-1 app-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">{{ ui_phrase('Reference Number') }}</label>
+                            <input type="text" name="reference_number" value="{{ old('reference_number') }}" class="mt-1 app-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">{{ ui_phrase('Payment Proof') }}</label>
+                            <input type="file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf,.webp" class="mt-1 app-input">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium">{{ ui_phrase('Notes') }}</label>
+                            <textarea name="notes" rows="3" class="mt-1 app-input">{{ old('notes') }}</textarea>
+                        </div>
+                    </div>
+                    @error('payment')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+                    <button type="submit" class="btn-primary">{{ ui_phrase('Save Payment') }}</button>
+                </form>
+            </x-ui.section-card>
+        @endif
     </div>
 @endsection

@@ -9,9 +9,6 @@
                 <h2 class="text-lg font-semibold">{{ ui_phrase('Booking Adjustments') }}</h2>
                 <p class="text-sm text-gray-600">{{ $booking->booking_number }} @ {{ $booking->quotation?->inquiry?->customer?->name }}</p>
             </div>
-            @can('booking_adjustments.create')
-                <a class="btn-primary" href="{{ route('bookings.adjustments.create', $booking) }}">{{ ui_phrase('Create Adjustment') }}</a>
-            @endcan
         </div>
         <div class="overflow-x-auto">
             <table class="app-table w-full text-sm">

@@ -4,7 +4,7 @@ Last Updated: 2026-05-21
 Scope: Documentation blueprint only
 
 ## Tujuan Refactor
-- Menyelaraskan VOYEX CRM dengan alur operasional travel agent yang realistis dari inquiry sampai closing.
+- Menyelaraskan CRM BALI KAMI dengan alur operasional travel agent yang realistis dari inquiry sampai closing.
 - Memisahkan tanggung jawab domain komersial, operasional, dan finansial agar perubahan lapangan tetap terkontrol.
 - Menjamin semua perubahan pasca approval tercatat, dapat diaudit, dan dapat direkonsiliasi ke invoice final.
 

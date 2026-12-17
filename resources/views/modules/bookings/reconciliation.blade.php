@@ -39,9 +39,10 @@
             ->sum(fn ($adj) => (float) ($adj->calculated_amount ?? $adj->amount ?? 0));
         $finalPreviewTotal = $usedItemsTotal + $cancellationTotal + $addedItemsTotal + $adjustmentTotal - abs($discountRefundTotal);
         $invoiceStatus = (string) ($booking->invoices->sortByDesc('id')->first()?->status ?? '-');
-        $displayCurrency = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+        $displayCurrency = strtoupper(trim((string) ($booking->quotation?->currency_code ?? ''))) ?: 'IDR';
         $displayCurrencySymbol = \App\Support\Currency::symbol($displayCurrency, $booking->quotation?->currency_symbol);
         $bookingExchangeRate = $displayCurrency === 'IDR' ? 1.0 : \App\Support\Currency::snapshotRate($displayCurrency, $booking->quotation?->exchange_rate_to_idr);
+        $bookingExchangeRateLabel = rtrim(rtrim(number_format($bookingExchangeRate, 8, '.', ','), '0'), '.');
     @endphp
 
     <div class="space-y-5 module-page module-page--bookings min-w-0">
@@ -115,14 +116,32 @@
                             $itemAdjustmentAmount = (float) $item->adjustments->sum(fn ($adj) => (float) ($adj->calculated_amount ?? $adj->amount ?? 0));
                             $vendorName = trim((string) ($item->vendor?->name ?? $item->serviceable?->vendor?->name ?? ''));
                             $itemStatus = (string) ($item->status ?? 'active');
+                            $isItemReconciled = in_array($itemStatus, [
+                                \App\Models\BookingItem::STATUS_USED,
+                                \App\Models\BookingItem::STATUS_NOT_USED,
+                                \App\Models\BookingItem::STATUS_CANCELLED,
+                            ], true);
                         @endphp
-                        <div x-data="{ open: false }" class="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-900 sm:p-4">
+                        <div class="rounded-xl border p-3 sm:p-4 {{ $isItemReconciled ? 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/10' : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900' }}">
                             <div class="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center md:gap-3">
                                 <div class="min-w-0 md:col-span-4">
                                     <div class="flex items-start gap-2">
-                                        <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">{{ $index + 1 }}</span>
+                                        @if ($isItemReconciled)
+                                            <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300" title="{{ ui_phrase('Reconciled') }}" aria-label="{{ ui_phrase('Reconciled') }}">
+                                                <i class="fa-solid fa-check"></i>
+                                            </span>
+                                        @else
+                                            <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">{{ $index + 1 }}</span>
+                                        @endif
                                         <div class="min-w-0">
-                                            <p class="font-semibold text-gray-900 dark:text-gray-100">{{ $item->description }}</p>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <p class="font-semibold text-gray-900 dark:text-gray-100">{{ $item->description }}</p>
+                                                @if ($isItemReconciled)
+                                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
+                                                        <i class="fa-solid fa-circle-check"></i>{{ ui_phrase('Reconciled') }}
+                                                    </span>
+                                                @endif
+                                            </div>
                                             <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Service Date') }}: <x-ui.date-display :date="$item->service_date" format="Y-m-d" /> <span class="mx-1">·</span> {{ ui_phrase('Qty') }}: {{ (int) ($item->qty ?? 0) }}</p>
                                             <p class="mt-1 text-xs text-gray-500">{{ ui_phrase('Adjustment') }}: <x-ui.transaction-money :amount="$itemAdjustmentAmount" :quotation="$booking->quotation" /></p>
                                         </div>
@@ -154,7 +173,7 @@
 
                                 <div class="flex justify-end border-t border-gray-100 pt-3 dark:border-gray-800 md:col-span-2 md:border-0 md:pt-0">
                                     @if (! $isLocked)
-                                        <button type="button" class="btn-outline-sm w-full justify-center md:w-auto" @click="open = true">
+                                        <button type="button" class="btn-outline-sm w-full justify-center md:w-auto" x-on:click="$dispatch('open-modal', 'booking-reconciliation-item-{{ $item->id }}')">
                                             <i class="fa-solid fa-sliders mr-1"></i>{{ ui_phrase('Manage') }}
                                         </button>
                                     @else
@@ -164,30 +183,35 @@
                             </div>
 
                             @if (! $isLocked)
-                                <div x-show="open" x-cloak x-transition.opacity class="fixed inset-0 z-[70] flex items-end justify-center bg-gray-950/60 p-0 sm:items-center sm:p-4" @keydown.escape.window="open = false" @click.self="open = false">
-                                    <div class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-4 shadow-2xl dark:bg-gray-900 sm:rounded-2xl sm:p-6" @click.stop>
+                                <x-modal name="booking-reconciliation-item-{{ $item->id }}" focusable maxWidth="2xl">
+                                    <div class="bg-white p-4 dark:bg-gray-900 sm:p-6">
                                         <div class="flex items-start justify-between gap-3 border-b border-gray-200 pb-3 dark:border-gray-700">
                                             <div class="min-w-0">
-                                                <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ ui_phrase('Manage Reconciliation') }}</h3>
-                                                <p class="mt-1 text-sm text-gray-500">{{ $item->description }}</p>
+                                                <p class="text-xs font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">{{ ui_phrase('Manage Service Item') }}</p>
+                                                <h3 class="mt-1 text-lg font-semibold text-gray-900 dark:text-gray-100">{{ $item->description }}</h3>
+                                                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage Reconciliation') }}</p>
                                             </div>
-                                            <button type="button" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" @click="open = false" aria-label="{{ ui_phrase('Close') }}">
+                                            <button type="button" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" x-on:click="$dispatch('close-modal', 'booking-reconciliation-item-{{ $item->id }}')" aria-label="{{ ui_phrase('Close') }}">
                                                 <i class="fa-solid fa-xmark"></i>
                                             </button>
                                         </div>
 
-                                        <div class="mt-4 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-                                            <div class="rounded-lg bg-gray-50 p-2 dark:bg-gray-800">
+                                        <div class="mt-4">
+                                            <x-ui.transaction-currency-context :quotation="$booking->quotation" class="w-full" />
+                                        </div>
+
+                                        <div class="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
+                                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800">
                                                 <p class="text-gray-500">{{ ui_phrase('Current Status') }}</p>
                                                 <div class="mt-1"><x-ui.status-badge :status="$itemStatus" size="xs" /></div>
                                             </div>
-                                            <div class="rounded-lg bg-gray-50 p-2 dark:bg-gray-800">
+                                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800">
                                                 <p class="text-gray-500">{{ ui_phrase('Service Date') }}</p>
                                                 <p class="mt-1 font-medium text-gray-800 dark:text-gray-100"><x-ui.date-display :date="$item->service_date" format="Y-m-d" /></p>
                                             </div>
-                                            <div class="col-span-2 rounded-lg bg-gray-50 p-2 dark:bg-gray-800 sm:col-span-1">
-                                                <p class="text-gray-500">{{ ui_phrase('Cancellation Fee') }}</p>
-                                                <p class="mt-1 font-medium text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) ($item->cancellation_fee ?? 0)" :quotation="$booking->quotation" /></p>
+                                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800">
+                                                <p class="text-gray-500">{{ ui_phrase('Cancellation Fee') }} ({{ $displayCurrency }})</p>
+                                                <p class="mt-1 font-medium text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) ($item->cancellation_fee ?? 0)" :quotation="$booking->quotation" :dual="true" /></p>
                                             </div>
                                         </div>
 
@@ -205,7 +229,7 @@
                                                         @csrf
                                                         @method('PATCH')
                                                         <input type="hidden" name="action" value="mark_not_used">
-                                                        <button type="submit" class="btn-outline-sm w-full justify-center">{{ ui_phrase('Mark Not Used') }}</button>
+                                                        <button type="submit" class="btn-secondary w-full justify-center">{{ ui_phrase('Mark Not Used') }}</button>
                                                     </form>
                                                 </div>
                                             </div>
@@ -221,33 +245,35 @@
                                                     <button type="submit" class="btn-ghost w-full justify-center">{{ ui_phrase('Cancel Free') }}</button>
                                                 </form>
 
-                                                <form method="POST" action="{{ route('bookings.reconciliation.items.update', [$booking, $item]) }}" class="mt-3 space-y-2 rounded-lg border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-900 dark:bg-amber-950/20">
+                                                <form method="POST" action="{{ route('bookings.reconciliation.items.update', [$booking, $item]) }}" class="mt-3 space-y-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900 dark:bg-amber-950/20">
                                                     @csrf
                                                     @method('PATCH')
                                                     <input type="hidden" name="action" value="cancel_with_charge">
-                                                    <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">{{ ui_phrase('Cancellation Fee') }}</label>
+                                                    <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">{{ ui_phrase('Cancellation Fee') }} ({{ $displayCurrency }})</label>
                                                     <x-money-input
                                                         name="cancellation_fee"
+                                                        :value="old('cancellation_fee')"
                                                         :currency="$displayCurrency"
                                                         :badge="$displayCurrencySymbol"
                                                         min="0"
-                                                        step="0.01"
                                                         placeholder="{{ ui_phrase('Enter fee; leave blank to use policy') }}"
                                                         wrapper-class="w-full"
                                                     />
-                                                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Exchange Rate') }}: 1 {{ $displayCurrency }} = IDR {{ rtrim(rtrim(number_format($bookingExchangeRate, 8, '.', ','), '0'), '.') }}</p>
+                                                    @if ($displayCurrency !== 'IDR')
+                                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Exchange Rate') }}: 1 {{ $displayCurrency }} = IDR {{ $bookingExchangeRateLabel }}</p>
+                                                    @endif
                                                     <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">{{ ui_phrase('Reason (Optional)') }}</label>
-                                                    <textarea name="reason" rows="2" class="app-input w-full" placeholder="{{ ui_phrase('Add cancellation reason') }}"></textarea>
+                                                    <textarea name="reason" rows="2" class="app-input w-full" placeholder="{{ ui_phrase('Add cancellation reason') }}">{{ old('reason') }}</textarea>
                                                     <button type="submit" class="btn-secondary w-full justify-center">{{ ui_phrase('Cancel With Charge') }}</button>
                                                 </form>
                                             </div>
                                         </div>
 
-                                        <div class="mt-4 flex justify-end border-t border-gray-200 pt-3 dark:border-gray-700">
-                                            <button type="button" class="btn-ghost w-full justify-center sm:w-auto" @click="open = false">{{ ui_phrase('Close') }}</button>
+                                        <div class="mt-5 flex justify-end border-t border-gray-200 pt-4 dark:border-gray-700">
+                                            <button type="button" class="btn-ghost w-full justify-center sm:w-auto" x-on:click="$dispatch('close-modal', 'booking-reconciliation-item-{{ $item->id }}')">{{ ui_phrase('Close') }}</button>
                                         </div>
                                     </div>
-                                </div>
+                                </x-modal>
                             @endif
                         </div>
                     @endforeach

@@ -153,7 +153,7 @@
   - docs/technical/VOYEX_UI_REFACTOR_CHANGELOG.md
 - Applied updates:
   - translated remaining English UI phrase values and broken placeholder values into Traditional Chinese while preserving the PHP array keys, order, and formatting style.
-  - kept brand/technical tokens such as `VOYEX CRM`, `IDR`, `Laravel`, `WhatsApp`, `Google Maps URL`, `Check-in`, and `Check-out` unchanged intentionally.
+  - kept brand/technical tokens such as `CRM BALI KAMI`, `IDR`, `Laravel`, `WhatsApp`, `Google Maps URL`, `Check-in`, and `Check-out` unchanged intentionally.
 - Verification:
   - `php -l lang/zh_Hant/ui_core.php`
 
@@ -164,7 +164,7 @@
   - docs/technical/VOYEX_UI_REFACTOR_CHANGELOG.md
 - Applied updates:
   - translated remaining English UI phrase values and broken placeholder values into Simplified Chinese while preserving the PHP array keys, order, and formatting style.
-  - kept brand/technical tokens such as `VOYEX CRM`, `IDR`, `Laravel`, `WhatsApp`, `Google Maps URL`, `Check-in`, and `Check-out` unchanged intentionally.
+  - kept brand/technical tokens such as `CRM BALI KAMI`, `IDR`, `Laravel`, `WhatsApp`, `Google Maps URL`, `Check-in`, and `Check-out` unchanged intentionally.
 - Verification:
   - `php -l lang/zh_Hans/ui_core.php`
 
@@ -2230,7 +2230,8 @@ ormal, high
   - resources/views/modules/inquiries/show.blade.php
 - Changes:
   - added Create Itinerary button in inquiry detail page actions
-  - button points to oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page opens with inquiry context prefilled
+  - button points to 
+oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page opens with inquiry context prefilled
 - Result:
   - from Inquiry detail, user can create itinerary in one click without returning to index page.
 

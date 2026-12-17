@@ -87,7 +87,7 @@ class BookingReconciliationController extends Controller
             ]);
         } else {
             $feeInput = (float) ($validated['cancellation_fee'] ?? 0);
-            $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
+            $currencyCode = strtoupper(trim((string) ($booking->quotation?->currency_code ?? ''))) ?: 'IDR';
             $exchangeRate = $currencyCode === 'IDR'
                 ? 1.0
                 : \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);

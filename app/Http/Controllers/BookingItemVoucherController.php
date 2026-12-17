@@ -10,6 +10,7 @@ use App\Models\HotelRoom;
 use App\Models\IslandTransfer;
 use App\Models\TransportUnit;
 use App\Services\BookingVoucherService;
+use App\Support\Workflow\VoucherWorkflow;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -123,6 +124,38 @@ class BookingItemVoucherController extends Controller
             ->with('success', ui_phrase('Voucher reissued successfully: :number', ['number' => $voucher->voucher_number]));
     }
 
+    public function markSent(BookingItem $bookingItem)
+    {
+        $bookingItem->loadMissing(['booking', 'voucher']);
+        $voucher = DB::transaction(function () use ($bookingItem) {
+            $lockedItem = BookingItem::query()->whereKey($bookingItem->getKey())->lockForUpdate()->firstOrFail();
+            $voucher = $lockedItem->voucher()->lockForUpdate()->firstOrFail();
+            $from = (string) $voucher->status;
+            $to = BookingItemVoucher::STATUS_SENT_TO_VENDOR;
+            if (! VoucherWorkflow::canTransition($from, $to)) {
+                throw ValidationException::withMessages([
+                    'booking_item_id' => ui_phrase('Voucher cannot be marked as sent from its current status.'),
+                ]);
+            }
+            if ($from !== $to) {
+                $voucher->status = $to;
+                $voucher->updated_by = auth()->id();
+                $voucher->save();
+            }
+
+            return $voucher;
+        });
+
+        $bookingItem->booking?->logActivity('voucher.sent_to_vendor', $bookingItem->booking, [
+            'booking_item_id' => (int) $bookingItem->id,
+            'voucher_number' => (string) $voucher->voucher_number,
+            'status' => (string) $voucher->status,
+        ]);
+
+        return redirect()->route('bookings.show', $bookingItem->booking_id)
+            ->with('success', ui_phrase('Voucher marked as sent successfully.'));
+    }
+
     public function pdf(BookingItem $bookingItem)
     {
         $bookingItem->load([
@@ -139,7 +172,7 @@ class BookingItemVoucherController extends Controller
             HotelRoom::class => ['hotel'],
         ]);
         $voucher = $bookingItem->voucher;
-        if (! $voucher || (string) $voucher->status === BookingItemVoucher::STATUS_CANCELLED) {
+        if (! $voucher) {
             return redirect()
                 ->route('bookings.show', $bookingItem->booking_id)
                 ->with('error', ui_phrase('An active voucher is not available for this service.'));
@@ -152,6 +185,7 @@ class BookingItemVoucherController extends Controller
             'booking' => $bookingItem->booking,
             'quotation' => $bookingItem->booking?->quotation,
             'voucher' => $voucher,
+            'isCancelledVoucher' => (string) $voucher->status === BookingItemVoucher::STATUS_CANCELLED,
             'preview' => $preview,
         ])->setPaper('a4', 'portrait');
 
@@ -229,17 +263,27 @@ class BookingItemVoucherController extends Controller
             ?? optional($voucher->service_date)->format('d-M-y')
             ?? optional($booking?->travel_date)->format('d-M-y')
             ?? '-';
+        $qty = (int) ($bookingItem->qty ?? 0);
+        if ($latestLog) {
+            $qty = max(0, (int) ($latestLog->pax_adult ?? 0)) + max(0, (int) ($latestLog->pax_child ?? 0));
+        }
         $itemLabel = trim((string) ($latestLog?->vendor_provider_item_name ?? ''));
-        if ($itemLabel === '') {
+        $roomGuests = '';
+        if ($serviceable instanceof HotelRoom) {
+            $hotelName = trim((string) ($serviceable->hotel?->name ?? ''));
+            $roomName = trim((string) ($serviceable->rooms ?? ''));
+            $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
+            $itemLabel = $hotelName !== '' ? $hotelName : trim((string) ($bookingItem->description ?? '-'));
+            $roomGuests = trim(implode(' | ', array_filter([
+                $roomName,
+                $qty > 0 ? $qty.' '.ui_phrase('Guest') : '',
+            ])));
+        } elseif ($itemLabel === '') {
             $itemLabel = trim((string) ($bookingItem->description ?? '-'));
         }
         $confirmation = trim((string) ($latestLog?->confirmation_number ?? ''));
         if ($confirmation === '') {
             $confirmation = trim((string) ($voucher->confirmation_code ?? '#'));
-        }
-        $qty = (int) ($bookingItem->qty ?? 0);
-        if ($latestLog) {
-            $qty = max(0, (int) ($latestLog->pax_adult ?? 0)) + max(0, (int) ($latestLog->pax_child ?? 0));
         }
         $contactedPerson = trim((string) ($latestLog?->contacted_person_name ?? '-'));
 
@@ -250,6 +294,7 @@ class BookingItemVoucherController extends Controller
             'to_contact' => $toContact,
             'service_date' => $serviceDate,
             'item_label' => $itemLabel !== '' ? $itemLabel : '-',
+            'room_guests' => $roomGuests,
             'confirmation' => $confirmation !== '' ? $confirmation : '#',
             'qty' => $qty,
             'contacted_person' => $contactedPerson !== '' ? $contactedPerson : '-',

@@ -8,7 +8,7 @@
 <div class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
     <div class="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">VOYEX CRM</p>
+            <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">CRM BALI KAMI</p>
             <h1 class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
                 {{ $manualLocale === 'id' ? 'Panduan Pengguna' : 'User Manual' }}
             </h1>
@@ -31,8 +31,8 @@
     @if ($manualLocale === 'id')
         <div class="grid gap-4 md:grid-cols-2">
             <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="text-lg font-bold text-gray-900 dark:text-white">1. Mengenal VOYEX CRM</h2>
-                <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">VOYEX CRM digunakan untuk mengelola proses penjualan dan operasional reservasi Bali Kami Tour dari inquiry hingga booking, layanan vendor, voucher, invoice, pembayaran, dan penyelesaian booking. Menu yang terlihat bergantung pada role, permission, serta module yang diaktifkan untuk akun Anda.</p>
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">1. Mengenal CRM BALI KAMI</h2>
+                <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">CRM BALI KAMI digunakan untuk mengelola proses penjualan dan operasional reservasi Bali Kami Tour dari inquiry hingga booking, layanan vendor, voucher, invoice, pembayaran, dan penyelesaian booking. Menu yang terlihat bergantung pada role, permission, serta module yang diaktifkan untuk akun Anda.</p>
                 <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300"><strong>Dashboard:</strong> halaman awal untuk melihat ringkasan sesuai akses pengguna. Gunakan sidebar di sebelah kiri untuk berpindah modul. Jika sidebar diciutkan, klik ikon untuk menampilkan kembali label menu.</p>
             </section>
             <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
@@ -75,6 +75,8 @@
                         <li><strong>Hotel:</strong> beberapa malam pada hotel yang sama dapat dipesan sebagai satu kelompok sesuai layanan yang ditampilkan. Hotel Confirmation Number wajib diisi saat booking layanan hotel. Nomor konfirmasi hotel disimpan saat proses booking dan digunakan pada voucher.</li>
                         <li><strong>Cancelled service:</strong> layanan yang dibatalkan dapat dibooking kembali jika memenuhi aturan sistem. Periksa kembali vendor, tanggal, dan detail layanan setelah rebooking.</li>
                         <li><strong>Voucher:</strong> generate voucher hanya untuk service item yang sudah benar-benar dibooking. Jika voucher sebelumnya Cancelled, gunakan Generate Replacement Voucher. Voucher lama tetap menjadi riwayat; jangan mengirim voucher yang sudah dibatalkan.</li>
+                        <li><strong>Perubahan layanan:</strong> pembatalan, penambahan, atau penggantian layanan langsung diterapkan pada booking dan dicatat sebagai Booking Adjustment. Jangan menghapus riwayat transaksi.</li>
+                        <li><strong>Dampak invoice dan pembayaran:</strong> sebelum invoice final diterbitkan, perubahan langsung memperbarui Proforma. Setelah invoice diterbitkan, invoice asal dan pembayaran tetap tersimpan; dampak finansial dicatat pada draft invoice adjustment atau credit note yang diproses melalui alur invoice. Refund dicatat sebagai payment bertipe refund, lalu dikonfirmasi oleh Finance. Selesaikan invoice adjustment dan payment/refund pending sebelum settlement final.</li>
                     </ul>
                 </div>
                 <div>
@@ -83,7 +85,7 @@
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Reconciliation, Adjustments & Settlement</h3>
-                    <p>Gunakan reconciliation untuk mencocokkan item booking dengan realisasi layanan dan biaya. Booking Adjustment digunakan untuk perubahan yang memerlukan proses pengajuan, persetujuan, atau penerapan. Settlement digunakan untuk meninjau kewajiban penyelesaian vendor/booking. Periksa nilai dan bukti pendukung sebelum menandai settled atau menutup booking.</p>
+                    <p>Gunakan reconciliation untuk mencocokkan item booking dengan realisasi layanan dan biaya. Booking Adjustment mencatat perubahan booking yang diterapkan langsung serta dampak finansialnya. Settlement digunakan untuk meninjau kewajiban penyelesaian vendor/booking. Periksa nilai dan bukti pendukung sebelum menandai settled atau menutup booking.</p>
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Product & Reservation / Administration</h3>
@@ -122,8 +124,8 @@
     @else
         <div class="grid gap-4 md:grid-cols-2">
             <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="text-lg font-bold text-gray-900 dark:text-white">1. About VOYEX CRM</h2>
-                <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">VOYEX CRM supports Bali Kami Tour's sales and reservation operations, from inquiry and quotation through booking, vendor services, vouchers, invoices, payments, and booking close-out. The menus available to you depend on your role, permissions, and enabled modules.</p>
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">1. About CRM BALI KAMI</h2>
+                <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">CRM BALI KAMI supports Bali Kami Tour's sales and reservation operations, from inquiry and quotation through booking, vendor services, vouchers, invoices, payments, and booking close-out. The menus available to you depend on your role, permissions, and enabled modules.</p>
                 <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300"><strong>Dashboard:</strong> your landing page provides a role-appropriate overview. Use the left sidebar to navigate modules. If the sidebar is collapsed, select the expand control to show menu labels.</p>
             </section>
             <section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
@@ -166,6 +168,8 @@
                         <li><strong>Hotels:</strong> multiple nights can be booked together only when both the hotel and room are identical. Different rooms at the same hotel must be booked separately and use separate Hotel Confirmation Numbers. Each confirmation number is saved on the corresponding room booking and used on its vouchers.</li>
                         <li><strong>Cancelled services:</strong> a cancelled service can be booked again when it meets the system rules. Recheck the vendor, dates, and service details after rebooking.</li>
                         <li><strong>Vouchers:</strong> generate a voucher only for a service item that has actually been booked. If its previous voucher is Cancelled, use Generate Replacement Voucher. The previous voucher remains in history; do not send a cancelled voucher.</li>
+                        <li><strong>Service changes:</strong> cancellations, additions, and replacements are applied to the booking immediately and recorded as Booking Adjustments. Keep the transaction history intact.</li>
+                        <li><strong>Invoice and payment impact:</strong> before a final invoice is issued, changes update the Proforma immediately. After issue, the original invoice and payments remain in history; financial impact is recorded in a draft adjustment invoice or credit note and follows the invoice workflow. Record refunds as refund payments for Finance to confirm. Resolve adjustment invoices and pending payments/refunds before final settlement.</li>
                     </ul>
                 </div>
                 <div>
@@ -174,7 +178,7 @@
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Reconciliation, Adjustments & Settlement</h3>
-                    <p>Use reconciliation to match booking items with delivered services and actual costs. Booking Adjustments handle changes that require submission, approval, or application. Settlement is used to review booking/vendor settlement obligations. Check amounts and supporting evidence before marking items as settled or closing a booking.</p>
+                    <p>Use reconciliation to match booking items with delivered services and actual costs. Booking Adjustments record booking changes applied immediately and their financial impact. Settlement is used to review booking/vendor settlement obligations. Check amounts and supporting evidence before marking items as settled or closing a booking.</p>
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Product & Reservation / Administration</h3>
@@ -213,7 +217,7 @@
     @endif
 
     <p class="pb-4 text-center text-xs text-gray-500 dark:text-gray-400">
-        VOYEX CRM · {{ $manualLocale === 'id' ? 'Panduan ini mengikuti alur aplikasi yang tersedia. Hak akses dapat berbeda untuk setiap pengguna.' : 'This guide follows the available application workflows. Access may differ by user.' }}
+        CRM BALI KAMI · {{ $manualLocale === 'id' ? 'Panduan ini mengikuti alur aplikasi yang tersedia. Hak akses dapat berbeda untuk setiap pengguna.' : 'This guide follows the available application workflows. Access may differ by user.' }}
     </p>
 </div>
 @endsection
