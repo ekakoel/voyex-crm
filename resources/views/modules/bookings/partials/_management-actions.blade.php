@@ -25,11 +25,11 @@
         $finalInvoice = $booking->invoices->firstWhere('invoice_type', 'final');
     @endphp
     <section class="app-card overflow-hidden">
-        <div>
+        <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Booking Lifecycle & Operations') }}</h3>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manage operational progress and booking lifecycle actions from this workspace.') }}</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
+        </header>
+        <footer class="flex flex-wrap gap-2 p-4">
             @can('bookings.operation.prepare')
                 @if ($canManageBooking && ! $managementIsLocked && in_array($managementStatus, ['created', 'ready_to_operate'], true) && $managementRawStatus !== 'ready_to_operate')
                     <form method="POST" action="{{ route('bookings.operation.ready', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Mark Ready to Operate') }}</button></form>
@@ -60,15 +60,16 @@
                     <form method="POST" action="{{ route('bookings.settlement.close', $booking) }}">@csrf<button type="submit" class="btn-danger">{{ ui_phrase('Close Booking') }}</button></form>
                 @endif
             @endcan
-        </div>
-    </div>
+        </footer>
+    </section>
 
-    <div class="module-card p-6 space-y-4">
-        <div>
+    <section class="app-card overflow-hidden">
+        <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Finance & Reconciliation Actions') }}</h3>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Invoice, payment, adjustment, and settlement follow-up.') }}</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
+        </header>
+        <div class="space-y-4 p-4">
+        <footer class="flex flex-wrap gap-2">
             @can('module.bookings.update')
                 @if ($canManageBooking && ! $managementIsLocked && $proformaItemsReady && $proformaCanBeUpdated)
                     <form method="POST" action="{{ route('bookings.invoices.proforma', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Generate Proforma') }}</button></form>
@@ -80,7 +81,7 @@
             @can('booking_adjustments.view')
                 <a href="{{ route('bookings.adjustments.index', $booking) }}" class="btn-ghost">{{ ui_phrase('View Adjustments') }}</a>
             @endcan
-        </div>
+        </footer>
         @if ($booking->invoices->isNotEmpty())
             <div class="overflow-x-auto">
                 <table class="app-table w-full text-sm">
@@ -108,5 +109,6 @@
         @else
             <p class="text-sm text-gray-500">{{ ui_phrase('No invoices have been generated for this booking yet.') }}</p>
         @endif
+        </div>
     </section>
 </div>
