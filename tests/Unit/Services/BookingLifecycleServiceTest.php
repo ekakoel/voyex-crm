@@ -117,7 +117,7 @@ class BookingLifecycleServiceTest extends TestCase
         $invoices = collect([$this->invoice('final', 'paid', true)]);
 
         $invoiced = $this->service->snapshot($this->booking('invoiced', collect(), $invoices));
-        $this->assertSame('settle_payment', $invoiced['next_action']['key']);
+        $this->assertSame('mark_settled', $invoiced['next_action']['key']);
         $this->assertSame([], $invoiced['blockers']);
 
         $settled = $this->service->snapshot($this->booking('completed_settled', collect(), $invoices));
