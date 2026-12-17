@@ -290,29 +290,10 @@ class BookingController extends Controller
             TransportUnit::class => ['vendor'],
             HotelRoom::class => ['hotel'],
         ]);
-        $sourceUpdatedMap = [];
-        $voucherService = app(\App\Services\BookingVoucherService::class);
-        foreach ($booking->items as $item) {
-            $sourceUpdatedMap[$item->id] = $voucherService->isSourceUpdated($item);
-        }
-
-        $company = CompanySettingsCache::get();
-        $companyName = trim((string) ($company?->company_name ?: 'BALI KAMI TOURS'));
-        $companyAddress = collect([
-            $company?->address ?? null,
-            $company?->city ?? null,
-            $company?->province ?? null,
-        ])->filter(fn ($value) => trim((string) $value) !== '')->implode(', ');
-        $companyEmail = trim((string) ($company?->contact_email ?? ''));
-
         $lifecycle = $this->bookingLifecycleService->snapshot($booking);
 
         return view('modules.bookings.show', compact(
             'booking',
-            'sourceUpdatedMap',
-            'companyName',
-            'companyAddress',
-            'companyEmail',
             'lifecycle'
         ));
     }
