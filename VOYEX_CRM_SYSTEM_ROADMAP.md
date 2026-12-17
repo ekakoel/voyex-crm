@@ -1,3 +1,9 @@
+Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
+- Updated `.github/workflows/laravel-tests.yml` to run `php artisan migrate --force` against the isolated `voyex_crm_testing` MariaDB service after application preparation and before PHPUnit.
+- Root cause confirmed from the previous GitHub Actions run: the workflow created an empty MariaDB database but invoked `php artisan test` without first applying project migrations. This caused missing-table failures including `quotations` and `activity_logs`; the workflow also reported independent test harness/container and foreign-key teardown failures that require separate follow-up.
+- No production database, local database, application schema, or application runtime behavior was changed. No destructive migration command was added.
+- Verification: source/workflow review only. A new GitHub Actions run is required to validate migration execution and reveal the remaining independent test failures.
+
 Latest implementation note (2026-12-17 — Booking Workflow Guards, Action Visibility & UI Cleanup):
 - Kept `closed` as the only full final Booking state and `cancelled` as terminal/immutable; invoice issue/payment status no longer independently locks Booking editing.
 - Enforced policy/service guards for voucher mutations, reconciliation mutations, and settlement mutations. Main Booking updates/deletes, proforma/final invoice generation, voucher operations, and settlement closure serialize on the Booking row. The Booking update transaction rechecks operational history before syncing quotation items. Voucher PDF preview remains read-only.
