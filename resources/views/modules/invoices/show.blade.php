@@ -365,6 +365,7 @@
             @php
                 $paymentCurrencyCode = strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR'));
                 $paymentCurrencySymbol = \App\Support\Currency::symbol($paymentCurrencyCode, $sourceQuotation?->currency_symbol);
+                $paymentCurrencyDecimals = \App\Support\Currency::decimalPlaces($paymentCurrencyCode);
             @endphp
             <x-ui.section-card id="invoice-payment-form" :title="ui_phrase('Record Payment')" :description="ui_phrase('New payment records remain pending until confirmed by an authorized user.')">
                 <form method="POST" action="{{ route('invoices.payments.store', $invoice) }}" enctype="multipart/form-data" class="space-y-4">
@@ -384,7 +385,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium">{{ ui_phrase('Amount') }} *</label>
-                            <x-money-input name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" min="0.01" required class="mt-1 app-input" />
+                            <x-money-input name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" :min="1 / (10 ** $paymentCurrencyDecimals)" required class="mt-1 app-input" />
                         </div>
                         <input type="hidden" name="invoice_id" value="{{ $invoice->id }}">
                         <input type="hidden" name="currency_code" value="{{ $paymentCurrencyCode }}">
