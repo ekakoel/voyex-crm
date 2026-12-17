@@ -2347,5 +2347,6 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 
 - Add Additional Charge now requires a Booking Day from the linked quotation's service duration. The server resolves the matching date from the Booking travel date and validates the selected day again within the locked Booking transaction.
 - Persisted `BookingAdjustment.metadata` now includes `day_number` and `service_date`; edit-charge flow can revise the assignment while respecting existing invoice locks and quotation currency snapshots.
+- The linked Proforma, Adjustment Invoice, and Final Invoice detail show the assigned day/date for the charges included in that invoice.
 - Booking Extras history and Booking Adjustment Detail expose the assigned day/date. Legacy adjustments without the new metadata remain unchanged and display no inferred date.
 - UI phrases are synchronized across English, Traditional Chinese, and Simplified Chinese. Source-level review only; runtime tests and browser QA are pending.
