@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
+/** @group schema-isolated */
 class QuotationWorkflowServicePhase5Test extends TestCase
 {
     protected function setUp(): void
