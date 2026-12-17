@@ -23,6 +23,7 @@
             ], true));
         $finalInvoice = $booking->invoices->firstWhere('invoice_type', 'final');
         $finalInvoiceStageReady = in_array($managementStatus, ['reconciliation', 'invoiced'], true);
+        $proformaStageReady = ! in_array($managementStatus, ['reconciliation', 'invoiced', 'completed_settled'], true);
         $currentUser = auth()->user();
         $hasLifecycleActions = (bool) (
 ($canManageBooking && ! $managementIsLocked && (
@@ -35,7 +36,7 @@
         $hasFinanceActions = (bool) (
             $currentUser?->can('booking_adjustments.view')
             || ($currentUser?->can('module.bookings.update') && $canManageBooking && ! $managementIsLocked && (
-                ($proformaItemsReady && $proformaCanBeUpdated)
+                ($proformaStageReady && $proformaItemsReady && $proformaCanBeUpdated)
                 || ($finalInvoiceStageReady && $finalServicesReady && (! $finalInvoice || in_array((string) $finalInvoice->status, ['draft', 'void', 'cancelled'], true)))
             ))
         );
@@ -80,7 +81,7 @@
         </header>
         <footer class="flex flex-wrap gap-2 p-4">
             @can('module.bookings.update')
-                @if ($canManageBooking && ! $managementIsLocked && $proformaItemsReady && $proformaCanBeUpdated)
+                @if ($canManageBooking && ! $managementIsLocked && $proformaStageReady && $proformaItemsReady && $proformaCanBeUpdated)
                     <form method="POST" action="{{ route('bookings.invoices.proforma', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Generate Proforma') }}</button></form>
                 @endif
                 @if ($canManageBooking && ! $managementIsLocked && $finalInvoiceStageReady && $finalServicesReady && (! $finalInvoice || in_array((string) $finalInvoice->status, ['draft', 'void', 'cancelled'], true)))
