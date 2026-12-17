@@ -1,3 +1,10 @@
+## 2026-12-17 — Missing Customer Factory
+
+- Added `database/factories/CustomerFactory.php` because `InquiryFactory` already depends on `Customer::factory()`, while the Customer model had no matching factory class.
+- The factory supplies required Customer attributes and creates the required `created_by` User relation.
+- This fixes the remaining main-suite fixture error in `InquiryAttentionNotificationTest`; no production model, migration, or notification behavior changed.
+- Verification is pending the next GitHub Actions run.
+
 ## 2026-12-17 — PHPUnit Schema Isolation Strategy (Correction)
 
 - Schema-mutating test classes now carry the PHPUnit group `schema-isolated`; the shared suite runs with `--exclude-group=schema-isolated`.
