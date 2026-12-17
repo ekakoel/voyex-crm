@@ -1,3 +1,13 @@
+## 2026-12-17 — Invoice Detail Payment Records
+
+- Expanded Invoice Detail > Payment History to show every payment linked to the invoice, including pending, waiting confirmation, confirmed, rejected, cancelled, refunded, and other persisted statuses.
+- Added payment method, reference number, notes, rejection reason (when present), amount, payment type, payment date, status badge, and the existing Payment Detail navigation.
+- Added responsive card presentation for mobile/tablet and retained the standard project data-table presentation for desktop.
+- Payment amounts are resolved once per row from canonical `amount_idr` (with the established legacy fallback) and displayed through `x-ui.transaction-money` using the linked quotation snapshot.
+- Kept the existing invoice/payment workflow and read-only record presentation unchanged; no migration or new endpoint was introduced.
+- Removed unused payment creator/confirmer/rejector eager loads from Invoice Detail to avoid unnecessary relationship queries.
+- Source-level verification only; PHP lint, focused PHPUnit/MariaDB tests, and browser QA remain pending local runtime validation.
+
 # VOYEX UI Refactor Changelog
 
 
