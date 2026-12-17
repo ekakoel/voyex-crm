@@ -59,3 +59,29 @@ jobs:
 
       - name: Run PHPUnit suite against MariaDB
         run: php artisan test
+
+      - name: Run schema-mutating tests in isolated database resets
+        shell: bash
+        run: |
+          test_files=(
+            tests/Unit/Support/ResolvesInquiryHandlerTest.php
+            tests/Unit/Support/QuotationActionResolverTest.php
+            tests/Unit/Workflow/QuotationStatusServiceTest.php
+            tests/Unit/Workflow/QuotationRevisionValidationCarryOverTest.php
+            tests/Unit/Workflow/QuotationFollowUpWorkflowTest.php
+            tests/Unit/Workflow/QuotationWorkflowServicePhase5Test.php
+            tests/Feature/Console/NormalizeQuotationStatusCommandTest.php
+            tests/Feature/ItineraryDestinationSuggestionsTest.php
+            tests/Feature/Guests/GuestManagementTest.php
+            tests/Feature/Quotations/QuotationGuestManagementTest.php
+            tests/Feature/Quotations/QuotationVoucherGuestDisplayTest.php
+            tests/Feature/Quotations/QuotationVoucherGenerationTest.php
+            tests/Feature/Quotations/HotelConfirmationValidationTest.php
+          )
+
+          for test_file in "${test_files[@]}"; do
+            echo "::group::${test_file}"
+            php artisan migrate:fresh --force
+            php artisan test "${test_file}"
+            echo "::endgroup::"
+          done
