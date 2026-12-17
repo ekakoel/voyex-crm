@@ -85,7 +85,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Amount') }} *</label>
-                            <x-money-input id="payment-amount" name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" min="0.01" step="0.01" required :disabled="! $hasAvailableInvoices" class="mt-1 app-input" />
+                            <x-money-input id="payment-amount" name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" min="0.01" required :disabled="! $hasAvailableInvoices" class="mt-1 app-input" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Currency') }} *</label>
