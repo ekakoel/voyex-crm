@@ -2714,3 +2714,10 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - The Edit Booking page renders this partial directly and does not render the Booking `_form` first; relying on `$activeCurrencyDecimals` from `_form.blade.php` therefore caused an undefined-variable exception.
 - Both cancellation-fee and Booking Extra display rounding now use the precision resolved locally from the same quotation currency snapshot context. No currency conversion or persisted amount semantics changed.
 - Verification: source-level insertion point and direct-include path were inspected. PHP lint, Blade rendering, PHPUnit/MariaDB, and browser QA require the project runtime and remain pending.
+
+
+## 2026-12-17 — Booking Edit Blade Namespace Syntax Correction
+
+- Corrected the namespace in the `$activeCurrencyDecimals` initialization in `resources/views/modules/bookings/partials/_services-workspace.blade.php` from an accidentally double-escaped `\\App\\Support\\Currency` to the valid PHP FQCN `\App\Support\Currency`.
+- Root cause was escaping in the repository API update payload, not a currency precision or quotation snapshot issue.
+- No business logic, conversion, or stored amounts changed. PHP lint and Blade compilation still require local runtime verification.
