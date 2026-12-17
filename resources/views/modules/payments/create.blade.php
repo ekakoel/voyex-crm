@@ -85,7 +85,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Amount') }} *</label>
-                            <x-money-input id="payment-amount" name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" min="0.01" required :disabled="! $hasAvailableInvoices" class="mt-1 app-input" />
+                            <x-money-input id="payment-amount" name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" :min="1 / (10 ** $paymentCurrencyDecimals)" required :disabled="! $hasAvailableInvoices" class="mt-1 app-input" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Currency') }} *</label>
@@ -169,6 +169,10 @@
             const currency = String(option.dataset.currency || 'IDR').toUpperCase();
             const symbol = option.dataset.symbol || currency;
             const rate = Number(option.dataset.rate);
+            const decimals = Math.max(0, Number(option.dataset.decimals) || 0);
+            const amountStep = (1 / (10 ** decimals)).toFixed(decimals);
+            amountInput.step = amountStep;
+            amountInput.min = amountStep;
 
             currencyInput.value = currency;
             amountInput.dataset.moneyCurrency = currency;
