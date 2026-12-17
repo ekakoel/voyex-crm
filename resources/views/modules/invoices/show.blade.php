@@ -17,6 +17,23 @@
         $sourceQuotation = $invoice->booking?->quotation;
         $invoiceExchangeRate = \App\Support\Currency::snapshotRate(strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR')), $sourceQuotation?->exchange_rate_to_idr);
         $invoiceAdditionalCharges = $invoice->booking?->additionalCharges ?? collect();
+        $invoiceBookingExtraCharges = ($invoice->booking?->adjustments ?? collect())
+            ->filter(function ($adjustment) use ($invoice): bool {
+                if ((string) ($adjustment->type ?? '') !== 'extra_charge'
+                    || data_get($adjustment->metadata, 'source') !== 'booking_extras'
+                    || ! in_array((string) ($adjustment->status ?? ''), ['approved', 'applied'], true)) {
+                    return false;
+                }
+
+                if ((string) $invoice->invoice_type === 'final') {
+                    return true;
+                }
+
+                return (int) ($adjustment->generated_invoice_id ?? 0) === (int) $invoice->id
+                    || (int) data_get($adjustment->metadata, 'included_in_proforma_id', 0) === (int) $invoice->id;
+            })
+            ->sortBy(fn ($adjustment) => (string) data_get($adjustment->metadata, 'service_date', '9999-12-31'))
+            ->values();
     @endphp
 
     <div class="space-y-6 module-page module-page--invoices">
@@ -258,6 +275,50 @@
             </x-ui.section-card>
         @endif
         
+        @if ($bookingsModuleEnabled && $invoiceBookingExtraCharges->isNotEmpty())
+            <x-ui.section-card :title="ui_phrase('Booking Extra Charges')" :description="ui_phrase('Post-booking charges with their assigned service day and date.')">
+                <div class="responsive-data-shell">
+                    <div class="responsive-data-mobile space-y-3">
+                        @foreach ($invoiceBookingExtraCharges as $charge)
+                            <article class="responsive-item-card rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                <div class="font-semibold text-gray-900 dark:text-gray-100">{{ $charge->title }}</div>
+                                <div class="mt-2 grid grid-cols-2 gap-3 text-sm">
+                                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Booking Day') }}</p><p>{{ data_get($charge->metadata, 'day_number') ? ui_phrase('Day :day', ['day' => (int) data_get($charge->metadata, 'day_number')]) : '-' }}</p></div>
+                                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Service Date') }}</p><p>{{ data_get($charge->metadata, 'service_date') ? \\App\\Support\\DateTimeDisplay::date(data_get($charge->metadata, 'service_date')) : '-' }}</p></div>
+                                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Qty') }}</p><p>{{ (int) data_get($charge->metadata, 'quantity', 1) }}</p></div>
+                                    <div><p class="text-xs text-gray-500">{{ ui_phrase('Total') }}</p><x-ui.transaction-money :amount="(float) ($charge->calculated_amount ?? $charge->amount ?? 0)" :quotation="$sourceQuotation" /></div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                    <div class="responsive-data-desktop overflow-x-auto">
+                        <table class="app-table w-full">
+                            <thead>
+                                <tr>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Booking Day') }}</th>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Service Date') }}</th>
+                                    <th class="px-3 py-2 text-left">{{ ui_phrase('Description') }}</th>
+                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Qty') }}</th>
+                                    <th class="px-3 py-2 text-right">{{ ui_phrase('Total') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($invoiceBookingExtraCharges as $charge)
+                                    <tr>
+                                        <td class="px-3 py-2">{{ data_get($charge->metadata, 'day_number') ? ui_phrase('Day :day', ['day' => (int) data_get($charge->metadata, 'day_number')]) : '-' }}</td>
+                                        <td class="px-3 py-2">{{ data_get($charge->metadata, 'service_date') ? \\App\\Support\\DateTimeDisplay::date(data_get($charge->metadata, 'service_date')) : '-' }}</td>
+                                        <td class="px-3 py-2 font-medium">{{ $charge->title }}</td>
+                                        <td class="px-3 py-2 text-right">{{ (int) data_get($charge->metadata, 'quantity', 1) }}</td>
+                                        <td class="px-3 py-2 text-right font-semibold"><x-ui.transaction-money :amount="(float) ($charge->calculated_amount ?? $charge->amount ?? 0)" :quotation="$sourceQuotation" /></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </x-ui.section-card>
+        @endif
+
         <x-ui.section-card :title="ui_phrase('Payment History')">
             <x-ui.data-table>
                 <x-slot:head>
