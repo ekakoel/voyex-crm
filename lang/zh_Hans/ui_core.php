@@ -1347,6 +1347,7 @@ return [
     'Stamp image not found' => '未找到印章图片',
     "Additional services and charges are informational billable items. They do not require vendor booking, confirmation, vouchers, or operational management." => "额外服务与费用仅供列示及向客户收费，无需供应商预订、确认、凭证或运营管理。",
     "Additional Services & Charges Total" => "额外服务与费用总额",
+    "Select a booking day" => "选择预订日期",
     "Booking Day" => "预订日期",
     "Booking travel date is required to select a service day." => "必须先设置预订出行日期，才能选择服务日期。",
     "Select the day when this charge applies." => "选择此费用适用的服务日期。",
