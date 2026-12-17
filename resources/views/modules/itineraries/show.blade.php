@@ -1160,7 +1160,7 @@
                                     $quotationRateLabel = \App\Support\Currency::formatRate($quotationExchangeRate);
                                 @endphp
                                 <div>{{ ui_phrase('Final Amount') }}: <x-ui.transaction-money :amount="(float) ($quotation->final_amount ?? 0)" :quotation="$quotation" dual /></div>
-                                <div>{{ ui_phrase('Exchange Rate') }}: {{ $quotationCurrencySymbol }} {{ $quotationCurrencyCode }} · 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }}</div>
+                                <div>{{ $quotationCurrencySymbol }} {{ $quotationCurrencyCode }} @if ($quotationCurrencyCode !== 'IDR') · {{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationRateLabel }} @endif</div>
                                     <div>{{ ui_phrase('Created At') }}: <x-local-time :value="$quotation->created_at" /></div>
                                     <div class="col-span-2">{{ ui_phrase('Created by') }}: <x-masked-user-name :user="$quotation->creator" /></div>
                                 </div>
