@@ -129,6 +129,19 @@ class Currency
         return $resolvedSymbol.' '.$number;
     }
 
+    public static function formatRate(?float $rate): string
+    {
+        if ($rate === null) {
+            return '-';
+        }
+
+        if (! is_finite($rate) || $rate <= 0) {
+            throw new InvalidArgumentException('Invalid exchange rate for display.');
+        }
+
+        return rtrim(rtrim(number_format($rate, 8, '.', ','), '0'), '.');
+    }
+
     public static function format(?float $amount, string $fromCurrency = 'IDR', ?string $toCurrency = null): string
     {
         if ($amount === null) {
