@@ -2806,3 +2806,12 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Historical charges without a positive day remain visible without a Day label or guessed date. Charge descriptions, quantity, unit amount, total, currency rendering, and grand total are unchanged.
 - Presentation-only change in `resources/views/modules/bookings/show.blade.php`; no controller, query, model, schema, invoice, or calculation changes.
 - Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
+## 2026-12-17 — Booking Detail Adjustment Summary Modal Actions
+
+- Removed the `View All` link from Adjustment Summary.
+- Added a dedicated Actions column with an icon-only eye button for each adjustment; it opens the existing adjustment detail modal.
+- Adjustment number is now display-only to avoid duplicate modal triggers. Removed the modal's `Full Detail` text link; users can inspect the adjustment information directly in the modal.
+- Adjustment Summary now includes all booking adjustments sorted newest-first rather than only the latest five, ensuring no adjustment becomes inaccessible after removing View All.
+- Presentation-only update to `resources/views/modules/bookings/show.blade.php`; adjustment lifecycle, permissions, routes, and stored data are unchanged.
+- Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
