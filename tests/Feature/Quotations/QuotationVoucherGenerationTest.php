@@ -598,6 +598,8 @@ class QuotationVoucherGenerationTest extends TestCase
 
     private function dropVoucherSchema(): void
     {
+        Schema::disableForeignKeyConstraints();
+
         foreach ([
             'quotation_voucher_items',
             'quotation_vouchers',
@@ -615,6 +617,8 @@ class QuotationVoucherGenerationTest extends TestCase
         ] as $table) {
             Schema::dropIfExists($table);
         }
+
+        Schema::enableForeignKeyConstraints();
     }
 
     private function makeUser(): User
