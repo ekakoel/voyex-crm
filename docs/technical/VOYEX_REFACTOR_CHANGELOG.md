@@ -777,7 +777,7 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Added a required Booking Day selector to Add Additional Charge, limited to the quotation/itinerary duration and dates resolved from the Booking travel date.
 - Enforced day-range and date-resolution validation inside the locked Booking Extra service transaction; browser-supplied service dates are not accepted as authoritative.
 - Persisted `day_number` and `service_date` in BookingAdjustment metadata and allowed eligible charge edits to update the assignment.
-- Displayed the assigned day/date in responsive Booking Extras history and Booking Adjustment Detail. Legacy records remain readable without fabricated dates.
+- Displayed the assigned day/date in responsive Booking Extras history, Booking Adjustment Detail, and invoice detail for the charges included in each Proforma, Adjustment, or Final Invoice. Legacy records remain readable without fabricated dates.
 - Added all new UI phrases to English, Traditional Chinese, and Simplified Chinese dictionaries.
 - Added `tests/Unit/BookingExtraServiceDayAssignmentTest.php` for date resolution, duration bounds, and missing travel-date validation.
 - Verification: Date Format Guard passed. Laravel Tests workflow is still running; PHP lint, invoice/PDF rendering, and browser QA remain pending.
