@@ -18,7 +18,7 @@
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         th, td { border: 1px solid #e5e7eb; padding: 6px; text-align: left; vertical-align: top; }
         th { background: #0f172a; color: #ffffff; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
-        .right { text-align: right; }
+        .right { text-align: right; white-space: pre-line; line-height: 1.35; }
         .total { font-weight: 700; }
         .group-row td { background: #eef2ff; color: #4338ca; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
         .desc-type { font-weight: 700; color: #0f766e; }
@@ -44,10 +44,19 @@
     $quotationCurrencySymbol = \App\Support\Currency::symbol($quotationCurrencyCode, $quotation->currency_symbol);
     $quotationExchangeRateDisplay = \App\Support\Currency::formatRate($quotationExchangeRate);
     $formatQuotationMoney = static function ($idrAmount) use ($quotationExchangeRate, $quotationCurrencySymbol, $quotationCurrencyCode): string {
-        $amount = (float) $idrAmount / $quotationExchangeRate;
-        return \App\Support\Currency::formatValue($amount, $quotationCurrencyCode, $quotationCurrencySymbol) . ' ' . $quotationCurrencyCode;
-    };
-        $quotationInquiry = $quotation->inquiry;
+        $canonicalIdrAmount = (float) $idrAmount;
+        $quotationAmount = \App\Support\Currency::formatValue(
+            $quotationCurrencyCode === 'IDR' ? $canonicalIdrAmount : $canonicalIdrAmount / $quotationExchangeRate,
+            $quotationCurrencyCode,
+            $quotationCurrencySymbol
+        );
+
+        if ($quotationCurrencyCode === 'IDR') {
+            return $quotationAmount;
+        }
+
+        return $quotationAmount . "\n" . \App\Support\Currency::formatValue($canonicalIdrAmount, 'IDR', 'Rp');
+    };        $quotationInquiry = $quotation->inquiry;
         $quotationCustomer = $quotationInquiry?->customer;
         $quotationCustomerCode = trim((string) ($quotationCustomer?->code ?? ''));
         $quotationCustomerName = trim((string) ($quotationCustomer?->name ?? $quotationCustomer?->company_name ?? ''));
@@ -144,9 +153,11 @@
             <tr>
                 <td style="background: #eff6ff; border-color: #bfdbfe;">
                     <span class="meta-label">{{ ui_phrase('Quotation Currency') }}</span>
-                    <span class="meta-value">{{ $quotationCurrencyCode }}</span>
-                    <span class="meta-subvalue">{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationExchangeRateDisplay }}</span>
-                    <span class="meta-subvalue">{{ ui_phrase('All service prices and totals below use this quotation rate.') }}</span>
+                    <span class="meta-value">{{ $quotationCurrencySymbol }} {{ $quotationCurrencyCode }}</span>
+                    @if ($quotationCurrencyCode !== 'IDR')
+                        <span class="meta-subvalue">{{ ui_phrase('Exchange Rate') }}: 1 {{ $quotationCurrencyCode }} = IDR {{ $quotationExchangeRateDisplay }}</span>
+                        <span class="meta-subvalue">{{ ui_phrase('All service prices and totals below use this quotation rate.') }}</span>
+                    @endif
                 </td>
             </tr>
         </tbody>
