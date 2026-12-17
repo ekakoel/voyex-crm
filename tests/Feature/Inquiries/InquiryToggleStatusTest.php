@@ -56,7 +56,7 @@ class InquiryToggleStatusTest extends TestCase
         $this->assertFalse($inquiry->trashed());
     }
 
-    public function test_handler_can_deactivate_own_inquiry(): void
+    public function test_handler_cannot_deactivate_own_inquiry(): void
     {
         $this->actingAs($this->reservation);
 
@@ -64,11 +64,9 @@ class InquiryToggleStatusTest extends TestCase
 
         $response = $this->patch(route('inquiries.toggle-status', $inquiry));
 
-        $response->assertRedirect();
-        $response->assertSessionHas('success');
+        $response->assertForbidden();
 
-        $inquiry->refresh();
-        $this->assertTrue($inquiry->trashed());
+        $this->assertFalse($inquiry->fresh()->trashed());
     }
 
     public function test_handler_cannot_deactivate_final_inquiry(): void
@@ -79,7 +77,6 @@ class InquiryToggleStatusTest extends TestCase
 
         $response = $this->patch(route('inquiries.toggle-status', $inquiry));
 
-        $response->assertRedirect();
-        $response->assertSessionHas('error');
+        $response->assertForbidden();
     }
 }
