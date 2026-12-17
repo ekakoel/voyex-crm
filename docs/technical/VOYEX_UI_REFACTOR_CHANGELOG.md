@@ -7,11 +7,11 @@
 - Extended \`x-money-input\` with optional precision and locale overrides while preserving explicit currency/symbol metadata.
 - Updated the global money-input enhancer to use currency metadata precision, respect each field's currency, preserve percentage formatting, and normalize Indonesian IDR grouping correctly.
 - Removed implicit rate-1 fallbacks from quotation and booking currency form initialization; invalid/missing foreign quotation snapshots must not silently become valid rates.
-- Standardized IDR master-data price/markup badges and whole-unit precision in service and transport forms. Currency-master exchange-rate editors retain their dedicated precision; bulk IDR rates use whole-number input.
+- Standardized IDR master-data price/markup badges and whole-unit precision in activity, food & beverage, tourist attraction, island transfer, and transport forms. Currency-master exchange-rate editors retain their dedicated precision; bulk IDR rates use whole-number input.
 - Hid redundant IDR exchange-rate summaries on quotation, booking, payment, dashboard, itinerary, and adjustment contexts.
 - Payment detail no longer displays an exchange-rate row for IDR transactions.
 - Added a regression assertion for the registered currency precision map in \`tests/Feature/CurrencyFormattingTest.php\`.
-- Validation: GitHub Actions MariaDB test run started from the previous currency follow-up commit; the PHPUnit step reported failure while the isolated schema-reset step was still running. The failure details were not available from the workflow log endpoint at documentation time. A later fix corrected the precision map to use Collection mapping instead of \`array_map()\`; rerun verification remains required.
+- Validation: GitHub Actions on commit `0791951b5a15b9de38741cca7bf1e9e64262f24d` completed MariaDB migrations successfully and all schema-isolated tests passed. The main PHPUnit suite ran 127 tests / 396 assertions with one unrelated failure: `Tests\Feature\Inquiries\InquiryIndexTest::test_index_shows_kpi_cards` expected `Total Inquiries` but received `inquiries`. No currency-specific assertion failed in that run. A subsequent code update bound tourist-attraction and island-transfer master prices explicitly to IDR; final CI must be checked on the latest commit.
 
 ## 2026-12-10 (Quotation Currency Snapshot Alignment & Cross-Module Audit)
 - Scope: align quotation-linked money inputs, badges, displays, and downstream calculations with the currency/exchange-rate snapshot saved on each quotation.
