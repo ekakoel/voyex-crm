@@ -1331,9 +1331,7 @@
 
             @php
                 $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
-                $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
                 $quotationCurrencySymbol = \App\Support\Currency::symbol($quotationCurrencyCode, $quotation->currency_symbol);
-                $quotationRateLabel = \App\Support\Currency::formatRate($quotationExchangeRate);
                 $paxAdult = max(0, (int) ($quotation->pax_adult ?? 0));
                 $paxChild = max(0, (int) ($quotation->pax_child ?? 0));
                 $paxLabel = ($paxAdult > 0 || $paxChild > 0)
