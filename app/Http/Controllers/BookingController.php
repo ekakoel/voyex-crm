@@ -325,8 +325,6 @@ class BookingController extends Controller
             'additionalCharges',
             'invoices.payments',
             'adjustments.generatedInvoice',
-            'settlement.reviewer',
-            'settlement.finalizer',
         ]);
         $booking->quotation?->items?->loadMorph('serviceable', [
             Activity::class => ['vendor'],
