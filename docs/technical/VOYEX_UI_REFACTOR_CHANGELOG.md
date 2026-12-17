@@ -2798,3 +2798,11 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Standard and Extra Booking services remain in the same sorted day timeline; existing row numbering, descriptions, statuses, confirmation numbers, quantities, and voucher PDF actions are preserved.
 - No controller, model, route, database, or service lifecycle changes.
 - Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
+## 2026-12-17 — Booking Detail Additional Charges Day Grouping
+
+- Additional Services & Charges are grouped by the persisted `BookingAdjustment.metadata.day_number` and ordered by day.
+- Each positive day gets a dedicated separator row spanning all five table columns (`colspan="5"`), labeled `Day n`; the saved `metadata.service_date` is shown beside it when available.
+- Historical charges without a positive day remain visible without a Day label or guessed date. Charge descriptions, quantity, unit amount, total, currency rendering, and grand total are unchanged.
+- Presentation-only change in `resources/views/modules/bookings/show.blade.php`; no controller, query, model, schema, invoice, or calculation changes.
+- Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
