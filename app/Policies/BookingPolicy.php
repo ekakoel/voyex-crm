@@ -13,7 +13,7 @@ class BookingPolicy
 
     public function update(User $user, Booking $booking): bool
     {
-        if (! $user->can('module.bookings.update')) {
+        if ($booking->isLockedForChanges() || ! $user->can('module.bookings.update')) {
             return false;
         }
 
