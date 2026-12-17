@@ -24,7 +24,7 @@
                 'label' => ui_phrase($step['label']),
             ])->all();
             $bookingStatusCurrent = (string) ($lifecycle['status'] ?? 'created');
-            $bookingIsLocked = in_array($bookingStatusCurrent, ['reconciliation', 'closed', 'cancelled'], true) || $booking->isLockedForChanges();
+            $bookingIsOperationallyLocked = $bookingStatusCurrent === 'reconciliation';
         @endphp
         <div class="module-grid-8-4 min-w-0">
             <div class="module-grid-main">
@@ -41,7 +41,9 @@
                     :current="$bookingStatusCurrent"
                     :title="ui_phrase('Workflow Progress')"
                 />
-                @if ($bookingIsLocked)
+                @if ($booking->isLockedForChanges())
+                    <x-ui.lock-alert :title="ui_phrase('Locked Booking')" :message="ui_phrase('Booking is final and cannot be edited.')" type="warning" />
+                @elseif ($bookingIsOperationallyLocked)
                     <x-ui.lock-alert :title="ui_phrase('Locked Booking')" :message="ui_phrase('This booking is locked for operational edits in current stage.')" type="warning" />
                 @endif
         
