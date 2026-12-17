@@ -113,7 +113,7 @@
                                             (float) ($invoicePayment->amount ?? 0),
                                             $rowCurrencyCode,
                                             $invoicePayment->exchange_rate_to_idr,
-                                            $invoiceCurrencyCode,
+                                            $quotation?->currency_code ?? 'IDR',
                                             $quotation?->exchange_rate_to_idr
                                         );
                                     @endphp<tr><td class="px-3 py-2"><a href="{{ route('payments.show', $invoicePayment) }}" class="text-primary-600 hover:underline">{{ $invoicePayment->payment_number }}</a></td><td class="px-3 py-2"><x-ui.date-display :date="$invoicePayment->payment_date" format="Y-m-d" /></td><td class="px-3 py-2 text-right"><x-ui.transaction-money :amount="$rowAmountIdr" :quotation="$quotation" dual /></td><td class="px-3 py-2"><x-ui.status-badge :status="(string) $invoicePayment->status" size="xs" /></td></tr>@endforeach</tbody>
