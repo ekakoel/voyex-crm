@@ -320,7 +320,17 @@
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                        @php $currentServiceDay = null; @endphp
                                         @forelse ($serviceTimeline as $index => $serviceEntry)
+                                            @php $entryDayNumber = (int) ($serviceEntry['day'] ?? 0); @endphp
+                                            @if ($entryDayNumber > 0 && $entryDayNumber !== $currentServiceDay)
+                                                <tr class="bg-gray-50 dark:bg-gray-800/70">
+                                                    <td colspan="7" class="px-4 py-2 text-sm font-semibold text-gray-800 dark:text-gray-100">
+                                                        {{ ui_phrase('Day :day', ['day' => $entryDayNumber]) }}
+                                                    </td>
+                                                </tr>
+                                                @php $currentServiceDay = $entryDayNumber; @endphp
+                                            @endif
                                             @if ($serviceEntry['kind'] === 'extra')
                                                 @php
                                                     $extraItem = $serviceEntry['record'];
@@ -335,12 +345,7 @@
                                                 @endphp
                                                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
                                                     <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $index + 1 }}</td>
-                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
-                                                        @if ($extraItem->day_number)
-                                                            <span class="block text-xs font-semibold">{{ ui_phrase('Day :day', ['day' => (int) $extraItem->day_number]) }}</span>
-                                                        @endif
-                                                        <x-ui.date-display :date="$extraItem->service_date" format="Y-m-d" />
-                                                    </td>
+                                                    <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.date-display :date="$extraItem->service_date" format="Y-m-d" /></td>
                                                     <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
                                                         <div class="flex flex-wrap items-center gap-2">
                                                             <span class="font-medium">{{ $extraItem->description }}</span>
@@ -477,7 +482,7 @@
                                             @endphp
                                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
                                                 <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $index + 1 }}</td>
-                                                <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $serviceDate }}</td>
+                                                <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.date-display :date="$serviceDate" format="Y-m-d" /></td>
                                                 <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $displayDescription }}</td>
                                                 <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
                                                     @if ($isCancelled)
