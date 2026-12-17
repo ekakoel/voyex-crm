@@ -152,7 +152,7 @@
             <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
         @enderror
         <p id="booking-currency-rate-summary" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            {{ ui_phrase('Currency') }}: {{ $activeCurrencyCode }} · {{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($selectedQuotationRate) }}
+            {{ ui_phrase('Currency') }}: {{ $activeCurrencyLabel }} {{ $activeCurrencyCode }} · {{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($selectedQuotationRate) }}
         </p>
     </div>
 
@@ -418,8 +418,8 @@
                     }
                     const rateSummary = document.getElementById('booking-currency-rate-summary');
                     if (rateSummary) {
-                        const formattedRate = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 }).format(activeCurrencyRate);
-                        rateSummary.textContent = `${currencyText}: ${activeCurrencyCode} · ${exchangeRateText}: 1 ${activeCurrencyCode} = IDR ${formattedRate}`;
+                        const formattedRate = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 }).format(activeCurrencyRate);
+                        rateSummary.textContent = `${currencyText}: ${activeCurrencyLabel} ${activeCurrencyCode} · ${exchangeRateText}: 1 ${activeCurrencyCode} = IDR ${formattedRate}`;
                     }
                     const moneyInputStep = activeCurrencyDecimals > 0 ? (1 / (10 ** activeCurrencyDecimals)).toFixed(activeCurrencyDecimals) : '1';
                     tbody.querySelectorAll('.booking-item-rate').forEach((input) => {
