@@ -46,6 +46,46 @@ class CurrencyFormattingTest extends TestCase
         $this->assertSame('Rp 100', Currency::formatValue(100, 'IDR'));
     }
 
+    public function test_legacy_currency_code_snapshot_falls_back_to_master_symbol(): void
+    {
+        $this->assertSame('
+    {
+        $this->assertSame('18,800.25', Currency::formatRate(18800.25));
+        $this->assertSame('1', Currency::formatRate(1.0));
+    }
+
+    public function test_payment_amount_idr_uses_the_linked_quotation_snapshot(): void
+    {
+        $this->assertSame(
+            1600000.0,
+            Currency::resolvePaymentAmountIdr(null, 100, 'USD', null, 'USD', 16000)
+        );
+        $this->assertSame(
+            500000.0,
+            Currency::resolvePaymentAmountIdr(null, 500000, 'IDR', null, 'USD', 16000)
+        );
+        $this->assertSame(
+            1250000.0,
+            Currency::resolvePaymentAmountIdr(1250000, 100, 'USD', 16000, 'USD', 18000)
+        );
+    }
+
+    public function test_payment_amount_idr_rejects_missing_rate_for_a_different_currency(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        Currency::resolvePaymentAmountIdr(null, 100, 'CNY', null, 'USD', 16000);
+    }
+
+    public function test_currency_precision_is_read_from_registered_metadata(): void
+    {
+        $this->assertSame('KD 1,234.567', Currency::formatValue(1234.567, 'KWD'));
+    }
+}
+, Currency::symbol('USD', 'USD'));
+        $this->assertSame('Rp', Currency::symbol('IDR', 'IDR'));
+    }
+
     public function test_exchange_rates_use_one_shared_display_format(): void
     {
         $this->assertSame('18,800.25', Currency::formatRate(18800.25));
