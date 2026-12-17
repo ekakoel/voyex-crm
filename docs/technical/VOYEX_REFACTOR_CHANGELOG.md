@@ -1,3 +1,11 @@
+## 2026-12-17 (Booking Item Voucher PDF — Clear Service Name)
+- The individual Booking Item Voucher PDF now renders a distinct, bold Service Name immediately below the voucher service instruction.
+- Service name comes from the related serviceable record; hotel vouchers use the hotel name. Booking Item description is the fallback for extras without a serviceable relation.
+- Provider/package booking text is separated into Service Details when it differs from the actual service name; room and guest details remain intact.
+- Added the new labels to English, Traditional Chinese, and Simplified Chinese UI dictionaries.
+- No schema, booking, or voucher lifecycle changes.
+- Verification: source-level review only. PHP lint, PDF rendering, and browser QA were not run.
+
 ## 2026-12-11 (Additional Services & Charges — Display Only)
 - Replaced billing decision cards/actions with a read-only list showing #, Description, Qty, Amount (unit price), and Total, including the aggregate total.
 - Removed the additional-charge status update endpoint and route; removed the Manage Charges link from Booking Detail.
