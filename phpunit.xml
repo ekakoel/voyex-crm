@@ -7,26 +7,9 @@
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
-            <exclude>
-                tests/Unit/Support/ResolvesInquiryHandlerTest.php
-                tests/Unit/Support/QuotationActionResolverTest.php
-                tests/Unit/Workflow/QuotationStatusServiceTest.php
-                tests/Unit/Workflow/QuotationRevisionValidationCarryOverTest.php
-                tests/Unit/Workflow/QuotationFollowUpWorkflowTest.php
-                tests/Unit/Workflow/QuotationWorkflowServicePhase5Test.php
-            </exclude>
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
-            <exclude>
-                tests/Feature/Console/NormalizeQuotationStatusCommandTest.php
-                tests/Feature/ItineraryDestinationSuggestionsTest.php
-                tests/Feature/Guests/GuestManagementTest.php
-                tests/Feature/Quotations/QuotationGuestManagementTest.php
-                tests/Feature/Quotations/QuotationVoucherGuestDisplayTest.php
-                tests/Feature/Quotations/QuotationVoucherGenerationTest.php
-                tests/Feature/Quotations/HotelConfirmationValidationTest.php
-            </exclude>
         </testsuite>
     </testsuites>
     <source>
