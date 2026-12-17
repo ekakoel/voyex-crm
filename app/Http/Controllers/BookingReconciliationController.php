@@ -32,6 +32,8 @@ class BookingReconciliationController extends Controller
 
     public function updateItem(Request $request, Booking $booking, BookingItem $bookingItem)
     {
+        $this->authorize('update', $booking);
+
         if ((int) $bookingItem->booking_id !== (int) $booking->id) {
             abort(404);
         }
@@ -133,6 +135,8 @@ class BookingReconciliationController extends Controller
 
     public function finalize(Request $request, Booking $booking)
     {
+        $this->authorize('update', $booking);
+
         if ($this->isReconciliationLocked($booking)) {
             return redirect()
                 ->route('bookings.reconciliation.show', $booking)
