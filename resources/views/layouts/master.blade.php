@@ -231,17 +231,22 @@
                 <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ ui_phrase('Rates') }}</span>
                 @php
                     $nonIdrCurrencyOptions = collect($currencyOptions ?? [])->filter(function ($currency) {
-                        return strtoupper((string) ($currency->code ?? '')) !== 'IDR';
+                        $rate = $currency->rate_to_idr ?? null;
+
+                        return strtoupper((string) ($currency->code ?? '')) !== 'IDR'
+                            && is_numeric($rate)
+                            && (float) $rate > 0;
                     });
                 @endphp
                 @if($nonIdrCurrencyOptions->isNotEmpty())
                     @foreach ($nonIdrCurrencyOptions as $currencyRate)
                         @php
-                            $rateValue = (float) ($currencyRate->rate_to_idr ?? 1);
+                            $rateValue = (float) $currencyRate->rate_to_idr;
+                            $rateSymbol = \\App\\Support\\Currency::symbol((string) $currencyRate->code, $currencyRate->symbol);
                             $rateLabel = number_format($rateValue, 0, ',', '.');
                         @endphp
                         <span class="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-medium whitespace-nowrap {{ ($currentCurrency ?? 'IDR') === $currencyRate->code ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-300' : 'border-gray-200 bg-white text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300' }}">
-                            <span class="font-semibold">{{ strtoupper((string) $currencyRate->code) }}</span>
+                            <span class="font-semibold">{{ $rateSymbol }} {{ strtoupper((string) $currencyRate->code) }}</span>
                             <span>=</span>
                             <span>{{ $rateLabel }} IDR</span>
                         </span>
