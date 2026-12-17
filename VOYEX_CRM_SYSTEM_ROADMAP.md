@@ -1,3 +1,11 @@
+## 2026-12-17 — Invoice Detail Record Payment Modal
+
+- Moved the Invoice Detail Record Payment form into a modal triggered from the page header; the form is no longer part of the page's visible content flow.
+- Modal preserves existing invoice-scoped payment submission, authorization/eligibility rules, quotation currency snapshot, proof upload, pending status, and validation recovery.
+- The standalone Payments > Record Payment page remains because it is used by the Payments index and Quotation workflow links. It is active functionality and is not removed.
+- No migration or new route was required.
+- Source-level verification only; PHP/Blade compilation, MariaDB feature tests, and browser QA remain pending local runtime validation.
+
 ## 2026-12-17 — Invoice Detail Payment Record Visibility
 
 - Improved Invoice Detail > Payment History to show all payment records linked to the invoice, including their type, date, method, reference number, notes, optional rejection reason, amount and current status.
