@@ -152,7 +152,7 @@
             <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
         @enderror
         <p id="booking-currency-rate-summary" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            {{ ui_phrase('Currency') }}: {{ $activeCurrencyCode }} · {{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ rtrim(rtrim(number_format($selectedQuotationRate, 8, '.', ','), '0'), '.') }}
+            {{ ui_phrase('Currency') }}: {{ $activeCurrencyCode }} · {{ ui_phrase('Exchange Rate') }}: 1 {{ $activeCurrencyCode }} = IDR {{ \App\Support\Currency::formatRate($selectedQuotationRate) }}
         </p>
     </div>
 
