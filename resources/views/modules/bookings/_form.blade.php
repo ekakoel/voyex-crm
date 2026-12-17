@@ -408,7 +408,7 @@
                     if (context) {
                         activeCurrencyCode = String(context.code || 'IDR').toUpperCase();
                         activeCurrencyLabel = String(context.symbol || activeCurrencyCode);
-                        activeCurrencyRate = Math.max(0.00000001, Number(context.rate || 1));
+                        activeCurrencyRate = Number(context.rate);
                         activeCurrencyDecimals = Math.max(0, Number(context.decimals || 0));
                     } else {
                         activeCurrencyCode = 'IDR';
