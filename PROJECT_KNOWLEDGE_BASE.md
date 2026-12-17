@@ -1,3 +1,12 @@
+## 2026-12-17 — Invoice Detail Payment Detail Modal
+
+- Invoice Detail > Payment History Detail actions now open a modal instead of navigating away, on both mobile and desktop layouts.
+- Shared payment information markup is extracted to `resources/views/modules/payments/partials/information-card.blade.php` and reused by Invoice Detail and standalone Payment Detail.
+- The shared view keeps the quotation currency snapshot and displays payment status/type/date, amount/exchange rate, method/reference, invoice/booking/customer context, confirmation/rejection timestamps, notes/rejection reason, and proof availability/preview.
+- Standalone Payment Detail no longer duplicates payment information and proof markup. Invoice Impact, Booking Services, refund handling, and confirm/reject/cancel actions remain on the standalone page.
+- Keep `payments.show`: Payments index, create/refund redirects, and the controller still use it. It is active, not dead code.
+- No route or schema changes. Source-level checks only; runtime Blade compilation, focused MariaDB tests, and browser QA remain pending.
+
 ## 2026-12-17 — Invoice Detail Record Payment Modal
 
 - Invoice Detail no longer renders the Record Payment form inline. The header action opens an invoice-specific modal.
