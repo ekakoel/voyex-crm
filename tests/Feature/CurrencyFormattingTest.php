@@ -84,5 +84,6 @@ class CurrencyFormattingTest extends TestCase
     public function test_currency_precision_is_read_from_registered_metadata(): void
     {
         $this->assertSame('KD 1,234.567', Currency::formatValue(1234.567, 'KWD'));
+        $this->assertSame(3, Currency::precisionMap()['KWD']);
     }
 }
