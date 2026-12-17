@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Inquiries;
 
-use App\Models\Customer;
 use App\Models\Inquiry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
