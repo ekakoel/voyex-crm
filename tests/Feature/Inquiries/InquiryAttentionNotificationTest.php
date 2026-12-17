@@ -5,6 +5,7 @@ namespace Tests\Feature\Inquiries;
 use App\Models\Inquiry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class InquiryAttentionNotificationTest extends TestCase
@@ -14,6 +15,7 @@ class InquiryAttentionNotificationTest extends TestCase
     public function test_attention_notifications_include_unprocessed_and_near_deadline_inquiries_for_the_current_user(): void
     {
         $user = User::factory()->create();
+        Role::findOrCreate('Reservation', 'web');
         $user->assignRole('Reservation');
 
         $unprocessed = Inquiry::factory()->create([
