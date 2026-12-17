@@ -74,7 +74,7 @@
                                         $quotationCurrencySymbol = trim((string) ($quotation->currency_symbol ?? '')) ?: $quotationCurrencyCode;
                                         $quotationCurrencyDecimals = \App\Support\Currency::decimalPlaces($quotationCurrencyCode);
                                         $quotationAmount = (float) ($quotation->final_amount ?? 0) / $quotationExchangeRate;
-                                        $quotationRateLabel = rtrim(rtrim(number_format($quotationExchangeRate, 8, '.', ','), '0'), '.');
+                                        $quotationRateLabel = \App\Support\Currency::formatRate($quotationExchangeRate);
                                     @endphp
                                     <div class="flex flex-wrap items-start justify-between gap-2">
                                         <div>
