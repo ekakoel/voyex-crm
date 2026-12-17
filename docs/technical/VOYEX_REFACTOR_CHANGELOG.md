@@ -1,3 +1,15 @@
+## 2026-12-17 — Booking Workflow Guards, Action Visibility & UI Cleanup
+
+- Enforced the terminal Booking lock across voucher mutations, reconciliation mutations, and settlement mutations. Service-level guards and Booking row locks protect against concurrent close/mutation attempts.
+- Final Invoice generation now requires finalized reconciliation (`reconciliation` or `invoiced` for draft refresh); UI actions are gated by workflow stage, policy, voucher readiness, payment readiness, and fresh settlement blockers.
+- Booking detail is read-only and retains only Preview Voucher PDF actions. Removed the duplicate View Voucher modal, voucher send/generate/manage controls, obsolete modal data preparation, and unnecessary source-update checks from the detail controller.
+- Consolidated invoice information on Booking detail, made Record Payment conditional on `canReceivePayment()`, and removed the duplicate invoice table from edit action panels.
+- Reconciliation and Settlement pages now hide unavailable mutation actions. Settlement cards and Booking management action cards use explicit semantic header/body/footer regions and application light/dark theme classes.
+- Booking index creation action now respects `module.bookings.create`; Booking header actions use accessible icons.
+- Added `tests/Unit/BookingFinalLockTest.php` for closed/cancelled/non-terminal lock semantics.
+- No schema or migration changes.
+- Validation: source-level review only. PHP lint, PHPUnit, PDF rendering, and browser QA were not run in this remote repository session.
+
 ## 2026-12-17 — Booking Edit Lock: Closed Status Only
 
 - Updated `Booking::isLockedForChanges()` so full Booking immutability is based on terminal Booking status (`closed` and `cancelled`) only.
