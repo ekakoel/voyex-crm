@@ -238,7 +238,7 @@ class PaymentService
 
     private function syncFinalInvoiceCredit(Invoice $proforma): void
     {
-        $booking = $proforma->booking()->with(['invoices.payments'])->first();
+        $booking = $proforma->booking()->with(['quotation', 'invoices.payments'])->first();
         if (! $booking) {
             return;
         }
@@ -251,8 +251,20 @@ class PaymentService
         }
 
         $creditApplied = $this->invoiceService->confirmedPriorInvoicePaymentsIdr($booking);
+        $quotationCurrencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
+        $quotationExchangeRate = \\App\\Support\\Currency::snapshotRate(
+            $quotationCurrencyCode,
+            $booking->quotation?->exchange_rate_to_idr
+        );
         $directPaid = (float) $finalInvoice->confirmedPayments()
-            ->selectRaw("COALESCE(SUM(CASE WHEN payment_type = 'refund' THEN -1 ELSE 1 END * CASE WHEN amount_idr IS NOT NULL THEN amount_idr ELSE amount * COALESCE(NULLIF(exchange_rate_to_idr, 0), 1) END), 0) as aggregate")
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN payment_type = 'refund' THEN -1 ELSE 1 END * CASE
+                    WHEN amount_idr IS NOT NULL THEN amount_idr
+                    WHEN COALESCE(NULLIF(UPPER(TRIM(currency_code)), ''), 'IDR') = 'IDR' THEN amount
+                    ELSE amount * CASE WHEN exchange_rate_to_idr > 0 THEN exchange_rate_to_idr ELSE ? END
+                END), 0) as aggregate",
+                [$quotationExchangeRate]
+            )
             ->value('aggregate');
         $finalInvoice->credit_applied_amount = $creditApplied;
         $finalInvoice->paid_amount = round($creditApplied + $directPaid, 2);
