@@ -339,15 +339,14 @@
                         <td class="px-3 py-2">
                             @php
                                 $paymentCurrencyCode = strtoupper((string) ($payment->currency_code ?? 'IDR')) ?: 'IDR';
-                                $paymentRateSnapshot = $payment->exchange_rate_to_idr;
-                                if (($paymentRateSnapshot === null || (float) $paymentRateSnapshot <= 0)
-                                    && $paymentCurrencyCode === strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR'))) {
-                                    $paymentRateSnapshot = $sourceQuotation?->exchange_rate_to_idr;
-                                }
-                                $paymentExchangeRate = \App\Support\Currency::snapshotRate($paymentCurrencyCode, $paymentRateSnapshot);
-                                $paymentAmountIdr = $payment->amount_idr !== null
-                                    ? (float) $payment->amount_idr
-                                    : (float) ($payment->amount ?? 0) * $paymentExchangeRate;
+                                $paymentAmountIdr = \App\Support\Currency::resolvePaymentAmountIdr(
+                                    $payment->amount_idr,
+                                    (float) ($payment->amount ?? 0),
+                                    $paymentCurrencyCode,
+                                    $payment->exchange_rate_to_idr,
+                                    strtoupper((string) ($sourceQuotation?->currency_code ?? 'IDR')),
+                                    $sourceQuotation?->exchange_rate_to_idr
+                                );
                             @endphp
                             <x-ui.transaction-money :amount="$paymentAmountIdr" :quotation="$sourceQuotation" />
                         </td>
