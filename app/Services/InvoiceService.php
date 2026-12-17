@@ -7,6 +7,7 @@ use App\Models\BookingItem;
 use App\Models\BookingItemVoucher;
 use App\Models\Invoice;
 use Illuminate\Support\Arr;
+use App\Support\Workflow\BookingWorkflow;
 
 class InvoiceService
 {
@@ -159,6 +160,11 @@ class InvoiceService
 
         if ($booking->isFinal() || $booking->isCancelled()) {
             throw new \RuntimeException('A closed or cancelled booking cannot be finalized for billing.');
+        }
+
+        $bookingStatus = BookingWorkflow::normalizeStatus((string) ($booking->status ?? ''));
+        if (! in_array($bookingStatus, [BookingWorkflow::STATUS_RECONCILIATION, BookingWorkflow::STATUS_INVOICED], true)) {
+            throw new \RuntimeException('Final invoice can only be generated after reconciliation is finalized.');
         }
 
         $bookingServices = $booking->items
