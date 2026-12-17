@@ -97,7 +97,7 @@
                                 </div>
                                 <div>
                                     <x-input-label for="cancel-extra-fee-{{ $item->id }}" :value="ui_phrase('Cancellation Fee')" />
-                                    <x-money-input id="cancel-extra-fee-{{ $item->id }}" name="cancellation_fee" :value="0" :currency="$currencyCode" :badge="$currencySymbol" min="0" step="0.01" />
+                                    <x-money-input id="cancel-extra-fee-{{ $item->id }}" name="cancellation_fee" :value="0" :currency="$currencyCode" :badge="$currencySymbol" min="0" />
                                 </div>
                                 @if ($item->service_date && $item->service_date->lt(today()))
                                     <label class="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-200">
@@ -192,7 +192,7 @@
                                 </div>
                                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     <div><x-input-label for="extra-charge-qty-{{ $charge->id }}" :value="ui_phrase('Quantity')" /><input id="extra-charge-qty-{{ $charge->id }}" name="qty" type="number" min="1" max="100000" class="app-input" value="{{ $chargeQuantity }}" required></div>
-                                    <div><x-input-label for="extra-charge-price-{{ $charge->id }}" :value="ui_phrase('Unit Price') . ' (' . $currencyCode . ')'" /><x-money-input id="extra-charge-price-{{ $charge->id }}" name="unit_price" :value="$chargeUnitPrice" :currency="$currencyCode" :badge="$currencySymbol" min="0.01" step="0.01" required /></div>
+                                    <div><x-input-label for="extra-charge-price-{{ $charge->id }}" :value="ui_phrase('Unit Price') . ' (' . $currencyCode . ')'" /><x-money-input id="extra-charge-price-{{ $charge->id }}" name="unit_price" :value="$chargeUnitPrice" :currency="$currencyCode" :badge="$currencySymbol" min="0.01" required /></div>
                                 </div>
                                 <div><x-input-label for="extra-charge-reason-{{ $charge->id }}" :value="ui_phrase('Reason')" /><textarea id="extra-charge-reason-{{ $charge->id }}" name="reason" rows="2" class="app-input">{{ $charge->reason }}</textarea></div>
                                 <div class="flex justify-end gap-2 border-t border-gray-200 pt-4 dark:border-gray-700"><button type="button" class="btn-secondary" x-on:click="$dispatch('close-modal', 'edit-extra-charge-{{ $charge->id }}')">{{ ui_phrase('Close') }}</button><button type="submit" class="btn-primary">{{ ui_phrase('Save Changes') }}</button></div>
@@ -254,7 +254,7 @@
                         </div>
                         <div>
                             <x-input-label for="add_service_unit_price" :value="ui_phrase('Unit Price') . ' (' . $currencyCode . ')'" />
-                            <x-money-input id="add_service_unit_price" name="unit_price" :value="$scheduledServiceUnitPrice" :currency="$currencyCode" :badge="$currencySymbol" min="0.01" step="0.01" required data-money-skip="1" />
+                            <x-money-input id="add_service_unit_price" name="unit_price" :value="$scheduledServiceUnitPrice" :currency="$currencyCode" :badge="$currencySymbol" min="0.01" required data-money-skip="1" />
                         </div>
                         <div>
                             <x-input-label for="add_service_provider" :value="ui_phrase('Service Provider / Vendor')" />
@@ -316,7 +316,7 @@
                 </div>
                 <div>
                     <x-input-label for="charge_unit_price" :value="ui_phrase('Unit Price') . ' (' . $currencyCode . ')'" />
-                    <x-money-input id="charge_unit_price" name="unit_price" :value="$additionalChargeUnitPrice" :currency="$currencyCode" :badge="$currencySymbol" min="0.01" step="0.01" required />
+                    <x-money-input id="charge_unit_price" name="unit_price" :value="$additionalChargeUnitPrice" :currency="$currencyCode" :badge="$currencySymbol" min="0.01" required />
                 </div>
                 <div class="md:col-span-2">
                     <x-input-label for="charge_reason" :value="ui_phrase('Reason')" />
