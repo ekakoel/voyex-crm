@@ -4,7 +4,7 @@
 @section('page_subtitle', ui_phrase('Review settlement gate before closing booking.'))
 
 @section('page_actions')
-    <a href="{{ route('bookings.show', $booking) }}" class="btn-ghost">{{ ui_phrase('Back to Booking') }}</a>
+    <a href="{{ route('bookings.show', $booking) }}" class="btn-ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>{{ ui_phrase('Back to Booking') }}</span></a>
 @endsection
 
 @section('content')
@@ -79,31 +79,37 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('bookings.settlement.review', $booking) }}" class="space-y-2">
-                @csrf
-                <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Settlement Notes') }}</label>
-                <textarea name="settlement_notes" rows="3" class="app-input">{{ old('settlement_notes', (string) ($settlement?->settlement_notes ?? '')) }}</textarea>
+            @if ($canMutateSettlement)
                 @can('booking_settlements.review')
-                    <button type="submit" class="btn-secondary">{{ ui_phrase('Review / Recalculate') }}</button>
-                @endcan
-            </form>
-
-            <div class="flex flex-wrap gap-2">
-                @can('booking_settlements.mark_settled')
-                    <form method="POST" action="{{ route('bookings.settlement.mark-settled', $booking) }}">
+                    <form method="POST" action="{{ route('bookings.settlement.review', $booking) }}" class="space-y-2">
                         @csrf
-                        <button type="submit" class="btn-primary">{{ ui_phrase('Mark Settled') }}</button>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300">{{ ui_phrase('Settlement Notes') }}</label>
+                        <textarea name="settlement_notes" rows="3" class="app-input">{{ old('settlement_notes', (string) ($settlement?->settlement_notes ?? '')) }}</textarea>
+                        <button type="submit" class="btn-secondary">{{ ui_phrase('Review / Recalculate') }}</button>
                     </form>
                 @endcan
-                @can('booking_settlements.close_booking')
-                    @if((string) ($settlement?->status ?? '') === 'settled' && $blockers === [])
-                        <form method="POST" action="{{ route('bookings.settlement.close', $booking) }}">
-                            @csrf
-                            <button type="submit" class="btn-danger">{{ ui_phrase('Close Booking') }}</button>
-                        </form>
-                    @endif
-                @endcan
-            </div>
+
+                <footer class="flex flex-wrap gap-2 border-t border-gray-200 pt-4 dark:border-gray-700">
+                    @can('booking_settlements.mark_settled')
+                        @if ($blockers === [] && (string) ($settlement?->status ?? '') !== 'settled')
+                            <form method="POST" action="{{ route('bookings.settlement.mark-settled', $booking) }}">
+                                @csrf
+                                <button type="submit" class="btn-primary">{{ ui_phrase('Mark Settled') }}</button>
+                            </form>
+                        @endif
+                    @endcan
+                    @can('booking_settlements.close_booking')
+                        @if ((string) ($settlement?->status ?? '') === 'settled' && $blockers === [])
+                            <form method="POST" action="{{ route('bookings.settlement.close', $booking) }}">
+                                @csrf
+                                <button type="submit" class="btn-danger">{{ ui_phrase('Close Booking') }}</button>
+                            </form>
+                        @endif
+                    @endcan
+                </footer>
+            @else
+                <x-ui.lock-alert :title="ui_phrase('Booking is final and cannot be edited.')" :message="ui_phrase('This booking is read-only because it has reached a terminal status.')" type="warning" />
+            @endif
         </div>
     </div>
 @endsection
