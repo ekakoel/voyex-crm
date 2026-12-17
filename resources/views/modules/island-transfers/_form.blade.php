@@ -456,7 +456,7 @@
                     if (!badge) return;
                     badge.textContent = markupTypeSelect.value === 'percent'
                         ? '%'
-                        : (window.appCurrencySymbol || window.appCurrency || 'IDR');
+                        : 'Rp';
                 };
 
                 const recalcPublishRate = () => {
