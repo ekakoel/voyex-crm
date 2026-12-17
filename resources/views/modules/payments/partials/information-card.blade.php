@@ -49,7 +49,7 @@
             <p class="mt-2 text-rose-600">{{ ui_phrase('Payment proof file is missing from storage.') }}</p>
         @elseif ($detailProofIsImage)
             <a href="{{ $detailProofUrl }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
-                <img src="{{ $detailProofUrl }}" alt="{{ ui_phrase('Payment proof') }}" class="max-h-44 max-w-full object-contain">
+                <img loading="lazy" src="{{ $detailProofUrl }}" alt="{{ ui_phrase('Payment proof') }}" class="max-h-44 max-w-full object-contain">
             </a>
         @else
             <a href="{{ $detailProofUrl }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex text-primary-600 hover:underline">{{ ui_phrase('View payment proof') }}</a>
