@@ -423,7 +423,10 @@ class BookingController extends Controller
             if (! $hasOperationalLock) {
                 $this->syncBookingItems($lockedBooking, $items);
             }
-            $this->invoiceService->generateForBooking($lockedBooking);
+            $bookingStatus = BookingWorkflow::normalizeStatus((string) $lockedBooking->status);
+            if (! in_array($bookingStatus, [BookingWorkflow::STATUS_RECONCILIATION, BookingWorkflow::STATUS_INVOICED, BookingWorkflow::STATUS_SETTLED], true)) {
+                $this->invoiceService->generateForBooking($lockedBooking);
+            }
 
             return 'updated';
         });
