@@ -178,11 +178,7 @@
                                                         {{ trim((string) ($adjustment->description ?? '')) ?: (trim((string) ($adjustment->reason ?? '')) ?: (trim((string) ($adjustment->title ?? '')) ?: '-')) }}
                                                     </td>
                                                     <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
-                                                        @if (data_get($adjustment->metadata, 'amount_storage_currency') === 'IDR' || strtoupper((string) ($adjustment->currency_code ?? 'IDR')) === 'IDR')
-                                                            <x-ui.transaction-money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" :quotation="$booking->quotation" />
-                                                        @else
-                                                            <x-money :amount="(float) ($adjustment->amount ?? 0)" :currency="strtoupper((string) $adjustment->currency_code)" :target-currency="strtoupper((string) $adjustment->currency_code)" :exchange-rate="1" />
-                                                        @endif
+                                                        <x-ui.transaction-money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" :quotation="$booking->quotation" />
                                                     </td>
                                                 </tr>
                                             @endforeach
