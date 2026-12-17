@@ -1,3 +1,11 @@
+## 2026-12-17 — Invoice Detail Record Payment Modal
+
+- Invoice Detail no longer renders the Record Payment form inline. The header action opens an invoice-specific modal.
+- The modal form is extracted in `resources/views/modules/invoices/partials/record-payment-form.blade.php` and retains the invoice-scoped payment endpoint, invoice ownership authorization, payment eligibility check, quotation currency snapshot, payment proof upload, and pending-first lifecycle.
+- Validation failures preserve submitted values and reopen the modal for the same invoice. Business-rule eligibility errors also flash the input back.
+- The standalone Payments > Record Payment route/view/controller action remains active: the Payments index links to it, and Quotation workflow actions resolve to it. Do not remove it as dead code.
+- No schema or route change was introduced. Source-level review only; runtime Blade compilation, focused PHPUnit/MariaDB tests, and browser QA remain pending.
+
 ## 2026-12-17 — Inquiry Feature Test Discovery & Authorization Fixtures
 
 - Split the former multi-class `InquiryTest.php` into dedicated `InquiryIndexTest`, `InquiryDetailNotesTest`, `InquiryPolicyTest`, and `InquiryToggleStatusTest` files so PHPUnit discovers every test class deterministically.
