@@ -151,6 +151,8 @@
             if (!option || !option.value) {
                 currencyInput.value = 'IDR';
                 amountInput.dataset.moneyCurrency = 'IDR';
+                amountInput.step = '1';
+                amountInput.min = '1';
                 amountInput.dataset.moneyBadgeDefault = 'Rp';
                 if (amountBadge) {
                     amountBadge.textContent = 'Rp';
