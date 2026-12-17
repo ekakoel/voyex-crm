@@ -36,7 +36,8 @@
     @endphp
 
     <div class="space-y-6 module-page module-page--invoices">
-        <x-ui.page-header :title="ui_phrase('Invoice Detail')" :subtitle="$bookingsModuleEnabled ? ui_phrase('Monitor invoice status, payment history, and quotation linkage.') : ui_phrase('Monitor invoice status, payment history, and quotation context.')">
+        @if ($canManageInvoice && $invoice->canBeEdited() || $canManageInvoice && $invoice->canBeIssued() ||  $canRecordInvoicePayment || $canManageInvoice && $invoice->canBeVoided() || $canManageInvoice && $invoice->canBeCancelled())
+        <x-ui.page-header :title="ui_phrase('Actions')" :subtitle="$bookingsModuleEnabled ? ui_phrase('Monitor invoice status, payment history, and quotation linkage.') : ui_phrase('Monitor invoice status, payment history, and quotation context.')">
             <x-slot:actions>
                 @if ($canManageInvoice && $invoice->canBeEdited())
                     <a href="{{ route('invoices.edit', $invoice) }}" class="btn-primary">{{ ui_phrase('Edit') }}</a>
@@ -70,10 +71,9 @@
                 @if ($canManageInvoice && $invoice->canBeCancelled())
                     <form method="POST" action="{{ route('invoices.cancel', $invoice) }}" class="inline">@csrf<button type="submit" class="btn-ghost">{{ ui_phrase('Cancel Invoice') }}</button></form>
                 @endif
-                <a href="{{ route('invoices.index') }}" class="btn-ghost">{{ ui_phrase('Back') }}</a>
             </x-slot:actions>
         </x-ui.page-header>
-
+        @endif
         <x-ui.workflow-stepper :steps="$invoiceStepperSteps" :current="$invoiceCurrentStep" :title="ui_phrase('Invoice Workflow')" />
 
         @if ($invoiceIsLocked)
