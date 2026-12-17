@@ -44,8 +44,8 @@
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const quotationCurrencyContext = document.querySelector('[data-quotation-currency-context]');
             const appCurrency = String(quotationCurrencyContext?.getAttribute('data-currency-code') || 'IDR').toUpperCase();
-            const appCurrencyRateToIdr = Number(quotationCurrencyContext?.getAttribute('data-exchange-rate') || 1);
-            const appCurrencySymbol = String(quotationCurrencyContext?.getAttribute('data-currency-symbol') || appCurrency);
+            const appCurrencyRateToIdr = Number(quotationCurrencyContext?.getAttribute('data-exchange-rate'));
+            const appCurrencySymbol = String(quotationCurrencyContext?.getAttribute('data-currency-symbol') || '');
             const currencyBadgeText = appCurrencySymbol || appCurrency;
             const appCurrencyDecimals = Math.max(0, Number(quotationCurrencyContext?.getAttribute('data-currency-decimals') || 0));
             const appDisplayLocale = appCurrency === 'IDR' ? 'id-ID' : 'en-US';
@@ -416,13 +416,17 @@
                     minimumFractionDigits: appCurrencyDecimals,
                     maximumFractionDigits: appCurrencyDecimals,
                 });
-                const needsSpace = /[A-Za-z]/u.test(appCurrencySymbol);
-                return `${appCurrencySymbol}${needsSpace ? ' ' : ''}${formattedValue}`;
+                return `${appCurrencySymbol} ${formattedValue}`;
             };
 
             const formatMoneyDualFromIdr = (value) => {
-                const quotationAmount = `${formatMoneyFromIdr(value)} ${appCurrency}`;
-                const idrAmount = `IDR ${new Intl.NumberFormat('id-ID').format(Math.round(Math.max(0, Number(value || 0))))}`;
+                const quotationAmount = appCurrency === 'IDR'
+                    ? formatMoneyFromIdr(value)
+                    : `${formatMoneyFromIdr(value)} ${appCurrency}`;
+                if (appCurrency === 'IDR') {
+                    return `<div class="font-semibold">${escapeHtml(quotationAmount)}</div>`;
+                }
+                const idrAmount = `Rp ${new Intl.NumberFormat('id-ID').format(Math.round(Math.max(0, Number(value || 0))))}`;
                 return `<div class="font-semibold">${escapeHtml(quotationAmount)}</div><div class="mt-0.5 text-[10px] font-normal text-gray-500 dark:text-gray-400">${escapeHtml(idrAmount)}</div>`;
             };
 
@@ -1781,7 +1785,7 @@
             data-contact-update-endpoint-template="{{ route('quotations.validate.update-item-contact', ['quotation' => $quotation, 'item' => '__ITEM__']) }}"
             data-currency-code="{{ strtoupper((string) ($quotation->currency_code ?? 'IDR')) }}"
             data-exchange-rate="{{ \App\Support\Currency::snapshotRate(strtoupper((string) ($quotation->currency_code ?? 'IDR')), $quotation->exchange_rate_to_idr) }}"
-            data-currency-symbol="{{ trim((string) ($quotation->currency_symbol ?? '')) ?: strtoupper((string) ($quotation->currency_code ?? 'IDR')) }}"
+            data-currency-symbol="{{ \App\Support\Currency::symbol(strtoupper((string) ($quotation->currency_code ?? 'IDR')), $quotation->currency_symbol) }}"
         >
             <div class="flex items-center justify-between gap-3">
                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100" data-modal-title>{{ ui_phrase('item detail modal title') }}</h3>
