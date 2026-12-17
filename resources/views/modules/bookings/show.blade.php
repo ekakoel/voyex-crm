@@ -56,9 +56,7 @@
                     <x-ui.lock-alert :title="ui_phrase('Locked Booking')" :message="ui_phrase('This booking is locked for operational edits in current stage.')" type="warning" />
                 @endif
         
-                @if (! $booking->isLockedForChanges())
-                    @include('modules.bookings.partials._next-action', ['lifecycle' => $lifecycle])
-                @endif
+
         
                 <div class="space-y-6">
                         @can('bookings.operation.view')
@@ -267,11 +265,6 @@
                                                 <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
                                                     <div class="flex flex-wrap justify-end gap-2">
                                                         <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
-                                                        @can('payments.create')
-                                                            @if ($bookingInvoice->canReceivePayment())
-                                                                <a href="{{ route('payments.create', ['invoice_id' => $bookingInvoice->id]) }}" class="btn-outline-sm">{{ ui_phrase('Record Payment') }}</a>
-                                                            @endif
-                                                        @endcan
                                                     </div>
                                                 </td>
                                             </tr>
