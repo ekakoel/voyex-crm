@@ -805,6 +805,7 @@
     window.appCurrencyRateToIdr = @json($currencyRateToIdr);
     window.appCurrencyDecimals = @json($currencyDecimals);
     window.appCurrencySymbol = @json($currencySymbol);
+    window.currencyDecimalPlaces = @json(\\App\\Support\\Currency::precisionMap());
 
     function attachRequiredMarkers(root = document) {
         const fields = root.querySelectorAll('input[required], select[required], textarea[required]');
@@ -838,6 +839,84 @@
             label.appendChild(marker);
         });
     }
+
+    const moneyPrecisionForField = (field) => {
+        if (field?.dataset?.moneyPercent === '1') return 2;
+
+        const explicitPrecision = field?.dataset?.moneyPrecision;
+        if (explicitPrecision !== undefined && explicitPrecision !== '') {
+            const precision = Number(explicitPrecision);
+            if (Number.isFinite(precision)) return Math.min(8, Math.max(0, Math.trunc(precision)));
+        }
+
+        const currencyCode = String(field?.dataset?.moneyCurrency || window.appCurrency || 'IDR').toUpperCase();
+        const mappedPrecision = Number(window.currencyDecimalPlaces?.[currencyCode]);
+        if (Number.isFinite(mappedPrecision) && mappedPrecision >= 0) {
+            return Math.min(8, Math.max(0, Math.trunc(mappedPrecision)));
+        }
+
+        return Math.max(0, Number(window.appCurrencyDecimals) || 0);
+    };
+
+    const moneyLocaleForField = (field) => {
+        if (field?.dataset?.moneyPercent === '1') return 'en-US';
+        if (field?.dataset?.moneyLocale) return String(field.dataset.moneyLocale);
+
+        const currencyCode = String(field?.dataset?.moneyCurrency || window.appCurrency || 'IDR').toUpperCase();
+        return currencyCode === 'IDR' && moneyPrecisionForField(field) === 0 ? 'id-ID' : 'en-US';
+    };
+
+    const normalizeMoneyInputValue = (value, field) => {
+        const raw = String(value ?? '').trim();
+        if (raw === '') return '';
+
+        const precision = moneyPrecisionForField(field);
+        const locale = moneyLocaleForField(field);
+        let normalized = raw;
+
+        if (locale === 'id-ID') {
+            if (normalized.includes(',')) {
+                normalized = normalized.replace(/\./g, '').replace(',', '.');
+            } else if (!/^\d+\.\d{1,2}$/.test(normalized)) {
+                normalized = normalized.replace(/\./g, '');
+            }
+        } else {
+            normalized = normalized.replace(/,/g, '');
+        }
+
+        normalized = normalized.replace(/[^\d.-]/g, '');
+        const isNegative = normalized.startsWith('-');
+        normalized = normalized.replace(/-/g, '');
+
+        const parts = normalized.split('.');
+        const whole = String(parts.shift() || '').replace(/\D/g, '') || '0';
+        const fraction = parts.join('').replace(/\D/g, '').slice(0, precision);
+        const canonical = (isNegative ? '-' : '') + whole + (precision > 0 && fraction.length ? '.' + fraction : '');
+
+        return Number.isFinite(Number(canonical)) ? canonical : '';
+    };
+
+    const formatMoneyInputValue = (value, field) => {
+        const raw = String(value ?? '').trim();
+        if (raw === '') return '';
+
+        const precision = moneyPrecisionForField(field);
+        const locale = moneyLocaleForField(field);
+        const decimalSeparator = locale === 'id-ID' ? ',' : '.';
+        const trailingDecimal = precision > 0 && raw.endsWith(decimalSeparator);
+        const normalized = normalizeMoneyInputValue(raw, field);
+        if (normalized === '') return '';
+
+        const number = Number(normalized);
+        if (!Number.isFinite(number)) return '';
+
+        const formatted = new Intl.NumberFormat(locale, {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: precision,
+        }).format(number);
+
+        return trailingDecimal ? formatted + decimalSeparator : formatted;
+    };
 
     function attachMoneyHints(root = document) {
         const moneyPattern = /(contract_rate|publish_rate|unit_price|overtime_rate|optional_rate|kick_back|markup|price|amount|fee|cost|discount|total|final_amount|sub_total)/i;
@@ -930,38 +1009,6 @@
             return null;
         };
 
-        const toIdrInteger = (value) => {
-            const raw = String(value ?? '').trim();
-            if (raw === '') {
-                return null;
-            }
-
-            // Case 1: pure decimal from backend (e.g. "1000000.00")
-            if (/^\d+([.,]\d{1,2})?$/.test(raw) && !raw.includes(' ')) {
-                const numeric = Number(raw.replace(',', '.'));
-                if (Number.isFinite(numeric)) {
-                    return Math.round(numeric);
-                }
-            }
-
-            // Case 2: grouped user input (e.g. "1.000.000")
-            const digits = raw.replace(/[^\d]/g, '');
-            if (digits === '') {
-                return null;
-            }
-            return Number(digits);
-        };
-
-        const toIdrGrouped = (value) => {
-            const integerValue = toIdrInteger(value);
-            if (integerValue === null || !Number.isFinite(integerValue)) {
-                return '';
-            }
-            return new Intl.NumberFormat('id-ID', {
-                maximumFractionDigits: 0,
-            }).format(integerValue);
-        };
-
         fields.forEach((field) => {
             if (field.dataset.moneySkip === '1') {
                 return;
@@ -982,7 +1029,7 @@
             field.dataset.moneyFormatBound = '1';
             field.dataset.moneyCurrency = String(field.dataset.moneyCurrency || window.appCurrency || 'IDR').toUpperCase();
             field.classList.add('pl-14', 'text-right');
-            field.setAttribute('inputmode', 'numeric');
+            field.setAttribute('inputmode', moneyPrecisionForField(field) > 0 ? 'decimal' : 'numeric');
             field.setAttribute('autocomplete', 'off');
 
             if (field.type === 'number') {
@@ -996,12 +1043,14 @@
                     return;
                 }
                 const isPercent = markupTypeSelect && String(markupTypeSelect.value || 'fixed').toLowerCase() === 'percent';
+                field.dataset.moneyPercent = isPercent ? '1' : '0';
                 const fieldCurrencyBadge = badge.dataset.moneyBadgeDefault || currencyBadgeText;
                 badge.textContent = isPercent ? '%' : fieldCurrencyBadge;
+                field.setAttribute('inputmode', moneyPrecisionForField(field) > 0 ? 'decimal' : 'numeric');
             };
 
             const applyFormat = () => {
-                field.value = toIdrGrouped(field.value);
+                field.value = formatMoneyInputValue(field.value, field);
             };
 
             if (field.value) {
@@ -1015,6 +1064,7 @@
                 markupTypeSelect.dataset.moneyBadgeBound = '1';
                 markupTypeSelect.addEventListener('change', () => {
                     syncBadge();
+                    applyFormat();
                 });
             }
 
@@ -1033,7 +1083,7 @@
                 if (!(field instanceof HTMLInputElement)) {
                     return;
                 }
-                field.value = String(field.value ?? '').replace(/[^\d]/g, '');
+                field.value = normalizeMoneyInputValue(field.value, field);
             });
         }, true);
     }
