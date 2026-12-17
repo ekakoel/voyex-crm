@@ -550,6 +550,7 @@ return [
     'info' => 'info',
     'Input your registered email address.' => 'Input your registered email address.',
     'inquiries' => 'inquiries',
+    'total_inquiries' => 'Total Inquiries',
     'Inquiries' => 'Inquiries',
     'Inquiries (MTD)' => 'Inquiries (MTD)',
     'Inquiry' => 'Inquiry',
