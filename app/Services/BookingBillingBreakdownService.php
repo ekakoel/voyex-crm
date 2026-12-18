@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\BookingAdjustment;
+use App\Models\Invoice;
 
 /**
  * Read model for the Booking Detail financial overview.
@@ -95,7 +97,7 @@ class BookingBillingBreakdownService
         ];
     }
 
-    private function isIncludedInPrimaryInvoice($adjustment, $primaryInvoice): bool
+    private function isIncludedInPrimaryInvoice(BookingAdjustment $adjustment, ?Invoice $primaryInvoice): bool
     {
         if (! in_array((string) ($adjustment->status ?? ''), ['approved', 'applied'], true)) {
             return false;
