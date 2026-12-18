@@ -748,3 +748,9 @@ Lanjutan wajib:
 
 
 - Performance: Booking Edit eager-loads `adjustments.generatedInvoice.payments`, so the modal's invoice edit/payment eligibility checks use loaded relations and do not issue per-adjustment payment-existence queries.
+
+
+### Booking Extras Modal Width Compatibility Fix (2026-12-18)
+
+- Fixed Booking Edit error `Undefined array key "5xl"`: the shared `x-modal` component only maps `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, and `4xl` widths. The Booking Extras modal now uses supported `maxWidth="4xl"`.
+- No modal behavior or form/business logic changed. Source verification confirms the unsupported `5xl` width was removed from the Booking Extras modal declaration.
