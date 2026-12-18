@@ -142,10 +142,10 @@ class BookingExtraController extends Controller
         ]);
 
         $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
-        $currencySymbol = \App\Support\\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
+        $currencySymbol = \App\Support\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
         $durationDays = max(1, (int) ($booking->quotation?->duration_days ?? $booking->quotation?->itinerary?->duration_days ?? 1));
         $serviceDayOptions = collect(range(1, $durationDays))->mapWithKeys(function (int $dayNumber) use ($booking): array {
-            $date = \App\Support\\BookingServiceDateResolver::resolve($booking->travel_date, $dayNumber);
+            $date = \App\Support\BookingServiceDateResolver::resolve($booking->travel_date, $dayNumber);
 
             return [$dayNumber => $date?->toDateString()];
         });
