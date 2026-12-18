@@ -1,0 +1,70 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Models\Booking;
+use App\Models\BookingAdditionalCharge;
+use App\Models\BookingAdjustment;
+use App\Models\BookingItem;
+use App\Models\Invoice;
+use App\Models\Payment;
+use App\Models\Quotation;
+use App\Models\QuotationItem;
+use App\Services\BookingBillingBreakdownService;
+use Illuminate\Support\Collection;
+use Tests\TestCase;
+
+class BookingBillingBreakdownServiceTest extends TestCase
+{
+    public function test_it_unifies_legacy_and_booking_extra_charges_without_recalculating_invoice_totals(): void
+    {
+        $booking = new Booking();
+        $quotation = new Quotation();
+        $quotation->setRelation('items', collect([
+            new QuotationItem(['id' => 10, 'itinerary_item_type' => 'activity', 'total' => 100]),
+        ]));
+        $booking->setRelation('quotation', $quotation);
+        $booking->setRelation('items', collect([
+            new BookingItem(['quotation_item_id' => 10, 'total' => 90]),
+            new BookingItem(['serviceable_meta' => ['origin' => 'booking_extra'], 'total' => 25]),
+        ]));
+        $booking->setRelation('additionalCharges', collect([
+            new BookingAdditionalCharge(['description' => 'Legacy fee', 'qty' => 1, 'unit_price' => 10, 'total' => 10]),
+        ]));
+        $booking->setRelation('adjustments', collect([
+            new BookingAdjustment([
+                'type' => 'extra_charge',
+                'adjustment_type' => 'extra_charge',
+                'status' => 'approved',
+                'amount' => 20,
+                'calculated_amount' => 20,
+                'metadata' => [
+                    'source' => 'booking_extras',
+                    'quantity' => 2,
+                    'unit_price_idr' => 10,
+                    'day_number' => 2,
+                    'service_date' => '2026-12-19',
+                ],
+            ]),
+            new BookingAdjustment([
+                'type' => 'extra_charge',
+                'adjustment_type' => 'extra_charge',
+                'status' => 'cancelled',
+                'amount' => 5,
+                'metadata' => ['source' => 'booking_extras', 'quantity' => 1],
+            ]),
+        ]));
+        $booking->setRelation('invoices', collect([
+            new Invoice(['invoice_type' => 'proforma', 'total_amount' => 130]),
+            new Invoice(['invoice_type' => 'final', 'total_amount' => 125]),
+        ]));
+
+        $breakdown = app(BookingBillingBreakdownService::class)->forBooking($booking);
+
+        $this->assertCount(3, $breakdown['additional_charges']);
+        $this->assertSame(30.0, $breakdown['additional_charges_total']);
+        $this->assertSame(115.0, $breakdown['service_total']);
+        $this->assertSame('final', $breakdown['primary_invoice']->invoice_type);
+        $this->assertSame(125.0, (float) $breakdown['primary_invoice']->total_amount);
+    }
+}
