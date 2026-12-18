@@ -198,7 +198,7 @@
                                         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                             @forelse ($bookingPaymentRows as $payment)
                                                 @php
-                                                    $paymentAmountIdr = \\App\\Support\\Currency::resolvePaymentAmountIdr(
+                                                    $paymentAmountIdr = \App\Support\Currency::resolvePaymentAmountIdr(
                                                         $payment->amount_idr,
                                                         (float) ($payment->amount ?? 0),
                                                         strtoupper((string) ($payment->currency_code ?? 'IDR')),
