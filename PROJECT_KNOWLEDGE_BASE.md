@@ -726,3 +726,15 @@ Lanjutan wajib:
 - The summary now renders all adjustments newest-first instead of limiting the list to five, preserving access to every adjustment after removal of View All.
 - No changes to adjustment permissions, routes, lifecycle, calculations, or persistence.
 - Source-level verification only; local PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
+
+## Booking Edit — Booking Extras Modal (2026-12-18)
+
+- The `+ Booking Extras` action on Booking Edit opens the Add Booking Extras modal; the user stays in the existing Booking Edit workspace.
+- The existing Add Service and Add Additional Charge forms were moved into `resources/views/modules/bookings/partials/_booking-extras-form.blade.php`. Existing field names, validation rules, quotation currency snapshot behavior, Booking Day options, catalog lookup, and POST store endpoint are preserved.
+- Booking Edit now supplies service categories, service-day options, and quotation currency metadata. Booking Day dates continue to resolve through `BookingServiceDateResolver` and quotation/itinerary duration.
+- Validation errors return to Booking Edit and reopen the modal with the previous form tab/input state. Existing adjustment-detail redirects remain for operations that create a financial adjustment; non-adjustment success and extra-charge update/cancellation returns lead back to Booking Edit.
+- Removed the standalone Booking Extras create page, its GET route, and `BookingExtraController::create()`. Catalog, store, charge update, service update, and service cancellation endpoints remain because the modal and existing workspace actions still use them.
+- Booking Extras history/actions remain in the existing Booking Edit Services & Operations and Additional Charges workspaces; the deleted page's duplicated history UI is not retained.
+- No database schema, migration, model, pricing calculation, invoice, adjustment, permission, or service lifecycle behavior changed. UI phrases were reused; no new translation keys were required.
+- Source-level verification completed. Local PHP lint, Blade compilation, PHPUnit/MariaDB and browser QA remain pending.
