@@ -33,13 +33,27 @@
                 || ($currentUser?->can('module.bookings.update') && in_array($managementRawStatus, ['service_completed', 'reconciliation'], true))
             ))
         );
-        $hasFinanceActions = (bool) (
-            $currentUser?->can('booking_adjustments.view')
-            || ($currentUser?->can('module.bookings.update') && $canManageBooking && ! $managementIsLocked && (
-                ($proformaStageReady && $proformaItemsReady && $proformaCanBeUpdated)
-                || ($finalInvoiceStageReady && $finalServicesReady && (! $finalInvoice || in_array((string) $finalInvoice->status, ['draft', 'void', 'cancelled'], true)))
-            ))
+        $canGenerateProforma = (bool) (
+            $currentUser?->can('module.bookings.update')
+            && $canManageBooking
+            && ! $managementIsLocked
+            && $proformaStageReady
+            && $proformaItemsReady
+            && $proformaCanBeUpdated
         );
+        $canGenerateFinalInvoice = (bool) (
+            $currentUser?->can('module.bookings.update')
+            && $canManageBooking
+            && ! $managementIsLocked
+            && $finalInvoiceStageReady
+            && $finalServicesReady
+            && (! $finalInvoice || in_array((string) $finalInvoice->status, ['draft', 'void', 'cancelled'], true))
+        );
+        $hasAdjustmentRecords = (bool) (
+            $currentUser?->can('booking_adjustments.view')
+            && $booking->adjustments->isNotEmpty()
+        );
+        $hasFinanceActions = $hasAdjustmentRecords || $canGenerateProforma || $canGenerateFinalInvoice;
     @endphp
     @if ($hasLifecycleActions)
         <section class="app-card overflow-hidden">
@@ -79,19 +93,21 @@
             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Finance & Reconciliation Actions') }}</h3>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Invoice, payment, adjustment, and settlement follow-up.') }}</p>
         </header>
-        <footer class="flex flex-wrap gap-2 p-4">
-            @can('module.bookings.update')
-                @if ($canManageBooking && ! $managementIsLocked && $proformaStageReady && $proformaItemsReady && $proformaCanBeUpdated)
+        @if ($hasAdjustmentRecords)
+            <div class="p-4">
+                @include('modules.bookings.partials._adjustments-table', ['booking' => $booking])
+            </div>
+        @endif
+        @if ($canGenerateProforma || $canGenerateFinalInvoice)
+            <footer class="flex flex-wrap gap-2 border-t border-gray-200 p-4 dark:border-gray-700">
+                @if ($canGenerateProforma)
                     <form method="POST" action="{{ route('bookings.invoices.proforma', $booking) }}">@csrf<button type="submit" class="btn-secondary">{{ ui_phrase('Generate Proforma') }}</button></form>
                 @endif
-                @if ($canManageBooking && ! $managementIsLocked && $finalInvoiceStageReady && $finalServicesReady && (! $finalInvoice || in_array((string) $finalInvoice->status, ['draft', 'void', 'cancelled'], true)))
+                @if ($canGenerateFinalInvoice)
                     <form method="POST" action="{{ route('bookings.invoices.final', $booking) }}">@csrf<button type="submit" class="btn-primary">{{ ui_phrase('Generate Final Invoice') }}</button></form>
                 @endif
-            @endcan
-            @can('booking_adjustments.view')
-                <a href="{{ route('bookings.adjustments.index', $booking) }}" class="btn-ghost">{{ ui_phrase('View Adjustments') }}</a>
-            @endcan
-        </footer>
+            </footer>
+        @endif
         </section>
     @endif
 </div>
