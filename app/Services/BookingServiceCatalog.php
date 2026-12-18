@@ -158,22 +158,23 @@ class BookingServiceCatalog
 
         if ($category === 'hotels') {
             $hotel = $item->hotel;
-            $label = trim((string) $hotel?->name.' - '.(string) ($item->roomView?->name ?? $item->rooms));
+            $roomName = trim((string) ($item->roomView?->name ?? $item->rooms ?? ''));
+            $label = trim((string) $hotel?->name.' · '.$roomName);
             $priceRow = $item->prices->first();
             [$price, $priceSource] = $this->rate($priceRow?->publish_rate, $priceRow?->contract_rate, 'hotel_price');
             $vendorName = trim((string) ($hotel?->name ?? ''));
-            $location = trim((string) ($hotel?->address ?? $hotel?->region ?? ''));
+            $location = trim((string) ($hotel?->region ?? $hotel?->city ?? $hotel?->province ?? ''));
             $snapshot = [
                 'hotel_id' => (int) ($hotel?->id ?? 0),
                 'hotel_name' => (string) ($hotel?->name ?? ''),
                 'room_id' => (int) $item->id,
-                'room_name' => (string) ($item->roomView?->name ?? $item->rooms ?? ''),
+                'room_name' => $roomName,
                 'hotel_price_id' => $priceRow?->id ? (int) $priceRow->id : null,
                 'location' => $location,
             ];
         } else {
-            $label = trim((string) $item->name);
             $vendorName = trim((string) ($vendor?->name ?? ''));
+            $serviceName = trim((string) $item->name);
             $location = $category === 'tourist_attractions'
                 ? trim((string) ($item->destination?->name ?? $item->location ?? ''))
                 : trim(implode(', ', array_filter([
@@ -181,14 +182,35 @@ class BookingServiceCatalog
                     (string) ($vendor?->city ?? ''),
                     (string) ($vendor?->province ?? ''),
                 ])));
+            $label = match ($category) {
+                'island_transfers' => trim(implode(' · ', array_filter([
+                    (string) ($item->departure_point_name ?? ''),
+                    (string) ($item->arrival_point_name ?? ''),
+                    (string) ($item->transfer_type ?? ''),
+                ]))) ?: $serviceName,
+                'food_beverages' => trim($serviceName.' · '.(string) ($item->meal_period ?? '')),
+                'transports' => trim(implode(' · ', array_filter([
+                    (string) ($item->brand_model ?? ''),
+                    $serviceName,
+                ]))),
+                default => $serviceName,
+            };
             [$price, $priceSource] = $this->defaultRate($category, $item);
             $snapshot = [
                 'catalog_id' => (int) $item->getKey(),
-                'catalog_name' => $label,
+                'catalog_name' => $serviceName,
                 'vendor_id' => $vendor?->id ? (int) $vendor->id : null,
                 'vendor_name' => $vendorName,
                 'location' => $location,
             ];
+            if ($category === 'island_transfers') {
+                $snapshot['departure_point_name'] = (string) ($item->departure_point_name ?? '');
+                $snapshot['arrival_point_name'] = (string) ($item->arrival_point_name ?? '');
+                $snapshot['transfer_type'] = (string) ($item->transfer_type ?? '');
+            }
+            if ($category === 'food_beverages') {
+                $snapshot['meal_period'] = (string) ($item->meal_period ?? '');
+            }
             if ($category === 'tourist_attractions') {
                 $snapshot['destination_name'] = (string) ($item->destination?->name ?? '');
             }
