@@ -19,6 +19,7 @@ use App\Models\ServiceCancellationPolicy;
 use App\Models\TransportUnit;
 use App\Services\BookingAdjustmentService;
 use App\Services\BookingLifecycleService;
+use App\Services\BookingServiceCatalog;
 use App\Services\BookingSnapshotService;
 use App\Services\BookingVoucherService;
 use App\Services\CancellationPolicyService;
@@ -377,6 +378,10 @@ class BookingController extends Controller
             'companyName',
             'companyAddress',
             'companyEmail',
+            'serviceCategories',
+            'serviceDayOptions',
+            'currencyCode',
+            'currencySymbol',
         ));
     }
 
