@@ -802,3 +802,15 @@ Lanjutan wajib:
 
 - Fixed Booking Edit error `Undefined array key "5xl"`: the shared `x-modal` component only maps `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, and `4xl` widths. The Booking Extras modal now uses supported `maxWidth="4xl"`.
 - No modal behavior or form/business logic changed. Source verification confirms the unsupported `5xl` width was removed from the Booking Extras modal declaration.
+
+
+## 2026-12-18 — Booking Detail Unified Service & Billing Overview
+
+- Booking Detail > Booking Services & Operations no longer exposes the service Actions column. It displays Qty, Unit Price and Total for quotation-derived services and Booking Extras, preserving the existing Day grouping, service status and confirmation number.
+- Added Booking Services & Operations Total from the same persisted quotation/booking item price sources represented by the service timeline.
+- Unified legacy BookingAdditionalCharge rows and Booking Extras additional-charge adjustments (type=extra_charge, metadata.source=booking_extras) in one Additional Services & Charges table. Rows retain their Booking Day/date and status; the footer total includes legacy charges and only approved/applied Booking Extras charges.
+- Added BookingBillingBreakdownService as the Booking Detail read model. It normalizes charge rows, payment ledger rows, service total and primary invoice selection. It does not recalculate or mutate invoices: persisted Invoice totals/status/paid/balance remain authoritative.
+- Invoice & Payment Summary now presents the primary invoice (Final Invoice when available, otherwise Proforma), all invoice records, deduplicated payment history with payment details/status, and the existing adjustment detail table inside the same financial section. Proforma and Final Invoice remain distinct accounting records; confirmed Proforma payments carried as Final Invoice credit are not added together as a second payment.
+- BookingController::show eager-loads the required relations once and supplies the billing read model to the view. No schema or migration changes.
+- Added BookingBillingBreakdownServiceTest for legacy/Booking Extras charge inclusion, billable charge totals, service totals and primary invoice selection, plus BookingDetailBladeCompilationTest for the changed detail view.
+- Verification status: source-level review and GitHub Actions verification pending. Local PHP lint, Blade cache, PHPUnit/MariaDB and browser QA require the project runtime and have not been run in this environment.
