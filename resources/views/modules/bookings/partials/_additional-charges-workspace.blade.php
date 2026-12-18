@@ -28,8 +28,13 @@
         $qty = max(1, (int) data_get($adjustment->metadata, 'quantity', 1));
         $day = (int) data_get($adjustment->metadata, 'day_number', 0);
         $unitPrice = (float) data_get($adjustment->metadata, 'unit_price_idr', (float) ($adjustment->calculated_amount ?? $adjustment->amount) / $qty) / $exchangeRate;
+        $includedProformaId = (int) data_get($adjustment->metadata, 'included_in_proforma_id', 0);
+        $includedProforma = $includedProformaId > 0
+            ? ($booking->invoices ?? collect())->firstWhere('id', $includedProformaId)
+            : null;
         $canManageCharge = in_array((string) $adjustment->status, ['approved', 'applied'], true)
-            && (! $adjustment->generatedInvoice || ($adjustment->generatedInvoice->isEditable() && ! $adjustment->generatedInvoice->hasActivePayments()));
+            && (! $adjustment->generatedInvoice || ($adjustment->generatedInvoice->isEditable() && ! $adjustment->generatedInvoice->hasActivePayments()))
+            && (! $includedProforma || ($includedProforma->isEditable() && ! $includedProforma->hasActivePayments()));
     @endphp
 
     @if ($canManageCharge)
