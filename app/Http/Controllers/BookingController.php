@@ -311,9 +311,6 @@ class BookingController extends Controller
                 ->route('bookings.show', $booking)
                 ->with('error', ui_phrase('Booking is final and cannot be edited.'));
         }
-        $quotations = $this->eligibleQuotationQuery($booking->id)
-            ->get();
-        $this->loadQuotationServiceableRelations($quotations);
         $booking->load([
             'quotation.inquiry.customer',
             'quotation.items.serviceable',
@@ -355,29 +352,11 @@ class BookingController extends Controller
         $fallbackPolicyRulesMap = $this->buildFallbackPolicyRulesMap($booking);
         $lifecycle = $this->bookingLifecycleService->snapshot($booking);
 
-        $hasOperationalLock = $booking->items->contains(function ($item) {
-            return $item->voucher !== null || $item->latestBookingLog !== null;
-        });
-
-        $company = CompanySettingsCache::get();
-        $companyName = trim((string) ($company?->company_name ?: 'BALI KAMI TOURS'));
-        $companyAddress = collect([
-            $company?->address ?? null,
-            $company?->city ?? null,
-            $company?->province ?? null,
-        ])->filter(fn ($value) => trim((string) $value) !== '')->implode(', ');
-        $companyEmail = trim((string) ($company?->contact_email ?? ''));
-
         return view('modules.bookings.edit', compact(
             'booking',
-            'quotations',
-            'hasOperationalLock',
             'sourceUpdatedMap',
             'fallbackPolicyRulesMap',
             'lifecycle',
-            'companyName',
-            'companyAddress',
-            'companyEmail',
             'serviceCategories',
             'serviceDayOptions',
             'currencyCode',
