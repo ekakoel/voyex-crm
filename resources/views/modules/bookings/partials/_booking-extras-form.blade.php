@@ -58,9 +58,11 @@
                         </div>
                         <div class="md:col-span-2">
                             <x-input-label for="add_service_selector" :value="ui_phrase('Select Service or Add a New One')" />
-                            <input id="add_service_selector" type="text" class="app-input" maxlength="255" autocomplete="off" list="add_service_catalog_options" placeholder="{{ ui_phrase('Service name, vendor, location') }}" value="{{ old('kind') === 'scheduled_service' ? old('service_entry') : '' }}" required>
-                            <datalist id="add_service_catalog_options"></datalist>
-                            <p id="add_service_catalog_feedback" class="mt-1 text-xs text-gray-500 dark:text-gray-400" aria-live="polite">{{ ui_phrase('Type service name, vendor, and location separated by commas. Matching services will appear as references.') }}</p>
+                            <div class="relative">
+                                <input id="add_service_selector" type="text" class="app-input" maxlength="255" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="add_service_catalog_options" placeholder="{{ ui_phrase('Search by service, vendor, place or region') }}" value="{{ old('kind') === 'scheduled_service' ? old('service_entry') : '' }}" required>
+                                <div id="add_service_catalog_options" role="listbox" class="absolute z-30 mt-1 hidden max-h-64 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-xl dark:border-gray-700 dark:bg-gray-900"></div>
+                            </div>
+                            <p id="add_service_catalog_feedback" class="mt-1 text-xs text-gray-500 dark:text-gray-400" aria-live="polite">{{ ui_phrase('Choose a category, then search by service name, vendor, place or region. Select a reference or continue with a new service.') }}</p>
                         </div>
                         <div class="md:col-span-2">
                             <x-input-label for="add_service_description" :value="ui_phrase('Service Name / Description')" />
@@ -210,23 +212,78 @@ document.addEventListener('DOMContentLoaded', () => {
             provider.value = '';
             unitPrice.value = '';
         };
+        const hideCatalogResults = () => {
+            results.classList.add('hidden');
+            selector.setAttribute('aria-expanded', 'false');
+        };
+        const renderCatalogResults = (items) => {
+            results.replaceChildren();
+            items.forEach((item) => {
+                const option = document.createElement('button');
+                option.type = 'button';
+                option.setAttribute('role', 'option');
+                option.className = 'flex w-full flex-col gap-1 rounded-md px-3 py-2 text-left transition hover:bg-gray-50 focus:bg-gray-50 focus:outline-none dark:hover:bg-gray-800 dark:focus:bg-gray-800';
+                const title = document.createElement('span');
+                title.className = 'text-sm font-semibold text-gray-800 dark:text-gray-100';
+                title.textContent = item.label;
+                const details = document.createElement('span');
+                details.className = 'text-xs text-gray-500 dark:text-gray-400';
+                details.textContent = [item.vendor_name, item.location].filter(Boolean).join(' · ') || @json(ui_phrase('Reference service'));
+                const price = document.createElement('span');
+                price.className = 'text-xs font-medium text-gray-600 dark:text-gray-300';
+                price.textContent = Number(item.default_price) > 0
+                    ? `${item.currency_code} ${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(Number(item.default_price))}`
+                    : @json(ui_phrase('Price to be entered'));
+                option.append(title, details, price);
+                option.addEventListener('click', () => selectCatalogItem(item));
+                results.append(option);
+            });
+            if (items.length) {
+                const hint = document.createElement('p');
+                hint.className = 'border-t border-gray-100 px-3 py-2 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400';
+                hint.textContent = @json(ui_phrase('Select a reference above, or keep typing to add a new service.'));
+                results.append(hint);
+                results.classList.remove('hidden');
+                selector.setAttribute('aria-expanded', 'true');
+            } else {
+                hideCatalogResults();
+            }
+        };
+        const selectCatalogItem = (item) => {
+            selectedCatalogItem = item;
+            source.value = 'catalog';
+            itemId.value = item.id;
+            vendorId.value = item.vendor_id || '';
+            serviceEntry.value = [item.label, item.vendor_name, item.location].filter(Boolean).join(', ');
+            selector.value = serviceEntry.value;
+            description.value = item.label;
+            description.readOnly = true;
+            provider.value = item.vendor_name || '';
+            unitPrice.value = item.default_price > 0 ? item.default_price : '';
+            setScheduledFeedback(@json(ui_phrase('Reference selected. Service details and reference price have been filled in.')));
+            hideCatalogResults();
+        };
         const loadScheduledServices = async (restoreId = '') => {
             const selectedCategory = category.value;
-            results.innerHTML = '';
             scheduledCatalogItems = [];
             if (!selectedCategory) {
                 clearScheduledSelection();
-                setScheduledFeedback(@json(ui_phrase('Choose a category to load active services.')));
+                hideCatalogResults();
+                setScheduledFeedback(@json(ui_phrase('Choose a service category to search its references.')));
                 return;
             }
 
             scheduledRequest?.abort();
             scheduledRequest = new AbortController();
-            const parsedEntry = selector.value.split(',').map((part) => part.trim()).filter(Boolean);
-            const params = new URLSearchParams({ category: selectedCategory, q: parsedEntry[0] || '' });
+            const params = new URLSearchParams({ category: selectedCategory, q: selector.value.trim() });
             const serviceDate = day.selectedOptions[0]?.dataset.serviceDate;
             if (serviceDate) params.set('service_date', serviceDate);
-            setScheduledFeedback(@json(ui_phrase('Loading services...')));
+            if (selector.value.trim().length < 2) {
+                hideCatalogResults();
+                setScheduledFeedback(@json(ui_phrase('Type at least two characters to search the service catalog.')));
+                return;
+            }
+            setScheduledFeedback(@json(ui_phrase('Searching matching services...')));
 
             try {
                 const response = await fetch(`${scheduledForm.dataset.serviceCatalogUrl}?${params.toString()}`, {
@@ -236,68 +293,49 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!response.ok) throw new Error('catalog');
                 const payload = await response.json();
                 scheduledCatalogItems = Array.isArray(payload.items) ? payload.items : [];
-                scheduledCatalogItems.forEach((item) => {
-                    const vendorSuffix = item.vendor_name ? `, ${item.vendor_name}` : '';
-                    const priceSuffix = Number(item.default_price) > 0
-                        ? ` · ${item.currency_code} ${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(Number(item.default_price))}`
-                        : '';
-                    const locationSuffix = item.location ? `, ${item.location}` : '';
-                    const entryLabel = `${item.label}${vendorSuffix}${locationSuffix}`;
-                    const option = new Option(entryLabel);
-                    option.dataset.serviceId = String(item.id);
-                    option.dataset.price = String(item.default_price || '');
-                    option.dataset.vendorId = String(item.vendor_id || '');
-                    option.dataset.vendorName = item.vendor_name || '';
-                    results.append(option);
-                });
+                renderCatalogResults(scheduledCatalogItems);
                 setScheduledFeedback(scheduledCatalogItems.length
-                    ? @json(ui_phrase('Matching active services are shown as references. If none match, the typed service will be added to this booking.'))
-                    : @json(ui_phrase('No matching active service. The typed service will be added to this booking.')));
-                if (restoreId && scheduledCatalogItems.some((item) => String(item.id) === String(restoreId))) {
+                    ? @json(ui_phrase('References found. Choose the closest match or continue typing to create a new service.'))
+                    : @json(ui_phrase('No matching reference found. You can continue with a new service entry.')));
+                if (restoreId) {
                     const restored = scheduledCatalogItems.find((item) => String(item.id) === String(restoreId));
-                    selector.value = [restored.label, restored.vendor_name, restored.location].filter(Boolean).join(', ');
+                    if (restored) selectCatalogItem(restored);
                 }
-                updateSelection();
             } catch (error) {
-                if (error.name !== 'AbortError') setScheduledFeedback(@json(ui_phrase('Unable to load services. Try again.')));
+                if (error.name !== 'AbortError') {
+                    hideCatalogResults();
+                    setScheduledFeedback(@json(ui_phrase('Unable to load service references. Please try again.')));
+                }
             }
         };
 
-        const updateSelection = () => {
-            const entry = selector.value.split(',').map((part) => part.trim()).filter(Boolean);
-            const normalizedEntry = entry.map((part) => part.toLocaleLowerCase());
-            const matchedOption = Array.from(results.options).find((option) => {
-                const optionParts = option.value.split(',').map((part) => part.trim().toLocaleLowerCase());
-                return normalizedEntry.length > 0
-                    && normalizedEntry[0] === optionParts[0]
-                    && (!normalizedEntry[1] || normalizedEntry[1] === optionParts[1])
-                    && (!normalizedEntry[2] || optionParts.slice(2).join(', ') === normalizedEntry.slice(2).join(', '));
-            });
-            const selected = matchedOption
-                ? scheduledCatalogItems.find((item) => String(item.id) === matchedOption.dataset.serviceId)
-                : null;
-            selectedCatalogItem = selected || null;
-            source.value = selected ? 'catalog' : 'manual';
+        const updateManualSelection = () => {
+            selectedCatalogItem = null;
+            source.value = 'manual';
+            itemId.value = '';
+            vendorId.value = '';
             serviceEntry.value = selector.value.trim();
-            itemId.value = selected?.id || '';
-            vendorId.value = selected?.vendor_id || '';
-            description.readOnly = Boolean(selected);
-            if (selected || !manualDescriptionTouched) {
-                description.value = selected ? selected.label : (entry[0] || '');
+            description.readOnly = false;
+            if (!manualDescriptionTouched) {
+                description.value = selector.value.trim();
             }
-            if (selected) manualDescriptionTouched = false;
-            provider.value = selected ? (selected.vendor_name || entry[1] || '') : (entry[1] || '');
-            unitPrice.value = selected && selected.default_price > 0 ? selected.default_price : '';
-            if (! selected && entry.length) {
-                setScheduledFeedback(@json(ui_phrase('No matching catalog item. The service details will be saved with this booking.')));
-            }
+            provider.value = '';
+            unitPrice.value = '';
         };
         selector.addEventListener('input', () => {
-            updateSelection();
+            updateManualSelection();
             clearTimeout(scheduledDebounce);
-            scheduledDebounce = setTimeout(() => loadScheduledServices(itemId.value), 250);
+            scheduledDebounce = setTimeout(() => loadScheduledServices(), 300);
         });
-        selector.addEventListener('change', updateSelection);
+        selector.addEventListener('focus', () => {
+            if (scheduledCatalogItems.length) renderCatalogResults(scheduledCatalogItems);
+        });
+        selector.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') hideCatalogResults();
+        });
+        document.addEventListener('click', (event) => {
+            if (!results.contains(event.target) && event.target !== selector) hideCatalogResults();
+        });
         description.addEventListener('input', () => {
             if (source.value === 'manual') manualDescriptionTouched = true;
         });
@@ -305,10 +343,11 @@ document.addEventListener('DOMContentLoaded', () => {
             selector.value = '';
             manualDescriptionTouched = false;
             clearScheduledSelection();
+            hideCatalogResults();
             loadScheduledServices();
         });
         day.addEventListener('change', () => {
-            if (category.value === 'hotels') loadScheduledServices(itemId.value);
+            if (category.value === 'hotels' && selectedCatalogItem) loadScheduledServices(itemId.value);
         });
         scheduledForm.addEventListener('submit', (event) => {
             if (!description.value.trim()) {
@@ -318,8 +357,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        if (selector.value) updateSelection();
-        if (category.value) {
+        if (selector.value && !itemId.value) updateManualSelection();
+        if (category.value && selector.value.trim().length >= 2) {
             loadScheduledServices(@json(old('kind') === 'scheduled_service' ? old('catalog_item_id', '') : ''));
         }
     }
