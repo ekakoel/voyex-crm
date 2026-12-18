@@ -1,6 +1,4 @@
 @php
-    $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
-    $exchangeRate = \\App\\Support\\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
     $chargeRows = collect();
 
     foreach (($booking->additionalCharges ?? collect()) as $legacyCharge) {
