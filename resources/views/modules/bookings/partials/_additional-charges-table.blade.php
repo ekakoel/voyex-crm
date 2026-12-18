@@ -42,7 +42,7 @@
         ['description', 'asc'],
     ])->values();
     $activeChargeTotal = $chargeRows
-        ->reject(fn (array $row) => $row['status'] === 'cancelled')
+        ->filter(fn (array $row) => in_array($row['status'], ['active', 'approved', 'applied'], true))
         ->sum(fn (array $row) => (float) $row['total']);
     $chargeIndex = 0;
 @endphp
