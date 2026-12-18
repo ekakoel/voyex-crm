@@ -2459,3 +2459,6 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - To avoid losing an existing capability when retiring the standalone page, eligible Booking Extras additional-charge rows now expose an icon-only pencil action in the Booking Edit adjustment table.
 - The edit modal retains Description, Booking Day, Quantity, Unit Price and Reason fields and submits to the existing PATCH endpoint. Existing quotation-rate conversion, transaction locking and invoice/payment eligibility checks remain unchanged.
 - Validation failures restore old input and reopen the matching charge-edit modal. The standalone create page remains removed.
+
+
+- Performance: Booking Edit eager-loads `adjustments.generatedInvoice.payments`, so the modal's invoice edit/payment eligibility checks use loaded relations and do not issue per-adjustment payment-existence queries.
