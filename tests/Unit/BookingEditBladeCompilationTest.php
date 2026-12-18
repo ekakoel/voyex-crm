@@ -9,8 +9,8 @@ class BookingEditBladeCompilationTest extends TestCase
 {
     public function test_booking_edit_workspace_partials_compile_without_blade_syntax_errors(): void
     {
-        $this->assertTrue(class_exists(\\App\\Http\\Controllers\\BookingExtraController::class));
-        $this->assertTrue(class_exists(\\App\\Services\\BookingExtraService::class));
+        $this->assertTrue(class_exists(\App\Http\\Controllers\\BookingExtraController::class));
+        $this->assertTrue(class_exists(\App\Services\\BookingExtraService::class));
 
         $viewPaths = [
             'modules/bookings/edit.blade.php',
