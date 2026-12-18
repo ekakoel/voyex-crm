@@ -14,9 +14,12 @@ class BookingBillingBreakdownService
 {
     public function forBooking(Booking $booking): array
     {
-        $primaryInvoice = $booking->invoices->firstWhere('invoice_type', 'final')
-            ?? $booking->invoices->firstWhere('invoice_type', 'proforma')
-            ?? $booking->invoices->sortByDesc('id')->first();
+        $activeInvoices = $booking->invoices
+            ->reject(fn ($invoice): bool => in_array((string) ($invoice->status ?? ''), ['void', 'cancelled', 'revised'], true));
+
+        $primaryInvoice = $activeInvoices->firstWhere('invoice_type', 'final')
+            ?? $activeInvoices->firstWhere('invoice_type', 'proforma')
+            ?? $activeInvoices->sortByDesc('id')->first();
 
         $legacyCharges = $booking->additionalCharges->map(fn ($charge): object => (object) [
             'description' => trim((string) ($charge->description ?? '')) ?: '-',
@@ -91,6 +94,7 @@ class BookingBillingBreakdownService
             'service_total' => round($quotationServiceTotal + $bookingExtraServiceTotal, 2),
         ];
     }
+
     private function isIncludedInPrimaryInvoice($adjustment, $primaryInvoice): bool
     {
         if (! in_array((string) ($adjustment->status ?? ''), ['approved', 'applied'], true)) {
