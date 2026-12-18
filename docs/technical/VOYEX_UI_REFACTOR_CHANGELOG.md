@@ -2943,3 +2943,7 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 
 
 - Finalized BookingBillingBreakdownService eligibility alignment: service total mirrors the displayed row price source (latest booking log present = BookingItem price; otherwise QuotationItem price). Additional-charge footer total follows primary invoice eligibility, including Proforma generated/locked-invoice exclusions and Final Invoice approved/applied adjustment rules. Non-billable rows remain visible as history.
+
+
+- Removed the duplicate invoice and confirmed-payment counters from Operation Summary; the consolidated Invoice & Payment Summary is now the only detailed financial record area. Payment Eligibility remains visible in Operation Summary.
+- Extended the billing read-model test to cover Proforma exclusion of Booking Extras charges already generated as separate invoices.
