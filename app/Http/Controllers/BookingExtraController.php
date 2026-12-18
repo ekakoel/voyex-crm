@@ -13,42 +13,6 @@ use Illuminate\Validation\Rule;
 
 class BookingExtraController extends Controller
 {
-    public function create(Booking $booking, BookingServiceCatalog $catalog)
-    {
-        $this->authorize('update', $booking);
-        if ($booking->isLockedForChanges()) {
-            return redirect()->route('bookings.show', $booking)
-                ->with('error', ui_phrase('This booking is finalized and cannot be changed.'));
-        }
-
-        $booking->load('quotation.itinerary');
-        $extraItems = $booking->items()
-            ->whereJsonContains('serviceable_meta->origin', 'booking_extra')
-            ->with(['vendor:id,name', 'latestBookingLog'])
-            ->latest('id')
-            ->get();
-        $extraCharges = $booking->adjustments()
-            ->where('type', 'extra_charge')
-            ->whereIn('status', ['approved', 'applied'])
-            ->with('generatedInvoice')
-            ->latest('id')
-            ->get()
-            ->filter(fn ($adjustment) => data_get($adjustment->metadata, 'source') === 'booking_extras')
-            ->values();
-
-        $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR'));
-        $currencySymbol = \App\Support\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
-        $serviceCategories = $catalog->categories();
-        $durationDays = max(1, (int) ($booking->quotation?->duration_days ?? $booking->quotation?->itinerary?->duration_days ?? 1));
-        $serviceDayOptions = collect(range(1, $durationDays))->mapWithKeys(function (int $dayNumber) use ($booking): array {
-            $date = BookingServiceDateResolver::resolve($booking->travel_date, $dayNumber);
-            return [$dayNumber => $date?->toDateString()];
-        });
-        return view('modules.bookings.extras.create', compact(
-            'booking', 'extraItems', 'extraCharges', 'serviceCategories', 'serviceDayOptions', 'currencyCode', 'currencySymbol'
-        ));
-    }
-
     public function catalog(Request $request, Booking $booking, BookingServiceCatalog $catalog)
     {
         $this->authorize('update', $booking);
@@ -113,7 +77,7 @@ class BookingExtraController extends Controller
                     ->with('success', ui_phrase('Extra service was added to the booking. A draft adjustment invoice is available for issue.'));
             }
 
-            return redirect()->route('bookings.extras.create', $booking)
+            return redirect()->route('bookings.edit', $booking)
                 ->with('success', ui_phrase('Extra service added successfully.'));
         }
 
