@@ -1444,4 +1444,9 @@ return [
     "Used or already cancelled services cannot be cancelled again." => "Used or already cancelled services cannot be cancelled again.",
     "Not linked" => "Not linked",
     "Cancellation Fee" => "Cancellation Fee",
+    "View Adjustment Details" => "View Adjustment Details",
+    "Impact Type" => "Impact Type",
+    "Booking Item" => "Booking Item",
+    "Related Invoice" => "Related Invoice",
+    "Generated Invoice" => "Generated Invoice",
 ];
