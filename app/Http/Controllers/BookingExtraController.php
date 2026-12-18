@@ -75,19 +75,22 @@ class BookingExtraController extends Controller
                 ? ui_phrase('Extra service added successfully. Review the related adjustment from Booking Finance when needed.')
                 : ui_phrase('Extra service added successfully.');
 
-            return redirect()->route('bookings.edit', $booking)
-                ->with('success', $message);
+            return redirect()->route('bookings.edit', $booking)->with('success', $message);
         }
 
-        $adjustment = $service->addAdditionalCharge($booking, $validated, (int) auth()->id());
+        $service->addAdditionalCharge($booking, $validated, (int) auth()->id());
 
-        return redirect()->route('bookings.edit', $booking)
-            ->with('success', ui_phrase('Additional charge added successfully. Review its adjustment from Booking Finance when needed.'));
+        return $this->additionalChargesResponse(
+            $request,
+            $booking,
+            ui_phrase('Additional charge added successfully.')
+        );
     }
 
     public function updateCharge(Request $request, Booking $booking, BookingAdjustment $adjustment, BookingExtraService $service)
     {
         $this->authorize('update', $booking);
+
         $validated = $request->validate([
             'description' => ['required', 'string', 'max:255'],
             'qty' => ['required', 'integer', 'min:1', 'max:100000'],
@@ -96,14 +99,66 @@ class BookingExtraController extends Controller
             'reason' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        try {
-            $service->updateAdditionalCharge($booking, $adjustment, $validated, (int) auth()->id());
-        } catch (\Throwable $exception) {
-            return back()->withErrors(['adjustment' => ui_phrase($exception->getMessage())])->withInput();
+        $service->updateAdditionalCharge($booking, $adjustment, $validated, (int) auth()->id());
+
+        return $this->additionalChargesResponse(
+            $request,
+            $booking,
+            ui_phrase('Additional charge updated successfully.')
+        );
+    }
+
+    public function cancelCharge(Request $request, Booking $booking, BookingAdjustment $adjustment, BookingExtraService $service)
+    {
+        $this->authorize('update', $booking);
+
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:5000'],
+        ]);
+
+        $service->cancelAdditionalCharge($booking, $adjustment, $validated['reason'], (int) auth()->id());
+
+        return $this->additionalChargesResponse(
+            $request,
+            $booking,
+            ui_phrase('Additional charge cancelled successfully.')
+        );
+    }
+
+    private function additionalChargesResponse(Request $request, Booking $booking, string $message)
+    {
+        if (! $request->expectsJson()) {
+            return redirect()->route('bookings.edit', $booking)->with('success', $message);
         }
 
-        return redirect()->route('bookings.edit', $booking)
-            ->with('success', ui_phrase('Additional charge updated successfully.'));
+        $booking->refresh()->load([
+            'quotation.itinerary',
+            'additionalCharges',
+            'adjustments.bookingItem',
+            'adjustments.invoice',
+            'adjustments.payment',
+            'adjustments.generatedInvoice.payments',
+            'adjustments.creator',
+        ]);
+
+        $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
+        $currencySymbol = \\App\\Support\\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
+        $durationDays = max(1, (int) ($booking->quotation?->duration_days ?? $booking->quotation?->itinerary?->duration_days ?? 1));
+        $serviceDayOptions = collect(range(1, $durationDays))->mapWithKeys(function (int $dayNumber) use ($booking): array {
+            $date = \\App\\Support\\BookingServiceDateResolver::resolve($booking->travel_date, $dayNumber);
+
+            return [$dayNumber => $date?->toDateString()];
+        });
+
+        return response()->json([
+            'message' => $message,
+            'html' => view('modules.bookings.partials._additional-charges-workspace', compact(
+                'booking',
+                'currencyCode',
+                'currencySymbol',
+                'serviceDayOptions'
+            ))->render(),
+        ]);
     }
 
     public function updateService(Request $request, Booking $booking, BookingItem $bookingItem, BookingExtraService $service)
