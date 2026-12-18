@@ -1,6 +1,9 @@
 <?php
 
 return [
+    "Action Required" => "需要處理",
+    "No Action Required" => "無需處理",
+    "Booking action status legend" => "預訂處理狀態圖例",
     "Overdue Inquiries" => "逾期詢價",
     "These assigned inquiries have passed their deadline and do not have a quotation yet. Review the inquiry and follow up with the customer." => "這些已指派的詢價已超過截止日期，且尚未建立報價。請檢查詢價並跟進客戶。",
     "Review overdue inquiries" => "查看逾期詢價",
