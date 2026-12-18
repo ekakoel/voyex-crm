@@ -75,8 +75,7 @@ class BookingServiceCatalog
                     $searchQuery->orWhere('meal_period', 'like', $like)
                         ->orWhere('service_type', 'like', $like);
                 } elseif ($category === 'transports') {
-                    $searchQuery->orWhere('brand_model', 'like', $like)
-                        ;
+                    $searchQuery->orWhere('brand_model', 'like', $like);
                 } elseif ($category === 'tourist_attractions') {
                     $searchQuery->orWhere('location', 'like', $like)
                         ->orWhere('city', 'like', $like)
