@@ -2442,3 +2442,13 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - This removes the parent view's `endif` compilation boundary associated with the recurring Invoice Detail error. Permission and payment behavior are unchanged.
 - No schema/controller/API changes. Commits: `ab250e54aba622e713708ca106a89dc962a5b792` (partial), `89897e3ba2e9aecd4ac0d55931b0fea7e60ba257` (parent view).
 - Source re-fetch review completed; local PHP/Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
+
+## 2026-12-18 — Booking Extras Form Moved into Booking Edit Modal
+
+- Changed the Booking Edit `+ Booking Extras` action from standalone-page navigation to an in-page modal.
+- Extracted the existing Add Service and Add Additional Charge forms plus catalog-selection JavaScript into `resources/views/modules/bookings/partials/_booking-extras-form.blade.php`; form fields, store validation, currency snapshot, Booking Day selection, and catalog endpoint remain intact.
+- BookingController::edit now prepares the modal's service categories, Booking Day/date options and quotation currency context. Validation errors reopen the modal and preserve old input.
+- Removed the standalone `bookings.extras.create` GET route, `BookingExtraController::create()`, and `resources/views/modules/bookings/extras/create.blade.php`. Existing catalog/store/update/cancel endpoints remain in use.
+- Updated non-adjustment success, charge update and cancellation redirects to return to Booking Edit. Operations that create a financial adjustment retain their existing adjustment-detail workflow.
+- No schema, migration, pricing, adjustment, invoice, permission or service lifecycle changes. Source review completed; local PHP/Blade compilation, PHPUnit/MariaDB and browser QA remain pending.
