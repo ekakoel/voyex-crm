@@ -1,3 +1,14 @@
+## 2026-12-18 — Booking Edit Finance Adjustment Detail Table
+
+- Booking Edit > Finance & Reconciliation Actions now displays existing booking adjustments in a compact table when the viewer has `booking_adjustments.view` and at least one adjustment exists.
+- Each row provides an icon-only eye action that opens the adjustment detail modal. The modal shows adjustment type/impact, quotation-currency amount, booking item, related/generated invoices, creator, description and reason.
+- Removed the redundant View Adjustments navigation button from this workspace.
+- The adjustment table is omitted when no adjustment records exist. The Finance & Reconciliation Actions card remains visible only when an adjustment is available to view or an existing invoice-generation action is currently eligible; this preserves Proforma/Final Invoice workflow actions without rendering an empty adjustment panel.
+- Edit now eager-loads adjustment booking item, related invoice, payment, generated invoice and creator relations so modal content does not issue per-row queries.
+- Adjustment detail table/modal uses the same presentation and fields as Booking Detail. Existing adjustment permissions, routes, financial calculations, currency snapshot and workflow behavior are unchanged.
+- English, Traditional Chinese and Simplified Chinese translations added for the additional detail labels.
+- Runtime PHP lint, Blade compilation, focused PHPUnit/MariaDB tests and browser QA remain pending local project runtime.
+
 ## Booking Index — Action Required Row Highlight (2026-12-18)
 
 - [x] Mark non-terminal workflow rows with a subtle amber background on desktop.
