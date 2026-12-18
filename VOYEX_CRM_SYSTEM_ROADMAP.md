@@ -1,3 +1,10 @@
+## 2026-12-18 — Island Transfer Format Hint Translation Fix
+
+- Fixed the Booking Extras Island Transfer format hint so the complete guidance `Vendor · Source – Destination · Transfer type` is rendered.
+- The compound hint is kept as a literal UI string instead of passing through `ui_phrase()`; its suffix fallback previously resolved only the dictionary entry for `type`, causing the UI to display only “Type”.
+- Other service-category hints and catalog behavior are unchanged.
+- Verification: source-level review only; browser verification and runtime checks remain pending local project runtime.
+
 ## 2026-12-18 — Booking Extras Service Reference Search
 
 - Replaced the native datalist with an in-modal searchable dropdown. Results render as accessible option buttons with service label, provider/location context, and quotation-currency reference price; the user can select a match without leaving Booking Edit.
