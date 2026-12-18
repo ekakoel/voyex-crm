@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const formats = {
                 hotels: @json(ui_phrase('Format: Hotel name · Room name · Region')),
                 activities: @json(ui_phrase('Format: Vendor · Activity name · Region')),
-                island_transfers: @json(ui_phrase('Format: Vendor · Source – Destination · Transfer type')),
+                island_transfers: 'Format: Vendor · Source – Destination · Transfer type',
                 food_beverages: @json(ui_phrase('Format: Vendor · Menu/Package · Meal period · Region')),
                 transports: @json(ui_phrase('Format: Brand · Transport name · Vendor')),
                 tourist_attractions: @json(ui_phrase('Format: Place name · Region')),
