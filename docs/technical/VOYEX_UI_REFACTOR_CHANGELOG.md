@@ -2872,3 +2872,6 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Preserved the previous Booking Extras additional-charge edit capability after removing the standalone page by adding an icon-only edit action to eligible Booking Extras adjustment rows in Booking Edit.
 - The edit modal retains the existing fields and PATCH workflow; it does not bypass the existing invoice/payment locks or Booking Day validation. Failed submissions return with old input and reopen the matching modal.
 - Existing adjustment detail eye action remains available independently.
+
+
+- Performance: Booking Edit eager-loads `adjustments.generatedInvoice.payments`, so the modal's invoice edit/payment eligibility checks use loaded relations and do not issue per-adjustment payment-existence queries.
