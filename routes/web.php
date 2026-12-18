@@ -1090,6 +1090,14 @@ Route::middleware('auth')->group(function () {
                 'permission:module.bookings.update',
                 'module.permission:bookings',
             ]);
+        Route::post('bookings/{booking}/extras/charges/{adjustment}/cancel', [BookingExtraController::class, 'cancelCharge'])
+            ->name('bookings.extras.charges.cancel')
+            ->middleware([
+                'module:bookings',
+                'permission:module.bookings.access',
+                'permission:module.bookings.update',
+                'module.permission:bookings',
+            ]);
         Route::patch('bookings/{booking}/extras/services/{bookingItem}', [BookingExtraController::class, 'updateService'])
             ->name('bookings.extras.services.update')
             ->middleware([
