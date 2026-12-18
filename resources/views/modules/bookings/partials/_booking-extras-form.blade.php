@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 title.textContent = item.label;
                 const details = document.createElement('span');
                 details.className = 'text-xs text-gray-500 dark:text-gray-400';
-                details.textContent = [item.vendor_name, item.location].filter(Boolean).join(' · ') || @json(ui_phrase('Reference service'));
+                details.textContent = [item.category === 'hotels' ? '' : item.vendor_name, item.location].filter(Boolean).join(' · ') || @json(ui_phrase('Reference service'));
                 const price = document.createElement('span');
                 price.className = 'text-xs font-medium text-gray-600 dark:text-gray-300';
                 price.textContent = Number(item.default_price) > 0
