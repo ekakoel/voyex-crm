@@ -37,7 +37,6 @@
             <div class="module-grid-main">
                 <nav class="app-card flex flex-wrap items-center gap-2 p-4" aria-label="{{ ui_phrase('Booking detail sections') }}">
                     <a href="#booking-overview" class="btn-outline-sm">{{ ui_phrase('Overview') }}</a>
-                    <a href="#booking-finance" class="btn-outline-sm">{{ ui_phrase('Finance') }}</a>
                     <a href="#booking-finance" class="btn-outline-sm">{{ ui_phrase('Finance & Adjustments') }}</a>
                     <a href="#booking-services" class="btn-outline-sm">{{ ui_phrase('Services & Operations') }}</a>
                     <a href="#booking-activity" class="btn-outline-sm">{{ ui_phrase('Activity') }}</a>
@@ -564,7 +563,7 @@
                         @if ($additionalChargeRows->isNotEmpty())
                             @php
                                 $additionalChargesByDay = $additionalChargeRows
-                                    ->groupBy(fn ($charge) => (int) data_get($charge->metadata, 'day_number', 0))
+                                    ->groupBy(fn ($charge) => (int) ($charge->day_number ?? 0))
                                     ->sortKeys();
                                 $additionalChargeIndex = 0;
                             @endphp
@@ -590,7 +589,7 @@
                                                     @if ($dayNumber > 0)
                                                         @php
                                                             $dayServiceDate = $dayCharges
-                                                                ->map(fn ($charge) => trim((string) data_get($charge->metadata, 'service_date', '')))
+                                                                ->map(fn ($charge) => trim((string) ($charge->service_date ?? '')))
                                                                 ->first(fn ($date) => $date !== '');
                                                         @endphp
                                                         <tr class="bg-gray-50 dark:bg-gray-800/70">
