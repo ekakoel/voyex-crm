@@ -3,8 +3,6 @@
 namespace App\Services;
 
 use App\Models\Booking;
-use Illuminate\Support\Collection;
-
 /**
  * Read model for the Booking Detail financial overview.
  *
@@ -15,7 +13,7 @@ class BookingBillingBreakdownService
 {
     public function forBooking(Booking $booking): array
     {
-        $legacyCharges = $booking->additionalCharges->map(fn ($charge): array => [
+        $legacyCharges = $booking->additionalCharges->map(fn ($charge): object => (object) [
             'description' => trim((string) ($charge->description ?? '')) ?: '-',
             'qty' => (int) ($charge->qty ?? 0),
             'unit_price' => (float) ($charge->unit_price ?? 0),
@@ -30,11 +28,11 @@ class BookingBillingBreakdownService
         $bookingExtraCharges = $booking->adjustments
             ->filter(fn ($adjustment): bool => (string) ($adjustment->type ?: $adjustment->adjustment_type) === 'extra_charge'
                 && data_get($adjustment->metadata, 'source') === 'booking_extras')
-            ->map(function ($adjustment): array {
+            ->map(function ($adjustment): object {
                 $quantity = max(1, (int) data_get($adjustment->metadata, 'quantity', 1));
                 $total = (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0);
 
-                return [
+                return (object) [
                     'description' => trim((string) ($adjustment->title ?: $adjustment->description ?: '-')),
                     'qty' => $quantity,
                     'unit_price' => (float) data_get($adjustment->metadata, 'unit_price_idr', $total / $quantity),
@@ -49,7 +47,7 @@ class BookingBillingBreakdownService
 
         $additionalCharges = $legacyCharges
             ->concat($bookingExtraCharges)
-            ->sortBy(fn (array $charge): string => sprintf('%08d-%s-%s', $charge['day_number'], (string) ($charge['service_date'] ?? ''), $charge['description']))
+            ->sortBy(fn ($charge): string => sprintf('%08d-%s-%s', $charge->day_number, (string) ($charge->service_date ?? ''), $charge->description))
             ->values();
 
         $bookingItemsByQuotationItemId = $booking->items
@@ -83,7 +81,7 @@ class BookingBillingBreakdownService
             'primary_invoice' => $primaryInvoice,
             'additional_charges' => $additionalCharges,
             'additional_charges_total' => (float) $additionalCharges
-                ->filter(fn (array $charge): bool => $charge['billable'])
+                ->filter(fn ($charge): bool => $charge->billable)
                 ->sum('total'),
             'payments' => $payments,
             'service_total' => round($quotationServiceTotal + $bookingExtraServiceTotal, 2),
