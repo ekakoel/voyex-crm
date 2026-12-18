@@ -63,6 +63,7 @@
                                 <div id="add_service_catalog_options" role="listbox" class="absolute z-30 mt-1 hidden max-h-64 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-xl dark:border-gray-700 dark:bg-gray-900"></div>
                             </div>
                             <p id="add_service_catalog_feedback" class="mt-1 text-xs text-gray-500 dark:text-gray-400" aria-live="polite">{{ ui_phrase('Choose a category, then search by service name, vendor, place or region. Select a reference or continue with a new service.') }}</p>
+                            <p id="add_service_format_hint" class="mt-1 text-xs font-medium text-indigo-600 dark:text-indigo-300" aria-live="polite">{{ ui_phrase('Select a category to see the recommended service format.') }}</p>
                         </div>
                         <div class="md:col-span-2">
                             <x-input-label for="add_service_description" :value="ui_phrase('Service Name / Description')" />
@@ -191,6 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const serviceEntry = document.getElementById('add_service_entry');
         const results = document.getElementById('add_service_catalog_options');
         const feedback = document.getElementById('add_service_catalog_feedback');
+        const formatHint = document.getElementById('add_service_format_hint');
         const itemId = document.getElementById('add_service_catalog_item_id');
         const vendorId = document.getElementById('add_service_vendor_id');
         const description = document.getElementById('add_service_description');
@@ -204,6 +206,17 @@ document.addEventListener('DOMContentLoaded', () => {
         let manualDescriptionTouched = false;
 
         const setScheduledFeedback = (message) => { feedback.textContent = message; };
+        const updateFormatHint = () => {
+            const formats = {
+                hotels: @json(ui_phrase('Format: Hotel name · Room name · Region')),
+                activities: @json(ui_phrase('Format: Vendor · Activity name · Region')),
+                island_transfers: @json(ui_phrase('Format: Vendor · Source – Destination · Transfer type')),
+                food_beverages: @json(ui_phrase('Format: Vendor · Menu/Package · Meal period · Region')),
+                transports: @json(ui_phrase('Format: Brand · Transport name · Vendor')),
+                tourist_attractions: @json(ui_phrase('Format: Place name · Region')),
+            };
+            formatHint.textContent = formats[category.value] || @json(ui_phrase('Select a category to see the recommended service format.'));
+        };
         const clearScheduledSelection = () => {
             itemId.value = '';
             vendorId.value = '';
@@ -340,6 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (source.value === 'manual') manualDescriptionTouched = true;
         });
         category.addEventListener('change', () => {
+            updateFormatHint();
             selector.value = '';
             manualDescriptionTouched = false;
             clearScheduledSelection();
@@ -357,6 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        updateFormatHint();
         if (selector.value && !itemId.value) updateManualSelection();
         if (category.value && selector.value.trim().length >= 2) {
             loadScheduledServices(@json(old('kind') === 'scheduled_service' ? old('catalog_item_id', '') : ''));
