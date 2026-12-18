@@ -28,6 +28,7 @@ class BookingBillingBreakdownServiceTest extends TestCase
                 'type' => 'extra_charge',
                 'adjustment_type' => 'extra_charge',
                 'status' => 'approved',
+                'impact_type' => 'charge',
                 'amount' => 50,
                 'calculated_amount' => 50,
                 'generated_invoice_id' => 99,
