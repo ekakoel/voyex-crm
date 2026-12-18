@@ -509,6 +509,61 @@ class BookingExtraService
         });
     }
 
+    public function cancelAdditionalCharge(Booking $booking, BookingAdjustment $adjustment, string $reason, int $actorId): BookingAdjustment
+    {
+        return DB::transaction(function () use ($booking, $adjustment, $reason, $actorId): BookingAdjustment {
+            $booking = Booking::query()->with('quotation')->lockForUpdate()->findOrFail($booking->id);
+            $this->assertBookingMutable($booking);
+
+            $adjustment = $booking->adjustments()
+                ->with(['generatedInvoice.payments'])
+                ->lockForUpdate()
+                ->findOrFail($adjustment->id);
+
+            if ((string) $adjustment->type !== 'extra_charge'
+                || data_get($adjustment->metadata, 'source') !== 'booking_extras'
+                || ! in_array((string) $adjustment->status, ['approved', 'applied'], true)) {
+                throw ValidationException::withMessages([
+                    'adjustment' => ui_phrase('Only active additional charges created from Booking Extras can be cancelled.'),
+                ]);
+            }
+
+            $generatedInvoice = $adjustment->generatedInvoice;
+            if ($generatedInvoice) {
+                if (! $generatedInvoice->isEditable() || $generatedInvoice->hasActivePayments()) {
+                    throw ValidationException::withMessages([
+                        'adjustment' => ui_phrase('This additional charge is already invoiced or has payment activity. Create a separate financial adjustment instead of cancelling it directly.'),
+                    ]);
+                }
+
+                $this->invoiceService->markVoid(
+                    $generatedInvoice,
+                    ui_phrase('Additional charge cancelled: :reason', ['reason' => trim($reason)])
+                );
+            }
+
+            $metadata = (array) ($adjustment->metadata ?? []);
+            $metadata = array_merge($metadata, [
+                'cancel_reason' => trim($reason),
+                'cancelled_by' => $actorId,
+                'cancelled_at' => now()->toIso8601String(),
+            ]);
+
+            $adjustment->update([
+                'status' => 'cancelled',
+                'metadata' => $metadata,
+            ]);
+
+            $booking->logActivity('booking.extra_charge_cancelled', $booking, [
+                'adjustment_id' => $adjustment->id,
+                'adjustment_number' => $adjustment->adjustment_number,
+                'reason' => trim($reason),
+            ]);
+
+            return $adjustment->fresh(['generatedInvoice']);
+        });
+    }
+
     public function cancelOperationalService(Booking $booking, BookingItem $bookingItem, array $data, int $actorId): array
     {
         return DB::transaction(function () use ($booking, $bookingItem, $data, $actorId): array {
