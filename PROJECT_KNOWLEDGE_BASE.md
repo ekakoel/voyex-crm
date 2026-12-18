@@ -821,3 +821,7 @@ Lanjutan wajib:
 - The service total follows the same row-price selection as the Booking Services & Operations table: use BookingItem price only when its latest booking log exists; otherwise use the linked QuotationItem price. Booking Extra operational rows use their persisted BookingItem totals.
 - Additional-charge footer eligibility follows the primary invoice basis. Final Invoice includes approved/applied Booking Extras extra charges according to final reconciliation. Proforma includes only approved/applied financial adjustments that have no generated invoice and are not linked to a locked invoice. Legacy BookingAdditionalCharge rows remain included.
 - All charge records remain visible with their status even when excluded from the billable total. This preserves operational history without inflating the invoice-aligned total.
+
+
+- Financial overview refinement: removed the duplicate invoice count and confirmed-payment count from Operation Summary; invoice/payment information is now presented only in Invoice & Payment Summary. The existing Payment Eligibility indicator remains in Operation Summary.
+- Focused test coverage also verifies that a Proforma does not include a Booking Extras charge already assigned to a separately generated invoice.
