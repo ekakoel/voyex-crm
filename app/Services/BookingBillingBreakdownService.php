@@ -107,7 +107,7 @@ class BookingBillingBreakdownService
             return true;
         }
 
-        if (! empty($adjustment->generated_invoice_id)) {
+        if (! $adjustment->isFinancial() || ! empty($adjustment->generated_invoice_id)) {
             return false;
         }
 
