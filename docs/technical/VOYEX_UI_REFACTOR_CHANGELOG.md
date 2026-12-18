@@ -2865,3 +2865,10 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Removed the obsolete standalone create Blade page, GET route and `BookingExtraController::create()`. Catalog, store, charge/service update and cancellation endpoints remain active.
 - Updated success redirects that previously depended on the standalone page to return to Booking Edit; adjustment-producing actions retain their existing adjustment-detail redirect.
 - No schema, migration, calculation, invoice, adjustment or lifecycle behavior changed. Source-level checks completed; PHP lint, Blade compilation, PHPUnit/MariaDB and browser QA remain pending local runtime verification.
+
+
+### Booking Extras Charge Editing Retained in Booking Edit
+
+- Preserved the previous Booking Extras additional-charge edit capability after removing the standalone page by adding an icon-only edit action to eligible Booking Extras adjustment rows in Booking Edit.
+- The edit modal retains the existing fields and PATCH workflow; it does not bypass the existing invoice/payment locks or Booking Day validation. Failed submissions return with old input and reopen the matching modal.
+- Existing adjustment detail eye action remains available independently.
