@@ -35,7 +35,7 @@
                 'currencySymbol' => $currencySymbol,
             ])
 
-            <div id="booking-services">
+            <div id="booking-services" class="app-card-stack">
                 @include('modules.bookings.partials._services-workspace', [
                     'booking' => $booking,
                     'sourceUpdatedMap' => $sourceUpdatedMap ?? [],
