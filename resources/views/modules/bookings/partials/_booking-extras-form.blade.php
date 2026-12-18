@@ -107,7 +107,7 @@
 
     <div id="extras-panel-additional-charge" role="tabpanel" aria-labelledby="extras-tab-additional-charge" data-extras-panel="additional_charge" @if ($activeExtrasTab !== 'additional_charge') hidden @endif>
     <x-ui.section-card :title="ui_phrase('Add Additional Charge')" :description="ui_phrase('Use this for a charge that does not require vendor booking, confirmation, dispatch, or a voucher.')">
-        <form method="POST" action="{{ route('bookings.extras.store', $booking) }}" class="space-y-4">
+        <form method="POST" action="{{ route('bookings.extras.store', $booking) }}" class="space-y-4" data-booking-extra-ajax data-modal="add-booking-extras">
             @csrf
             <input type="hidden" name="kind" value="additional_charge">
             <fieldset data-extras-fields="additional_charge" @disabled($activeExtrasTab !== 'additional_charge') class="min-w-0 space-y-4">
