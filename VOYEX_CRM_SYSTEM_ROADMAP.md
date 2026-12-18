@@ -1,3 +1,11 @@
+## 2026-12-18 — Booking Extras Return & Service Description Format
+
+- After adding a scheduled/operational Booking Extra or an Additional Charge, the POST response now redirects back to the same Booking Edit page. The page reloads its current data and shows a success message; adjustment details remain accessible from Booking Finance without forcing navigation away from the edit workspace.
+- Booking Services & Operations descriptions now use one consistent format for quotation-derived services and Booking Extras: `Service Type: Service Name - Vendor/Hotel - Adult: N / Children: N`.
+- Service type is resolved from the linked service model/category. Hotel descriptions use the room name as the service name and the hotel name as provider. Adult/Children counts use the latest booking log when present, otherwise the quotation/booking passenger snapshot.
+- No booking pricing, voucher, adjustment, invoice, or service lifecycle calculations were changed.
+- Verification: source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB and browser QA remain pending.
+
 ## 2026-12-18 — Island Transfer Format Hint Translation Fix
 
 - Fixed the Booking Extras Island Transfer format hint so the complete guidance `Vendor · Source – Destination · Transfer type` is rendered.
