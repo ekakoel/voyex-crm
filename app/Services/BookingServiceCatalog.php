@@ -43,15 +43,47 @@ class BookingServiceCatalog
         $query = $this->activeQuery($category, $serviceDate);
         $term = trim($term);
         if ($term !== '') {
-            if ($category === 'hotels') {
-                $query->where(function (Builder $searchQuery) use ($term): void {
-                    $searchQuery->where('rooms', 'like', $term.'%')
-                        ->orWhereHas('hotel', fn (Builder $hotelQuery) => $hotelQuery->where('name', 'like', $term.'%'))
-                        ->orWhereHas('roomView', fn (Builder $roomViewQuery) => $roomViewQuery->where('name', 'like', $term.'%'));
-                });
-            } else {
-                $query->where($this->nameColumn($category), 'like', $term.'%');
-            }
+            $like = '%'.$term.'%';
+            $query->where(function (Builder $searchQuery) use ($category, $like): void {
+                if ($category === 'hotels') {
+                    $searchQuery->where('rooms', 'like', $like)
+                        ->orWhereHas('hotel', fn (Builder $hotelQuery) => $hotelQuery
+                            ->where('name', 'like', $like)
+                            ->orWhere('region', 'like', $like)
+                            ->orWhere('city', 'like', $like)
+                            ->orWhere('province', 'like', $like))
+                        ->orWhereHas('roomView', fn (Builder $roomViewQuery) => $roomViewQuery->where('name', 'like', $like));
+
+                    return;
+                }
+
+                $searchQuery->where('name', 'like', $like);
+
+                if (in_array($category, ['activities', 'island_transfers', 'food_beverages', 'transports'], true)) {
+                    $searchQuery->orWhereHas('vendor', fn (Builder $vendorQuery) => $vendorQuery
+                        ->where('name', 'like', $like)
+                        ->orWhere('location', 'like', $like)
+                        ->orWhere('city', 'like', $like)
+                        ->orWhere('province', 'like', $like));
+                }
+
+                if ($category === 'island_transfers') {
+                    $searchQuery->orWhere('departure_point_name', 'like', $like)
+                        ->orWhere('arrival_point_name', 'like', $like)
+                        ->orWhere('transfer_type', 'like', $like);
+                } elseif ($category === 'food_beverages') {
+                    $searchQuery->orWhere('meal_period', 'like', $like)
+                        ->orWhere('service_type', 'like', $like);
+                } elseif ($category === 'transports') {
+                    $searchQuery->orWhere('brand_model', 'like', $like)
+                        ->orWhere('transport_type', 'like', $like);
+                } elseif ($category === 'tourist_attractions') {
+                    $searchQuery->orWhere('location', 'like', $like)
+                        ->orWhere('city', 'like', $like)
+                        ->orWhere('province', 'like', $like)
+                        ->orWhereHas('destination', fn (Builder $destinationQuery) => $destinationQuery->where('name', 'like', $like));
+                }
+            });
         }
 
         return $query->limit(30)->get()->map(fn (Model $item): array => $this->present($category, $item, $serviceDate));
