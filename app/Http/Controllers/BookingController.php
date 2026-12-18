@@ -18,6 +18,7 @@ use App\Models\QuotationItem;
 use App\Models\ServiceCancellationPolicy;
 use App\Models\TransportUnit;
 use App\Services\BookingAdjustmentService;
+use App\Services\BookingBillingBreakdownService;
 use App\Services\BookingLifecycleService;
 use App\Services\BookingServiceCatalog;
 use App\Services\BookingSnapshotService;
@@ -48,7 +49,8 @@ class BookingController extends Controller
         private readonly CancellationPolicyService $cancellationPolicyService,
         private readonly QuotationWorkflowService $quotationWorkflowService,
         private readonly BookingLifecycleService $bookingLifecycleService,
-        private readonly QuotationFollowUpNotificationService $quotationFollowUpNotificationService
+        private readonly QuotationFollowUpNotificationService $quotationFollowUpNotificationService,
+        private readonly BookingBillingBreakdownService $bookingBillingBreakdownService
     ) {}
 
     /**
@@ -290,10 +292,12 @@ class BookingController extends Controller
             HotelRoom::class => ['hotel'],
         ]);
         $lifecycle = $this->bookingLifecycleService->snapshot($booking);
+        $billingBreakdown = $this->bookingBillingBreakdownService->forBooking($booking);
 
         return view('modules.bookings.show', compact(
             'booking',
-            'lifecycle'
+            'lifecycle',
+            'billingBreakdown'
         ));
     }
 
