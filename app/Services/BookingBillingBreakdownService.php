@@ -14,6 +14,10 @@ class BookingBillingBreakdownService
 {
     public function forBooking(Booking $booking): array
     {
+        $primaryInvoice = $booking->invoices->firstWhere('invoice_type', 'final')
+            ?? $booking->invoices->firstWhere('invoice_type', 'proforma')
+            ?? $booking->invoices->sortByDesc('id')->first();
+
         $legacyCharges = $booking->additionalCharges->map(fn ($charge): object => (object) [
             'description' => trim((string) ($charge->description ?? '')) ?: '-',
             'qty' => (int) ($charge->qty ?? 0),
@@ -41,7 +45,7 @@ class BookingBillingBreakdownService
                     'day_number' => (int) data_get($adjustment->metadata, 'day_number', 0),
                     'service_date' => data_get($adjustment->metadata, 'service_date'),
                     'status' => (string) ($adjustment->status ?? 'pending'),
-                    'billable' => in_array((string) ($adjustment->status ?? ''), ['approved', 'applied'], true),
+                    'billable' => $this->isIncludedInPrimaryInvoice($adjustment, $primaryInvoice),
                     'source' => 'booking_extras',
                 ];
             });
@@ -76,10 +80,6 @@ class BookingBillingBreakdownService
             ->sortByDesc(fn ($payment) => $payment->payment_date?->timestamp ?? 0)
             ->values();
 
-        $primaryInvoice = $booking->invoices->firstWhere('invoice_type', 'final')
-            ?? $booking->invoices->firstWhere('invoice_type', 'proforma')
-            ?? $booking->invoices->sortByDesc('id')->first();
-
         return [
             'invoices' => $booking->invoices,
             'primary_invoice' => $primaryInvoice,
@@ -90,5 +90,22 @@ class BookingBillingBreakdownService
             'payments' => $payments,
             'service_total' => round($quotationServiceTotal + $bookingExtraServiceTotal, 2),
         ];
+    }
+    private function isIncludedInPrimaryInvoice($adjustment, $primaryInvoice): bool
+    {
+        if (! in_array((string) ($adjustment->status ?? ''), ['approved', 'applied'], true)) {
+            return false;
+        }
+
+        if ((string) ($primaryInvoice?->invoice_type ?? '') === 'final') {
+            return true;
+        }
+
+        if (! empty($adjustment->generated_invoice_id)) {
+            return false;
+        }
+
+        return ! $adjustment->invoice
+            || ! in_array((string) ($adjustment->invoice->status ?? ''), ['issued', 'partially_paid', 'paid', 'overpaid'], true);
     }
 }
