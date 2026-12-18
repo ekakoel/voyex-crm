@@ -2,6 +2,7 @@
 
 - Refactored Booking Edit into a cleaner partial-driven page composition and removed commented audit markup.
 - Removed unused eligible-quotation collection loading and serviceable eager-loading from `BookingController::edit`; the edit page only loads the booking's own quotation, service items, voucher/log data, finance relations, and the catalog categories it actually renders.
+- BookingController::edit now eager-loads the polymorphic vendor/hotel relations for both quotation items and booking items. This prevents per-item serviceable-vendor lookups when `BookingVoucherService::computeSourceHash()` builds the voucher source map and when the service workspace renders.
 - Unified Additional Services & Charges presentation: legacy `BookingAdditionalCharge` records remain visible, while Booking Extras additional charges are read from `BookingAdjustment` where `type=extra_charge` and `metadata.source=booking_extras`. No duplicate BookingItem or charge record is created.
 - Moved Booking Extras charge Edit into the Additional Services & Charges table; added dedicated View Detail and Cancel modals. Finance & Reconciliation retains the generic adjustment overview/detail but no longer duplicates the charge edit action.
 - Add/Edit/Cancel Additional Charge submit through JSON/AJAX. Successful responses re-render the workspace and totals in place; validation errors stay inside the active modal without losing entered values.
