@@ -155,7 +155,7 @@
             <button type="button" class="btn-secondary" x-on:click="$dispatch('close-modal', 'add-booking-extras')">{{ ui_phrase('Close') }}</button>
         </div>
     </div>
-    @if ($errors->any())
+    @if ($errors->any() && in_array(old('kind'), ['scheduled_service', 'additional_charge'], true))
         <span class="hidden" x-init="$nextTick(() => $dispatch('open-modal', 'add-booking-extras'))"></span>
     @endif
 </x-modal>
