@@ -1419,4 +1419,9 @@ return [
     "Used or already cancelled services cannot be cancelled again." => "已使用或已取消的服务不能再次取消。",
     "Not linked" => "未关联",
     "Cancellation Fee" => "取消费",
+    "View Adjustment Details" => "查看调整详情",
+    "Impact Type" => "影响类型",
+    "Booking Item" => "预订项目",
+    "Related Invoice" => "相关发票",
+    "Generated Invoice" => "生成的发票",
 ];
