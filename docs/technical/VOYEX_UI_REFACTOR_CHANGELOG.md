@@ -2929,3 +2929,14 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 
 - Fixed Booking Edit error `Undefined array key "5xl"`: the shared `x-modal` component only maps `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, and `4xl` widths. The Booking Extras modal now uses supported `maxWidth="4xl"`.
 - No modal behavior or form/business logic changed. Source verification confirms the unsupported `5xl` width was removed from the Booking Extras modal declaration.
+
+
+## 2026-12-18 — Booking Detail Financial Overview & Service Pricing
+
+- Removed the Actions column from Booking Detail > Booking Services & Operations and replaced it with Unit Price and Total columns alongside Qty. Added Booking Services & Operations Total.
+- Combined legacy BookingAdditionalCharge and Booking Extras extra_charge adjustment rows in Additional Services & Charges. Day/date and status remain visible; non-billable/cancelled Booking Extras charges remain visible as history but are excluded from the billable footer total.
+- Consolidated invoice list, primary invoice snapshot, payment ledger and adjustment detail into the Invoice & Payment Summary section. The payment ledger is deduplicated by payment ID and converts payment amounts through the existing currency resolver.
+- Added BookingBillingBreakdownService to prepare the Booking Detail read model without duplicating InvoiceService billing calculations. The displayed primary invoice uses persisted invoice totals; Final Invoice takes precedence over Proforma without merging their accounting records.
+- BookingController::show supplies the read model after eager-loading the booking relations. No schema, migration, route or invoice-generation behavior changed.
+- Added BookingBillingBreakdownServiceTest and BookingDetailBladeCompilationTest.
+- Runtime PHP lint, Blade compilation, PHPUnit/MariaDB and mobile/tablet/desktop browser QA remain pending local project runtime; CI result must be checked before marking verification complete.
