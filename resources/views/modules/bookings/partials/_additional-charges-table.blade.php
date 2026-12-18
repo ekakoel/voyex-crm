@@ -108,7 +108,7 @@
                                 <td class="px-4 py-3 text-right">
                                     @if ($adjustment)
                                         <div class="flex items-center justify-end gap-1">
-                                            <button type="button" class="btn-ghost-sm" title="{{ ui_phrase('View Detail') }}" aria-label="{{ ui_phrase('View Detail') }}" x-on:click="$dispatch('open-modal', 'booking-edit-adjustment-{{ $adjustment->id }}')"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+                                            <button type="button" class="btn-ghost-sm" title="{{ ui_phrase('View Detail') }}" aria-label="{{ ui_phrase('View Detail') }}" x-on:click="$dispatch('open-modal', 'booking-extra-charge-detail-{{ $adjustment->id }}')"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
                                             @if ($canManageCharge)
                                                 <button type="button" class="btn-ghost-sm" title="{{ ui_phrase('Edit Additional Charge') }}" aria-label="{{ ui_phrase('Edit Additional Charge') }}" x-on:click="$dispatch('open-modal', 'edit-booking-extra-charge-{{ $adjustment->id }}')"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
                                                 <button type="button" class="btn-ghost-sm text-rose-600" title="{{ ui_phrase('Cancel Additional Charge') }}" aria-label="{{ ui_phrase('Cancel Additional Charge') }}" x-on:click="$dispatch('open-modal', 'cancel-booking-extra-charge-{{ $adjustment->id }}')"><i class="fa-solid fa-ban" aria-hidden="true"></i></button>
