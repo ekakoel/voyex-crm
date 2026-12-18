@@ -59,8 +59,11 @@ class BookingBillingBreakdownService
             ->filter(fn ($item) => (string) ($item->itinerary_item_type ?? '') !== 'manual')
             ->sum(function ($quotationItem) use ($bookingItemsByQuotationItemId): float {
                 $bookingItem = $bookingItemsByQuotationItemId->get($quotationItem->id);
+                $hasBookingLog = $bookingItem !== null
+                    && $bookingItem->relationLoaded('latestBookingLog')
+                    && $bookingItem->latestBookingLog !== null;
 
-                return (float) ($bookingItem?->total ?? $quotationItem->total ?? 0);
+                return (float) ($hasBookingLog ? ($bookingItem->total ?? 0) : ($quotationItem->total ?? 0));
             });
 
         $bookingExtraServiceTotal = (float) $booking->items
