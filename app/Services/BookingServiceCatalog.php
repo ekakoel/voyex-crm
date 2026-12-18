@@ -76,7 +76,7 @@ class BookingServiceCatalog
                         ->orWhere('service_type', 'like', $like);
                 } elseif ($category === 'transports') {
                     $searchQuery->orWhere('brand_model', 'like', $like)
-                        ->orWhere('transport_type', 'like', $like);
+                        ;
                 } elseif ($category === 'tourist_attractions') {
                     $searchQuery->orWhere('location', 'like', $like)
                         ->orWhere('city', 'like', $like)
@@ -113,9 +113,9 @@ class BookingServiceCatalog
         $columns = [
             'hotels' => ['id', 'hotels_id', 'room_view_id', 'rooms', 'status'],
             'activities' => ['id', 'name', 'vendor_id', 'is_active', 'adult_publish_rate', 'adult_contract_rate'],
-            'island_transfers' => ['id', 'name', 'vendor_id', 'is_active', 'publish_rate', 'contract_rate'],
-            'food_beverages' => ['id', 'name', 'vendor_id', 'is_active', 'adult_publish_rate', 'adult_contract_rate', 'publish_rate', 'contract_rate'],
-            'transports' => ['id', 'name', 'vendor_id', 'is_active', 'publish_rate', 'contract_rate'],
+            'island_transfers' => ['id', 'name', 'vendor_id', 'is_active', 'departure_point_name', 'arrival_point_name', 'transfer_type', 'publish_rate', 'contract_rate'],
+            'food_beverages' => ['id', 'name', 'vendor_id', 'is_active', 'service_type', 'meal_period', 'adult_publish_rate', 'adult_contract_rate', 'publish_rate', 'contract_rate'],
+            'transports' => ['id', 'name', 'brand_model', 'vendor_id', 'is_active', 'publish_rate', 'contract_rate'],
             'tourist_attractions' => ['id', 'name', 'destination_id', 'location', 'is_active', 'publish_rate_per_pax', 'contract_rate_per_pax'],
         ];
         $query = $model::query()->select($columns[$category]);
