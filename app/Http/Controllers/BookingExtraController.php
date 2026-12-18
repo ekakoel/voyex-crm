@@ -103,7 +103,7 @@ class BookingExtraController extends Controller
             return back()->withErrors(['adjustment' => ui_phrase($exception->getMessage())]);
         }
 
-        return redirect()->route('bookings.extras.create', $booking)
+        return redirect()->route('bookings.edit', $booking)
             ->with('success', ui_phrase('Additional charge updated successfully.'));
     }
 
@@ -160,7 +160,7 @@ class BookingExtraController extends Controller
                 ->with('success', ui_phrase('Service cancellation was applied to the booking. Review its financial adjustment and invoice status.'));
         }
 
-        return redirect()->route('bookings.extras.create', $booking)
+        return redirect()->route('bookings.edit', $booking)
             ->with('success', ui_phrase('Service cancellation recorded.'));
     }
 }
