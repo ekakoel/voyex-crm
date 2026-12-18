@@ -45,8 +45,8 @@
             @php
                 $extraChargeQty = max(1, (int) data_get($adjustment->metadata, 'quantity', 1));
                 $extraChargeDay = (int) data_get($adjustment->metadata, 'day_number', 0);
-                $extraChargeRate = \\App\\Support\\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
-                $extraChargeDecimals = \\App\\Support\\Currency::decimalPlaces($currencyCode);
+                $extraChargeRate = \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
+                $extraChargeDecimals = \App\Support\Currency::decimalPlaces($currencyCode);
                 $extraChargeUnitPrice = (float) data_get($adjustment->metadata, 'unit_price_idr', (float) ($adjustment->calculated_amount ?? $adjustment->amount) / $extraChargeQty) / $extraChargeRate;
                 $extraChargeMinimumUnit = 1 / (10 ** $extraChargeDecimals);
             @endphp
