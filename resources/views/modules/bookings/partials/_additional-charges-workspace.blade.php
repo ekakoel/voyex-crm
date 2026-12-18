@@ -106,6 +106,43 @@
     @endif
 @endforeach
 
+@foreach ($bookingExtraCharges as $adjustment)
+    @php
+        $detailQty = max(1, (int) data_get($adjustment->metadata, 'quantity', 1));
+        $detailDay = (int) data_get($adjustment->metadata, 'day_number', 0);
+        $detailUnitPrice = (float) data_get($adjustment->metadata, 'unit_price_idr', (float) ($adjustment->calculated_amount ?? $adjustment->amount) / $detailQty);
+        $detailServiceDate = trim((string) data_get($adjustment->metadata, 'service_date', ''));
+    @endphp
+    <x-modal name="booking-extra-charge-detail-{{ $adjustment->id }}" maxWidth="2xl">
+        <div class="space-y-4 p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-4 border-b border-gray-200 pb-3 dark:border-gray-700">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ $adjustment->adjustment_number }}</h3>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{{ $adjustment->title }}</p>
+                </div>
+                <button type="button" class="btn-ghost-sm" aria-label="{{ ui_phrase('Close') }}" x-on:click="$dispatch('close-modal', 'booking-extra-charge-detail-{{ $adjustment->id }}')"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Status') }}</p><p>{{ ui_phrase((string) $adjustment->status) }}</p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Booking Day') }}</p><p>{{ $detailDay > 0 ? ui_phrase('Day :day', ['day' => $detailDay]) : '-' }}{{ $detailServiceDate !== '' ? ' — '.$detailServiceDate : '' }}</p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Quantity') }}</p><p>{{ $detailQty }}</p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Unit Price') }}</p><p><x-ui.transaction-money :amount="$detailUnitPrice" :quotation="$booking->quotation" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total') }}</p><p class="font-semibold"><x-ui.transaction-money :amount="(float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)" :quotation="$booking->quotation" /></p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Impact Type') }}</p><p>{{ ui_phrase((string) $adjustment->impact_type) }}</p></div>
+                <div class="sm:col-span-2"><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Reason') }}</p><p class="whitespace-pre-line">{{ $adjustment->reason ?: '-' }}</p></div>
+                @if (data_get($adjustment->metadata, 'cancel_reason'))
+                    <div class="sm:col-span-2"><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Cancellation Reason') }}</p><p class="whitespace-pre-line">{{ data_get($adjustment->metadata, 'cancel_reason') }}</p></div>
+                @endif
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Created By') }}</p><p>{{ $adjustment->creator?->name ?? '-' }}</p></div>
+                <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Generated Invoice') }}</p><p>{{ $adjustment->generatedInvoice?->invoice_number ?? '-' }}</p></div>
+            </div>
+            <div class="flex justify-end border-t border-gray-200 pt-3 dark:border-gray-700">
+                <button type="button" class="btn-secondary" x-on:click="$dispatch('close-modal', 'booking-extra-charge-detail-{{ $adjustment->id }}')">{{ ui_phrase('Close') }}</button>
+            </div>
+        </div>
+    </x-modal>
+@endforeach
+
 @push('scripts')
 <script>
 document.addEventListener('submit', async (event) => {
@@ -150,16 +187,16 @@ document.addEventListener('submit', async (event) => {
             return;
         }
 
+        if (form.dataset.modal) {
+            form.dispatchEvent(new CustomEvent('close-modal', { bubbles: true, detail: form.dataset.modal }));
+        }
+
         const workspace = document.getElementById('booking-additional-charges-workspace');
         if (workspace && payload.html) {
             const template = document.createElement('template');
             template.innerHTML = payload.html.trim();
             const replacement = template.content.firstElementChild;
             if (replacement) workspace.replaceWith(replacement);
-        }
-
-        if (form.dataset.modal) {
-            form.dispatchEvent(new CustomEvent('close-modal', { bubbles: true, detail: form.dataset.modal }));
         }
         const updatedWorkspace = document.getElementById('booking-additional-charges-workspace');
         if (updatedWorkspace) {
