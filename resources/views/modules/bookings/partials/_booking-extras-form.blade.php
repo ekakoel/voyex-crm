@@ -8,7 +8,7 @@
     $currencyMinimumUnit = 1 / (10 ** $currencyDecimals);
 @endphp
 
-<x-modal name="add-booking-extras" focusable maxWidth="5xl">
+<x-modal name="add-booking-extras" focusable maxWidth="4xl">
     <div class="bg-white p-4 dark:bg-gray-900 sm:p-6">
         <div class="flex items-start justify-between gap-4 border-b border-gray-200 pb-4 dark:border-gray-700">
             <div>
