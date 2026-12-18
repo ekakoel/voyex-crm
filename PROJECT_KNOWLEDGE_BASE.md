@@ -814,3 +814,10 @@ Lanjutan wajib:
 - BookingController::show eager-loads the required relations once and supplies the billing read model to the view. No schema or migration changes.
 - Added BookingBillingBreakdownServiceTest for legacy/Booking Extras charge inclusion, billable charge totals, service totals and primary invoice selection, plus BookingDetailBladeCompilationTest for the changed detail view.
 - Verification status: source-level review and GitHub Actions verification pending. Local PHP lint, Blade cache, PHPUnit/MariaDB and browser QA require the project runtime and have not been run in this environment.
+
+
+## Booking Detail Billing Read Model — Eligibility Alignment (2026-12-18)
+
+- The service total follows the same row-price selection as the Booking Services & Operations table: use BookingItem price only when its latest booking log exists; otherwise use the linked QuotationItem price. Booking Extra operational rows use their persisted BookingItem totals.
+- Additional-charge footer eligibility follows the primary invoice basis. Final Invoice includes approved/applied Booking Extras extra charges according to final reconciliation. Proforma includes only approved/applied financial adjustments that have no generated invoice and are not linked to a locked invoice. Legacy BookingAdditionalCharge rows remain included.
+- All charge records remain visible with their status even when excluded from the billable total. This preserves operational history without inflating the invoice-aligned total.
