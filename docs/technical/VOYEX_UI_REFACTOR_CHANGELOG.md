@@ -2940,3 +2940,6 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - BookingController::show supplies the read model after eager-loading the booking relations. No schema, migration, route or invoice-generation behavior changed.
 - Added BookingBillingBreakdownServiceTest and BookingDetailBladeCompilationTest.
 - Runtime PHP lint, Blade compilation, PHPUnit/MariaDB and mobile/tablet/desktop browser QA remain pending local project runtime; CI result must be checked before marking verification complete.
+
+
+- Finalized BookingBillingBreakdownService eligibility alignment: service total mirrors the displayed row price source (latest booking log present = BookingItem price; otherwise QuotationItem price). Additional-charge footer total follows primary invoice eligibility, including Proforma generated/locked-invoice exclusions and Final Invoice approved/applied adjustment rules. Non-billable rows remain visible as history.
