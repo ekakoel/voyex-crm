@@ -8,6 +8,16 @@
 - Light/dark theme styling and existing desktop table/mobile card layouts are preserved.
 - Runtime PHP/Blade checks, PHPUnit/MariaDB, and browser QA remain pending local project runtime.
 
+## 2026-12-18 — Booking Index Action-Required Row Highlight
+
+- Booking index rows now carry a presentation flag derived from the canonical booking workflow status: every non-terminal status requires follow-up; Closed and Cancelled are terminal and do not require further workflow action.
+- Desktop table rows and mobile booking cards use a subtle amber surface/border for Action Required. Terminal bookings retain the neutral surface.
+- Added a compact legend so users can distinguish Action Required from No Action Required.
+- The flag reuses the already-normalized status in the existing index row payload. No lifecycle snapshot, per-booking relationship load, additional database query, permission change, or workflow mutation was introduced.
+- English, Traditional Chinese, and Simplified Chinese labels were added.
+- Light/dark theme styling and existing desktop table/mobile card layouts are preserved.
+- Runtime PHP/Blade checks, PHPUnit/MariaDB, and browser QA remain pending local project runtime.
+
 ## 2026-12-18 — Reservation Dashboard Actionable Notifications
 
 - Replaced the combined “Attention needed” summary sentence with separate notification cards for overdue inquiries and bookings pending closure.
