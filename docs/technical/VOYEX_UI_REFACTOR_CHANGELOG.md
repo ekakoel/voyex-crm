@@ -2855,3 +2855,13 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Adjustment Summary now includes all booking adjustments sorted newest-first rather than only the latest five, ensuring no adjustment becomes inaccessible after removing View All.
 - Presentation-only update to `resources/views/modules/bookings/show.blade.php`; adjustment lifecycle, permissions, routes, and stored data are unchanged.
 - Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and browser QA remain pending.
+
+
+## Booking Edit — Booking Extras Add Form Modal (2026-12-18)
+
+- Replaced the Booking Edit `+ Booking Extras` page link with a modal trigger.
+- Extracted the existing Add Service and Add Additional Charge tabs/forms and scheduled-service catalog JavaScript into `resources/views/modules/bookings/partials/_booking-extras-form.blade.php`.
+- Booking Edit prepares the existing catalog categories, quotation-currency context and Booking Day options using the existing service-date resolver. Existing POST validation and store business logic are unchanged; validation failures reopen the modal with old input.
+- Removed the obsolete standalone create Blade page, GET route and `BookingExtraController::create()`. Catalog, store, charge/service update and cancellation endpoints remain active.
+- Updated success redirects that previously depended on the standalone page to return to Booking Edit; adjustment-producing actions retain their existing adjustment-detail redirect.
+- No schema, migration, calculation, invoice, adjustment or lifecycle behavior changed. Source-level checks completed; PHP lint, Blade compilation, PHPUnit/MariaDB and browser QA remain pending local runtime verification.
