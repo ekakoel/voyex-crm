@@ -134,6 +134,7 @@ class BookingExtraController extends Controller
         $booking->refresh()->load([
             'quotation.itinerary',
             'additionalCharges',
+            'invoices.payments',
             'adjustments.bookingItem',
             'adjustments.invoice',
             'adjustments.payment',
