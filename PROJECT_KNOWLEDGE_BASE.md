@@ -1,3 +1,14 @@
+## 2026-12-18 — Booking Edit Workspace Refactor & Additional Charge Modals
+
+- Refactored Booking Edit into a cleaner partial-driven page composition and removed commented audit markup.
+- Removed unused eligible-quotation collection loading and serviceable eager-loading from `BookingController::edit`; the edit page only loads the booking's own quotation, service items, voucher/log data, finance relations, and the catalog categories it actually renders.
+- Unified Additional Services & Charges presentation: legacy `BookingAdditionalCharge` records remain visible, while Booking Extras additional charges are read from `BookingAdjustment` where `type=extra_charge` and `metadata.source=booking_extras`. No duplicate BookingItem or charge record is created.
+- Moved Booking Extras charge Edit into the Additional Services & Charges table; added dedicated View Detail and Cancel modals. Finance & Reconciliation retains the generic adjustment overview/detail but no longer duplicates the charge edit action.
+- Add/Edit/Cancel Additional Charge submit through JSON/AJAX. Successful responses re-render the workspace and totals in place; validation errors stay inside the active modal without losing entered values.
+- Added `BookingExtraService::cancelAdditionalCharge()`: locks the Booking and Adjustment, verifies source/status, preserves cancellation reason/actor/timestamp in metadata, writes an activity log, and voids an editable generated draft invoice. Charges tied to non-editable invoices or active payments cannot be cancelled directly.
+- Added the authorized `bookings.extras.charges.cancel` endpoint. Existing quotation currency snapshot conversion, Booking Day/date validation, invoice/payment restrictions, and canonical IDR storage remain authoritative.
+- No schema or migration change. Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and mobile/tablet/desktop browser QA remain pending local runtime.
+
 ## 2026-12-18 — Extra Booking Description Normalization
 
 - Booking Edit > Booking Services & Operations now detects the `(Extra Booking)` marker in a service description/name, removes that marker from the service name, and places it in the passenger segment.
