@@ -345,7 +345,7 @@ class BookingController extends Controller
         }
         $booking->loadMissing('quotation.itinerary');
         $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
-        $currencySymbol = \\App\\Support\\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
+        $currencySymbol = \App\Support\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
         $serviceCategories = $bookingServiceCatalog->categories();
         $durationDays = max(1, (int) ($booking->quotation?->duration_days ?? $booking->quotation?->itinerary?->duration_days ?? 1));
         $serviceDayOptions = collect(range(1, $durationDays))->mapWithKeys(function (int $dayNumber) use ($booking): array {
