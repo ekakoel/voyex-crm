@@ -172,7 +172,59 @@
                                     </tbody>
                                 </table>
                             </div>
-                        @can('booking_adjustments.view')
+                        @php
+                                $bookingPaymentRows = $booking->invoices
+                                    ->flatMap(fn ($invoice) => $invoice->payments)
+                                    ->unique('id')
+                                    ->sortByDesc(fn ($payment) => $payment->payment_date?->timestamp ?? 0)
+                                    ->values();
+                            @endphp
+                            <div class="mt-5 border-t border-gray-200 pt-4 dark:border-gray-700">
+                                <h4 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Payment History') }}</h4>
+                                <div class="overflow-x-auto">
+                                    <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                        <thead class="table-header">
+                                            <tr>
+                                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-white dark:text-gray-300">{{ ui_phrase('Payment Number') }}</th>
+                                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-white dark:text-gray-300">{{ ui_phrase('Payment Date') }}</th>
+                                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-white dark:text-gray-300">{{ ui_phrase('Type') }}</th>
+                                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-white dark:text-gray-300">{{ ui_phrase('Method') }}</th>
+                                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-white dark:text-gray-300">{{ ui_phrase('Reference Number') }}</th>
+                                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-white dark:text-gray-300">{{ ui_phrase('Notes') }}</th>
+                                                <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
+                                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                            @forelse ($bookingPaymentRows as $payment)
+                                                @php
+                                                    $paymentAmountIdr = \\App\\Support\\Currency::resolvePaymentAmountIdr(
+                                                        $payment->amount_idr,
+                                                        (float) ($payment->amount ?? 0),
+                                                        strtoupper((string) ($payment->currency_code ?? 'IDR')),
+                                                        $payment->exchange_rate_to_idr,
+                                                        strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')),
+                                                        $booking->quotation?->exchange_rate_to_idr
+                                                    );
+                                                @endphp
+                                                <tr>
+                                                    <td class="px-4 py-3 text-sm font-medium">{{ $payment->payment_number }}</td>
+                                                    <td class="px-4 py-3 text-sm"><x-ui.date-display :date="$payment->payment_date" format="Y-m-d" /></td>
+                                                    <td class="px-4 py-3 text-sm">{{ ui_phrase((string) ($payment->payment_type ?? 'full_payment')) }}</td>
+                                                    <td class="px-4 py-3 text-sm">{{ $payment->method ?: '-' }}</td>
+                                                    <td class="px-4 py-3 text-sm">{{ $payment->reference_number ?: '-' }}</td>
+                                                    <td class="px-4 py-3 text-sm min-w-48"><p class="whitespace-pre-line">{{ $payment->notes ?: '-' }}</p>@if (filled($payment->rejection_reason))<p class="mt-1 text-xs text-rose-600">{{ ui_phrase('Rejection Reason') }}: {{ $payment->rejection_reason }}</p>@endif</td>
+                                                    <td class="px-4 py-3 text-right text-sm"><x-ui.transaction-money :amount="$paymentAmountIdr" :quotation="$booking->quotation" /></td>
+                                                    <td class="px-4 py-3 text-sm"><x-ui.status-badge :status="(string) ($payment->status ?? 'pending')" size="xs" /></td>
+                                                </tr>
+                                            @empty
+                                                <tr><td colspan="8" class="px-4 py-5 text-center text-sm text-gray-500">{{ ui_phrase('No payments recorded yet.') }}</td></tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            @can('booking_adjustments.view')
                             <div id="booking-adjustments" class="app-card p-4 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Adjustment Summary') }}</h3>
@@ -300,6 +352,17 @@
                                     'id' => (int) $extraItem->id,
                                     'record' => $extraItem,
                                 ]))->sortBy(fn ($entry) => sprintf('%08d-%s-%012d', $entry['day'], $entry['date'], $entry['id']))->values();
+                                $bookingServicesTotal = (float) $serviceTimeline->sum(function ($entry) use ($bookedItemsByQuotationItemId) {
+                                    $record = $entry['record'];
+                                    if ($entry['kind'] === 'extra') {
+                                        return (float) ($record->total ?? 0);
+                                    }
+
+                                    $bookedItem = $bookedItemsByQuotationItemId->get($record->id);
+
+                                    return (float) ($bookedItem ? ($bookedItem->total ?? 0) : ($record->total ?? 0));
+                                });
+                            
                             @endphp
                             <div class="overflow-x-auto">
                                 <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -497,7 +560,7 @@
                         </div>
                         <footer class="flex items-center justify-end gap-4 border-t border-gray-200 px-4 py-3 dark:border-gray-700">
                                     <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Booking Services & Operations Total') }}</span>
-                                    <span class="text-base font-bold"><x-ui.transaction-money :amount="(float) $serviceTimeline->sum(function ($entry) use ($bookedItemsByQuotationItemId) { $record = $entry['record']; if ($entry['kind'] === 'extra') { return (float) ($record->total ?? 0); } $booked = $bookedItemsByQuotationItemId->get($record->id); return (float) ($booked ? ($booked->total ?? 0) : ($record->total ?? 0)); })" :quotation="$booking->quotation" /></span>
+                                    <span class="text-base font-bold"><x-ui.transaction-money :amount="$bookingServicesTotal" :quotation="$booking->quotation" /></span>
                                 </footer>
                             </section>
                         @php
