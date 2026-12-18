@@ -15,6 +15,36 @@ use Tests\TestCase;
 
 class BookingBillingBreakdownServiceTest extends TestCase
 {
+    public function test_proforma_charge_total_excludes_booking_extra_charge_already_generated_separately(): void
+    {
+        $booking = new Booking();
+        $quotation = new Quotation();
+        $quotation->setRelation('items', collect());
+        $booking->setRelation('quotation', $quotation);
+        $booking->setRelation('items', collect());
+        $booking->setRelation('additionalCharges', collect());
+        $booking->setRelation('adjustments', collect([
+            new BookingAdjustment([
+                'type' => 'extra_charge',
+                'adjustment_type' => 'extra_charge',
+                'status' => 'approved',
+                'amount' => 50,
+                'calculated_amount' => 50,
+                'generated_invoice_id' => 99,
+                'metadata' => ['source' => 'booking_extras', 'quantity' => 1],
+            ]),
+        ]));
+        $proforma = new Invoice(['invoice_type' => 'proforma', 'status' => 'issued', 'total_amount' => 100]);
+        $proforma->setRelation('payments', collect());
+        $booking->setRelation('invoices', collect([$proforma]));
+
+        $breakdown = app(BookingBillingBreakdownService::class)->forBooking($booking);
+
+        $this->assertSame(0.0, $breakdown['additional_charges_total']);
+        $this->assertCount(1, $breakdown['additional_charges']);
+        $this->assertSame('proforma', $breakdown['primary_invoice']->invoice_type);
+    }
+
     public function test_it_unifies_legacy_and_booking_extra_charges_without_recalculating_invoice_totals(): void
     {
         $booking = new Booking();
