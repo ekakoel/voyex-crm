@@ -1,3 +1,14 @@
+## 2026-12-18 — Booking Extras Service Reference Search
+
+- Replaced the native datalist with an in-modal searchable dropdown. Results render as accessible option buttons with service label, provider/location context, and quotation-currency reference price; the user can select a match without leaving Booking Edit.
+- Search is debounced, aborts superseded requests, and queries the full typed phrase instead of only the first comma-separated token.
+- BookingServiceCatalog search now matches category-specific service attributes: hotel/room/region, vendor and vendor location, island-transfer route/type, F&B meal period/service type, transport brand/model, and tourist-attraction location/destination. Results remain limited to 30 and use the existing active/date-aware catalog query.
+- Reference labels are category-aware: Hotel · Room; Island Transfer Source · Destination · Type; F&B Menu · Meal Period; Transport Brand · Name. Provider and region/location remain secondary context in the dropdown.
+- Added category-specific format guidance for manual entries: Hotel, Activity, Island Transfer, F&B, Transport, and Tourist Attraction.
+- Existing catalog selection, quotation currency conversion, Booking Item creation and voucher workflow remain unchanged.
+- Important remaining scope: a typed unmatched service still follows the existing manual Booking Extra path. Creating a new category master record and registering it in Item Validation Queue is not yet implemented by this change; it requires category-specific master-data creation and validation-queue support.
+- Verification status: source-level review only. PHP lint, Blade compilation, PHPUnit/MariaDB, and browser interaction QA remain pending local runtime.
+
 ## 2026-12-18 — Booking Edit Finance Adjustment Detail Table
 
 - Booking Edit > Finance & Reconciliation Actions now displays existing booking adjustments in a compact table when the viewer has `booking_adjustments.view` and at least one adjustment exists.
