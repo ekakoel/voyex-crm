@@ -2523,3 +2523,14 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 
 - Fixed Booking Edit error `Undefined array key "5xl"`: the shared `x-modal` component only maps `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, and `4xl` widths. The Booking Extras modal now uses supported `maxWidth="4xl"`.
 - No modal behavior or form/business logic changed. Source verification confirms the unsupported `5xl` width was removed from the Booking Extras modal declaration.
+
+
+## Booking Detail Billing & Service Presentation (2026-12-18)
+
+- [x] Remove Actions from Booking Services & Operations and show Qty, Unit Price and Total.
+- [x] Add the service operations total using the persisted quotation/booking item prices represented in the timeline.
+- [x] Present legacy additional charges and Booking Extras extra_charge adjustments in one day-aware table with status.
+- [x] Consolidate invoice, payment and adjustment information into one Booking Detail financial section while preserving Proforma and Final Invoice as separate accounting records.
+- [x] Add a shared Booking Detail billing read model; persisted invoice totals remain the billing source of truth.
+- [x] Add focused service and Blade compilation tests.
+- [ ] Complete local PHP lint, Blade cache, PHPUnit/MariaDB and responsive browser QA.
