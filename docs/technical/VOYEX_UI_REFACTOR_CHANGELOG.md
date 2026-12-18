@@ -1,3 +1,10 @@
+## 2026-12-18 — Extra Booking Description Normalization
+
+- Booking Edit > Booking Services & Operations now detects the `(Extra Booking)` marker in a service description/name, removes that marker from the service name, and places it in the passenger segment.
+- Extra Booking rows now follow the requested pattern: `Service Type: Service Name - Vendor/Hotel - Adult (Extra Booking)`, e.g. `Activity: ATV Single 250CC - Alasan Adventure - Adult (Extra Booking)`.
+- The legacy raw description is suppressed for these rows so it cannot reintroduce the unformatted `ServiceName(Extra Booking)` text below the normalized description. Other service rows retain their Adult/Children counts and existing raw-description fallback.
+- Verification: source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB and browser QA remain pending.
+
 ## 2026-12-18 — Booking Extras Return & Service Description Format
 
 - After adding a scheduled/operational Booking Extra or an Additional Charge, the POST response now redirects back to the same Booking Edit page. The page reloads its current data and shows a success message; adjustment details remain accessible from Booking Finance without forcing navigation away from the edit workspace.
