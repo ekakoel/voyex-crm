@@ -2219,6 +2219,7 @@ class BookingController extends Controller
                     : '-',
                 'status' => (string) ($booking->status ?? ''),
                 'display_status' => $displayStatus,
+                'requires_action' => ! in_array($displayStatus, BookingWorkflow::lockedStatuses(), true),
                 'stage' => BookingWorkflow::stageForStatus((string) ($booking->status ?? '')),
                 'show_url' => route('bookings.show', $booking),
                 'edit_url' => route('bookings.edit', $booking),
