@@ -33,7 +33,7 @@ class BookingBillingBreakdownService
         $bookingExtraCharges = $booking->adjustments
             ->filter(fn ($adjustment): bool => (string) ($adjustment->type ?: $adjustment->adjustment_type) === 'extra_charge'
                 && data_get($adjustment->metadata, 'source') === 'booking_extras')
-            ->map(function ($adjustment): object {
+            ->map(function ($adjustment) use ($primaryInvoice): object {
                 $quantity = max(1, (int) data_get($adjustment->metadata, 'quantity', 1));
                 $total = (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0);
 
