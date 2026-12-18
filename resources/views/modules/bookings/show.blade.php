@@ -38,7 +38,7 @@
                 <nav class="app-card flex flex-wrap items-center gap-2 p-4" aria-label="{{ ui_phrase('Booking detail sections') }}">
                     <a href="#booking-overview" class="btn-outline-sm">{{ ui_phrase('Overview') }}</a>
                     <a href="#booking-finance" class="btn-outline-sm">{{ ui_phrase('Finance') }}</a>
-                    <a href="#booking-adjustments" class="btn-outline-sm">{{ ui_phrase('Adjustments') }}</a>
+                    <a href="#booking-finance" class="btn-outline-sm">{{ ui_phrase('Finance & Adjustments') }}</a>
                     <a href="#booking-services" class="btn-outline-sm">{{ ui_phrase('Services & Operations') }}</a>
                     <a href="#booking-activity" class="btn-outline-sm">{{ ui_phrase('Activity') }}</a>
                 </nav>
@@ -128,6 +128,50 @@
                             </div>
                         @endcan
         
+                        <section id="booking-finance" class="app-card overflow-hidden">
+                            <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+                                <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Invoice & Payment Summary') }}</h3>
+                            </header>
+                            <div class="overflow-x-auto">
+                                <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                    <thead class="table-header">
+                                        <tr>
+                                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Invoice') }}</th>
+                                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Type') }}</th>
+                                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
+                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
+                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Paid') }}</th>
+                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Balance') }}</th>
+                                            @can('module.invoices.access')
+                                                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Actions') }}</th>
+                                            @endcan
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                        @forelse ($booking->invoices as $bookingInvoice)
+                                            <tr>
+                                                <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $bookingInvoice->invoice_number }}</td>
+                                                <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) ($bookingInvoice->invoice_type ?? 'proforma')" size="xs" /></td>
+                                                <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) ($bookingInvoice->status ?? 'draft')" size="xs" /></td>
+                                                <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->total_amount ?? 0)" :quotation="$booking->quotation" /></td>
+                                                <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->paid_amount ?? 0)" :quotation="$booking->quotation" /></td>
+                                                <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" :quotation="$booking->quotation" /></td>
+                                                @can('module.invoices.access')
+                                                    <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
+                                                        <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
+                                                    </td>
+                                                @endcan
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="{{ auth()->user()?->can('module.invoices.access') ? 7 : 6 }}" class="px-4 py-6 text-sm text-gray-500">
+                                                    {{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Invoices')]) }}
+                                                </td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
                         @can('booking_adjustments.view')
                             <div id="booking-adjustments" class="app-card p-4 space-y-3">
                                 <div class="flex items-center justify-between">
@@ -225,51 +269,6 @@
                                 @endif
                             </div>
                         @endcan
-        
-                        <section id="booking-finance" class="app-card overflow-hidden">
-                            <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-                                <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Invoice Summary') }}</h3>
-                            </header>
-                            <div class="overflow-x-auto">
-                                <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                    <thead class="table-header">
-                                        <tr>
-                                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Invoice') }}</th>
-                                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Type') }}</th>
-                                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
-                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
-                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Paid') }}</th>
-                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Balance') }}</th>
-                                            @can('module.invoices.access')
-                                                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Actions') }}</th>
-                                            @endcan
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                                        @forelse ($booking->invoices as $bookingInvoice)
-                                            <tr>
-                                                <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $bookingInvoice->invoice_number }}</td>
-                                                <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) ($bookingInvoice->invoice_type ?? 'proforma')" size="xs" /></td>
-                                                <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100"><x-ui.status-badge :status="(string) ($bookingInvoice->status ?? 'draft')" size="xs" /></td>
-                                                <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->total_amount ?? 0)" :quotation="$booking->quotation" /></td>
-                                                <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->paid_amount ?? 0)" :quotation="$booking->quotation" /></td>
-                                                <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($bookingInvoice->balance_amount ?? 0)" :quotation="$booking->quotation" /></td>
-                                                @can('module.invoices.access')
-                                                    <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
-                                                        <a href="{{ route('invoices.show', $bookingInvoice) }}" class="btn-outline-sm">{{ ui_phrase('View Invoice') }}</a>
-                                                    </td>
-                                                @endcan
-                                            </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="{{ auth()->user()?->can('module.invoices.access') ? 7 : 6 }}" class="px-4 py-6 text-sm text-gray-500">
-                                                    {{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Invoices')]) }}
-                                                </td>
-                                            </tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
-                            </div>
                         </section>
                         <section id="booking-services" class="app-card overflow-hidden">
                             <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
@@ -311,8 +310,9 @@
                                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
                                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
                                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Confirmation Number') }}</th>
-                                                                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
-                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 actions-compact">{{ ui_phrase('Actions') }}</th>
+                                                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
+                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Unit Price') }}</th>
+                                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -321,7 +321,7 @@
                                             @php $entryDayNumber = (int) ($serviceEntry['day'] ?? 0); @endphp
                                             @if ($entryDayNumber > 0 && $entryDayNumber !== $currentServiceDay)
                                                 <tr class="bg-gray-50 dark:bg-gray-800/70">
-                                                    <td colspan="7" class="px-4 py-2 text-sm font-semibold text-gray-800 dark:text-gray-100">
+                                                    <td colspan="8" class="px-4 py-2 text-sm font-semibold text-gray-800 dark:text-gray-100">
                                                         {{ ui_phrase('Day :day', ['day' => $entryDayNumber]) }}
                                                     </td>
                                                 </tr>
@@ -359,18 +359,8 @@
                                                     </td>
                                                     <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $extraConfirmation !== '' ? $extraConfirmation : '-' }}</td>
                                                     <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ (int) $extraItem->qty }}</td>
-                                                    <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
-                                                        <div class="flex items-center justify-end gap-2">
-                                                            @if ($extraVoucher)
-                                                                <x-ui.status-badge :status="(string) ($extraVoucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)" size="xs" />
-                                                                <a href="{{ route('booking-items.voucher.pdf', $extraItem) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('Preview Voucher PDF') }}" aria-label="{{ ui_phrase('Preview Voucher PDF') }}">
-                                                                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span class="sr-only">{{ ui_phrase('Preview Voucher PDF') }}</span>
-                                                                </a>
-                                                            @elseif ($extraIsCancelled)
-                                                                <x-ui.status-badge :status="'unavailable'" size="xs" />
-                                                            @endif
-                                                        </div>
-                                                    </td>
+                                                    <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($extraItem->unit_price ?? 0)" :quotation="$booking->quotation" /></td>
+                                                    <td class="px-4 py-3 text-right text-sm font-semibold text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) ($extraItem->total ?? 0)" :quotation="$booking->quotation" /></td>
                                                 </tr>
                                             @else
                                             @php
@@ -491,34 +481,52 @@
                                                 </td>
                                                 <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $voucherConfirmation !== '' ? $voucherConfirmation : '-' }}</td>
                                                 <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $qty }}</td>
-                                                <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200">
-                                                    <div class="flex items-center justify-end gap-2">
-                                                        @if ($item && $item->voucher)
-                                                            <x-ui.status-badge :status="(string) ($item->voucher->status ?? \App\Models\BookingItemVoucher::STATUS_DRAFT)" size="xs" />
-                                                            <a href="{{ route('booking-items.voucher.pdf', $item) }}" target="_blank" rel="noopener" class="btn-outline-sm" title="{{ ui_phrase('Preview Voucher PDF') }}" aria-label="{{ ui_phrase('Preview Voucher PDF') }}">
-                                                                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span class="sr-only">{{ ui_phrase('Preview Voucher PDF') }}</span>
-                                                            </a>
-                                                        @elseif ($isCancelled)
-                                                            <x-ui.status-badge :status="'unavailable'" size="xs" />
-                                                        @endif
-                                                    </div>
-                                                </td>
+                                                <td class="px-4 py-3 text-right text-sm text-gray-700 dark:text-gray-200"><x-ui.transaction-money :amount="(float) ($isBooked ? ($item->unit_price ?? 0) : ($quotationItem->unit_price ?? 0))" :quotation="$booking->quotation" /></td>
+                                                <td class="px-4 py-3 text-right text-sm font-semibold text-gray-800 dark:text-gray-100"><x-ui.transaction-money :amount="(float) ($isBooked ? ($item->total ?? 0) : ($quotationItem->total ?? 0))" :quotation="$booking->quotation" /></td>
                                             </tr>
         
                                             @endif
                                         @empty
                                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                                                <td colspan="7" class="px-4 py-6 text-sm text-gray-500 dark:text-gray-400">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
+                                                <td colspan="8" class="px-4 py-6 text-sm text-gray-500 dark:text-gray-400">{{ ui_phrase('No :entity available.', ['entity' => ui_phrase('Items')]) }}</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
                                 </table>
                             </div>
                         </div>
-                        </section>
-                        @if ($booking->additionalCharges->isNotEmpty())
+                        <footer class="flex items-center justify-end gap-4 border-t border-gray-200 px-4 py-3 dark:border-gray-700">
+                                    <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Booking Services & Operations Total') }}</span>
+                                    <span class="text-base font-bold"><x-ui.transaction-money :amount="(float) $serviceTimeline->sum(function ($entry) use ($bookedItemsByQuotationItemId) { $record = $entry['record']; if ($entry['kind'] === 'extra') { return (float) ($record->total ?? 0); } $booked = $bookedItemsByQuotationItemId->get($record->id); return (float) ($booked ? ($booked->total ?? 0) : ($record->total ?? 0)); })" :quotation="$booking->quotation" /></span>
+                                </footer>
+                            </section>
+                        @php
+                            $bookingExtraChargeRows = $booking->adjustments
+                                ->filter(fn ($adjustment) => (string) ($adjustment->type ?: $adjustment->adjustment_type) === 'extra_charge'
+                                    && data_get($adjustment->metadata, 'source') === 'booking_extras')
+                                ->map(fn ($adjustment) => (object) [
+                                    'description' => trim((string) ($adjustment->title ?: $adjustment->description ?: '-')),
+                                    'qty' => max(1, (int) data_get($adjustment->metadata, 'quantity', 1)),
+                                    'unit_price' => (float) data_get($adjustment->metadata, 'unit_price_idr', ((float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)) / max(1, (int) data_get($adjustment->metadata, 'quantity', 1))),
+                                    'total' => (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0),
+                                    'metadata' => (array) ($adjustment->metadata ?? []),
+                                    'status' => (string) ($adjustment->status ?? 'pending'),
+                                    'billable' => in_array((string) ($adjustment->status ?? ''), ['approved', 'applied'], true),
+                                ]);
+                            $legacyChargeRows = $booking->additionalCharges->map(fn ($charge) => (object) [
+                                'description' => $charge->description,
+                                'qty' => (int) $charge->qty,
+                                'unit_price' => (float) $charge->unit_price,
+                                'total' => (float) $charge->total,
+                                'metadata' => (array) ($charge->metadata ?? []),
+                                'status' => 'active',
+                                'billable' => true,
+                            ]);
+                            $additionalChargeRows = $legacyChargeRows->concat($bookingExtraChargeRows)->values();
+                        @endphp
+                        @if ($additionalChargeRows->isNotEmpty())
                             @php
-                                $additionalChargesByDay = $booking->additionalCharges
+                                $additionalChargesByDay = $additionalChargeRows
                                     ->groupBy(fn ($charge) => (int) data_get($charge->metadata, 'day_number', 0))
                                     ->sortKeys();
                                 $additionalChargeIndex = 0;
@@ -536,7 +544,8 @@
                                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
                                                     <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
                                                     <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Amount') }}</th>
-                                                    <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
+                                                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
+                                                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -548,7 +557,7 @@
                                                                 ->first(fn ($date) => $date !== '');
                                                         @endphp
                                                         <tr class="bg-gray-50 dark:bg-gray-800/70">
-                                                            <td colspan="5" class="px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
+                                                            <td colspan="6" class="px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
                                                                 {{ ui_phrase('Day :day', ['day' => $dayNumber]) }}
                                                                 @if ($dayServiceDate !== '')
                                                                     <span class="ml-2 text-xs font-normal text-gray-500 dark:text-gray-400">{{ $dayServiceDate }}</span>
