@@ -4,9 +4,9 @@
             && data_get($adjustment->metadata, 'source') === 'booking_extras'
     );
     $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
-    $currencySymbol = \App\Support\\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
-    $exchangeRate = \App\Support\\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
-    $currencyDecimals = \App\Support\\Currency::decimalPlaces($currencyCode);
+    $currencySymbol = \App\Support\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
+    $exchangeRate = \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
+    $currencyDecimals = \App\Support\Currency::decimalPlaces($currencyCode);
     $minimumUnit = 1 / (10 ** $currencyDecimals);
 @endphp
 
