@@ -139,34 +139,32 @@
                         if ($baseServiceName === '') {
                             $baseServiceName = '-';
                         }
-                        $displayDescription = $baseServiceName;
+                        $serviceClass = class_basename((string) ($quotationItem->serviceable_type ?? ''));
+                        $serviceTypeLabel = match ($serviceClass) {
+                            'HotelRoom' => ui_phrase('Hotel'),
+                            'Activity' => ui_phrase('Activity'),
+                            'IslandTransfer' => ui_phrase('Island Transfer'),
+                            'FoodBeverage' => ui_phrase('Food & Beverage'),
+                            'TransportUnit', 'Transport' => ui_phrase('Transport'),
+                            'TouristAttraction' => ui_phrase('Tourist Attraction'),
+                            default => ui_phrase('Service'),
+                        };
+                        $displayServiceName = $baseServiceName;
                         if ($hotelName !== '') {
-                            $roomName = trim((string) ($serviceable?->rooms ?? ''));
-                            if ($roomName === '') {
-                                $roomName = trim((string) ($serviceable?->name ?? $baseServiceName));
-                            }
-                            if ($roomName !== '') {
-                                $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
-                                $roomName = preg_replace('/^\s*Hotel\s*:\s*/i', '', $roomName) ?? $roomName;
-                                if ($hotelName !== '') {
-                                    $roomName = preg_replace('/^\s*' . preg_quote($hotelName, '/') . '\s*[-:|]\s*/i', '', $roomName) ?? $roomName;
-                                }
-                                $roomName = trim((string) $roomName);
-                            }
-                            $hotelDescriptionParts = array_filter([
-                                $hotelName !== '' ? $hotelName : null,
-                                $roomName !== '' ? $roomName : null,
-                            ], fn ($part) => trim((string) $part) !== '');
-                            $hotelDescription = implode(' - ', $hotelDescriptionParts);
-                            $displayDescription = trim(ui_phrase('Hotel') . ' : ' . ($hotelDescription !== '' ? $hotelDescription : $baseServiceName));
-                        } elseif ($serviceProviderName !== '') {
-                            $displayDescription = str_contains(mb_strtolower($baseServiceName), mb_strtolower($serviceProviderName))
-                                ? $baseServiceName
-                                : trim($baseServiceName . ' | ' . $serviceProviderName);
+                            $roomName = trim((string) ($serviceable?->rooms ?? $serviceable?->name ?? $baseServiceName));
+                            $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
+                            $roomName = preg_replace('/^\s*Hotel\s*:\s*/i', '', $roomName) ?? $roomName;
+                            $roomName = preg_replace('/^\s*' . preg_quote($hotelName, '/') . '\s*[-:|]\s*/i', '', $roomName) ?? $roomName;
+                            $displayServiceName = trim((string) $roomName) !== '' ? trim((string) $roomName) : $baseServiceName;
+                            $serviceProviderName = $hotelName;
                         }
-                        if ($serviceProviderName === '') {
-                            $serviceProviderName = $displayDescription;
-                        }
+                        $serviceProviderName = trim($serviceProviderName) !== '' ? $serviceProviderName : '-';
+                        $displayAdultCount = (int) ($latestBookingLog?->pax_adult ?? $defaultPaxAdult);
+                        $displayChildCount = (int) ($latestBookingLog?->pax_child ?? $defaultPaxChild);
+                        $displayDescription = $serviceTypeLabel . ': ' . $displayServiceName
+                            . ' - ' . $serviceProviderName
+                            . ' - ' . ui_phrase('Adult') . ': ' . $displayAdultCount
+                            . ' / ' . ui_phrase('Children') . ': ' . $displayChildCount;
                         $defaultContactChannel = '';
                         $defaultContactValue = '';
                         if ($providerContactEmail !== '') {
@@ -804,6 +802,21 @@
                         $extraSnapshot = data_get($extraItem->serviceable_meta, 'catalog_snapshot', []);
                         $extraProvider = trim((string) ($extraLog?->vendor_provider_item_name ?? '')) ?: trim((string) ($extraItem->vendor?->name ?? ''));
                         $extraLocation = trim((string) data_get($extraSnapshot, 'location', ''));
+                        $extraCategoryLabel = match ((string) data_get($extraSnapshot, 'category', '')) {
+                            'hotels' => ui_phrase('Hotel'),
+                            'activities' => ui_phrase('Activity'),
+                            'island_transfers' => ui_phrase('Island Transfer'),
+                            'food_beverages' => ui_phrase('Food & Beverage'),
+                            'transports' => ui_phrase('Transport'),
+                            'tourist_attractions' => ui_phrase('Tourist Attraction'),
+                            default => ui_phrase('Service'),
+                        };
+                        $extraAdultCount = (int) ($extraLog?->pax_adult ?? $defaultPaxAdult);
+                        $extraChildCount = (int) ($extraLog?->pax_child ?? $defaultPaxChild);
+                        $extraServiceDescription = $extraCategoryLabel . ': ' . trim((string) $extraItem->description)
+                            . ' - ' . ($extraProvider !== '' ? $extraProvider : '-')
+                            . ' - ' . ui_phrase('Adult') . ': ' . $extraAdultCount
+                            . ' / ' . ui_phrase('Children') . ': ' . $extraChildCount;
                         $extraServiceAdjustment = $extraItem->adjustments
                             ->where('adjustment_type', 'additional_service')
                             ->whereIn('status', ['approved', 'applied'])
@@ -821,7 +834,7 @@
                         </td>
                         <td class="px-4 py-3 text-sm">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-medium">{{ $extraItem->description }}</span>
+                                <span class="font-medium">{{ $extraServiceDescription }}</span>
                                 <x-ui.status-badge :status="'Booking Extra'" size="xs" />
                             </div>
                             <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
