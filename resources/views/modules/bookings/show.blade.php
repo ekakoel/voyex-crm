@@ -37,7 +37,7 @@
             <div class="module-grid-main">
                 <nav class="app-card flex flex-wrap items-center gap-2 p-4" aria-label="{{ ui_phrase('Booking detail sections') }}">
                     <a href="#booking-overview" class="btn-outline-sm">{{ ui_phrase('Overview') }}</a>
-                    <a href="#booking-finance" class="btn-outline-sm">{{ ui_phrase('Finance & Adjustments') }}</a>
+                    <a href="#booking-finance" class="btn-outline-sm">{{ ui_phrase('Finance') }}</a>
                     <a href="#booking-services" class="btn-outline-sm">{{ ui_phrase('Services & Operations') }}</a>
                     <a href="#booking-activity" class="btn-outline-sm">{{ ui_phrase('Activity') }}</a>
                 </nav>
