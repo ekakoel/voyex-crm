@@ -335,6 +335,14 @@ class BookingController extends Controller
             HotelRoom::class => ['hotel'],
         ]);
 
+        $booking->items->loadMorph('serviceable', [
+            Activity::class => ['vendor'],
+            FoodBeverage::class => ['vendor'],
+            IslandTransfer::class => ['vendor'],
+            TransportUnit::class => ['vendor'],
+            HotelRoom::class => ['hotel'],
+        ]);
+
         $sourceUpdatedMap = [];
         foreach ($booking->items as $item) {
             $sourceUpdatedMap[$item->id] = $this->voucherService->isSourceUpdated($item);
