@@ -1066,14 +1066,6 @@ Route::middleware('auth')->group(function () {
                 'permission:module.bookings.access',
                 'module.permission:bookings',
             ]);
-        Route::get('bookings/{booking}/extras', [BookingExtraController::class, 'create'])
-            ->name('bookings.extras.create')
-            ->middleware([
-                'module:bookings',
-                'permission:module.bookings.access',
-                'permission:module.bookings.update',
-                'module.permission:bookings',
-            ]);
         Route::get('bookings/{booking}/extras/catalog', [BookingExtraController::class, 'catalog'])
             ->name('bookings.extras.catalog')
             ->middleware([
