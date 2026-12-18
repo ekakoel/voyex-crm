@@ -132,6 +132,14 @@
                             <header class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Invoice & Payment Summary') }}</h3>
                             </header>
+                            @if ($primaryInvoice = ($billingBreakdown['primary_invoice'] ?? null))
+                                <div class="grid grid-cols-1 gap-3 border-b border-gray-200 p-4 dark:border-gray-700 sm:grid-cols-4">
+                                    <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Primary Invoice') }}</p><p class="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100">{{ $primaryInvoice->invoice_number }}</p><p class="mt-1"><x-ui.status-badge :status="(string) ($primaryInvoice->invoice_type ?? 'proforma')" size="xs" /> <x-ui.status-badge :status="(string) ($primaryInvoice->status ?? 'draft')" size="xs" /></p></div>
+                                    <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Total') }}</p><p class="mt-1 font-semibold"><x-ui.transaction-money :amount="(float) ($primaryInvoice->total_amount ?? 0)" :quotation="$booking->quotation" /></p></div>
+                                    <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Paid') }}</p><p class="mt-1 font-semibold"><x-ui.transaction-money :amount="(float) ($primaryInvoice->paid_amount ?? 0)" :quotation="$booking->quotation" /></p></div>
+                                    <div><p class="text-xs uppercase text-gray-500">{{ ui_phrase('Balance') }}</p><p class="mt-1 font-semibold"><x-ui.transaction-money :amount="(float) ($primaryInvoice->balance_amount ?? 0)" :quotation="$booking->quotation" /></p></div>
+                                </div>
+                            @endif
                             <div class="overflow-x-auto">
                                 <table class="app-table w-full divide-y divide-gray-200 dark:divide-gray-700">
                                     <thead class="table-header">
