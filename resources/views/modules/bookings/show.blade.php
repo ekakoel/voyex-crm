@@ -173,11 +173,7 @@
                                 </table>
                             </div>
                         @php
-                                $bookingPaymentRows = $booking->invoices
-                                    ->flatMap(fn ($invoice) => $invoice->payments)
-                                    ->unique('id')
-                                    ->sortByDesc(fn ($payment) => $payment->payment_date?->timestamp ?? 0)
-                                    ->values();
+                                $bookingPaymentRows = $billingBreakdown['payments'] ?? collect();
                             @endphp
                             <div class="mt-5 border-t border-gray-200 pt-4 dark:border-gray-700">
                                 <h4 class="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Payment History') }}</h4>
@@ -352,16 +348,7 @@
                                     'id' => (int) $extraItem->id,
                                     'record' => $extraItem,
                                 ]))->sortBy(fn ($entry) => sprintf('%08d-%s-%012d', $entry['day'], $entry['date'], $entry['id']))->values();
-                                $bookingServicesTotal = (float) $serviceTimeline->sum(function ($entry) use ($bookedItemsByQuotationItemId) {
-                                    $record = $entry['record'];
-                                    if ($entry['kind'] === 'extra') {
-                                        return (float) ($record->total ?? 0);
-                                    }
-
-                                    $bookedItem = $bookedItemsByQuotationItemId->get($record->id);
-
-                                    return (float) ($bookedItem ? ($bookedItem->total ?? 0) : ($record->total ?? 0));
-                                });
+                                $bookingServicesTotal = (float) ($billingBreakdown['service_total'] ?? 0);
                             
                             @endphp
                             <div class="overflow-x-auto">
@@ -564,28 +551,7 @@
                                 </footer>
                             </section>
                         @php
-                            $bookingExtraChargeRows = $booking->adjustments
-                                ->filter(fn ($adjustment) => (string) ($adjustment->type ?: $adjustment->adjustment_type) === 'extra_charge'
-                                    && data_get($adjustment->metadata, 'source') === 'booking_extras')
-                                ->map(fn ($adjustment) => (object) [
-                                    'description' => trim((string) ($adjustment->title ?: $adjustment->description ?: '-')),
-                                    'qty' => max(1, (int) data_get($adjustment->metadata, 'quantity', 1)),
-                                    'unit_price' => (float) data_get($adjustment->metadata, 'unit_price_idr', ((float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0)) / max(1, (int) data_get($adjustment->metadata, 'quantity', 1))),
-                                    'total' => (float) ($adjustment->calculated_amount ?? $adjustment->amount ?? 0),
-                                    'metadata' => (array) ($adjustment->metadata ?? []),
-                                    'status' => (string) ($adjustment->status ?? 'pending'),
-                                    'billable' => in_array((string) ($adjustment->status ?? ''), ['approved', 'applied'], true),
-                                ]);
-                            $legacyChargeRows = $booking->additionalCharges->map(fn ($charge) => (object) [
-                                'description' => $charge->description,
-                                'qty' => (int) $charge->qty,
-                                'unit_price' => (float) $charge->unit_price,
-                                'total' => (float) $charge->total,
-                                'metadata' => (array) ($charge->metadata ?? []),
-                                'status' => 'active',
-                                'billable' => true,
-                            ]);
-                            $additionalChargeRows = $legacyChargeRows->concat($bookingExtraChargeRows)->values();
+                            $additionalChargeRows = collect($billingBreakdown['additional_charges'] ?? []);
                         @endphp
                         @if ($additionalChargeRows->isNotEmpty())
                             @php
