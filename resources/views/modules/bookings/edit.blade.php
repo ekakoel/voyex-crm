@@ -13,12 +13,8 @@
 @endsection
 
 @section('content')
-    <div class="space-y-6 module-page module-page--bookings">
-
-        <div class="w-full space-y-6">
-                
-
-                
+    <div class="module-page module-page--bookings">
+        <div class="app-card-stack">
                 @include('modules.bookings.partials._management-actions', ['booking' => $booking])
                 @include('modules.bookings.partials._booking-extras-form', ['booking' => $booking, 'serviceCategories' => $serviceCategories, 'serviceDayOptions' => $serviceDayOptions, 'currencyCode' => $currencyCode, 'currencySymbol' => $currencySymbol])
                 <div id="booking-services">
@@ -29,16 +25,8 @@
                     ])
                     @include('modules.bookings.partials._additional-charges-workspace', ['booking' => $booking])
                 </div>
-                {{-- @include('partials._audit-info', ['record' => $booking]) --}}
         </div>
     </div>
 
 
 @endsection
-
-
-
-
-
-
-
