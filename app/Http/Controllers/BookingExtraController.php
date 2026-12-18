@@ -71,19 +71,18 @@ class BookingExtraController extends Controller
             $result = $validated['kind'] === 'scheduled_service'
                 ? $service->addScheduledService($booking, $validated, (int) auth()->id())
                 : $service->addOperationalService($booking, $validated, (int) auth()->id());
-            if ($result['adjustment']) {
-                return redirect()->route('booking-adjustments.show', $result['adjustment'])
-                    ->with('success', ui_phrase('Extra service was added to the booking. A draft adjustment invoice is available for issue.'));
-            }
+            $message = $result['adjustment']
+                ? ui_phrase('Extra service added successfully. Review the related adjustment from Booking Finance when needed.')
+                : ui_phrase('Extra service added successfully.');
 
             return redirect()->route('bookings.edit', $booking)
-                ->with('success', ui_phrase('Extra service added successfully.'));
+                ->with('success', $message);
         }
 
         $adjustment = $service->addAdditionalCharge($booking, $validated, (int) auth()->id());
 
-        return redirect()->route('booking-adjustments.show', $adjustment)
-            ->with('success', ui_phrase('Additional charge was applied to the booking. A draft adjustment invoice is available for issue.'));
+        return redirect()->route('bookings.edit', $booking)
+            ->with('success', ui_phrase('Additional charge added successfully. Review its adjustment from Booking Finance when needed.'));
     }
 
     public function updateCharge(Request $request, Booking $booking, BookingAdjustment $adjustment, BookingExtraService $service)
