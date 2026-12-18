@@ -456,6 +456,16 @@ class BookingExtraService
                 ]);
             }
 
+            $includedProformaId = (int) data_get($adjustment->metadata, 'included_in_proforma_id', 0);
+            $includedProforma = $includedProformaId > 0
+                ? Invoice::query()->with('payments')->lockForUpdate()->where('booking_id', $booking->id)->find($includedProformaId)
+                : null;
+            if ($includedProforma && (! $includedProforma->isEditable() || $includedProforma->hasActivePayments())) {
+                throw ValidationException::withMessages([
+                    'adjustment' => ui_phrase('This additional charge is already included in a locked invoice or has payment activity. Create a separate financial adjustment instead.'),
+                ]);
+            }
+
             [$currencyCode, $exchangeRate] = $this->quotationCurrency($booking);
             $quantity = max(1, (int) $data['qty']);
             $unitPriceIdr = round((float) $data['unit_price'] * $exchangeRate, 2);
@@ -497,6 +507,8 @@ class BookingExtraService
                     'notes' => trim((string) $data['description']).' | '.trim((string) ($data['reason'] ?? '')),
                 ]));
                 $generatedInvoice->save();
+            } elseif ($includedProforma) {
+                $this->invoiceService->generateProformaForBooking($booking->fresh());
             }
 
             $booking->logActivity('booking.extra_charge_updated', $booking, [
@@ -529,13 +541,23 @@ class BookingExtraService
             }
 
             $generatedInvoice = $adjustment->generatedInvoice;
-            if ($generatedInvoice) {
-                if (! $generatedInvoice->isEditable() || $generatedInvoice->hasActivePayments()) {
-                    throw ValidationException::withMessages([
-                        'adjustment' => ui_phrase('This additional charge is already invoiced or has payment activity. Create a separate financial adjustment instead of cancelling it directly.'),
-                    ]);
-                }
+            if ($generatedInvoice && (! $generatedInvoice->isEditable() || $generatedInvoice->hasActivePayments())) {
+                throw ValidationException::withMessages([
+                    'adjustment' => ui_phrase('This additional charge is already invoiced or has payment activity. Create a separate financial adjustment instead of cancelling it directly.'),
+                ]);
+            }
 
+            $includedProformaId = (int) data_get($adjustment->metadata, 'included_in_proforma_id', 0);
+            $includedProforma = $includedProformaId > 0
+                ? Invoice::query()->with('payments')->lockForUpdate()->where('booking_id', $booking->id)->find($includedProformaId)
+                : null;
+            if ($includedProforma && (! $includedProforma->isEditable() || $includedProforma->hasActivePayments())) {
+                throw ValidationException::withMessages([
+                    'adjustment' => ui_phrase('This additional charge is already included in a locked invoice or has payment activity. Create a separate financial adjustment instead of cancelling it directly.'),
+                ]);
+            }
+
+            if ($generatedInvoice) {
                 $this->invoiceService->markVoid(
                     $generatedInvoice,
                     ui_phrase('Additional charge cancelled: :reason', ['reason' => trim($reason)])
@@ -553,6 +575,10 @@ class BookingExtraService
                 'status' => 'cancelled',
                 'metadata' => $metadata,
             ]);
+
+            if (! $generatedInvoice && $includedProforma) {
+                $this->invoiceService->generateProformaForBooking($booking->fresh());
+            }
 
             $booking->logActivity('booking.extra_charge_cancelled', $booking, [
                 'adjustment_id' => $adjustment->id,
