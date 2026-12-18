@@ -4,8 +4,8 @@
         : 'add_service';
     $scheduledServiceUnitPrice = old('kind') === 'scheduled_service' ? old('unit_price', 0) : 0;
     $additionalChargeUnitPrice = old('kind') === 'additional_charge' ? old('unit_price', 0) : 0;
-    $bookingExchangeRate = \\App\\Support\\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
-    $currencyDecimals = \\App\\Support\\Currency::decimalPlaces($currencyCode);
+    $bookingExchangeRate = \App\Support\Currency::snapshotRate($currencyCode, $booking->quotation?->exchange_rate_to_idr);
+    $currencyDecimals = \App\Support\Currency::decimalPlaces($currencyCode);
     $currencyMinimumUnit = 1 / (10 ** $currencyDecimals);
 @endphp
 
