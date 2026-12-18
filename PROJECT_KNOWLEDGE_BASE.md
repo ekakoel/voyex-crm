@@ -738,3 +738,10 @@ Lanjutan wajib:
 - Booking Extras history/actions remain in the existing Booking Edit Services & Operations and Additional Charges workspaces; the deleted page's duplicated history UI is not retained.
 - No database schema, migration, model, pricing calculation, invoice, adjustment, permission, or service lifecycle behavior changed. UI phrases were reused; no new translation keys were required.
 - Source-level verification completed. Local PHP lint, Blade compilation, PHPUnit/MariaDB and browser QA remain pending.
+
+
+### Booking Extras Charge Edit Preservation
+
+- Existing Booking Extras additional-charge editing remains available in Booking Edit > Finance & Reconciliation Actions. Eligible Booking Extras charges expose an icon-only edit action beside the adjustment-detail action; it opens an edit modal with Description, Booking Day, Quantity, Unit Price and Reason.
+- The existing `BookingExtraService::updateAdditionalCharge()` workflow, PATCH route, quotation currency snapshot conversion, invoice/payment locks and day/date validation are preserved. Validation/domain errors retain old input and reopen the matching edit modal.
+- Charges already invoiced with active payments, non-editable invoices, or non-active adjustment statuses do not expose the edit action; server-side validation remains authoritative.
