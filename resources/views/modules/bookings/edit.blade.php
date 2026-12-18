@@ -5,7 +5,7 @@
 @section('page_actions')
     @can('update', $booking)
         @if (! in_array((string) $booking->status, ['closed', 'cancelled'], true))
-            <a href="{{ route('bookings.extras.create', $booking) }}" class="btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>{{ ui_phrase('Booking Extras') }}</span></a>
+            <button type="button" class="btn-primary" x-on:click="$dispatch('open-modal', 'add-booking-extras')"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>{{ ui_phrase('Booking Extras') }}</span></button>
         @endif
     @endcan
     <a href="{{ route('bookings.show', $booking) }}" class="btn-secondary"><i class="fa-solid fa-eye" aria-hidden="true"></i><span>{{ ui_phrase('View Detail') }}</span></a>
@@ -20,6 +20,7 @@
 
                 
                 @include('modules.bookings.partials._management-actions', ['booking' => $booking])
+                @include('modules.bookings.partials._booking-extras-form', ['booking' => $booking, 'serviceCategories' => $serviceCategories, 'serviceDayOptions' => $serviceDayOptions, 'currencyCode' => $currencyCode, 'currencySymbol' => $currencySymbol])
                 <div id="booking-services">
                     @include('modules.bookings.partials._services-workspace', [
                         'booking' => $booking,
