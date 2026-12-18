@@ -1,3 +1,12 @@
+## 2026-12-18 — Reservation Dashboard Actionable Notifications
+
+- Replaced the combined “Attention needed” summary sentence with separate notification cards for overdue inquiries and bookings pending closure.
+- Overdue Inquiries means assigned active inquiries whose deadline has passed and which do not yet have a quotation; the card explains the follow-up needed and links to the Inquiry list.
+- Bookings Pending Closure means assigned bookings whose travel date has passed and whose status is neither closed nor cancelled; the card directs the user to review booking status, outstanding settlement, and closure requirements.
+- Each card is shown only when its own count is greater than zero. Booking notification visibility continues to require booking access; inquiry notification visibility continues to require inquiry access.
+- Added English, Traditional Chinese, and Simplified Chinese phrases. No count query, workflow rule, permission, route, or database behavior was changed.
+- Responsive one/two-column layout and dark-mode styling are retained.
+
 ## 2026-12-17 — Invoice Detail Payment Detail Modal
 
 - Invoice Detail > Payment History Detail actions now open a modal instead of navigating away, on both mobile and desktop layouts.
