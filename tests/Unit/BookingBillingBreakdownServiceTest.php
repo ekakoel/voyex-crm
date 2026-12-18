@@ -7,11 +7,9 @@ use App\Models\BookingAdditionalCharge;
 use App\Models\BookingAdjustment;
 use App\Models\BookingItem;
 use App\Models\Invoice;
-use App\Models\Payment;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
 use App\Services\BookingBillingBreakdownService;
-use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 class BookingBillingBreakdownServiceTest extends TestCase
@@ -54,10 +52,11 @@ class BookingBillingBreakdownServiceTest extends TestCase
                 'metadata' => ['source' => 'booking_extras', 'quantity' => 1],
             ]),
         ]));
-        $booking->setRelation('invoices', collect([
-            new Invoice(['invoice_type' => 'proforma', 'total_amount' => 130]),
-            new Invoice(['invoice_type' => 'final', 'total_amount' => 125]),
-        ]));
+        $proforma = new Invoice(['invoice_type' => 'proforma', 'total_amount' => 130]);
+        $proforma->setRelation('payments', collect());
+        $final = new Invoice(['invoice_type' => 'final', 'total_amount' => 125]);
+        $final->setRelation('payments', collect());
+        $booking->setRelation('invoices', collect([$proforma, $final]));
 
         $breakdown = app(BookingBillingBreakdownService::class)->forBooking($booking);
 
