@@ -300,7 +300,7 @@ class BookingController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Booking $booking)
+    public function edit(Booking $booking, BookingServiceCatalog $bookingServiceCatalog)
     {
         if (! $this->canManageBooking($booking, 'update')) {
             return $this->denyBookingMutation($booking);
@@ -342,6 +342,15 @@ class BookingController extends Controller
         foreach ($booking->items as $item) {
             $sourceUpdatedMap[$item->id] = $this->voucherService->isSourceUpdated($item);
         }
+        $booking->loadMissing('quotation.itinerary');
+        $currencyCode = strtoupper((string) ($booking->quotation?->currency_code ?? 'IDR')) ?: 'IDR';
+        $currencySymbol = \\App\\Support\\Currency::symbol($currencyCode, $booking->quotation?->currency_symbol);
+        $serviceCategories = $bookingServiceCatalog->categories();
+        $durationDays = max(1, (int) ($booking->quotation?->duration_days ?? $booking->quotation?->itinerary?->duration_days ?? 1));
+        $serviceDayOptions = collect(range(1, $durationDays))->mapWithKeys(function (int $dayNumber) use ($booking): array {
+            $date = BookingServiceDateResolver::resolve($booking->travel_date, $dayNumber);
+            return [$dayNumber => $date?->toDateString()];
+        });
         $fallbackPolicyRulesMap = $this->buildFallbackPolicyRulesMap($booking);
         $lifecycle = $this->bookingLifecycleService->snapshot($booking);
 
