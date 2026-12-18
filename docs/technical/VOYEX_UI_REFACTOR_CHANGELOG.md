@@ -8,7 +8,7 @@
 - Add/Edit/Cancel Additional Charge submit through JSON/AJAX. Successful responses re-render the workspace and totals in place; validation errors stay inside the active modal without losing entered values.
 - Added `BookingExtraService::cancelAdditionalCharge()`: locks the Booking and Adjustment, verifies source/status, preserves cancellation reason/actor/timestamp in metadata, writes an activity log, and voids an editable generated draft invoice. It also checks `included_in_proforma_id`: locked/paid Proformas block direct edit/cancellation, while an editable Proforma is recalculated after a charge edit/cancellation. Charges tied to non-editable invoices or active payments cannot be changed directly.
 - Added the authorized `bookings.extras.charges.cancel` endpoint. Existing quotation currency snapshot conversion, Booking Day/date validation, invoice/payment restrictions, and canonical IDR storage remain authoritative.
-- No schema or migration change. Source-level review only; PHP lint, Blade compilation, PHPUnit/MariaDB, and mobile/tablet/desktop browser QA remain pending local runtime.
+- No schema or migration change. GitHub Date Format Guard passed. The MariaDB-backed Laravel suite completed 127 tests / 396 assertions with one unrelated failure in `Tests\\Feature\\Inquiries\\InquiryIndexTest::test_index_shows_kpi_cards` (expected `Total Inquiries`, actual `inquiries`); the same failure is present on baseline commit `51de78e77d8cca3f6e50f6f7f35c24ea465a990b`, so it predates this Booking refactor. Local PHP lint, Blade compilation, and responsive browser QA remain pending.
 
 ## 2026-12-18 — Extra Booking Description Normalization
 
