@@ -1,3 +1,12 @@
+## Booking Index — Action Required Row Highlight (2026-12-18)
+
+- [x] Mark all non-terminal workflow rows as Action Required with a subtle amber background on desktop.
+- [x] Apply the same distinction to mobile booking cards.
+- [x] Keep Closed and Cancelled bookings neutral as terminal/no-follow-up records.
+- [x] Add a translated legend for Action Required and No Action Required.
+- [x] Derive the flag from the already-normalized booking status; add no per-row lifecycle query or database call.
+- [ ] Run PHP lint, Blade compilation, focused PHPUnit/MariaDB tests, and browser QA at mobile/tablet/desktop viewports.
+
 # VOYEX UI Standardization Checklist
 
 Last Updated: 2026-12-17
