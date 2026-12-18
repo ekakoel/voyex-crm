@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Booking;
+
 /**
  * Read model for the Booking Detail financial overview.
  *
