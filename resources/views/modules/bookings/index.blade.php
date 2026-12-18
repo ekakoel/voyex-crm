@@ -64,6 +64,16 @@
                         </div>
                     </form>
                 </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600 dark:text-gray-300" aria-label="{{ ui_phrase('Booking action status legend') }}">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-sm border border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/40" aria-hidden="true"></span>
+                        {{ ui_phrase('Action Required') }}
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-sm border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800" aria-hidden="true"></span>
+                        {{ ui_phrase('No Action Required') }}
+                    </span>
+                </div>
                 <div class="md:hidden space-y-3">
                     @forelse ($bookingRows as $row)
                         @include('modules.bookings.partials._index-mobile-card', ['row' => $row])
@@ -102,7 +112,7 @@
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @forelse ($bookingRows as $row)
                                     @php($booking = $row['booking'])
-                                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
+                                    <tr class="{{ $row['requires_action'] ? 'bg-amber-50/70 hover:bg-amber-100/70 dark:bg-amber-950/20 dark:hover:bg-amber-900/30' : 'bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700/30' }}">
                                         <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $row['row_number'] }}</td>
                                         <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
                                             <div class="space-y-0.5">
