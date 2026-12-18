@@ -2534,3 +2534,6 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - [x] Add a shared Booking Detail billing read model; persisted invoice totals remain the billing source of truth.
 - [x] Add focused service and Blade compilation tests.
 - [ ] Complete local PHP lint, Blade cache, PHPUnit/MariaDB and responsive browser QA.
+
+
+- Booking Detail billing eligibility now follows the selected primary invoice basis: Final Invoice reconciliation rules or Proforma financial-adjustment eligibility, including generated-invoice and locked-invoice exclusions.
