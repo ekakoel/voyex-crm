@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\BookingAdditionalCharge;
 use App\Models\BookingAdjustment;
 use App\Models\BookingItem;
+use App\Models\BookingItemBookingLog;
 use App\Models\Invoice;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
@@ -22,8 +23,10 @@ class BookingBillingBreakdownServiceTest extends TestCase
             new QuotationItem(['id' => 10, 'itinerary_item_type' => 'activity', 'total' => 100]),
         ]));
         $booking->setRelation('quotation', $quotation);
+        $bookedQuotationItem = new BookingItem(['quotation_item_id' => 10, 'total' => 90]);
+        $bookedQuotationItem->setRelation('latestBookingLog', new BookingItemBookingLog());
         $booking->setRelation('items', collect([
-            new BookingItem(['quotation_item_id' => 10, 'total' => 90]),
+            $bookedQuotationItem,
             new BookingItem(['serviceable_meta' => ['origin' => 'booking_extra'], 'total' => 25]),
         ]));
         $booking->setRelation('additionalCharges', collect([
