@@ -100,7 +100,7 @@ class BookingExtraController extends Controller
         try {
             $service->updateAdditionalCharge($booking, $adjustment, $validated, (int) auth()->id());
         } catch (\Throwable $exception) {
-            return back()->withErrors(['adjustment' => ui_phrase($exception->getMessage())]);
+            return back()->withErrors(['adjustment' => ui_phrase($exception->getMessage())])->withInput();
         }
 
         return redirect()->route('bookings.edit', $booking)
