@@ -102,7 +102,7 @@
                                     @if ($row['status'] === 'cancelled')
                                         <x-ui.status-badge status="cancelled" size="xs" />
                                     @else
-                                        <x-ui.status-badge status="active" size="xs" />
+                                        <x-ui.status-badge :status="$row['status']" size="xs" />
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right">
