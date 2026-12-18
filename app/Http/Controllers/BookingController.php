@@ -328,7 +328,7 @@ class BookingController extends Controller
             'adjustments.bookingItem',
             'adjustments.invoice',
             'adjustments.payment',
-            'adjustments.generatedInvoice',
+            'adjustments.generatedInvoice.payments',
             'adjustments.creator',
         ]);
         $booking->quotation?->items?->loadMorph('serviceable', [
