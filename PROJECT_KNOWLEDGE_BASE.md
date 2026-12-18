@@ -2,6 +2,7 @@
 
 - Refactored Booking Edit into a cleaner partial-driven page composition and removed commented audit markup.
 - Decomposed the large Booking Services workspace: Booking Extra service rows/edit/cancel modals now live in `_booking-extra-service-rows.blade.php`, and its delegated JavaScript lives in `_services-workspace-scripts.blade.php`. The parent workspace now focuses on shared data preparation and quotation-service layout; business logic and action routes are unchanged.
+- Added `tests/Unit/BookingEditBladeCompilationTest.php` to autoload the changed Booking Extras controller/service and compile the Booking Edit page plus its related partials through Laravel's Blade compiler.
 - Removed unused eligible-quotation collection loading and serviceable eager-loading from `BookingController::edit`; the edit page only loads the booking's own quotation, service items, voucher/log data, finance relations, and the catalog categories it actually renders.
 - BookingController::edit now eager-loads the polymorphic vendor/hotel relations for both quotation items and booking items. This prevents per-item serviceable-vendor lookups when `BookingVoucherService::computeSourceHash()` builds the voucher source map and when the service workspace renders.
 - Unified Additional Services & Charges presentation: legacy `BookingAdditionalCharge` records remain visible, while Booking Extras additional charges are read from `BookingAdjustment` where `type=extra_charge` and `metadata.source=booking_extras`. No duplicate BookingItem or charge record is created.
