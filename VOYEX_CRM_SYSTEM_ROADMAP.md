@@ -2537,3 +2537,6 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 
 
 - Booking Detail billing eligibility now follows the selected primary invoice basis: Final Invoice reconciliation rules or Proforma financial-adjustment eligibility, including generated-invoice and locked-invoice exclusions.
+
+
+- [x] Remove duplicate invoice/payment counts from Operation Summary so financial records are shown in one place.
