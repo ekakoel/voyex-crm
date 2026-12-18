@@ -149,6 +149,8 @@
                             'TouristAttraction' => ui_phrase('Tourist Attraction'),
                             default => ui_phrase('Service'),
                         };
+                        $isExtraBooking = str_contains(mb_strtolower((string) ($quotationItem->description ?? '')), 'extra booking')
+                            || str_contains(mb_strtolower($baseServiceName), 'extra booking');
                         $displayServiceName = $baseServiceName;
                         if ($hotelName !== '') {
                             $roomName = trim((string) ($serviceable?->rooms ?? $serviceable?->name ?? $baseServiceName));
@@ -158,13 +160,17 @@
                             $displayServiceName = trim((string) $roomName) !== '' ? trim((string) $roomName) : $baseServiceName;
                             $serviceProviderName = $hotelName;
                         }
+                        $displayServiceName = preg_replace('/\s*\(\s*Extra Booking\s*\)\s*/i', '', $displayServiceName) ?? $displayServiceName;
+                        $displayServiceName = trim((string) $displayServiceName);
                         $serviceProviderName = trim($serviceProviderName) !== '' ? $serviceProviderName : '-';
                         $displayAdultCount = (int) ($latestBookingLog?->pax_adult ?? $defaultPaxAdult);
                         $displayChildCount = (int) ($latestBookingLog?->pax_child ?? $defaultPaxChild);
+                        $displayPassengerLabel = $isExtraBooking
+                            ? ui_phrase('Adult') . ' (' . ui_phrase('Extra Booking') . ')'
+                            : ui_phrase('Adult') . ': ' . $displayAdultCount . ' / ' . ui_phrase('Children') . ': ' . $displayChildCount;
                         $displayDescription = $serviceTypeLabel . ': ' . $displayServiceName
                             . ' - ' . $serviceProviderName
-                            . ' - ' . ui_phrase('Adult') . ': ' . $displayAdultCount
-                            . ' / ' . ui_phrase('Children') . ': ' . $displayChildCount;
+                            . ' - ' . $displayPassengerLabel;
                         $defaultContactChannel = '';
                         $defaultContactValue = '';
                         if ($providerContactEmail !== '') {
@@ -321,7 +327,7 @@
                         </td>
                         <td class="px-4 py-3 text-sm">
                             <div class="font-medium">{{ $displayDescription }}</div>
-                            @if (filled($quotationItem->description) && trim((string) $quotationItem->description) !== trim((string) $displayDescription))
+                            @if (! $isExtraBooking && filled($quotationItem->description) && trim((string) $quotationItem->description) !== trim((string) $displayDescription))
                                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $quotationItem->description }}</p>
                             @endif
                             @if (filled($latestBookingLog?->notes))
