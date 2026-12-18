@@ -745,3 +745,6 @@ Lanjutan wajib:
 - Existing Booking Extras additional-charge editing remains available in Booking Edit > Finance & Reconciliation Actions. Eligible Booking Extras charges expose an icon-only edit action beside the adjustment-detail action; it opens an edit modal with Description, Booking Day, Quantity, Unit Price and Reason.
 - The existing `BookingExtraService::updateAdditionalCharge()` workflow, PATCH route, quotation currency snapshot conversion, invoice/payment locks and day/date validation are preserved. Validation/domain errors retain old input and reopen the matching edit modal.
 - Charges already invoiced with active payments, non-editable invoices, or non-active adjustment statuses do not expose the edit action; server-side validation remains authoritative.
+
+
+- Performance: Booking Edit eager-loads `adjustments.generatedInvoice.payments`, so the modal's invoice edit/payment eligibility checks use loaded relations and do not issue per-adjustment payment-existence queries.
