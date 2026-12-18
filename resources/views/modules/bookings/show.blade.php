@@ -58,8 +58,6 @@
                 <div class="space-y-6">
                         @can('bookings.operation.view')
                             @php
-                                $invoiceCount = $booking->invoices->count();
-                                $confirmedPaymentCount = $booking->invoices->sum(fn ($invoice) => $invoice->payments->where('status', 'confirmed')->count());
                                 $paymentSatisfied = (bool) ($lifecycle['payment_satisfied'] ?? false);
                             @endphp
                             <div class="app-card p-4 space-y-3">
@@ -76,14 +74,6 @@
                                         @else
                                             <p class="text-sm text-rose-700 dark:text-rose-300">{{ ui_phrase('Payment requirement is not satisfied yet.') }}</p>
                                         @endif
-                                    </div>
-                                    <div>
-                                        <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Invoices') }}</p>
-                                        <p class="text-sm text-gray-800 dark:text-gray-100">{{ $invoiceCount }}</p>
-                                    </div>
-                                    <div>
-                                        <p class="text-xs uppercase text-gray-500">{{ ui_phrase('Confirmed Payments') }}</p>
-                                        <p class="text-sm text-gray-800 dark:text-gray-100">{{ (int) $confirmedPaymentCount }}</p>
                                     </div>
                                 </div>
                             </div>
