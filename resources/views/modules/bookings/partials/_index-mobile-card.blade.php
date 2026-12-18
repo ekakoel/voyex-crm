@@ -1,6 +1,6 @@
 @php($booking = $row['booking'])
 
-<div class="app-card relative p-4 pt-5">
+<div class="app-card relative p-4 pt-5 {{ $row['requires_action'] ? 'border-amber-300 bg-amber-50/70 dark:border-amber-700 dark:bg-amber-950/20' : '' }}">
     <div class="absolute right-3 top-3 z-10">
         @include('modules.bookings.partials._index-actions', [
             'row' => $row,
