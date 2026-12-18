@@ -1,6 +1,12 @@
 <?php
 
 return [
+    "Overdue Inquiries" => "Overdue Inquiries",
+    "These assigned inquiries have passed their deadline and do not have a quotation yet. Review the inquiry and follow up with the customer." => "These assigned inquiries have passed their deadline and do not have a quotation yet. Review the inquiry and follow up with the customer.",
+    "Review overdue inquiries" => "Review overdue inquiries",
+    "Bookings Pending Closure" => "Bookings Pending Closure",
+    "These bookings have passed their travel date and are not yet closed or cancelled. Review the booking status, outstanding settlement, and closure requirements." => "These bookings have passed their travel date and are not yet closed or cancelled. Review the booking status, outstanding settlement, and closure requirements.",
+    "Review bookings pending closure" => "Review bookings pending closure",
     '(dry run: no data saved)' => '(dry run: no data saved)',
     '-' => '-',
     ':count day(s)' => ':count day(s)',
