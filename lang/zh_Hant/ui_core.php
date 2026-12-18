@@ -1,6 +1,9 @@
 <?php
 
 return [
+    "Action Required" => "Action Required",
+    "No Action Required" => "No Action Required",
+    "Booking action status legend" => "Booking action status legend",
     "Action Required" => "需要處理",
     "No Action Required" => "無需處理",
     "Booking action status legend" => "預訂處理狀態圖例",
