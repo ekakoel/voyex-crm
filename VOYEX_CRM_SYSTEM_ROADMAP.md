@@ -2452,3 +2452,10 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Removed the standalone `bookings.extras.create` GET route, `BookingExtraController::create()`, and `resources/views/modules/bookings/extras/create.blade.php`. Existing catalog/store/update/cancel endpoints remain in use.
 - Updated non-adjustment success, charge update and cancellation redirects to return to Booking Edit. Operations that create a financial adjustment retain their existing adjustment-detail workflow.
 - No schema, migration, pricing, adjustment, invoice, permission or service lifecycle changes. Source review completed; local PHP/Blade compilation, PHPUnit/MariaDB and browser QA remain pending.
+
+
+### Follow-up — Preserve Booking Extras Additional Charge Editing
+
+- To avoid losing an existing capability when retiring the standalone page, eligible Booking Extras additional-charge rows now expose an icon-only pencil action in the Booking Edit adjustment table.
+- The edit modal retains Description, Booking Day, Quantity, Unit Price and Reason fields and submits to the existing PATCH endpoint. Existing quotation-rate conversion, transaction locking and invoice/payment eligibility checks remain unchanged.
+- Validation failures restore old input and reopen the matching charge-edit modal. The standalone create page remains removed.
