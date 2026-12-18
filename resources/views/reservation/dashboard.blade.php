@@ -41,13 +41,53 @@
 
 <div class="sa-wrap rounded-3xl border border-slate-200/80 bg-slate-100/70 p-3 dark:border-slate-700 dark:bg-slate-900/60" data-progressive-dashboard>
     @if(($overdueInquiryCount ?? 0) > 0 || (($canBookings ?? false) && ($pendingClosureCount ?? 0) > 0))
-        <div class="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-700 dark:bg-rose-900/20 dark:text-rose-300">
-            @if($canBookings ?? false)
-                {{ ui_phrase('Attention needed: :inquiries overdue inquiry(s), :bookings booking(s) pending closure.', ['inquiries' => number_format((int) ($overdueInquiryCount ?? 0)), 'bookings' => number_format((int) ($pendingClosureCount ?? 0))]) }}
-            @else
-                {{ ui_phrase('Attention needed: :inquiries overdue inquiry(s).', ['inquiries' => number_format((int) ($overdueInquiryCount ?? 0))]) }}
-            @endif
-        </div>
+        <section class="mb-3" aria-labelledby="dashboard-notifications-title">
+            <div class="mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-bell text-rose-600 dark:text-rose-400" aria-hidden="true"></i>
+                <h2 id="dashboard-notifications-title" class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ ui_phrase('Notifications') }}</h2>
+            </div>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                @if(($overdueInquiryCount ?? 0) > 0)
+                    <article class="rounded-xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-700 dark:bg-rose-900/20">
+                        <div class="flex items-start gap-3">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">
+                                <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 class="text-sm font-semibold text-rose-900 dark:text-rose-200">{{ ui_phrase('Overdue Inquiries') }}</h3>
+                                    <span class="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800 dark:bg-rose-900/60 dark:text-rose-200">{{ number_format((int) $overdueInquiryCount) }}</span>
+                                </div>
+                                <p class="mt-1 text-xs leading-5 text-rose-800 dark:text-rose-300">{{ ui_phrase('These assigned inquiries have passed their deadline and do not have a quotation yet. Review the inquiry and follow up with the customer.') }}</p>
+                                <a href="{{ route('inquiries.index') }}" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-rose-800 underline underline-offset-2 hover:text-rose-950 dark:text-rose-200 dark:hover:text-white">
+                                    {{ ui_phrase('Review overdue inquiries') }} <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                @endif
+
+                @if(($canBookings ?? false) && ($pendingClosureCount ?? 0) > 0)
+                    <article class="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-900/20">
+                        <div class="flex items-start gap-3">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
+                                <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 class="text-sm font-semibold text-amber-900 dark:text-amber-200">{{ ui_phrase('Bookings Pending Closure') }}</h3>
+                                    <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">{{ number_format((int) $pendingClosureCount) }}</span>
+                                </div>
+                                <p class="mt-1 text-xs leading-5 text-amber-800 dark:text-amber-300">{{ ui_phrase('These bookings have passed their travel date and are not yet closed or cancelled. Review the booking status, outstanding settlement, and closure requirements.') }}</p>
+                                <a href="{{ route('bookings.index') }}" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-950 dark:text-amber-200 dark:hover:text-white">
+                                    {{ ui_phrase('Review bookings pending closure') }} <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                @endif
+            </div>
+        </section>
     @endif
 
     <div class="space-y-3">
