@@ -4,17 +4,20 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Module;
+use App\Support\RoleOtherPermissionGroups;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 
 class RoleController extends Controller
 {
+    private const PROTECTED_ROLE_NAMES = ['Super Admin', 'Administrator'];
+
     public function index(Request $request): View
     {
         $actor = $request->user();
@@ -49,10 +52,10 @@ class RoleController extends Controller
                 'tone' => 'bg-slate-50 text-slate-700 border-slate-100',
             ],
             [
-                'key' => 'filtered_roles',
-                'label' => 'Visible',
-                'value' => (int) $roles->total(),
-                'caption' => $search !== '' ? 'Filtered result' : 'Current list',
+                'key' => 'total_permissions',
+                'label' => 'Permissions',
+                'value' => (int) Permission::query()->count(),
+                'caption' => 'Available permissions',
                 'tone' => 'bg-indigo-50 text-indigo-700 border-indigo-100',
             ],
         ];
@@ -70,7 +73,7 @@ class RoleController extends Controller
     public function create(Request $request): View
     {
         $isSuperAdminActor = $this->isSuperAdminActor($request);
-        [$modulePermissions, $otherPermissions, $systemPermissions, $permissionLabels] = $this->getPermissionsGrouped();
+        [$modulePermissions, $otherPermissionGroups, $permissionLabels] = $this->getPermissionsGrouped();
         [$templateRoles, $rolePermissionMap] = $this->getTemplateRoles($isSuperAdminActor);
         $selectedTemplateRoleId = $request->integer('template_role_id');
         $selectedTemplateRoleName = null;
@@ -82,14 +85,15 @@ class RoleController extends Controller
                 ->firstWhere('id', $selectedTemplateRoleId)
                 ?->name;
         }
+        $selectedPermissions = old('permissions', $rolePermissionMap[$selectedTemplateRoleId] ?? []);
 
         return view('modules.roles.create', compact(
             'modulePermissions',
-            'otherPermissions',
-            'systemPermissions',
+            'otherPermissionGroups',
             'permissionLabels',
             'templateRoles',
             'rolePermissionMap',
+            'selectedPermissions',
             'selectedTemplateRoleId',
             'selectedTemplateRoleName'
         ));
@@ -97,50 +101,8 @@ class RoleController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $isSuperAdminActor = $this->isSuperAdminActor($request);
-        $validated = $request->validate([
-            'name' => array_values(array_filter([
-                'required',
-                'string',
-                'max:255',
-                'unique:roles,name',
-                ! $isSuperAdminActor ? Rule::notIn(['Super Admin']) : null,
-            ])),
-            'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['string', Rule::exists('permissions', 'name')],
-            'custom_permission' => ['nullable', 'string', 'max:255'],
-            'template_role_id' => ['nullable', 'integer', Rule::exists('roles', 'id')],
-        ]);
-
-        $role = Role::create([
-            'name' => $validated['name'],
-            'guard_name' => 'web',
-        ]);
-
-        $permissions = $validated['permissions'] ?? [];
-        $customPermission = trim((string) ($validated['custom_permission'] ?? ''));
-
-        if ($customPermission !== '') {
-            $permission = Permission::firstOrCreate([
-                'name' => $customPermission,
-                'guard_name' => 'web',
-            ]);
-            $permissions[] = $permission->name;
-        }
-
-        if (! $isSuperAdminActor) {
-            $validated['template_role_id'] = null;
-        }
-
-        if (empty($permissions) && ! empty($validated['template_role_id'])) {
-            $templateRole = Role::with('permissions')->find($validated['template_role_id']);
-            if ($templateRole) {
-                $permissions = $templateRole->permissions->pluck('name')->all();
-            }
-        }
-
-        $role->syncPermissions($permissions);
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $validated = $this->validatedRoleData($request);
+        $role = DB::transaction(fn () => $this->saveRole(new Role(['guard_name' => 'web']), $validated));
 
         return redirect()
             ->route('roles.index')
@@ -154,15 +116,14 @@ class RoleController extends Controller
             abort(404);
         }
 
-        [$modulePermissions, $otherPermissions, $systemPermissions, $permissionLabels] = $this->getPermissionsGrouped();
+        [$modulePermissions, $otherPermissionGroups, $permissionLabels] = $this->getPermissionsGrouped();
         $selectedPermissions = $role->permissions->pluck('name')->all();
         [$templateRoles, $rolePermissionMap] = $this->getTemplateRoles($isSuperAdminActor);
 
         return view('modules.roles.edit', compact(
             'role',
             'modulePermissions',
-            'otherPermissions',
-            'systemPermissions',
+            'otherPermissionGroups',
             'permissionLabels',
             'selectedPermissions',
             'templateRoles',
@@ -176,49 +137,8 @@ class RoleController extends Controller
         if (! $isSuperAdminActor && $role->name === 'Super Admin') {
             abort(404);
         }
-
-        $validated = $request->validate([
-            'name' => array_values(array_filter([
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('roles', 'name')->ignore($role->id),
-                ! $isSuperAdminActor ? Rule::notIn(['Super Admin']) : null,
-            ])),
-            'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['string', Rule::exists('permissions', 'name')],
-            'custom_permission' => ['nullable', 'string', 'max:255'],
-            'template_role_id' => ['nullable', 'integer', Rule::exists('roles', 'id')],
-        ]);
-
-        $role->update([
-            'name' => $validated['name'],
-        ]);
-
-        $permissions = $validated['permissions'] ?? [];
-        $customPermission = trim((string) ($validated['custom_permission'] ?? ''));
-
-        if ($customPermission !== '') {
-            $permission = Permission::firstOrCreate([
-                'name' => $customPermission,
-                'guard_name' => 'web',
-            ]);
-            $permissions[] = $permission->name;
-        }
-
-        if (! $isSuperAdminActor) {
-            $validated['template_role_id'] = null;
-        }
-
-        if (empty($permissions) && ! empty($validated['template_role_id'])) {
-            $templateRole = Role::with('permissions')->find($validated['template_role_id']);
-            if ($templateRole) {
-                $permissions = $templateRole->permissions->pluck('name')->all();
-            }
-        }
-
-        $role->syncPermissions($permissions);
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $validated = $this->validatedRoleData($request, $role);
+        DB::transaction(fn () => $this->saveRole($role, $validated));
 
         return redirect()
             ->route('roles.index')
@@ -232,7 +152,7 @@ class RoleController extends Controller
             abort(404);
         }
 
-        if (in_array($role->name, ['Super Admin', 'Administrator'], true)) {
+        if (in_array($role->name, self::PROTECTED_ROLE_NAMES, true)) {
             $blockedLabel = $role->name === 'Super Admin' && ! $isSuperAdminActor ? 'This role' : $role->name;
 
             return redirect()
@@ -240,24 +160,54 @@ class RoleController extends Controller
                 ->with('error', ui_phrase('The :role role cannot be deleted.', ['role' => $blockedLabel]));
         }
 
-        $role->delete();
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        DB::transaction(fn () => $role->delete());
 
         return redirect()
             ->route('roles.index')
             ->with('success', ui_phrase('Role deleted successfully.'));
     }
 
+    private function validatedRoleData(Request $request, ?Role $role = null): array
+    {
+        $protectedNameRules = $role && in_array($role->name, self::PROTECTED_ROLE_NAMES, true)
+            ? [Rule::in([$role->name])]
+            : [Rule::notIn($this->isSuperAdminActor($request) ? ['Administrator'] : self::PROTECTED_ROLE_NAMES)];
+        $templateRoleRule = Rule::exists('roles', 'id')->where('guard_name', 'web');
+        if (! $this->isSuperAdminActor($request)) {
+            $templateRoleRule->where(fn ($query) => $query->where('name', '!=', 'Super Admin'));
+        }
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('roles', 'name')->ignore($role?->id), ...$protectedNameRules],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', Rule::exists('permissions', 'name')->where('guard_name', 'web')],
+            'custom_permission' => ['nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9_.-]+$/'],
+            'template_role_id' => ['nullable', 'integer', $templateRoleRule],
+        ]);
+    }
+
+    private function saveRole(Role $role, array $validated): Role
+    {
+        $role->name = $validated['name'];
+        $role->guard_name = 'web';
+        $role->save();
+
+        $permissions = $validated['permissions'] ?? [];
+        $customPermission = trim((string) ($validated['custom_permission'] ?? ''));
+        if ($customPermission !== '') {
+            $permissions[] = Permission::findOrCreate($customPermission, 'web')->name;
+        }
+
+        $role->syncPermissions(array_values(array_unique($permissions)));
+
+        return $role;
+    }
+
     private function getPermissionsGrouped(): array
     {
         $modulePermissions = [];
         $otherPermissions = [];
-        $systemPermissions = [];
         $permissionLabels = [];
-        $systemPermissionNames = [
-            'services.map.view',
-            'superadmin.access_matrix.view',
-        ];
 
         $permissions = Permission::query()->orderBy('name')->get();
         $modules = Schema::hasTable('modules')
@@ -267,12 +217,6 @@ class RoleController extends Controller
 
         foreach ($permissions as $permission) {
             if (! str_starts_with($permission->name, 'module.')) {
-                if (in_array($permission->name, $systemPermissionNames, true)) {
-                    $systemPermissions[] = $permission->name;
-                    $permissionLabels[$permission->name] = $this->friendlyPermissionLabel($permission->name);
-
-                    continue;
-                }
                 $otherPermissions[] = $permission->name;
                 $permissionLabels[$permission->name] = $this->friendlyPermissionLabel($permission->name);
             }
@@ -307,7 +251,11 @@ class RoleController extends Controller
 
         ksort($modulePermissions);
 
-        return [$modulePermissions, $otherPermissions, $systemPermissions, $permissionLabels];
+        return [
+            $modulePermissions,
+            RoleOtherPermissionGroups::group($otherPermissions),
+            $permissionLabels,
+        ];
     }
 
     private function humanizePermission(string $name): string

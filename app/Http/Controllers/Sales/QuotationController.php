@@ -23,6 +23,7 @@ use App\Models\TransportUnit;
 use App\Models\User;
 use App\Services\ActivityAuditLogger;
 use App\Services\InvoiceService;
+use App\Services\InquiryHandlerClaimService;
 use App\Services\ItineraryQuotationService;
 use App\Services\ModuleService;
 use App\Services\Quotation\ItineraryQuotationRevisionOrchestrator;
@@ -42,6 +43,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -161,9 +163,6 @@ class QuotationController extends Controller
             ->get(['id', 'name']);
         $this->attachItineraryInquiryReferences($itineraries);
         $itineraryInquiryMap = $this->buildItineraryInquiryMap($itineraries);
-        $inquiries = $this->availableInquiriesQuery($prefillInquiryId)
-            ->orderByDesc('id')
-            ->get(['id', 'inquiry_number', 'customer_id', 'status', 'priority', 'source', 'deadline', 'notes']);
         $customers = Customer::query()
             ->orderBy('name')
             ->orderBy('company_name')
@@ -174,10 +173,20 @@ class QuotationController extends Controller
             ->orderByDesc('is_default')
             ->orderBy('code')
             ->get(['code', 'name', 'symbol', 'rate_to_idr', 'market_rate_to_idr']);
-        
+
         if ($prefillItineraryId && ! $itineraries->firstWhere('id', $prefillItineraryId)) {
             $prefillItineraryId = null;
         }
+        // Generating a quotation from an itinerary should inherit its inquiry
+        // context unless the user explicitly opened the form from an inquiry.
+        if (! $prefillInquiryId && $prefillItineraryId) {
+            $selectedItinerary = $itineraries->firstWhere('id', $prefillItineraryId);
+            $prefillInquiryId = (int) ($selectedItinerary?->reference_inquiry_id ?? 0) ?: null;
+        }
+
+        $inquiries = $this->availableInquiriesQuery($prefillInquiryId)
+            ->orderByDesc('id')
+            ->get(['id', 'inquiry_number', 'customer_id', 'status', 'priority', 'source', 'deadline', 'notes']);
         if ($prefillInquiryId && ! $inquiries->firstWhere('id', $prefillInquiryId)) {
             $prefillInquiryId = null;
         }
@@ -231,6 +240,7 @@ class QuotationController extends Controller
             'items.*.serviceable_type' => ['nullable', Rule::in($this->serviceableTypes())],
             'items.*.serviceable_id' => ['nullable', 'integer', 'min:1'],
             'items.*.day_number' => ['nullable', 'integer', 'min:1'],
+            'items.*.service_date' => ['nullable', 'date'],
             'items.*.sort_order' => ['nullable', 'integer', 'min:0'],
             'items.*.serviceable_meta' => ['nullable'],
             'items.*.itinerary_item_type' => ['nullable', Rule::in($this->itineraryItemTypes())],
@@ -240,6 +250,11 @@ class QuotationController extends Controller
             (string) $validated['currency_code'],
             (float) $validated['exchange_rate_to_idr']
         ));
+        $this->assertItemServiceDatesWithinDuration(
+            $validated['items'],
+            (string) $validated['service_date'],
+            (int) $validated['duration_days']
+        );
 
         foreach ($validated['items'] as $index => $item) {
             $markupType = ($item['markup_type'] ?? 'fixed') === 'percent' ? 'percent' : 'fixed';
@@ -638,6 +653,7 @@ class QuotationController extends Controller
             'items.*.serviceable_type' => ['nullable', Rule::in($this->serviceableTypes())],
             'items.*.serviceable_id' => ['nullable', 'integer', 'min:1'],
             'items.*.day_number' => ['nullable', 'integer', 'min:1'],
+            'items.*.service_date' => ['nullable', 'date'],
             'items.*.sort_order' => ['nullable', 'integer', 'min:0'],
             'items.*.serviceable_meta' => ['nullable'],
             'items.*.itinerary_item_type' => ['nullable', Rule::in($this->itineraryItemTypes())],
@@ -647,6 +663,11 @@ class QuotationController extends Controller
             (string) $validated['currency_code'],
             (float) $validated['exchange_rate_to_idr']
         ));
+        $this->assertItemServiceDatesWithinDuration(
+            $validated['items'],
+            (string) $validated['service_date'],
+            (int) $validated['duration_days']
+        );
 
         foreach ($validated['items'] as $index => $item) {
             $markupType = ($item['markup_type'] ?? 'fixed') === 'percent' ? 'percent' : 'fixed';
@@ -3088,6 +3109,7 @@ SVG;
             'markup_type' => $ratePayload['markup_type'],
             'markup' => $ratePayload['markup'],
             'publish_rate' => $ratePayload['publish_rate'],
+            'author' => (int) auth()->id(),
         ];
 
         if ($hotelPrice) {
@@ -3136,6 +3158,32 @@ SVG;
             'exchange_rate_source' => abs($customRate - $referenceRate) < 0.00000001 ? 'master_reference' : 'user_custom',
             'exchange_rate_set_at' => now(),
         ];
+    }
+
+    /**
+     * Keep Additional Service dates inside the quotation's active service window.
+     * Generated itinerary rows continue to derive their date from day_number.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     */
+    private function assertItemServiceDatesWithinDuration(array $items, string $serviceDate, int $durationDays): void
+    {
+        $startDate = Carbon::parse($serviceDate)->startOfDay();
+        $endDate = $startDate->copy()->addDays(max(0, $durationDays - 1));
+
+        foreach ($items as $index => $item) {
+            $itemDateValue = trim((string) ($item['service_date'] ?? ''));
+            if ($itemDateValue === '') {
+                continue;
+            }
+
+            $itemDate = Carbon::parse($itemDateValue)->startOfDay();
+            if ($itemDate->lt($startDate) || $itemDate->gt($endDate)) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.service_date" => ui_phrase('Additional service date must fall within the quotation service date and duration.'),
+                ]);
+            }
+        }
     }
 
     private function computeTotals(array $items, ?string $discountType, float $discountValue, ?string $quotationServiceDate = null): array
@@ -3220,7 +3268,14 @@ SVG;
             if ($sortOrder > 0) {
                 $normalized['sort_order'] = $sortOrder;
             }
-            if ($serviceDateBase) {
+            $itemServiceDateValue = trim((string) ($item['service_date'] ?? ''));
+            if ($itemServiceDateValue !== '') {
+                $itemServiceDate = Carbon::parse($itemServiceDateValue)->startOfDay();
+                $normalized['service_date'] = $itemServiceDate->toDateString();
+                if ($serviceDateBase) {
+                    $normalized['day_number'] = $serviceDateBase->diffInDays($itemServiceDate) + 1;
+                }
+            } elseif ($serviceDateBase) {
                 $serviceDate = $serviceDateBase->copy();
                 if ($dayNumber > 1) {
                     $serviceDate->addDays($dayNumber - 1);
@@ -3904,38 +3959,7 @@ SVG;
             return;
         }
 
-        if (! $user->hasAnyRole(['Reservation', 'Manager', 'Director'])) {
-            throw ValidationException::withMessages([
-                'inquiry_id' => ui_phrase('Only reservation, manager, or director can handle inquiry.'),
-            ]);
-        }
-
-        $inquiry = Inquiry::query()->find($inquiryId);
-        if (! $inquiry) {
-            throw ValidationException::withMessages([
-                'inquiry_id' => ui_phrase('Selected inquiry was not found.'),
-            ]);
-        }
-
-        $currentHandler = (int) ($inquiry->handled_by ?? $inquiry->assigned_to ?? 0);
-        if ($currentHandler > 0 && $currentHandler !== (int) $user->id) {
-            throw ValidationException::withMessages([
-                'inquiry_id' => ui_phrase('Inquiry is already handled by another user.'),
-            ]);
-        }
-
-        if ($currentHandler <= 0) {
-            $updatePayload = [];
-            if (Schema::hasColumn('inquiries', 'handled_by')) {
-                $updatePayload['handled_by'] = (int) $user->id;
-            }
-            if (Schema::hasColumn('inquiries', 'assigned_to')) {
-                $updatePayload['assigned_to'] = (int) $user->id;
-            }
-            if ($updatePayload !== []) {
-                $inquiry->update($updatePayload);
-            }
-        }
+        app(InquiryHandlerClaimService::class)->claim($inquiryId, $user);
     }
 
     private function canManageQuotation(Quotation $quotation, string $ability = 'update'): bool

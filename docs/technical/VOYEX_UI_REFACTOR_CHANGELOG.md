@@ -1,3 +1,10 @@
+## 2026-12-21 — Persistent Inquiry Context in Itinerary Wizard
+
+- Kept the Inquiry Detail card visible in the Itinerary create/edit sidebar across Basic Info, Day Planner, Additional Info, and Review.
+- Step-specific sidebar panels remain controlled by the active wizard step; inquiry selection continues to refresh only the inquiry preview.
+- Added the Itinerary Module Standard and linked it from the standards index and AGENTS.md.
+- Verified the shared Blade form compiles and the Inquiry Detail card is marked persistent outside the step-specific panel contract.
+
 ## 2026-12-18 — Booking Edit Workspace Refactor & Additional Charge Modals
 
 - Refactored Booking Edit into a cleaner partial-driven page composition and removed commented audit markup.

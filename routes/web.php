@@ -201,6 +201,13 @@ Route::middleware('auth')->group(function () {
             'permission:module.inquiries.access',
             'module.permission:inquiries',
         ])->except(['destroy']);
+    Route::post('inquiries/{inquiry}/claim', [SalesInquiryController::class, 'claim'])
+        ->name('inquiries.claim')
+        ->middleware([
+            'module:inquiries',
+            'permission:module.inquiries.access',
+            'module.permission:inquiries',
+        ]);
     Route::patch('inquiries/{inquiry}/toggle-status', [SalesInquiryController::class, 'toggleStatus'])
         ->name('inquiries.toggle-status')
         ->middleware([
@@ -473,15 +480,8 @@ Route::middleware('auth')->group(function () {
             'module:item_validation_queue',
             'permission:itineraries.manual_item_queue.view',
         ]);
-    Route::get('inquiries/attention-notifications/poll', [SalesInquiryController::class, 'attentionNotifications'])
-        ->name('inquiries.attention-notifications.poll')
-        ->middleware([
-            'module:inquiries',
-            'permission:module.inquiries.access',
-            'module.permission:inquiries',
-        ]);
-    Route::get('inquiries/assignment-notifications/poll', [SalesInquiryController::class, 'assignmentNotifications'])
-        ->name('inquiries.assignment-notifications.poll')
+    Route::get('inquiries/notifications/poll', [SalesInquiryController::class, 'notifications'])
+        ->name('inquiries.notifications.poll')
         ->middleware([
             'module:inquiries',
             'permission:module.inquiries.access',
@@ -983,25 +983,25 @@ Route::middleware('auth')->group(function () {
             ]);
         Route::get('payments', [FinancePaymentController::class, 'index'])
             ->name('payments.index')
-            ->middleware([]);
+            ->middleware(['permission:payments.view']);
         Route::get('payments/pending-count', [FinancePaymentController::class, 'pendingCount'])
             ->name('payments.pending-count')
-            ->middleware([]);
+            ->middleware(['permission:payments.view']);
         Route::get('payments/create', [FinancePaymentController::class, 'create'])
             ->name('payments.create')
-            ->middleware([]);
+            ->middleware(['permission:payments.create']);
         Route::post('payments', [FinancePaymentController::class, 'store'])
             ->name('payments.store')
-            ->middleware([]);
+            ->middleware(['permission:payments.create']);
         Route::post('payments/{payment}/refunds', [FinancePaymentController::class, 'storeRefund'])
             ->name('payments.refunds.store')
             ->middleware(['module:invoices', 'permission:payments.create']);
         Route::get('payments/{payment}', [FinancePaymentController::class, 'show'])
             ->name('payments.show')
-            ->middleware([]);
+            ->middleware(['permission:payments.view']);
         Route::get('payments/{payment}/proof', [FinancePaymentController::class, 'proof'])
             ->name('payments.proof')
-            ->middleware([]);
+            ->middleware(['permission:payments.view']);
         Route::post('payments/{payment}/confirm', [FinancePaymentController::class, 'confirm'])
             ->name('payments.confirm')
             ->middleware([

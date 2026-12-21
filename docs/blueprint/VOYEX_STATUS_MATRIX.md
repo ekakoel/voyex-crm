@@ -1,6 +1,6 @@
 # VOYEX Status Matrix
 
-Last Updated: 2026-05-25
+Last Updated: 2026-12-21
 
 ## Inquiries
 - new_request: inquiry baru masuk, belum diproses.
@@ -21,6 +21,15 @@ Last Updated: 2026-05-25
 - cancelled: inquiry dibatalkan (terminal).
 - expired: inquiry kadaluarsa melewati batas waktu (terminal).
 
+Inquiry notification flow:
+- Inquiry yang dibuat dengan assignee, atau inquiry aktif yang handler-nya berubah sebelum dokumen downstream terhubung, mengirim email dan notifikasi aplikasi ke handler baru.
+- Pengingat deadline dikirim pukul 09:00 zona waktu aplikasi untuk deadline hari ini dan besok. Inquiry ber-handler mengirim ke handler (`handled_by` lalu fallback `assigned_to`); inquiry tanpa assignee masuk digest ke semua employee Reservation.
+- Inquiry terminal atau terhapus tidak menerima pengingat. Recipient tanpa alamat email valid dilewati.
+- Pengiriman pengingat dicatat per inquiry, penerima, jenis notifikasi, dan tanggal agar eksekusi scheduler berulang tidak menggandakan email.
+- `Assigned To` dapat diubah sebelum inquiry memiliki referensi itinerary atau quotation; setelah dokumen downstream terhubung, nilai handler dikunci di UI dan backend.
+- Inquiry tanpa assignee dapat diklaim oleh Reservation, Manager, atau Director yang memiliki izin update; claim atomik menetapkan `handled_by` dan `assigned_to` kepada employee pertama yang memulai.
+- Inquiry tanpa assignee dengan deadline hari ini atau besok masuk digest email harian untuk semua employee Reservation; inquiry yang sudah memiliki handler hanya mengirim reminder ke handler tersebut.
+
 ## Quotation
 - draft
 - pending_validation
@@ -33,6 +42,23 @@ Last Updated: 2026-05-25
 - completed
 - cancelled
 - lost
+
+## Itinerary
+- draft
+- in_review
+- approved
+- published
+- quotation_generated
+- revised
+- confirmed
+- converted_to_booking
+- cancelled
+- archived
+
+Lifecycle notes:
+- New and duplicated itineraries start as `draft`.
+- `draft` moves to `in_review` before approval.
+- `converted_to_booking` is the final itinerary state; `archived` is terminal for archived records.
 
 ## Quotation Item
 - active

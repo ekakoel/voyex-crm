@@ -11,6 +11,16 @@
         <div class="module-grid-8-4">
             <div class="module-grid-main">
                 <div class="module-form-wrap">
+                    @if ($errors->any())
+                        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-700 dark:bg-rose-900/20 dark:text-rose-300" role="alert" aria-live="assertive">
+                            <p class="font-semibold">{{ ui_phrase('Employee could not be added. Please check the information and try again.') }}</p>
+                            <ul class="mt-2 list-inside list-disc">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <form method="POST" action="{{ route('users.store') }}">
                         @csrf
                         @include('modules.users._form', [

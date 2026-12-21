@@ -510,6 +510,7 @@
             'priority' => (string) ($inquiry->priority ?? '-'),
             'source' => (string) ($inquiry->source ?? '-'),
             'creator_name' => ui_user_name($inquiry->creator),
+            'assigned_name' => ui_user_name($inquiry->handledBy ?? $inquiry->assignedTo),
             'itinerary_count' => (int) ($inquiry->itineraries_count ?? 0),
             'deadline' => $inquiry->deadline ? $inquiry->deadline->format('Y-m-d') : '-',
             'created_at_iso' => $inquiry->created_at ? $inquiry->created_at->toIso8601String() : null,
@@ -1598,7 +1599,7 @@
 
         <aside class="space-y-4 xl:col-span-3">
             <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
-                data-wizard-sidebar-panel="1"
+                data-wizard-sidebar-persistent
                 id="inquiry-detail-card">
                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ __('itinerary_form.sidebar.inquiry_detail.title') }}</h3>
                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('itinerary_form.sidebar.inquiry_detail.subtitle') }}</p>
@@ -2208,7 +2209,7 @@
                     detailField('inq-detail-status').textContent = detail.status || '-';
                     detailField('inq-detail-priority').textContent = detail.priority || '-';
                     detailField('inq-detail-source').textContent = detail.source || '-';
-                    detailField('inq-detail-assigned').textContent = detail.creator_name || '-';
+                    detailField('inq-detail-assigned').textContent = detail.assigned_name || '-';
                     detailField('inq-detail-deadline').textContent = detail.deadline || '-';
                     detailField('inq-detail-created').textContent = localizeIso(detail.created_at_iso);
                     detailField('inq-detail-notes').innerHTML = detail.notes || '-';
@@ -2261,7 +2262,9 @@
                 const wizardRoot = document.querySelector('[data-itinerary-wizard]');
                 const wizardStepPanels = wizardRoot ? [...wizardRoot.querySelectorAll('[data-wizard-step]')] : [];
                 const wizardStepChips = wizardRoot ? [...wizardRoot.querySelectorAll('[data-wizard-step-chip]')] : [];
-                const wizardSidebarPanels = wizardRoot ? [...wizardRoot.querySelectorAll('[data-wizard-sidebar-panel]')] : [];
+                const wizardSidebarPanels = wizardRoot
+                    ? [...wizardRoot.querySelectorAll('[data-wizard-sidebar-panel], [data-wizard-sidebar-persistent]')]
+                    : [];
                 const wizardProgressFill = wizardRoot?.querySelector('[data-wizard-progress-fill]') || null;
                 const wizardPrevButton = wizardRoot?.querySelector('[data-wizard-prev]') || null;
                 const wizardNextButton = wizardRoot?.querySelector('[data-wizard-next]') || null;
@@ -2996,7 +2999,8 @@
                     });
                     wizardSidebarPanels.forEach((panel) => {
                         const panelStep = clampWizardStep(panel.dataset.wizardSidebarPanel || WIZARD_STEP_MIN);
-                        panel.classList.toggle('hidden', panelStep !== wizardStep);
+                        const isPersistent = panel.hasAttribute('data-wizard-sidebar-persistent');
+                        panel.classList.toggle('hidden', !isPersistent && panelStep !== wizardStep);
                     });
                     if (wizardProgressFill) {
                         wizardProgressFill.style.width = `${(wizardStep / WIZARD_STEP_MAX) * 100}%`;

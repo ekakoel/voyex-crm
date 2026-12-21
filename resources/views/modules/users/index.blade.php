@@ -28,7 +28,10 @@
                 </div>
         <div class="md:hidden space-y-3">
             @forelse ($users as $user)
-                <div class="app-card relative p-4 pt-5">
+                <div @class([
+                    'app-card relative p-4 pt-5',
+                    'ring-2 ring-emerald-400 bg-emerald-50/70 dark:bg-emerald-900/20' => $user->id === $newlyAddedId,
+                ]) @if($user->id === $newlyAddedId) data-new-employee="1" @endif>
                     <div class="absolute right-3 top-3 z-10">
                         <x-ui.table-action-dropdown :label="ui_phrase('Actions')">
                             <a href="{{ route('users.edit', $user) }}" class="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">
@@ -60,7 +63,12 @@
                         </x-ui.table-action-dropdown>
                     </div>
                     <div class="pr-12">
-                        <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ $user->name }}</p>
+                        <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                            {{ $user->name }}
+                            @if ($user->id === $newlyAddedId)
+                                <span class="ml-1 inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">{{ ui_phrase('New') }}</span>
+                            @endif
+                        </p>
                         <p class="text-xs text-gray-500 dark:text-gray-400">{{ $user->email }}</p>
                     </div>
                     <div class="mt-2 flex flex-wrap gap-1">
@@ -89,9 +97,17 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                     @forelse ($users as $index => $user)
-                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
+                        <tr @class([
+                            'hover:bg-gray-50 dark:hover:bg-gray-700/30',
+                            'bg-emerald-50 ring-1 ring-inset ring-emerald-300 dark:bg-emerald-900/20 dark:ring-emerald-700' => $user->id === $newlyAddedId,
+                        ]) @if($user->id === $newlyAddedId) data-new-employee="1" @endif>
                             <td class="px-4 py-3 text-sm font-medium text-gray-800 dark:text-gray-100">{{ ($users->firstItem() ?? 1) + $index }}</td>
-                            <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">{{ $user->name }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-100">
+                                {{ $user->name }}
+                                @if ($user->id === $newlyAddedId)
+                                    <span class="ml-1 inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">{{ ui_phrase('New') }}</span>
+                                @endif
+                            </td>
                             <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ $user->email }}</td>
                             <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                                 @forelse ($user->roles as $role)

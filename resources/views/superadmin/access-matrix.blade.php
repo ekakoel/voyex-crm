@@ -1,15 +1,22 @@
 @extends('layouts.master')
 
+@section('page_title', ui_phrase('Access Matrix'))
+@section('page_subtitle', ui_phrase('View permissions assigned to each role.'))
+
 @section('content')
     <div class="space-y-6">
-        
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <section class="app-card border border-slate-100 bg-slate-50 p-4 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                <p class="text-xs font-semibold uppercase tracking-wide">{{ ui_phrase('Roles') }}</p>
+                <p class="mt-1 text-2xl font-bold">{{ $roles->count() }}</p>
+            </section>
+            <section class="app-card border border-indigo-100 bg-indigo-50 p-4 text-indigo-700 dark:border-indigo-900 dark:bg-indigo-900/30 dark:text-indigo-200">
+                <p class="text-xs font-semibold uppercase tracking-wide">{{ ui_phrase('Permissions') }}</p>
+                <p class="mt-1 text-2xl font-bold">{{ $permissions->flatten()->count() }}</p>
+            </section>
+        </div>
 
-        <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <div class="mb-3 flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
-                <span class="rounded-md bg-gray-100 px-2 py-1 dark:bg-gray-700">Roles: {{ $roles->count() }}</span>
-                <span class="rounded-md bg-gray-100 px-2 py-1 dark:bg-gray-700">Permissions: {{ $permissions->flatten()->count() }}</span>
-            </div>
-
+        <div class="app-card p-4">
             <div class="space-y-5">
                 @foreach ($permissions as $group => $groupPermissions)
                     <div class="app-card">

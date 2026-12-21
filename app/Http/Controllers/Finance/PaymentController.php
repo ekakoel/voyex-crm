@@ -26,7 +26,7 @@ class PaymentController extends Controller
     public function pendingCount(Request $request)
     {
         $user = $request->user();
-        abort_unless($user && ($user->isSuperAdmin() || $user->hasAnyRole(['Administrator', 'Director', 'Finance'])), 403);
+        abort_unless($user && ($user->isSuperAdmin() || $user->can('payments.view')), 403);
 
         return response()->json([
             'count' => Payment::query()->where('status', 'pending')->count(),

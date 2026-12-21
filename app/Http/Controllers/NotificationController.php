@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Notification as NotificationModel;
+use Illuminate\Notifications\DatabaseNotification as NotificationModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,7 +16,7 @@ class NotificationController extends Controller
         }
 
         $validated = $request->validate([
-            'notification_id' => ['required', 'integer', 'exists:notifications,id'],
+            'notification_id' => ['required', 'uuid', 'exists:notifications,id'],
         ]);
 
         $notification = NotificationModel::query()

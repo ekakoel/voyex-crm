@@ -11,12 +11,14 @@
         ? $customerLabels[$selectedCustomerId]
         : '';
     $currentAssignedToId = (int) old('assigned_to', $inquiry->assigned_to ?? $inquiry->handled_by ?? 0);
-    $isAssignedToLocked = $currentAssignedToId > 0;
+    $assignmentLocked = (bool) ($assignmentLocked ?? false);
+    $canChangeAssignedTo = (bool) ($canChangeAssignedTo ?? true);
+    $isAssignedToLocked = $assignmentLocked || ! $canChangeAssignedTo;
 @endphp
 
 <div class="module-form">
     <div class="mb-4">
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Customer:') }}</label>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Customer') }}</label>
         <input
             id="customer_label"
             type="text"
@@ -66,8 +68,14 @@
                 @endforeach
             </select>
             @if($isAssignedToLocked)
-                <input type="hidden" name="assigned_to" value="{{ $currentAssignedToId }}">
-                <p class="mt-1 text-xs text-amber-600 dark:text-amber-400">{{ ui_phrase('Assigned To cannot be changed after inquiry is handled.') }}</p>
+                <input type="hidden" name="assigned_to" value="{{ $currentAssignedToId > 0 ? $currentAssignedToId : '' }}">
+                <p class="mt-1 text-xs text-amber-600 dark:text-amber-400">
+                    @if ($assignmentLocked)
+                        {{ ui_phrase('Assigned To cannot be changed after an itinerary or quotation is linked to this inquiry.') }}
+                    @else
+                        {{ ui_phrase('Only a user with reassignment permission can change Assigned To.') }}
+                    @endif
+                </p>
             @endif
             @error('assigned_to')
                 <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
@@ -86,9 +94,6 @@
                 <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
             @enderror
         </div>
-    </div>
-
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-1 mb-4">
         <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Priority') }}</label>
             <select name="priority" class="mt-1 app-input" required>

@@ -23,7 +23,9 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('inquiries:notify-reservation-draft-deadline-tomorrow')
             ->timezone((string) config('app.schedule_timezone', config('app.timezone')))
-            ->dailyAt('09:00');
+            ->dailyAt('09:00')
+            ->withoutOverlapping()
+            ->onOneServer();
         $schedule->command('inquiries:send-followup-reminders')
             ->timezone((string) config('app.schedule_timezone', config('app.timezone')))
             ->dailyAt('09:00');

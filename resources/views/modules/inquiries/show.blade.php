@@ -2,19 +2,33 @@
 @section('page_title', ui_phrase('Inquiry Detail'))
 @section('page_subtitle', ui_phrase('Review complete inquiry information.'))
 @section('page_actions')
-    @can('update', $inquiry)
+    @if (auth()->user()?->can('update', $inquiry) || auth()->user()?->can('reassign', $inquiry))
         @if (! $inquiry->hasLinkedQuotation() && ! $inquiry->isFinal())
             <a href="{{ route('inquiries.edit', $inquiry) }}" class="btn-secondary">
                 {{ ui_phrase('Edit Inquiry') }}
             </a>
         @endif
-    @endcan
+    @endif
     @php
         $currentUserId = (int) (auth()->id() ?? 0);
         $handlerIdForGenerate = (int) ($inquiry->handled_by ?? $inquiry->assigned_to ?? 0);
         $hasLinkedQuotation = $inquiry->hasLinkedQuotation();
-        $canProcessInquiry = ! $inquiry->isFinal() && ($handlerIdForGenerate <= 0 || $handlerIdForGenerate === $currentUserId);
+        $currentUser = auth()->user();
+        $canHandleInquiries = $currentUser?->hasAnyRole(['Reservation', 'Manager', 'Director'])
+            && $currentUser?->can('module.inquiries.update');
+        $canProcessInquiry = $canHandleInquiries
+            && ! $inquiry->isFinal()
+            && ($handlerIdForGenerate <= 0 || $handlerIdForGenerate === $currentUserId);
     @endphp
+    @if ($handlerIdForGenerate <= 0 && auth()->user()?->can('claim', $inquiry))
+        <form method="POST" action="{{ route('inquiries.claim', $inquiry) }}" class="inline-flex">
+            @csrf
+            <button type="submit" class="btn-primary">
+                <i class="fa-solid fa-hand-pointer"></i>
+                <span>{{ ui_phrase('Start Processing') }}</span>
+            </button>
+        </form>
+    @endif
     @if ($canProcessInquiry)
         <a href="{{ route('itineraries.create', ['inquiry_id' => $inquiry->id]) }}" class="btn-primary">
             <i class="fa-solid fa-route"></i>

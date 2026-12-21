@@ -1,9 +1,9 @@
 @component('mail::message')
-# Draft Inquiry Needs Follow-up
+# Inquiry Deadline Reminder
 
 Hello {{ $userName }},
 
-There is a draft inquiry with deadline **tomorrow** that has not been responded/followed up yet.
+The deadline for this inquiry is **{{ $deadlineLabel }}**. Please review it and record the next action.
 
 @component('mail::panel')
 **Inquiry:** {{ $inquiryNumber }}  
@@ -19,9 +19,6 @@ Open Inquiry Detail
 @endcomponent
 @endif
 
-Please follow up this inquiry as soon as possible.
-
 Thank you,  
 {{ config('app.name') }}
 @endcomponent
-

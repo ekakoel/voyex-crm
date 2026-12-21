@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class Inquiry extends Model
 {
@@ -133,6 +134,14 @@ class Inquiry extends Model
         }
 
         return $this->activeQuotation()->exists();
+    }
+
+    public function hasLinkedDownstreamDocuments(): bool
+    {
+        return $this->quotations()->withTrashed()->exists()
+            || DB::table('inquiry_itinerary_references')
+                ->where('inquiry_id', $this->getKey())
+                ->exists();
     }
 
     protected static function boot()

@@ -16,6 +16,14 @@
     $initialDurationDays = (int) old('duration_days', $isEditQuotation ? $storedDurationDays : $itineraryDurationDays);
     $initialDurationDays = max(1, $initialDurationDays);
     $initialDurationNights = max(0, $initialDurationDays - 1);
+    $initialServiceDate = (string) old('service_date', isset($quotation->service_date) ? $quotation->service_date->format('Y-m-d') : '');
+    if ($initialServiceDate !== '') {
+        try {
+            $initialServiceDate = \Illuminate\Support\Carbon::parse($initialServiceDate)->toDateString();
+        } catch (\Throwable) {
+            $initialServiceDate = '';
+        }
+    }
     $selectedDestinationId = old('destination_id');
     if ($selectedDestinationId === null || $selectedDestinationId === '') {
         $selectedDestinationId = $selectedItineraryForDuration?->destination_id ?? '';
@@ -175,6 +183,7 @@
             'discount' => $item->discount,
             'serviceable_type' => $item->serviceable_type,
             'serviceable_id' => $item->serviceable_id,
+            'service_date' => optional($item->service_date)->format('Y-m-d'),
             'day_number' => $item->day_number,
             'sort_order' => $item->sort_order,
             'serviceable_meta' => $serviceableMeta,
@@ -441,7 +450,7 @@
                 id="quotation-service-date"
                 name="service_date"
                 type="date"
-                value="{{ old('service_date', isset($quotation->service_date) ? $quotation->service_date->format('Y-m-d') : '') }}"
+                value="{{ $initialServiceDate }}"
                 class="mt-1 app-input"
                 required
             >
@@ -772,8 +781,9 @@
 
         <div id="quotation-manual-items" class="mt-3 divide-y divide-gray-200 dark:divide-gray-700">
             <div class="hidden sm:grid sm:grid-cols-12 sm:gap-2 sticky top-0 z-10 mb-2 rounded-md border border-slate-800 px-2 py-2 text-[11px] font-semibold uppercase tracking-wide text-white bg-slate-900">
-                <div class="sm:col-span-5">{{ ui_phrase('Description') }}</div>
-                <div class="sm:col-span-2">{{ ui_phrase('Qty') }}</div>
+                <div class="sm:col-span-4">{{ ui_phrase('Description') }}</div>
+                <div class="sm:col-span-2">{{ ui_phrase('Service Date') }}</div>
+                <div class="sm:col-span-1">{{ ui_phrase('Qty') }}</div>
                 <div class="sm:col-span-2">{{ ui_phrase('Rate') }}</div>
                 <div class="sm:col-span-2">{{ ui_phrase('Unit Price') }}</div>
                 <div class="sm:col-span-1"></div>
@@ -785,12 +795,29 @@
                     $manualQty = max(1, (int) ($row['qty'] ?? 1));
                     $manualRate = (float) ($row['unit_price'] ?? 0);
                     $manualTotal = $manualQty * $manualRate;
+                    $manualServiceDate = (string) ($row['service_date'] ?? $initialServiceDate);
+                    if ($initialServiceDate !== '' && ($manualServiceDate < $initialServiceDate || $manualServiceDate > \Illuminate\Support\Carbon::parse($initialServiceDate)->addDays($initialDurationDays - 1)->toDateString())) {
+                        $manualServiceDate = $initialServiceDate;
+                    }
                 @endphp
                 <div class="grid grid-cols-1 gap-2 py-2 sm:grid-cols-12 quotation-manual-row" data-row-mode="manual">
-                    <div class="sm:col-span-5">
+                    <div class="sm:col-span-4">
                         <label class="block text-xs text-gray-500 sm:hidden">{{ ui_phrase('Description') }}</label>
                         <input data-field="description" name="items[{{ $idx }}][description]" value="{{ $row['description'] ?? '' }}" class="quotation-item-control dark:border-gray-600 app-input" required></div>
                     <div class="sm:col-span-2">
+                        <label class="block text-xs text-gray-500 sm:hidden">{{ ui_phrase('Service Date') }}</label>
+                        <select data-field="service_date" name="items[{{ $idx }}][service_date]" class="quotation-item-control dark:border-gray-600 app-input" @disabled($initialServiceDate === '') required>
+                            @if ($initialServiceDate === '')
+                                <option value="">{{ ui_phrase('Select service date first') }}</option>
+                            @else
+                                @for ($dayOffset = 0; $dayOffset < $initialDurationDays; $dayOffset++)
+                                    @php $availableServiceDate = \Illuminate\Support\Carbon::parse($initialServiceDate)->addDays($dayOffset)->toDateString(); @endphp
+                                    <option value="{{ $availableServiceDate }}" @selected($manualServiceDate === $availableServiceDate)>{{ ui_phrase('Day') }} {{ $dayOffset + 1 }} · {{ $availableServiceDate }}</option>
+                                @endfor
+                            @endif
+                        </select>
+                    </div>
+                    <div class="sm:col-span-1">
                         <label class="block text-xs text-gray-500 sm:hidden">{{ ui_phrase('Qty') }}</label>
                         <input data-field="qty" name="items[{{ $idx }}][qty]" type="number" min="1" value="{{ $manualQty }}" class="quotation-item-control dark:border-gray-600 app-input" required>
                     </div>
@@ -853,10 +880,16 @@
 
         <template id="quotation-manual-row-template">
             <div class="grid grid-cols-1 gap-2 py-2 sm:grid-cols-12 quotation-manual-row" data-row-mode="manual">
-                <div class="sm:col-span-5">
+                <div class="sm:col-span-4">
                     <label class="block text-xs text-gray-500 sm:hidden">{{ ui_phrase('Description') }}</label>
                     <input data-field="description" class="quotation-item-control dark:border-gray-600 app-input" required></div>
                 <div class="sm:col-span-2">
+                    <label class="block text-xs text-gray-500 sm:hidden">{{ ui_phrase('Service Date') }}</label>
+                    <select data-field="service_date" class="quotation-item-control dark:border-gray-600 app-input" required disabled>
+                        <option value="">{{ ui_phrase('Select service date first') }}</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-1">
                     <label class="block text-xs text-gray-500 sm:hidden">{{ ui_phrase('Qty') }}</label>
                     <input data-field="qty" type="number" min="1" class="quotation-item-control dark:border-gray-600 app-input" required>
                 </div>
@@ -1015,6 +1048,8 @@
                 const serviceDateInput = document.getElementById('quotation-service-date');
                 const durationDaysInput = document.getElementById('quotation-duration-days');
                 const durationNightsInput = document.getElementById('quotation-duration-nights');
+                const serviceDayLabel = @json(ui_phrase('Day'));
+                const serviceDatePrompt = @json(ui_phrase('Select service date first'));
                 const addItemBtn = document.getElementById('quotation-add-item-btn');
                 const serviceItemsSection = document.getElementById('quotation-service-items-section');
                 const serviceItemTypeSelect = document.getElementById('service-item-type-select');
@@ -1871,6 +1906,48 @@
                     }
                 };
 
+                const syncAdditionalServiceDateOptions = () => {
+                    if (!manualItemsContainer) return;
+                    const baseDate = String(serviceDateInput?.value || '').trim();
+                    const days = Number.parseInt(String(durationDaysInput?.value || ''), 10);
+                    const duration = Number.isFinite(days) && days > 0 ? days : 0;
+
+                    manualItemsContainer.querySelectorAll('.quotation-manual-row').forEach((row) => {
+                        const dateSelect = row.querySelector('[data-field="service_date"]');
+                        const dayInput = row.querySelector('[data-field="day_number"]');
+                        if (!dateSelect) return;
+
+                        const previousValue = String(dateSelect.value || '').trim();
+                        dateSelect.innerHTML = '';
+                        if (!/^\d{4}-\d{2}-\d{2}$/.test(baseDate) || duration < 1) {
+                            const placeholder = document.createElement('option');
+                            placeholder.value = '';
+                            placeholder.textContent = serviceDatePrompt;
+                            dateSelect.appendChild(placeholder);
+                            dateSelect.disabled = true;
+                            if (dayInput) dayInput.value = '';
+                            return;
+                        }
+
+                        const [year, month, day] = baseDate.split('-').map(Number);
+                        const baseUtc = Date.UTC(year, month - 1, day);
+                        const availableDates = [];
+                        for (let dayOffset = 0; dayOffset < duration; dayOffset++) {
+                            const date = new Date(baseUtc + (dayOffset * 86400000)).toISOString().slice(0, 10);
+                            availableDates.push(date);
+                            const option = document.createElement('option');
+                            option.value = date;
+                            option.textContent = `${serviceDayLabel} ${dayOffset + 1} · ${date}`;
+                            dateSelect.appendChild(option);
+                        }
+
+                        const selectedDate = availableDates.includes(previousValue) ? previousValue : availableDates[0];
+                        dateSelect.value = selectedDate;
+                        dateSelect.disabled = false;
+                        if (dayInput) dayInput.value = String(availableDates.indexOf(selectedDate) + 1);
+                    });
+                };
+
                 const syncDurationNightsFromDays = () => {
                     if (!durationDaysInput || !durationNightsInput) return;
                     const days = Number.parseInt(String(durationDaysInput.value || '1'), 10);
@@ -1886,6 +1963,7 @@
                     }
                     durationNightsInput.value = String(Math.max(0, safeDays - 1));
                     syncServiceItemDayOptions();
+                    syncAdditionalServiceDateOptions();
                     regroupItemsByDay();
                     reindexItems();
                 };
@@ -1914,8 +1992,27 @@
                     window.dispatchEvent(new CustomEvent('quotation:itinerary-selected', { detail }));
                 };
 
+                const prefillInquiryFromItineraryWhenEmpty = () => {
+                    if (!itinerarySelect || !inquirySelect || String(inquirySelect.value || '').trim() !== '') return;
+                    const selectedOption = itinerarySelect.options[itinerarySelect.selectedIndex];
+                    const linkedInquiryId = String(selectedOption?.dataset?.inquiryId || '').trim();
+                    if (linkedInquiryId === '') return;
+
+                    const matchingInquiry = Array.from(inquirySelect.options)
+                        .find((option) => String(option.value || '') === linkedInquiryId);
+                    if (!matchingInquiry) return;
+
+                    inquirySelect.value = linkedInquiryId;
+                    const linkedCustomerId = String(selectedOption?.dataset?.customerId || matchingInquiry.dataset?.customerId || '').trim();
+                    if (customerSelect && linkedCustomerId !== '') {
+                        customerSelect.value = linkedCustomerId;
+                    }
+                    inquirySelect.dispatchEvent(new Event('change', { bubbles: true }));
+                };
+
                 const syncItinerarySelectionContext = () => {
                     if (!itinerarySelect) return;
+                    prefillInquiryFromItineraryWhenEmpty();
                     emitItinerarySelection();
                     updateItineraryDurationDisplay();
                 };
@@ -2076,6 +2173,7 @@
                         input.value = '';
                     });
                     manualItemsContainer.appendChild(node);
+                    syncAdditionalServiceDateOptions();
                     reindexItems();
                     const firstInput = node.querySelector('[data-field="description"]');
                     if (firstInput) firstInput.focus();
@@ -2322,6 +2420,20 @@
                     reindexItems();
                     recalcTotals();
                 });
+                manualItemsContainer?.addEventListener('change', (event) => {
+                    if (!event.target.matches('[data-field="service_date"]')) return;
+                    const row = event.target.closest('.quotation-manual-row');
+                    const dayInput = row?.querySelector('[data-field="day_number"]');
+                    const baseDate = String(serviceDateInput?.value || '').trim();
+                    const selectedDate = String(event.target.value || '').trim();
+                    if (dayInput && baseDate && selectedDate) {
+                        const baseParts = baseDate.split('-').map(Number);
+                        const selectedParts = selectedDate.split('-').map(Number);
+                        const baseUtc = Date.UTC(baseParts[0], baseParts[1] - 1, baseParts[2]);
+                        const selectedUtc = Date.UTC(selectedParts[0], selectedParts[1] - 1, selectedParts[2]);
+                        dayInput.value = String(Math.floor((selectedUtc - baseUtc) / 86400000) + 1);
+                    }
+                });
                 itemsContainer?.addEventListener('click', (event) => {
                     const removeBtn = event.target.closest('[data-remove-service-item="1"]');
                     if (!removeBtn) return;
@@ -2358,6 +2470,7 @@
                 durationDaysInput?.addEventListener('input', syncDurationNightsFromDays);
                 durationDaysInput?.addEventListener('change', syncDurationNightsFromDays);
                 serviceDateInput?.addEventListener('change', () => {
+                    syncAdditionalServiceDateOptions();
                     regroupItemsByDay();
                     toggleItemsVisibility();
                 });

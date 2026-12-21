@@ -3,7 +3,6 @@
 namespace App\Http\View;
 
 use App\Models\ActivityLog;
-use App\Models\Notification as NotificationModel;
 use App\Models\QuotationFollowUpNotification;
 use App\Services\ModuleService;
 use App\Support\CompanySettingsCache;
@@ -11,6 +10,7 @@ use App\Support\InquiryDeadlineReminder;
 use App\Support\SchemaInspector;
 use App\Support\Workflow\BookingWorkflow;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Notifications\DatabaseNotification as NotificationModel;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -28,7 +28,7 @@ class SidebarComposer
         $user = Auth::user();
         $enabledModules = ModuleService::enabledMap();
 
-        $view->with('menuItems', $this->filterMenuItems($menuItems, $user, $enabledModules));
+        $view->with('menuItems', $this->menuItemsFor($user, $enabledModules));
 
         $companySettings = CompanySettingsCache::get();
         if ($companySettings && $companySettings->company_name) {
@@ -44,10 +44,24 @@ class SidebarComposer
         $view->with('bookingNotification', $this->buildBookingNotification($user, $enabledModules));
         $view->with('quotationFollowUpNotification', $this->buildQuotationFollowUpNotification($user, $enabledModules));
         $view->with('editorManualItemNotification', $this->buildEditorManualItemNotification($user, $enabledModules));
-        $view->with('inquiryAttentionNotification', $this->buildInquiryAttentionNotification($user, $enabledModules));
-        $view->with('inquiryAssignmentNotification', $this->buildInquiryAssignmentNotification($user, $enabledModules));
+        $view->with('inquiryNotification', $this->buildInquiryNotification($user, $enabledModules));
         $view->with('itineraryAssignmentNotification', $this->buildItineraryAssignmentNotification($user, $enabledModules));
         $view->with('paymentReviewNotification', $this->buildPaymentReviewNotification($user));
+    }
+
+    /**
+     * Build the visible navigation from the same permissions used by module routes.
+     *
+     * @param  array<string, bool>|null  $enabledModules
+     * @return array<int, array<string, mixed>>
+     */
+    public function menuItemsFor($user, ?array $enabledModules = null): array
+    {
+        return $this->filterMenuItems(
+            $this->getMenuItems(),
+            $user,
+            $enabledModules ?? ModuleService::enabledMap()
+        );
     }
 
     /**
@@ -133,20 +147,20 @@ class SidebarComposer
                         'route' => 'bookings.index',
                         'icon' => 'tags',
                         'module' => 'bookings',
-                        'roles' => ['Administrator', 'Super Admin', 'Reservation', 'Manager'],
+                        'permission' => 'module.bookings.read',
                     ],
                     [
                         'title' => 'Invoices',
                         'route' => 'invoices.index',
                         'icon' => 'file-invoice-dollar',
                         'module' => 'invoices',
-                        'roles' => ['Administrator', 'Super Admin', 'Finance', 'Director'],
+                        'permission' => 'module.invoices.read',
                     ],
                     [
                         'title' => 'Payment',
                         'route' => 'payments.index',
                         'icon' => 'money-bill-wave',
-                        'always_visible' => true,
+                        'permission' => 'payments.view',
                     ],
                 ],
             ],
@@ -301,7 +315,7 @@ class SidebarComposer
 
     private function buildPaymentReviewNotification($user): array
     {
-        $visible = $user && ($user->isSuperAdmin() || $user->hasAnyRole(['Administrator', 'Director', 'Finance']));
+        $visible = $user && ($user->isSuperAdmin() || $user->can('payments.view'));
         if (! $visible) {
             return ['visible' => false, 'count' => 0];
         }
@@ -480,7 +494,7 @@ class SidebarComposer
      * @param  array<string, bool>  $enabledModules
      * @return array{visible: bool, count: int}
      */
-    private function buildInquiryAttentionNotification($user, array $enabledModules): array
+    private function buildInquiryNotification($user, array $enabledModules): array
     {
         $empty = [
             'visible' => false,
@@ -506,10 +520,26 @@ class SidebarComposer
         }
 
         $count = Cache::remember(
-            "sidebar:inquiry_attention_notification:{$user->id}:" . now()->toDateString(),
+            "sidebar:inquiry_notification:{$user->id}:" . now()->toDateString(),
             now()->addSeconds(20),
             function () use ($user): int {
-                return (int) InquiryDeadlineReminder::attentionQueryForUser($user)->count();
+                $inquiryIds = InquiryDeadlineReminder::attentionQueryForUser($user)
+                    ->pluck('inquiries.id')
+                    ->map(fn ($id): int => (int) $id);
+                if (! SchemaInspector::hasTable('notifications')) {
+                    return $inquiryIds->unique()->count();
+                }
+
+                $assignedInquiryIds = NotificationModel::query()
+                    ->where('notifiable_id', (int) $user->id)
+                    ->where('notifiable_type', get_class($user))
+                    ->where('type', 'App\\Notifications\\InquiryAssignedNotification')
+                    ->whereNull('read_at')
+                    ->get(['data'])
+                    ->map(fn ($notification): int => (int) ($notification->data['inquiry_id'] ?? 0))
+                    ->filter(fn (int $id): bool => $id > 0);
+
+                return $inquiryIds->merge($assignedInquiryIds)->unique()->count();
             }
         );
 
@@ -658,47 +688,6 @@ class SidebarComposer
                     ->orWhereRaw("JSON_EXTRACT(properties, '$.validated_at') IS NULL");
             })
             ->count();
-
-        return [
-            'visible' => true,
-            'count' => max(0, (int) $count),
-        ];
-    }
-
-    /**
-     * @param  mixed  $user
-     * @param  array<string, bool>  $enabledModules
-     * @return array{visible: bool, count: int}
-     */
-    private function buildInquiryAssignmentNotification($user, array $enabledModules): array
-    {
-        $empty = [
-            'visible' => false,
-            'count' => 0,
-        ];
-
-        if (! $user || ! SchemaInspector::hasTable('notifications')) {
-            return $empty;
-        }
-
-        if (! ($enabledModules['inquiries'] ?? false)) {
-            return $empty;
-        }
-
-        if (! $user->can('module.inquiries.access')) {
-            return $empty;
-        }
-
-        $count = Cache::remember(
-            "sidebar:inquiry_assignment_notification:{$user->id}",
-            now()->addSeconds(20),
-            fn (): int => (int) NotificationModel::query()
-                ->where('notifiable_id', (int) $user->id)
-                ->where('notifiable_type', get_class($user))
-                ->where('type', 'App\Notifications\InquiryAssignedNotification')
-                ->where('read_at', null)
-                ->count()
-        );
 
         return [
             'visible' => true,

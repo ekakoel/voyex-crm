@@ -8,9 +8,12 @@ use App\Models\Customer;
 use App\Models\Inquiry;
 use App\Models\Quotation;
 use App\Models\User;
+use App\Notifications\InquiryAssignedNotification;
 use App\Services\ActivityAuditLogger;
+use App\Services\InquiryHandlerClaimService;
 use App\Support\InquiryDeadlineReminder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
@@ -215,6 +218,8 @@ class InquiryController extends Controller
         $user = auth()->user();
         $canAccessQuotationModule = $user?->can('module.quotations.access') ?? false;
         $canCreateQuotation = $user?->can('module.quotations.create') ?? false;
+        $canHandleInquiries = ($user?->hasAnyRole(['Reservation', 'Manager', 'Director']) ?? false)
+            && ($user?->can('module.inquiries.update') ?? false);
         $firstItem = (int) ($inquiries->firstItem() ?? 1);
 
         return $inquiries->getCollection()->values()->map(function (Inquiry $inquiry, int $index) use (
@@ -222,12 +227,14 @@ class InquiryController extends Controller
             $user,
             $canAccessQuotationModule,
             $canCreateQuotation,
+            $canHandleInquiries,
             $firstItem
         ): array {
             $handlerIdForActions = (int) ($inquiry->handled_by ?? ($inquiry->assigned_to ?? 0));
             $linkedQuotation = $inquiry->activeQuotation;
             $hasLinkedQuotation = $linkedQuotation !== null;
-            $canProcessInquiry = ! $inquiry->isFinal()
+            $canProcessInquiry = $canHandleInquiries
+                && ! $inquiry->isFinal()
                 && ($handlerIdForActions <= 0 || $handlerIdForActions === $currentUserId);
 
             $quotationNumber = trim((string) ($linkedQuotation?->quotation_number ?? ''));
@@ -262,7 +269,8 @@ class InquiryController extends Controller
                 'quotation_show_url' => $canOpenLinkedQuotation ? route('quotations.show', $linkedQuotation) : null,
                 'show_url' => route('inquiries.show', $inquiry),
                 'edit_url' => route('inquiries.edit', $inquiry),
-                'can_edit' => (bool) ($user?->can('update', $inquiry) ?? false)
+                'can_edit' => (bool) (($user?->can('update', $inquiry) ?? false)
+                    || ($user?->can('reassign', $inquiry) ?? false))
                     && ! $hasLinkedQuotation
                     && ! $inquiry->isFinal(),
                 'can_process' => $canProcessInquiry,
@@ -345,6 +353,11 @@ class InquiryController extends Controller
         });
         $this->activityAuditLogger->logCreated($inquiry, $this->buildInquiryAuditSnapshot($inquiry), 'Inquiry');
 
+        $handlerId = (int) ($inquiry->handled_by ?? $inquiry->assigned_to ?? 0);
+        if ($handlerId > 0) {
+            $this->notifyInquiryAssignee($inquiry, $handlerId, 'assigned');
+        }
+
         return redirect()
             ->route('inquiries.show', $inquiry)
             ->with('success', ui_phrase('Inquiry created successfully.'));
@@ -394,7 +407,18 @@ class InquiryController extends Controller
         return view('modules.inquiries.show', compact('inquiry', 'itineraries', 'quotations', 'activities'));
     }
 
-    public function attentionNotifications(Request $request)
+    public function claim(Request $request, Inquiry $inquiry, InquiryHandlerClaimService $claimService): RedirectResponse
+    {
+        abort_unless($request->user()?->can('claim', $inquiry), 403);
+
+        $claimedInquiry = $claimService->claim((int) $inquiry->id, $request->user());
+
+        return redirect()
+            ->route('inquiries.show', $claimedInquiry)
+            ->with('success', ui_phrase('Inquiry has been assigned to you.'));
+    }
+
+    public function notifications(Request $request)
     {
         $user = $request->user();
         if (! $user || ! $user->can('module.inquiries.access')) {
@@ -406,7 +430,7 @@ class InquiryController extends Controller
         }
 
         $query = InquiryDeadlineReminder::attentionQueryForUser($user);
-        $count = (clone $query)->count();
+        $attentionIds = (clone $query)->pluck('inquiries.id')->map(fn ($id): int => (int) $id);
         $deadlineIds = InquiryDeadlineReminder::queryForUser($user)->pluck('inquiries.id')->map(fn ($id) => (int) $id)->all();
 
         $items = (clone $query)
@@ -433,68 +457,52 @@ class InquiryController extends Controller
                     'url' => route('inquiries.show', $inquiry),
                 ];
             })
+            ->keyBy('id');
+
+        $assignmentNotifications = \Illuminate\Notifications\DatabaseNotification::query()
+            ->where('notifiable_id', (int) $user->id)
+            ->where('notifiable_type', get_class($user))
+            ->where('type', InquiryAssignedNotification::class)
+            ->whereNull('read_at')
+            ->latest('created_at')
+            ->get();
+
+        $assignmentInquiryIds = [];
+        foreach ($assignmentNotifications as $notification) {
+            $data = $notification->data ?? [];
+            $inquiryId = (int) ($data['inquiry_id'] ?? 0);
+            if ($inquiryId < 1 || isset($assignmentInquiryIds[$inquiryId])) {
+                continue;
+            }
+            $assignmentInquiryIds[$inquiryId] = true;
+
+            $items->put($inquiryId, [
+                'id' => $inquiryId,
+                'notification_id' => (string) $notification->id,
+                'inquiry_number' => (string) ($data['inquiry_number'] ?? ''),
+                'customer_name' => (string) ($data['customer_name'] ?? ''),
+                'status' => (string) ($data['status'] ?? ''),
+                'status_label' => ui_phrase(ucwords(str_replace('_', ' ', (string) ($data['status'] ?? '')))),
+                'priority' => (string) ($data['priority'] ?? 'normal'),
+                'deadline' => $data['deadline'] ?? null,
+                'deadline_label' => null,
+                'type' => 'assignment',
+                'title' => (string) ($data['title'] ?? ui_phrase('Inquiry assigned to you')),
+                'url' => (string) ($data['url'] ?? route('inquiries.show', $inquiryId)),
+                'created_at' => $notification->created_at?->toIso8601String(),
+            ]);
+        }
+
+        $items = $items->sortByDesc(fn (array $item) => $item['created_at'] ?? $item['deadline'] ?? '')
             ->values();
 
         return response()->json([
             'enabled' => true,
-            'count' => (int) $count,
-            'items' => $items,
-        ]);
-    }
-
-    public function assignmentNotifications(Request $request)
-    {
-        $user = $request->user();
-        if (! $user) {
-            return response()->json([
-                'enabled' => false,
-                'count' => 0,
-                'latest' => null,
-            ], 401);
-        }
-
-        if (! $user->can('module.inquiries.access')) {
-            return response()->json([
-                'enabled' => false,
-                'count' => 0,
-                'latest' => null,
-            ]);
-        }
-
-        $notifications = \App\Models\Notification::query()
-            ->where('notifiable_id', (int) $user->id)
-            ->where('notifiable_type', get_class($user))
-            ->where('type', 'App\Notifications\InquiryAssignedNotification')
-            ->where('read_at', null)
-            ->latest('id')
-            ->limit(5)
-            ->get()
-            ->map(function ($notification) {
-                $data = $notification->data ?? [];
-
-                return [
-                    'id' => $notification->id,
-                    'type' => $data['type'] ?? '',
-                    'title' => $data['title'] ?? '',
-                    'message' => $data['message'] ?? '',
-                    'inquiry_id' => $data['inquiry_id'] ?? 0,
-                    'inquiry_number' => $data['inquiry_number'] ?? '',
-                    'customer_name' => $data['customer_name'] ?? '',
-                    'deadline' => $data['deadline'] ?? '',
-                    'status' => $data['status'] ?? '',
-                    'priority' => $data['priority'] ?? '',
-                    'action' => $data['action'] ?? '',
-                    'url' => $data['url'] ?? '',
-                    'icon' => $data['icon'] ?? '',
-                    'color' => $data['color'] ?? '',
-                    'created_at' => $notification->created_at?->toIso8601String(),
-                ];
-            });
-
-        return response()->json([
-            'enabled' => true,
-            'count' => $notifications->count(),
-            'notifications' => $notifications,
+            'count' => $attentionIds->merge($assignmentNotifications->map(fn ($notification): int => (int) (($notification->data ?? [])['inquiry_id'] ?? 0)))
+                ->filter(fn (int $id): bool => $id > 0)
+                ->unique()
+                ->count(),
+            'items' => $items->take(8)->values(),
         ]);
     }
 
@@ -504,7 +512,7 @@ class InquiryController extends Controller
     public function edit(Request $request, Inquiry $inquiry)
     {
         $inquiry->loadMissing(['activeQuotation:id,inquiry_id,status,deleted_at']);
-        if (! $this->canManageInquiry($inquiry, 'update')) {
+        if (! $this->canManageInquiry($inquiry, 'update') && ! $request->user()?->can('reassign', $inquiry)) {
             return $this->denyInquiryMutation($inquiry);
         }
         if ($inquiry->isFinal()) {
@@ -517,6 +525,8 @@ class InquiryController extends Controller
                 ->route('inquiries.show', $inquiry)
                 ->with('error', ui_phrase('Inquiry is locked by quotation and cannot be edited.'));
         }
+        $assignmentLocked = $inquiry->hasLinkedDownstreamDocuments();
+        $canChangeAssignedTo = (bool) $request->user()?->can('reassign', $inquiry);
         $activities = $inquiry->activities()
             ->with('user:id,name')
             ->latest()
@@ -529,7 +539,7 @@ class InquiryController extends Controller
 
         return view('modules.inquiries.edit', array_merge(
             $this->buildInquiryFormViewData(),
-            compact('inquiry', 'activities')
+            compact('inquiry', 'activities', 'assignmentLocked', 'canChangeAssignedTo')
         ));
     }
 
@@ -539,7 +549,9 @@ class InquiryController extends Controller
     public function update(Request $request, Inquiry $inquiry)
     {
         $inquiry->loadMissing(['activeQuotation:id,inquiry_id,status,deleted_at']);
-        if (! $this->canManageInquiry($inquiry, 'update')) {
+        $canUpdate = $this->canManageInquiry($inquiry, 'update');
+        $canReassign = (bool) $request->user()?->can('reassign', $inquiry);
+        if (! $canUpdate && ! $canReassign) {
             return $this->denyInquiryMutation($inquiry);
         }
         if ($inquiry->isFinal()) {
@@ -554,8 +566,21 @@ class InquiryController extends Controller
         }
         $validated = $this->validateInquiryPayload($request);
         $existingHandlerId = (int) ($inquiry->handled_by ?? $inquiry->assigned_to ?? 0);
-        $validated = $this->normalizeInquiryAssignmentPayload($validated, $existingHandlerId);
+        $assignmentLocked = $inquiry->hasLinkedDownstreamDocuments();
+        $validated = $this->normalizeInquiryAssignmentPayload(
+            $validated,
+            $assignmentLocked ? $existingHandlerId : null,
+            $assignmentLocked
+        );
         $newHandlerId = (int) ($validated['assigned_to'] ?? $validated['handled_by'] ?? 0);
+
+        if (! $canUpdate && $this->inquiryDetailsChanged($inquiry, $validated)) {
+            abort(403);
+        }
+
+        if ($newHandlerId !== $existingHandlerId && ! $canReassign) {
+            abort(403);
+        }
 
         $beforeAudit = $this->buildInquiryAuditSnapshot($inquiry);
         Inquiry::withoutActivityLogging(function () use ($inquiry, $validated): void {
@@ -564,13 +589,9 @@ class InquiryController extends Controller
         $inquiry->refresh();
         $this->activityAuditLogger->logUpdated($inquiry, $beforeAudit, $this->buildInquiryAuditSnapshot($inquiry), 'Inquiry');
 
-        // Send assignment notification if handler changed
         if ($newHandlerId > 0 && $newHandlerId !== $existingHandlerId) {
-            $handler = \App\Models\User::find($newHandlerId);
-            if ($handler) {
-                $action = $existingHandlerId > 0 ? 'reassigned' : 'assigned';
-                $handler->notify(new \App\Notifications\InquiryAssignedNotification($inquiry, $action));
-            }
+            $action = $existingHandlerId > 0 ? 'reassigned' : 'assigned';
+            $this->notifyInquiryAssignee($inquiry, $newHandlerId, $action);
         }
 
         return redirect()
@@ -583,6 +604,7 @@ class InquiryController extends Controller
      */
     public function destroy(Inquiry $inquiry)
     {
+        abort_unless(auth()->user()?->can('delete', $inquiry), 403);
         if ($inquiry->isFinal()) {
             return redirect()
                 ->route('inquiries.show', $inquiry)
@@ -597,10 +619,9 @@ class InquiryController extends Controller
 
     public function toggleStatus(string|int $inquiry)
     {
-        /** @var \App\Models\User|null $user */
-        $user = auth()->user();
-        abort_unless($user?->canManageActivationActions(), 403);
         $inquiry = Inquiry::withTrashed()->findOrFail($inquiry);
+        $user = auth()->user();
+        abort_unless($user?->can($inquiry->trashed() ? 'restore' : 'delete', $inquiry), 403);
         if ($inquiry->isFinal()) {
             return redirect()
                 ->route('inquiries.show', $inquiry)
@@ -634,6 +655,23 @@ class InquiryController extends Controller
         }
 
         return $user->can($ability, $inquiry);
+    }
+
+    private function notifyInquiryAssignee(Inquiry $inquiry, int $handlerId, string $action): void
+    {
+        $handler = User::query()->find($handlerId);
+        if ($handler && filled($handler->email)) {
+            $handler->notify(new InquiryAssignedNotification($inquiry, $action));
+        }
+    }
+
+    private function inquiryDetailsChanged(Inquiry $inquiry, array $validated): bool
+    {
+        return (int) ($validated['customer_id'] ?? 0) !== (int) $inquiry->customer_id
+            || (string) ($validated['source'] ?? '') !== (string) ($inquiry->source ?? '')
+            || (string) ($validated['priority'] ?? '') !== (string) ($inquiry->priority ?? '')
+            || ($validated['deadline'] ?? null) !== $inquiry->deadline?->toDateString()
+            || (string) ($validated['notes'] ?? '') !== (string) ($inquiry->notes ?? '');
     }
 
     private function isInquiryLockedByQuotation(Inquiry $inquiry): bool
@@ -690,13 +728,18 @@ class InquiryController extends Controller
         ]);
     }
 
-    private function normalizeInquiryAssignmentPayload(array $validated, ?int $lockedHandlerId = null): array
+    private function normalizeInquiryAssignmentPayload(
+        array $validated,
+        ?int $lockedHandlerId = null,
+        bool $assignmentLocked = false
+    ): array
     {
-        if ($lockedHandlerId && $lockedHandlerId > 0) {
-            $validated['assigned_to'] = $lockedHandlerId;
+        if ($assignmentLocked) {
+            $validated['assigned_to'] = $lockedHandlerId ?: null;
+        } else {
+            $this->assertAssignedToRole($validated['assigned_to'] ?? null);
         }
 
-        $this->assertAssignedToRole($validated['assigned_to'] ?? null);
         $validated['reminder_enabled'] = true;
         $validated['handled_by'] = $validated['assigned_to'] ?? null;
 

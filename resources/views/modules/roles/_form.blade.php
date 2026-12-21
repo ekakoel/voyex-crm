@@ -129,37 +129,34 @@
         </div>
     </div>
 
-    @if (! empty($otherPermissions) || ! empty($systemPermissions ?? []))
-        <div class="app-card p-6">
-            <p class="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Other Permissions') }}</p>
-            <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                @foreach ($otherPermissions as $permission)
-                    <label class="inline-flex items-center gap-2 rounded-md bg-white px-2 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700/40">
-                        <input
-                            type="checkbox"
-                            name="permissions[]"
-                            value="{{ $permission }}"
-                            class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                            @checked(in_array($permission, $selectedValues, true))
-                        >
-                        <span>{{ $permissionLabels[$permission] ?? $permission }}</span>
-                    </label>
-                @endforeach
-
-                @foreach (($systemPermissions ?? []) as $permission)
-                    <label class="inline-flex items-center gap-2 rounded-md bg-white px-2 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700/40">
-                        <input
-                            type="checkbox"
-                            name="permissions[]"
-                            value="{{ $permission }}"
-                            class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                            @checked(in_array($permission, $selectedValues, true))
-                        >
-                        <span>{{ $permissionLabels[$permission] ?? $permission }}</span>
-                    </label>
+    @if (! empty($otherPermissionGroups))
+        <section class="space-y-3">
+            <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">{{ ui_phrase('Other Permissions') }}</h2>
+            <div class="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                @foreach ($otherPermissionGroups as $permissionGroupName => $permissions)
+                    <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800" data-other-permission-group="{{ Str::slug($permissionGroupName) }}">
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase($permissionGroupName) }}</h3>
+                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ count($permissions) }} {{ ui_phrase('permissions') }}</span>
+                        </div>
+                        <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                            @foreach ($permissions as $permission)
+                                <label class="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700/40">
+                                    <input
+                                        type="checkbox"
+                                        name="permissions[]"
+                                        value="{{ $permission }}"
+                                        class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                        @checked(in_array($permission, $selectedValues, true))
+                                    >
+                                    <span>{{ $permissionLabels[$permission] ?? $permission }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
                 @endforeach
             </div>
-        </div>
+        </section>
     @endif
 
     @error('permissions')
@@ -287,6 +284,7 @@
                     if (accessInput.checked && !readInput.checked) {
                         readInput.checked = true;
                     }
+                    updateModuleAccess(card);
                     updateSelectedCount();
                     updateModuleBadge(card);
                     updateModuleCounter(card);
@@ -324,6 +322,7 @@
             templateSelect.addEventListener('change', (event) => {
                 const roleId = event.target.value;
                 if (!roleId) {
+                    setPermissions([]);
                     return;
                 }
                 setPermissions(permissionsByRole[roleId] || []);
@@ -337,6 +336,7 @@
                     input.checked = true;
                 });
                 updateSelectedCount();
+                updateAllModuleBadges();
             });
         }
 

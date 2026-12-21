@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Notifications\EmployeeAccountActivation;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
+use Throwable;
 
 class UserController extends Controller
 {
@@ -41,7 +44,13 @@ class UserController extends Controller
         $perPage = (int) request('per_page', 10);
         $perPage = $perPage > 0 && $perPage <= 100 ? $perPage : 10;
 
-        $users = $query
+        $newlyAddedId = filter_var(request('newly_added'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+        $usersQuery = $query;
+        if ($newlyAddedId) {
+            $usersQuery->orderByRaw('CASE WHEN users.id = ? THEN 0 ELSE 1 END', [$newlyAddedId]);
+        }
+
+        $users = $usersQuery
             ->orderBy('name')
             ->paginate($perPage)
             ->withQueryString();
@@ -51,7 +60,7 @@ class UserController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return view('modules.users.index', compact('users', 'roles'));
+        return view('modules.users.index', compact('users', 'roles', 'newlyAddedId'));
     }
 
     public function create(): View
@@ -69,21 +78,44 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', Rule::exists('roles', 'name'), Rule::notIn(['Super Admin'])],
         ]);
 
-        $user = User::query()->create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-        ]);
+        try {
+            $user = DB::transaction(function () use ($validated): User {
+                $user = User::query()->create([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'password' => 'password',
+                ]);
 
-        $user->syncRoles($validated['roles']);
+                $user->syncRoles($validated['roles']);
+
+                return $user;
+            });
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return back()
+                ->withInput($request->except(['password', 'password_confirmation']))
+                ->with('error', ui_phrase('Employee could not be created. Please try again.'));
+        }
+
+        try {
+            $token = Password::broker()->createToken($user);
+            $user->notify(new EmployeeAccountActivation($token));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('users.index', ['newly_added' => $user->id])
+                ->with('success', ui_phrase('Employee created successfully.'))
+                ->with('warning', ui_phrase('The employee account was created, but the activation email could not be sent.'));
+        }
 
         return redirect()
-            ->route('users.index')
+            ->route('users.index', ['newly_added' => $user->id])
             ->with('success', ui_phrase('Employee created successfully.'));
     }
 

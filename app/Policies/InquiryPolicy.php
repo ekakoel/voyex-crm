@@ -18,14 +18,7 @@ class InquiryPolicy
 
     public function view(User $user, Inquiry $inquiry): bool
     {
-        if ($this->hasFullAccess($user)) {
-            return true;
-        }
-        if (! $user->can('module.inquiries.access')) {
-            return false;
-        }
-
-        return $this->isInquiryHandler($user, $inquiry);
+        return $user->can('module.inquiries.access');
     }
 
     public function create(User $user): bool
@@ -39,9 +32,6 @@ class InquiryPolicy
 
     public function update(User $user, Inquiry $inquiry): bool
     {
-        if ($this->hasFullAccess($user)) {
-            return true;
-        }
         if (! $user->can('module.inquiries.update')) {
             return false;
         }
@@ -51,15 +41,11 @@ class InquiryPolicy
         if ($inquiry->hasLinkedQuotation()) {
             return false;
         }
-
-        return $this->isInquiryHandler($user, $inquiry);
+        return $inquiry->isCreator($user);
     }
 
     public function delete(User $user, Inquiry $inquiry): bool
     {
-        if ($this->hasFullAccess($user)) {
-            return true;
-        }
         if (! $user->can('module.inquiries.delete')) {
             return false;
         }
@@ -67,7 +53,7 @@ class InquiryPolicy
             return false;
         }
 
-        return $this->isInquiryHandler($user, $inquiry);
+        return $inquiry->isCreator($user);
     }
 
     public function reassign(User $user, Inquiry $inquiry): bool
@@ -82,16 +68,22 @@ class InquiryPolicy
         return $user->hasAnyRole(['Manager', 'Director']);
     }
 
+    public function claim(User $user, Inquiry $inquiry): bool
+    {
+        return $user->can('module.inquiries.access')
+            && $user->can('module.inquiries.update')
+            && $user->hasAnyRole(['Reservation', 'Manager', 'Director'])
+            && ! $inquiry->isFinal()
+            && ($this->isUnassigned($inquiry) || $this->isInquiryHandler($user, $inquiry));
+    }
+
     public function restore(User $user, Inquiry $inquiry): bool
     {
-        if ($this->hasFullAccess($user)) {
-            return true;
-        }
         if (! $user->can('module.inquiries.delete')) {
             return false;
         }
 
-        return $this->isInquiryHandler($user, $inquiry);
+        return $inquiry->isCreator($user);
     }
 
     public function forceDelete(User $user, Inquiry $inquiry): bool
@@ -124,5 +116,11 @@ class InquiryPolicy
         }
 
         return $handlerId > 0 && $handlerId === (int) $user->id;
+    }
+
+    private function isUnassigned(Inquiry $inquiry): bool
+    {
+        return (int) ($inquiry->handled_by ?? 0) <= 0
+            && (int) ($inquiry->assigned_to ?? 0) <= 0;
     }
 }

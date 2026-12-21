@@ -170,6 +170,7 @@ class RolePermissionSeeder extends Seeder
             ],
             'Reservation' => [
                 'dashboard.reservation.view',
+                'payments.view',
                 'module.quotations.access',
                 'quotations.approve',
                 'quotations.validate',

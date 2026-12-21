@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Quotations;
 
+use App\Http\Controllers\Sales\QuotationController;
 use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\EnsureModulePermission;
 use App\Http\Middleware\PermissionOrSuperAdmin;
@@ -19,9 +20,11 @@ use App\Services\QuotationValidationService;
 use App\Services\QuotationVoucherService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use ReflectionClass;
 use Tests\TestCase;
 
 /** @group schema-isolated */
@@ -329,6 +332,46 @@ class HotelConfirmationValidationTest extends TestCase
         $this->assertNull($item->fresh()->hotelConfirmationNumber());
     }
 
+    public function test_missing_hotel_price_rate_sync_saves_author_when_creating_and_updating_rate(): void
+    {
+        $room = $this->makeHotelRoom();
+        $controller = (new ReflectionClass(QuotationController::class))->newInstanceWithoutConstructor();
+        $syncMethod = (new ReflectionClass(QuotationController::class))->getMethod('syncMissingHotelRoomPublishRate');
+        $item = ['serviceable_meta' => []];
+
+        $firstAuthor = $this->makeUser();
+        $this->actingAs($firstAuthor);
+        $syncMethod->invoke($controller, (int) $room->id, $item, [
+            'publish_rate' => 550000.0,
+            'contract_rate' => 500000.0,
+            'markup_type' => 'percent',
+            'markup' => 10.0,
+        ]);
+
+        $this->assertDatabaseHas('hotel_prices', [
+            'rooms_id' => $room->id,
+            'publish_rate' => 550000,
+            'author' => $firstAuthor->id,
+        ]);
+
+        DB::table('hotel_prices')->where('rooms_id', $room->id)->update(['publish_rate' => 0]);
+        $secondAuthor = $this->makeUser();
+        $this->actingAs($secondAuthor);
+        $syncMethod->invoke($controller, (int) $room->id, $item, [
+            'publish_rate' => 660000.0,
+            'contract_rate' => 600000.0,
+            'markup_type' => 'percent',
+            'markup' => 10.0,
+        ]);
+
+        $this->assertDatabaseHas('hotel_prices', [
+            'rooms_id' => $room->id,
+            'publish_rate' => 660000,
+            'author' => $secondAuthor->id,
+        ]);
+        $this->assertDatabaseCount('hotel_prices', 1);
+    }
+
     private function createSchema(): void
     {
         Schema::create('users', function (Blueprint $table): void {
@@ -553,6 +596,21 @@ class HotelConfirmationValidationTest extends TestCase
             $table->timestamps();
         });
 
+        Schema::create('hotel_prices', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('hotels_id');
+            $table->unsignedBigInteger('rooms_id');
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->integer('markup')->nullable();
+            $table->integer('kick_back')->nullable();
+            $table->integer('contract_rate');
+            $table->string('markup_type')->default('fixed');
+            $table->integer('publish_rate')->nullable();
+            $table->integer('author');
+            $table->timestamps();
+        });
+
         Schema::create('quotation_vouchers', function (Blueprint $table): void {
             $table->id();
             $table->string('voucher_number', 60)->unique();
@@ -627,6 +685,7 @@ class HotelConfirmationValidationTest extends TestCase
             'quotations',
             'inquiries',
             'customers',
+            'hotel_prices',
             'hotel_rooms',
             'hotels',
             'activities',

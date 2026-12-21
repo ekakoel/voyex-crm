@@ -20,6 +20,7 @@ use App\Models\TouristAttraction;
 use App\Models\TransportUnit;
 use App\Models\Vendor;
 use App\Services\ActivityAuditLogger;
+use App\Services\InquiryHandlerClaimService;
 use App\Services\ItineraryHotelSummaryService;
 use App\Services\Quotation\ItineraryQuotationRevisionOrchestrator;
 use App\Services\QuotationItinerarySyncService;
@@ -911,7 +912,7 @@ class ItineraryController extends Controller
         // Inquiry is only a form-time reference, never persisted on itinerary.
         $validated['inquiry_id'] = null;
         $validated['created_by'] = auth()->id();
-        $validated['status'] = Itinerary::STATUS_PENDING;
+        $validated['status'] = Itinerary::STATUS_DRAFT;
         $validated['destination_id'] = $this->resolveDestinationId($validated['destination'] ?? null);
         $items = $validated['itinerary_items'] ?? [];
         $activityItems = $validated['itinerary_activity_items'] ?? [];
@@ -1067,7 +1068,7 @@ class ItineraryController extends Controller
                         'itinerary_exclude' => $itinerary->itinerary_exclude,
                         'term_conditions' => $itinerary->term_conditions,
                         'is_active' => true,
-                        'status' => Itinerary::STATUS_PENDING,
+                        'status' => Itinerary::STATUS_DRAFT,
                     ]);
                 });
 
@@ -1444,7 +1445,7 @@ class ItineraryController extends Controller
             ]);
         }
 
-        $notifications = \App\Models\Notification::query()
+        $notifications = \Illuminate\Notifications\DatabaseNotification::query()
             ->where('notifiable_id', (int) $user->id)
             ->where('notifiable_type', get_class($user))
             ->where('type', 'App\Notifications\ItineraryAssignedNotification')
@@ -3231,6 +3232,8 @@ SVG;
             ->with([
                 'customer:id,name,code',
                 'creator:id,name',
+                'handledBy:id,name',
+                'assignedTo:id,name',
                 'followUps' => function ($followUpQuery) {
                     $followUpQuery->latest('due_date')->limit(1);
                 },
@@ -3288,38 +3291,7 @@ SVG;
             return;
         }
 
-        if (! $user->hasAnyRole(['Reservation', 'Manager', 'Director'])) {
-            throw ValidationException::withMessages([
-                'inquiry_id' => ui_phrase('Only reservation, manager, or director can handle inquiry.'),
-            ]);
-        }
-
-        $inquiry = Inquiry::query()->find($inquiryId);
-        if (! $inquiry) {
-            throw ValidationException::withMessages([
-                'inquiry_id' => ui_phrase('Selected inquiry was not found.'),
-            ]);
-        }
-
-        $currentHandler = (int) ($inquiry->handled_by ?? $inquiry->assigned_to ?? 0);
-        if ($currentHandler > 0 && $currentHandler !== (int) $user->id) {
-            throw ValidationException::withMessages([
-                'inquiry_id' => ui_phrase('Inquiry is already handled by another user.'),
-            ]);
-        }
-
-        if ($currentHandler <= 0) {
-            $updatePayload = [];
-            if (SchemaInspector::hasColumn('inquiries', 'handled_by')) {
-                $updatePayload['handled_by'] = (int) $user->id;
-            }
-            if (SchemaInspector::hasColumn('inquiries', 'assigned_to')) {
-                $updatePayload['assigned_to'] = (int) $user->id;
-            }
-            if ($updatePayload !== []) {
-                $inquiry->update($updatePayload);
-            }
-        }
+        app(InquiryHandlerClaimService::class)->claim($inquiryId, $user);
     }
 
     private function denyItineraryMutation(Itinerary $itinerary)

@@ -33,33 +33,31 @@
         @enderror
     </div>
 
-    <div>
-        <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Password') }}</label>
-        <input
-            id="password"
-            name="password"
-            type="password"
-            class="mt-1 dark:border-gray-600 app-input"
-            {{ isset($user) ? '' : 'required' }}
-        >
-        @if (isset($user))
+    @if (isset($user))
+        <div>
+            <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Password') }}</label>
+            <input
+                id="password"
+                name="password"
+                type="password"
+                class="mt-1 dark:border-gray-600 app-input"
+            >
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('Leave blank if you do not want to change the password.') }}</p>
-        @endif
-        @error('password')
-            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-        @enderror
-    </div>
+            @error('password')
+                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+            @enderror
+        </div>
 
-    <div>
-        <label for="password_confirmation" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Confirm Password') }}</label>
-        <input
-            id="password_confirmation"
-            name="password_confirmation"
-            type="password"
-            class="mt-1 dark:border-gray-600 app-input"
-            {{ isset($user) ? '' : 'required' }}
-        >
-    </div>
+        <div>
+            <label for="password_confirmation" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Confirm Password') }}</label>
+            <input
+                id="password_confirmation"
+                name="password_confirmation"
+                type="password"
+                class="mt-1 dark:border-gray-600 app-input"
+            >
+        </div>
+    @endif
 
     <div>
         <p class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Role') }}</p>

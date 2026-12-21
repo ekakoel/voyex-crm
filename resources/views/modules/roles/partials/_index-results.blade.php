@@ -40,15 +40,20 @@
                                 </td>
                                 <td class="px-4 py-3 text-right text-sm actions-compact">
                                     <x-ui.table-action-dropdown :label="ui_phrase('Actions')">
-                                        <a href="{{ route('roles.edit', $role) }}" class="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">
-                                            <i class="fa-solid fa-pen w-4 text-gray-500 dark:text-gray-400"></i>
-                                            <span>{{ ui_phrase('Edit') }}</span>
-                                        </a>
-                                        <a href="{{ route('roles.create', ['template_role_id' => $role->id]) }}" class="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">
-                                            <i class="fa-solid fa-copy w-4 text-gray-500 dark:text-gray-400"></i>
-                                            <span>{{ ui_phrase('Clone') }}</span>
-                                        </a>
+                                        @can('module.role_manager.update')
+                                            <a href="{{ route('roles.edit', $role) }}" class="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">
+                                                <i class="fa-solid fa-pen w-4 text-gray-500 dark:text-gray-400"></i>
+                                                <span>{{ ui_phrase('Edit') }}</span>
+                                            </a>
+                                        @endcan
+                                        @can('module.role_manager.create')
+                                            <a href="{{ route('roles.create', ['template_role_id' => $role->id]) }}" class="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">
+                                                <i class="fa-solid fa-copy w-4 text-gray-500 dark:text-gray-400"></i>
+                                                <span>{{ ui_phrase('Clone') }}</span>
+                                            </a>
+                                        @endcan
                                         @can('module.role_manager.delete')
+                                            @if (! in_array($role->name, ['Super Admin', 'Administrator'], true))
                                             <div class="my-1 border-t border-gray-200 dark:border-gray-700"></div>
                                             <x-ui.confirm-action
                                                 :action="route('roles.destroy', $role)"
@@ -64,6 +69,7 @@
                                                 trigger-class="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-900/20"
                                                 confirm-class="btn-danger-sm"
                                             />
+                                            @endif
                                         @endcan
                                     </x-ui.table-action-dropdown>
                                 </td>
@@ -104,13 +110,18 @@
                     </div>
 
                     <div class="mt-3 flex flex-wrap gap-2">
-                        <a href="{{ route('roles.edit', $role) }}" class="btn-secondary-sm" title="{{ ui_phrase('Edit') }}" aria-label="{{ ui_phrase('Edit') }}">
-                            <i class="fa-solid fa-pen"></i><span class="sr-only">{{ ui_phrase('Edit') }}</span>
-                        </a>
-                        <a href="{{ route('roles.create', ['template_role_id' => $role->id]) }}" class="btn-outline-sm" title="{{ ui_phrase('Clone') }}" aria-label="{{ ui_phrase('Clone') }}">
-                            <i class="fa-solid fa-copy"></i><span class="sr-only">{{ ui_phrase('Clone') }}</span>
-                        </a>
+                        @can('module.role_manager.update')
+                            <a href="{{ route('roles.edit', $role) }}" class="btn-secondary-sm" title="{{ ui_phrase('Edit') }}" aria-label="{{ ui_phrase('Edit') }}">
+                                <i class="fa-solid fa-pen"></i><span class="sr-only">{{ ui_phrase('Edit') }}</span>
+                            </a>
+                        @endcan
+                        @can('module.role_manager.create')
+                            <a href="{{ route('roles.create', ['template_role_id' => $role->id]) }}" class="btn-outline-sm" title="{{ ui_phrase('Clone') }}" aria-label="{{ ui_phrase('Clone') }}">
+                                <i class="fa-solid fa-copy"></i><span class="sr-only">{{ ui_phrase('Clone') }}</span>
+                            </a>
+                        @endcan
                         @can('module.role_manager.delete')
+                            @if (! in_array($role->name, ['Super Admin', 'Administrator'], true))
                             <x-ui.confirm-action
                                 :action="route('roles.destroy', $role)"
                                 method="DELETE"
@@ -125,6 +136,7 @@
                                 trigger-class="btn-danger-sm"
                                 confirm-class="btn-danger-sm"
                             />
+                            @endif
                         @endcan
                     </div>
                 </div>

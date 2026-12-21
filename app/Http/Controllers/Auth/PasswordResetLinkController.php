@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Throwable;
 use Illuminate\View\View;
 
 class PasswordResetLinkController extends Controller
@@ -29,12 +30,21 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        $credentials = [
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+        ];
+
+        try {
+            $status = Password::sendResetLink($credentials);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return back()->withInput(['email' => $credentials['email']])
+                ->withErrors(['email' => ui_phrase('We could not send the reset email right now. Please try again later.')]);
+        }
 
         if ($status === Password::RESET_THROTTLED) {
-            return back()->withInput($request->only('email'))
+            return back()->withInput($credentials)
                 ->withErrors(['email' => ui_phrase('Please wait before retrying.')]);
         }
 

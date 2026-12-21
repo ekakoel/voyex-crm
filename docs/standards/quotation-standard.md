@@ -54,7 +54,9 @@ Last Updated: 2026-12-10
 
 ## Inquiry Consistency Rule
 - `inquiry_id` and `itinerary_id` are independent form selections.
-- Selecting or generating from an itinerary must not overwrite selected inquiry.
+- Opening quotation create from an itinerary preselects that itinerary's primary inquiry and its customer when no explicit `inquiry_id` was supplied.
+- Opening quotation create with an explicit `inquiry_id` keeps that inquiry and its customer, even if an itinerary is also supplied.
+- When a user selects an itinerary while Inquiry is empty, prefill its primary inquiry and customer. Preserve an inquiry the user already selected.
 - Selected inquiry does not filter, clear, or overwrite selected itinerary.
 - A quotation may use selected itinerary items while remaining linked to the inquiry explicitly chosen by the user.
 - Existing quotation edit/revision must keep the original `inquiry_id`; the Inquiry field is readonly in edit forms and cannot be changed.
@@ -87,10 +89,13 @@ Last Updated: 2026-12-10
   - `markup` becomes `10`,
   - `contract_rate` is derived as the base rate before 10% markup,
   - hotel service rate is stored in `hotel_prices` with `start_date` as today and `end_date` as the end of the current year.
+  - newly created or updated `hotel_prices` rows must record the authenticated user in the required `author` column.
 - Generating quotation from itinerary must import every scheduled itinerary service item (`transport_day`, `attraction`, `activity`, `transfer`, `fnb`) even when the service has no rate yet, so manually created itinerary items still appear in quotation items and can enter validation/master-data cleanup.
 - Self-booked hotel rows are not force-imported when rate is zero because they are not chargeable quotation service lines.
 - Generated itinerary items and Add Service items can be dragged between available Day groups in create/edit forms.
 - Dropping an item into a Day group must update the row `day_number`; changing `duration_days` must refresh available Day drop zones.
+- Each Additional Service row must show a service date selector limited to `service_date` through `service_date + duration_days - 1`; changing either quotation field refreshes its available dates and keeps a valid selection.
+- Persist the Additional Service's selected date on `quotation_items.service_date` and derive its `day_number` from that date. Server validation must reject dates outside the quotation service window on both create and edit.
 - The final row order from create/edit/generate/drag-drop must be persisted to `quotation_items.sort_order` so quotation detail, subsequent edits, and downstream reviews keep the same service sequence.
 - Day is represented by each item group header; item rows must keep `day_number` as a hidden field and must not show a separate Day column/input.
 - Quotation item row controls must share a consistent 42px control height and align from the top of the row.

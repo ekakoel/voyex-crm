@@ -3,7 +3,9 @@
 @section('page_title', ui_phrase('Payments'))
 @section('page_subtitle', ui_phrase('Track payment records and confirmation state.'))
 @section('page_actions')
-    <a href="{{ route('payments.create') }}" class="btn-primary">{{ ui_phrase('Record Payment') }}</a>
+    @can('payments.create')
+        <a href="{{ route('payments.create') }}" class="btn-primary">{{ ui_phrase('Record Payment') }}</a>
+    @endcan
 @endsection
 
 @section('content')

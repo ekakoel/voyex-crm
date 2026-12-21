@@ -1,12 +1,15 @@
 # Standards Index
 
-Last Updated: 2026-05-25
+Last Updated: 2026-12-21
 
 Dokumen ini adalah pintu masuk standar implementasi modul agar tim dev memiliki referensi tunggal sebelum melakukan perubahan fitur.
 
 ## Available Standards
 - Inquiry Module: [inquiry-standard.md](/D:/Eka Koel/App/2026/crm-balikamitour/docs/standards/inquiry-standard.md)
+- Inquiry assignment and deadline email recommendations are documented in the Inquiry Module standard.
+- Itinerary Module: [itinerary-standard.md](/D:/Eka Koel/App/2026/crm-balikamitour/docs/standards/itinerary-standard.md)
 - Quotation Module: [quotation-standard.md](/D:/Eka Koel/App/2026/crm-balikamitour/docs/standards/quotation-standard.md)
+- Password Reset: [password-reset-standard.md](/D:/Eka Koel/App/2026/crm-balikamitour/docs/standards/password-reset-standard.md)
 - Map & Location Standard: [map-location-standard.md](/D:/Eka Koel/App/2026/crm-balikamitour/docs/standards/map-location-standard.md)
 
 ## How To Use

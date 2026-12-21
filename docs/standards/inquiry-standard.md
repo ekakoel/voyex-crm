@@ -1,10 +1,16 @@
 # Inquiry Module Standard
 
-Last Updated: 2026-06-08
+Last Updated: 2026-12-21
 
 ## Ownership & Assignment
+- Any employee with `module.inquiries.access` may view inquiry details. Only `created_by` may edit inquiry details or deactivate/reactivate the inquiry; the assigned employee may process it through the itinerary/quotation workflow without changing its core details.
+- Manager/Director reassignment remains a separate assignment-only operation before downstream documents are linked; it must not allow edits to the other inquiry fields.
 - Primary operational ownership uses `handled_by`.
 - `assigned_to` remains user-facing and is synchronized to `handled_by` when claimed/assigned.
+- `Assigned To` may be changed while no itinerary reference or quotation is linked to the inquiry. Since bookings, invoices, and payments are downstream of a quotation, they are covered by the same lock.
+- After a downstream link exists, preserve the current assignee in both the form and server-side update handling. Before that point, a user with reassignment permission may change or clear the assignee; a reassignment-only update must preserve all other inquiry fields.
+- An inquiry with no `handled_by` and no `assigned_to` is available to Reservation, Manager, and Director users with inquiry update permission. They can claim it from the inquiry detail page; creating or updating its first itinerary or quotation also claims it for the acting employee.
+- Claiming is atomic. The first eligible employee becomes both `handled_by` and `assigned_to`; a concurrent later claim is rejected. An unassigned inquiry may be claimed even if it already has downstream records, but once claimed its assignee follows the downstream lock above.
 
 ## Eligibility for Quotation Flow
 - Inquiry must not be final (`converted_to_booking`).
@@ -31,8 +37,11 @@ Last Updated: 2026-06-08
 - Inquiry and quotation relationship: exactly one quotation per inquiry, enforced by app validation and database unique index.
 - Soft-deleted quotations still count as linked quotations for one-to-one enforcement.
 
-## Deadline Reminder Notification
-- Top navigation shows an inquiry deadline reminder icon only for inquiries assigned/handled by the current user.
+## Inquiry Navbar Notifications
+- Top navigation uses one Inquiry Notifications dropdown for unread assignments, inquiries needing processing, and approaching deadlines; do not add a second inquiry bell or duplicate list.
+- Merge assignment notifications with attention/deadline items by inquiry ID. Prefer the newest unread assignment entry for a matching inquiry, and mark its database notification read when the employee opens it.
+- The initial navbar count and combined polling endpoint must count unique inquiry IDs from both sources.
+- Top navigation shows inquiry attention items only for inquiries assigned/handled by the current user.
 - Inquiry creator must not receive the reminder unless they are also the assigned/handled user.
 - Reminder only applies when inquiry has no linked quotation.
 - Reminder windows by priority:
@@ -40,3 +49,30 @@ Last Updated: 2026-06-08
   - `normal`/`medium`: H-2, H-1, and H-0.
   - `high`: H-7 through H-0.
 - Polling endpoint and initial navbar count must use the same reminder query helper.
+
+## Recommended Email Notifications
+
+These rules define the email behavior for inquiry assignment and deadline reminders. Assignment email uses `InquiryAssignedNotification` and `emails.inquiries.assigned`. Deadline reminders use `inquiries:notify-reservation-draft-deadline-tomorrow`, scheduled daily at 09:00 in the application schedule timezone.
+
+### Assignment Email
+- Send an email when an inquiry is created with an assignee or its assignee is changed before downstream documents are linked.
+- Send only to the newly assigned employee. Do not send on ordinary edits where the assignee remains unchanged, and do not send on unassignment.
+- Use `handled_by` as the operational owner, with `assigned_to` as the compatibility fallback, matching the ownership standard above.
+- Reuse `InquiryAssignedNotification` and the existing `emails.inquiries.assigned` template. Keep the database notification behavior intact.
+- Include the inquiry number, customer name, deadline, status, priority, and a clear action linking to `route('inquiries.show', $inquiry)`. The destination must be the authenticated inquiry detail page so normal route authorization still applies.
+- Keep customer-sensitive details out of the email body where a summary and secure in-app link are sufficient. Use the public HTTPS `APP_URL` in deployed environments so the absolute link does not point to localhost.
+
+### Deadline Today or Tomorrow Email
+- Send a reminder once per local calendar day for each active inquiry whose deadline is today or tomorrow.
+- Resolve the recipient from `handled_by`, then `assigned_to` as fallback. Never broadcast an assigned inquiry reminder to every Reservation user.
+- For an unassigned inquiry, email all Reservation employees a daily digest listing each unassigned active inquiry due today or tomorrow, with its deadline and secure detail link. The detail page provides the claim action.
+- Exclude soft-deleted and terminal inquiries (`converted_to_booking`, `completed`, `lost`, `cancelled`, `expired`, and `unqualified`). Recheck the current assignee and deadline when the command runs so stale assignments do not receive reminders.
+- Use the application schedule timezone (`app.schedule_timezone`, falling back to `app.timezone`) for the “tomorrow” date and scheduled send time. The recommended send time is 09:00 local time.
+- Reuse the existing daily scheduler entry and `inquiry_notification_logs` idempotency pattern. Use separate notification types for assigned reminders and unassigned digests, and keep the uniqueness key `(inquiry_id, user_id, type, notify_date)` so retries cannot send duplicates on the same date.
+- The email should state the inquiry number, customer, deadline, current status and priority, and link to the inquiry detail page. Do not send if there is no valid employee email address.
+- Log transport failures without exposing SMTP details to the employee. Do not mark an email as sent before delivery succeeds; preserve a retry path for failed sends.
+
+### Implementation Checks
+- Cover assignment on create, assignment change, unchanged assignment, and unassignment with notification fakes.
+- Cover deadline date boundaries, assignment recipient selection, terminal/deleted exclusions, duplicate prevention, and notification failure handling for the scheduled command.
+- Email notification fakes verify routing and content, not delivery to a real inbox. Verify production delivery only after SMTP and public `APP_URL` are configured.

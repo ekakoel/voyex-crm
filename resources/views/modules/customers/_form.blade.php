@@ -70,6 +70,23 @@
     </div>
 
     <div x-show="selectedType" x-cloak class="space-y-5">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div x-show="selectedType === 'company'" x-cloak class="sm:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                {{ ui_phrase('Company Name') }} <span class="text-rose-600">*</span>
+            </label>
+            <input
+                name="company_name"
+                type="text"
+                value="{{ old('company_name', $customer->company_name ?? '') }}"
+                class="mt-1 dark:border-gray-600 app-input"
+                x-bind:required="selectedType === 'company'"
+            >
+            @error('company_name')
+                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+            @enderror
+        </div>
+    </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Code') }} <span class="text-rose-600">*</span></label>
         <input
@@ -156,23 +173,7 @@
         @enderror
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div x-show="selectedType === 'company'" x-cloak class="sm:col-span-2">
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">
-                {{ ui_phrase('Company Name') }} <span class="text-rose-600">*</span>
-            </label>
-            <input
-                name="company_name"
-                type="text"
-                value="{{ old('company_name', $customer->company_name ?? '') }}"
-                class="mt-1 dark:border-gray-600 app-input"
-                x-bind:required="selectedType === 'company'"
-            >
-            @error('company_name')
-                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-            @enderror
-        </div>
-    </div>
+    
 
     <div class="flex items-center gap-2">
         <button type="submit"  class="btn-primary">

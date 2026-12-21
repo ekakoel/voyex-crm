@@ -1155,7 +1155,7 @@
                                     <div>{{ ui_phrase('Validation') }}: {{ ui_phrase((string) ($quotation->validation_status ?? '-')) }}</div>
                                     @php
                                     $quotationCurrencyCode = strtoupper((string) ($quotation->currency_code ?? 'IDR'));
-                                    $quotationCurrencySymbol = \\App\\Support\\Currency::symbol($quotationCurrencyCode, $quotation->currency_symbol);
+                                    $quotationCurrencySymbol = \App\Support\Currency::symbol($quotationCurrencyCode, $quotation->currency_symbol);
                                     $quotationExchangeRate = \App\Support\Currency::snapshotRate($quotationCurrencyCode, $quotation->exchange_rate_to_idr);
                                     $quotationRateLabel = \App\Support\Currency::formatRate($quotationExchangeRate);
                                 @endphp
