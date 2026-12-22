@@ -10,7 +10,7 @@
 ## 2026-12-22 — Global Dashboard KPI Layout Fix
 
 - Fixed the shared cause of KPI overlap: legacy `.app-card .icon-kpi` used an absolute 80px icon that covered text on narrow cards.
-- Dashboard KPI cards now use a normal-flow 44px icon, shrink-safe text width, wrapping labels/values/captions, and consistent responsive columns (1 mobile / 2 tablet / 4 desktop).
+- Historical dashboard-only layout rule superseded by the Global Compact KPI Design System below: compact icon/value top row, label/caption below, and two columns at all normal viewport widths (one column below 360px).
 - Standardized the Reservation Dashboard KPI wrapper to `.dashboard-kpi-grid`. The shared CSS also covers Director, Admin, Sales, Finance, Marketing, Manager, and Administrator KPI panels.
 - No KPI calculations, data sources, permissions, routes, controllers, models, migrations, or workflow logic changed.
 - Verification remains source-level only; local asset build, Blade compilation, automated tests, and visual browser QA are pending.
