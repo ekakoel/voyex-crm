@@ -1,5 +1,17 @@
 # Layout Guide
 
+## 2026-12-22 — Global Compact KPI Design System
+
+- All KPI / summary tiles across dashboards and module pages use the shared `.app-kpi-card` visual contract and a two-column parent grid.
+- Card hierarchy is fixed: compact category icon at top-left, numeric/value metric at top-right, label on the next row, and optional caption below.
+- KPI cards use compact padding, consistent minimum height, rounded corners, subtle category-tinted background/border, tabular numeric values, and safe wrapping for long labels or currency values.
+- Two columns are used at mobile, tablet, and desktop widths; only extremely narrow viewports below 360px collapse to one column to prevent unusable content width.
+- Shared Blade sources: `x-ui.metric-card` for module-page metrics and `x-index-stats` for index summary cards. Dashboard KPI views use the same `.app-kpi-card` classes and global CSS.
+- Do not create page-specific KPI markup/styles. Add or pass an icon/tone to the reusable component; preserve existing data source, calculation, permission and workflow logic.
+- Light and dark themes must both use the same spacing, hierarchy and card dimensions.
+- Regression coverage: `tests/Unit/KpiDesignSystemTest.php` checks component compilation and the shared CSS contract.
+
+
 Last Updated: 2026-12-22
 
 ## 2026-12-22 — Global Dashboard KPI Card Layout
