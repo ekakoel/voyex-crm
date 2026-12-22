@@ -1,5 +1,31 @@
 # VOYEX UI Component Guide
 
+## Compact KPI / Metric Card Standard (Required)
+
+Use the shared compact KPI tile for every dashboard KPI and module-page summary metric.
+
+- Reusable components: `<x-ui.metric-card>` for individual metrics and `<x-index-stats>` for index summary collections.
+- Required visual order: small icon top-left, metric value top-right, label below, optional description/caption last.
+- All KPI groups use two columns at mobile, tablet and desktop. Only viewports narrower than 360px may collapse to one column.
+- Use compact cards with consistent padding, minimum height, border radius, subtle category tint, and matching dark-mode tokens.
+- Use the component's `icon` and `tone` props when a page has a domain-specific icon/color; otherwise the component resolves a safe category icon/tone from the title.
+- Never use absolute-positioned or oversized KPI icons, and never create local KPI CSS per page.
+- Keep labels/captions wrapping, values right-aligned and tabular, and prevent horizontal overflow.
+- KPI presentation must not alter calculations, data sources, permission gates, routes or workflow behavior.
+
+Example:
+
+```blade
+<x-ui.metric-card
+    :title="ui_phrase('Inquiries')"
+    :value="$inquiryCount"
+    :description="ui_phrase('Assigned to you')"
+    icon="fa-solid fa-inbox"
+    tone="amber"
+/>
+```
+
+
 Last Updated: 2026-05-21
 Scope: UI standard component reference
 
