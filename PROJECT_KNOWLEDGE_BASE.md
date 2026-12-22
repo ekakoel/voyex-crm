@@ -1,3 +1,12 @@
+## 2026-12-22 — Global Compact KPI Design System
+
+- Standardized KPI and summary tiles across dashboards and module pages using the shared `.app-kpi-card` design contract.
+- Tile hierarchy: small category icon at top-left, value at top-right, label below, optional caption last. Compact spacing and category-tinted surfaces are consistent across light/dark modes.
+- KPI groups use two columns at mobile, tablet and desktop; viewports below 360px collapse to one column for readability.
+- Reusable module components updated: `resources/views/components/ui/metric-card.blade.php` and `resources/views/components/index-stats.blade.php`. Dashboard KPI variants share the same CSS layout contract.
+- Added `tests/Unit/KpiDesignSystemTest.php` as source/component regression coverage.
+- Existing KPI data, calculations, data sources, permissions, routes and business workflows are unchanged. Runtime PHPUnit/Vite/browser checks remain pending local execution.
+
 ## 2026-12-22 — Global Dashboard KPI Layout Fix
 
 - Fixed the shared cause of KPI overlap: legacy `.app-card .icon-kpi` used an absolute 80px icon that covered text on narrow cards.
