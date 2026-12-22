@@ -2901,6 +2901,44 @@ body.app-standalone .app-content {
     transform: none !important;
 }
 
+
+.app-kpi-card > .app-kpi-icon { grid-area: icon; }
+.app-kpi-card > .app-kpi-value {
+    grid-area: value;
+    justify-self: end;
+    min-width: 0;
+    max-width: 100%;
+    color: #0f172a;
+    font-size: clamp(1.05rem, 3.4vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: right;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+.app-kpi-card > .app-kpi-label {
+    grid-area: label;
+    min-width: 0;
+    margin: 0;
+    color: #475569;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+.app-kpi-card > .app-kpi-caption {
+    grid-area: caption;
+    min-width: 0;
+    margin: 0;
+    color: #64748b;
+    font-size: 0.65rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+.dark .app-kpi-card > .app-kpi-value { color: #e2e8f0; }
+.dark .app-kpi-card > .app-kpi-label { color: #cbd5e1; }
+.dark .app-kpi-card > .app-kpi-caption { color: #94a3b8; }
+
 .app-kpi-card .icon-kpi i,
 .app-kpi-card .sa-dot i {
     color: inherit !important;
