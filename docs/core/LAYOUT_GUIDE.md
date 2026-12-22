@@ -18,7 +18,7 @@ Last Updated: 2026-12-22
 
 - Standardized every dashboard KPI grid through `.dashboard-kpi-grid` in `resources/css/app.css`.
 - This was an intermediate dashboard-only fix. It is superseded by the Global Compact KPI Design System below, which uses a compact 28px category icon and value on the same top row.
-- KPI labels, values, captions, and currency output are constrained to the card width. The shared responsive grid is one column on mobile (≤767px), two columns on tablet (768–1279px), and four columns on desktop (≥1280px).
+- KPI labels, values, captions, and currency output are constrained to the card width. Its earlier 1/2/4-column grid is superseded by the Global Compact KPI Design System: two columns at normal widths, one below 360px.
 - Applied the shared grid class to Reservation Dashboard and retained the shared class already used by Director, Admin, Sales, Finance, Marketing, Manager, and Administrator KPI panels.
 - Preserved KPI data, calculations, permissions, routes, and workflow behavior. Presentation-only change.
 - Verification: source-level CSS/template inspection only; local Vite build, Blade compilation, PHPUnit, and browser QA remain pending.
