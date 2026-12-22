@@ -2807,7 +2807,7 @@ body.app-standalone .app-content {
 
     @media (max-width: 767px) {
         .dashboard-kpi-grid {
-            grid-template-columns: minmax(0, 1fr) !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             align-items: stretch;
         }
 
@@ -2820,21 +2820,11 @@ body.app-standalone .app-content {
         }
     }
 
-    @media (min-width: 768px) and (max-width: 1279px) {
-        .dashboard-kpi-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        }
-    }
-
-    @media (min-width: 1280px) {
-        .dashboard-kpi-grid {
-            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        }
-    }
 }
 
 
 
+@media (max-width: 767px) {
 /*
  * Voyex CRM KPI Design System
  * Compact two-column KPI tiles shared by dashboards and module pages.
@@ -3050,6 +3040,9 @@ body.app-standalone .app-content {
 }
 .dark .app-kpi-card :where(.data-card > p:nth-child(3), .director-kpi-card__caption) {
     color: #94a3b8;
+}
+
+
 }
 
 @media (max-width: 359px) {
