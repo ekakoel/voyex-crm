@@ -2949,6 +2949,7 @@ body.app-standalone .app-content {
 .app-kpi-card .data-card,
 .app-kpi-card > .flex.items-center.justify-between.h-full.relative,
 .app-kpi-card > .flex.h-full.items-center.justify-between.gap-3,
+.app-kpi-card > .flex.h-full.items-center.justify-between.gap-3 > div:first-child,
 .app-kpi-card > .director-kpi-card__top,
 .app-kpi-card > .flex.items-center.justify-between:has(.sa-dot),
 .app-kpi-card > .flex.items-center.gap-3 {
