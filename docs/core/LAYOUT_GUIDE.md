@@ -2,6 +2,16 @@
 
 Last Updated: 2026-12-22
 
+## 2026-12-22 — Global Dashboard KPI Card Layout
+
+- Standardized every dashboard KPI grid through `.dashboard-kpi-grid` in `resources/css/app.css`.
+- KPI icons are returned to normal document flow at a fixed 44px size instead of using the legacy absolute 80px icon overlay; text content receives the remaining card width and can wrap without colliding with icons.
+- KPI labels, values, captions, and currency output are constrained to the card width. The shared responsive grid is one column on mobile (≤767px), two columns on tablet (768–1279px), and four columns on desktop (≥1280px).
+- Applied the shared grid class to Reservation Dashboard and retained the shared class already used by Director, Admin, Sales, Finance, Marketing, Manager, and Administrator KPI panels.
+- Preserved KPI data, calculations, permissions, routes, and workflow behavior. Presentation-only change.
+- Verification: source-level CSS/template inspection only; local Vite build, Blade compilation, PHPUnit, and browser QA remain pending.
+
+
 ## 2026-12-22 — Director Dashboard KPI Mobile Layout
 
 - Refined the Director Dashboard KPI cards in `resources/views/director/dashboard.blade.php`: separated icon/eyebrow, label, value, and caption into shrink-safe regions with semantic card markup.
