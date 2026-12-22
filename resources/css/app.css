@@ -2834,106 +2834,189 @@ body.app-standalone .app-content {
 }
 
 
+
 /*
- * Dashboard KPI card layout contract (2026-12-22)
- * Shared fix for every dashboard using .dashboard-kpi-grid:
- * icons stay in normal flow; text and values own the remaining card width.
+ * Voyex CRM KPI Design System
+ * Compact two-column KPI tiles shared by dashboards and module pages.
+ * Card structure: icon + value on row one; label + optional caption below.
  */
-    .dashboard-kpi-grid > *,
-    .dashboard-kpi-grid .app-kpi-card {
-        min-width: 0;
+.app-kpi-grid,
+.app-card-grid,
+.dashboard-kpi-grid,
+.module-kpi-grid,
+.grid:has(> .app-kpi-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.75rem;
+    align-items: stretch;
+}
+
+.app-kpi-card {
+    --kpi-accent: #0f766e;
+    --kpi-surface: #f0fdfa;
+    --kpi-border: #99f6e4;
+    position: relative;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "icon value"
+        "label label"
+        "caption caption";
+    align-content: start;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.45rem;
+    min-width: 0;
+    min-height: 6.9rem;
+    height: 100%;
+    padding: 0.75rem !important;
+    overflow: hidden;
+    border: 1px solid var(--kpi-border) !important;
+    border-radius: 0.9rem !important;
+    background: var(--kpi-surface) !important;
+    box-shadow: none;
+}
+
+.app-kpi-card > .icon-kpi,
+.app-kpi-card > .app-kpi-icon,
+.app-kpi-card .director-kpi-card__top .sa-dot,
+.app-kpi-card > .flex.items-center.justify-between .sa-dot,
+.app-kpi-card > .flex.items-center.gap-3 > i {
+    grid-area: icon;
+    position: static !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 1.75rem;
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+    min-width: 1.75rem;
+    margin: 0;
+    border: 0 !important;
+    border-radius: 0.5rem !important;
+    background: transparent !important;
+    color: var(--kpi-accent) !important;
+    font-size: 1rem !important;
+    line-height: 1;
+    transform: none !important;
+}
+
+.app-kpi-card .icon-kpi i,
+.app-kpi-card .sa-dot i {
+    color: inherit !important;
+    font-size: 1rem !important;
+    line-height: 1;
+}
+
+.app-kpi-card .data-card,
+.app-kpi-card > .flex.items-center.justify-between.h-full.relative,
+.app-kpi-card > .flex.h-full.items-center.justify-between.gap-3,
+.app-kpi-card > .director-kpi-card__top,
+.app-kpi-card > .flex.items-center.justify-between:has(.sa-dot),
+.app-kpi-card > .flex.items-center.gap-3 {
+    display: contents !important;
+}
+
+.app-kpi-card .data-card > p:first-child,
+.app-kpi-card > .flex.items-center.gap-3 > p,
+.app-kpi-card > p:first-of-type,
+.app-kpi-card .director-kpi-card__label,
+.app-kpi-card > p:not(.director-kpi-card__caption) {
+    grid-area: label;
+    min-width: 0;
+    margin: 0 !important;
+    color: #475569;
+    font-size: 0.72rem !important;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.app-kpi-card .data-card > p:nth-child(2),
+.app-kpi-card .director-kpi-card__value,
+.app-kpi-card > b,
+.app-kpi-card > p.text-right {
+    grid-area: value;
+    justify-self: end;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0 !important;
+    color: #0f172a;
+    font-size: clamp(1.05rem, 3.4vw, 1.35rem) !important;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: right;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.app-kpi-card .data-card > p:nth-child(3),
+.app-kpi-card .director-kpi-card__caption,
+.app-kpi-card > p.text-xs:not(:first-of-type) {
+    grid-area: caption;
+    min-width: 0;
+    margin: 0 !important;
+    color: #64748b;
+    font-size: 0.65rem !important;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.app-kpi-card .director-kpi-card__eyebrow,
+.app-kpi-card > .flex.items-center.justify-between > span:not(.sa-dot) {
+    display: none !important;
+}
+
+.app-kpi-card .sa-dot {
+    box-shadow: none !important;
+}
+
+.app-kpi-card--amber,
+.app-kpi-card:has(.icon-kpi--amber),
+.app-kpi-card:has(.sa-amber) { --kpi-accent:#a16207; --kpi-surface:#fffbeb; --kpi-border:#fde68a; }
+.app-kpi-card--teal,
+.app-kpi-card:has(.icon-kpi--teal),
+.app-kpi-card:has(.sa-teal) { --kpi-accent:#0f766e; --kpi-surface:#f0fdfa; --kpi-border:#99f6e4; }
+.app-kpi-card--emerald,
+.app-kpi-card:has(.icon-kpi--emerald),
+.app-kpi-card:has(.sa-emerald) { --kpi-accent:#047857; --kpi-surface:#ecfdf5; --kpi-border:#a7f3d0; }
+.app-kpi-card--sky,
+.app-kpi-card:has(.icon-kpi--sky),
+.app-kpi-card:has(.sa-sky) { --kpi-accent:#0369a1; --kpi-surface:#f0f9ff; --kpi-border:#bae6fd; }
+.app-kpi-card--indigo,
+.app-kpi-card:has(.icon-kpi--indigo),
+.app-kpi-card:has(.sa-indigo) { --kpi-accent:#4338ca; --kpi-surface:#eef2ff; --kpi-border:#c7d2fe; }
+.app-kpi-card--violet,
+.app-kpi-card:has(.icon-kpi--violet),
+.app-kpi-card:has(.sa-violet) { --kpi-accent:#6d28d9; --kpi-surface:#f5f3ff; --kpi-border:#ddd6fe; }
+.app-kpi-card--rose,
+.app-kpi-card:has(.icon-kpi--rose),
+.app-kpi-card:has(.sa-rose) { --kpi-accent:#be123c; --kpi-surface:#fff1f2; --kpi-border:#fecdd3; }
+.app-kpi-card--cyan,
+.app-kpi-card:has(.icon-kpi--cyan),
+.app-kpi-card:has(.sa-cyan) { --kpi-accent:#0e7490; --kpi-surface:#ecfeff; --kpi-border:#a5f3fc; }
+.app-kpi-card--slate,
+.app-kpi-card:has(.icon-kpi--slate),
+.app-kpi-card:has(.sa-slate) { --kpi-accent:#475569; --kpi-surface:#f8fafc; --kpi-border:#cbd5e1; }
+
+.dark .app-kpi-card {
+    background: color-mix(in srgb, var(--kpi-accent) 12%, #0f172a) !important;
+    border-color: color-mix(in srgb, var(--kpi-accent) 42%, #334155) !important;
+}
+.dark .app-kpi-card :where(p, b, strong, .director-kpi-card__value) {
+    color: #e2e8f0;
+}
+.dark .app-kpi-card :where(.data-card > p:nth-child(3), .director-kpi-card__caption) {
+    color: #94a3b8;
+}
+
+@media (max-width: 359px) {
+    .app-kpi-grid,
+    .app-card-grid,
+    .dashboard-kpi-grid,
+    .module-kpi-grid,
+    .grid:has(> .app-kpi-card) {
+        grid-template-columns: minmax(0, 1fr) !important;
     }
-
-    .dashboard-kpi-grid .app-kpi-card {
-        display: flex;
-        height: 100%;
-        min-height: 7.5rem;
-        flex-direction: column;
-        justify-content: flex-start;
-        overflow: hidden;
-    }
-
-    .dashboard-kpi-grid .app-kpi-card > .flex.items-center.justify-between {
-        display: flex;
-        min-width: 0;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-    }
-
-    .dashboard-kpi-grid .app-kpi-card .data-card {
-        flex: 1 1 0%;
-        width: 0;
-        min-width: 0;
-        height: auto;
-        justify-content: center;
-        gap: 0.25rem;
-    }
-
-    .dashboard-kpi-grid .app-kpi-card .data-card > *,
-    .dashboard-kpi-grid .app-kpi-card > p,
-    .dashboard-kpi-grid .app-kpi-card > b,
-    .dashboard-kpi-grid .app-kpi-card :where(p, span, strong, b) {
-        min-width: 0;
-        max-width: 100%;
-        overflow-wrap: anywhere;
-        white-space: normal;
-    }
-
-    .dashboard-kpi-grid .app-kpi-card .icon-kpi {
-        position: static !important;
-        top: auto !important;
-        right: auto !important;
-        transform: none !important;
-        flex: 0 0 2.75rem;
-        width: 2.75rem;
-        height: 2.75rem;
-        margin: 0;
-        font-size: 1.25rem;
-    }
-
-    .dashboard-kpi-grid .app-kpi-card .icon-kpi i {
-        font-size: 1.25rem;
-        line-height: 1;
-    }
-
-    .dashboard-kpi-grid .app-kpi-card .sa-dot {
-        flex: 0 0 2.25rem;
-        width: 2.25rem;
-        height: 2.25rem;
-    }
-
-    .dashboard-kpi-grid .app-kpi-card > p {
-        line-height: 1.4;
-    }
-
-    .dashboard-kpi-grid .app-kpi-card > b {
-        font-size: clamp(1.125rem, 2vw, 1.5rem);
-        line-height: 1.25;
-        font-variant-numeric: tabular-nums;
-    }
-
-    @media (max-width: 767px) {
-        .dashboard-kpi-grid {
-            grid-template-columns: minmax(0, 1fr) !important;
-            align-items: stretch;
-        }
-
-        .dashboard-kpi-grid .app-kpi-card {
-            min-height: 7rem;
-            padding: 0.875rem;
-        }
-    }
-
-    @media (min-width: 768px) and (max-width: 1279px) {
-        .dashboard-kpi-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        }
-    }
-
-    @media (min-width: 1280px) {
-        .dashboard-kpi-grid {
-            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        }
-    }
-
+    .app-kpi-card { min-height: 6.25rem; }
+}
