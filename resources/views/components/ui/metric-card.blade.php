@@ -2,26 +2,24 @@
     'title' => null,
     'value' => null,
     'description' => null,
-    'icon' => null,
+    'icon' => 'fa-solid fa-chart-simple',
+    'tone' => 'teal',
 ])
 
-<div {{ $attributes->merge(['class' => 'app-card p-4']) }}>
-    <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-            @if (filled($title))
-                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ $title }}</p>
-            @endif
-            <div class="mt-1 text-xl font-semibold text-gray-900 dark:text-gray-100">
-                {{ $value }}
-            </div>
-            @if (filled($description))
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $description }}</p>
-            @endif
-        </div>
-        @if (filled($icon))
-            <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                <i class="{{ $icon }}"></i>
-            </span>
-        @endif
+<div {{ $attributes->class(['app-card', 'app-kpi-card', 'app-kpi-card--' . $tone]) }}>
+    <span class="app-kpi-icon" aria-hidden="true">
+        <i class="{{ $icon }}"></i>
+    </span>
+
+    <div class="app-kpi-value">
+        {{ $value }}
     </div>
+
+    @if (filled($title))
+        <p class="app-kpi-label">{{ $title }}</p>
+    @endif
+
+    @if (filled($description))
+        <p class="app-kpi-caption">{{ $description }}</p>
+    @endif
 </div>
