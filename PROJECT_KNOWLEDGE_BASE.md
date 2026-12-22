@@ -1,3 +1,12 @@
+## 2026-12-22 — Global Responsive UI Safety Baseline
+
+- Audited the repository's documented responsive contract and existing global CSS. The project already defines mobile/tablet card variants, desktop tables, module grid breakpoints, and responsive action utilities.
+- Added a global CSS safety layer in `resources/css/app.css`: shrink-safe grid/flex children, wrapping for long content, bounded media/form controls, contained table scrolling, responsive card/KPI column counts, mobile single-column layouts, and wrapping page actions.
+- Preserved existing route, permission, validation, data, AJAX, and workflow behavior. No database schema, model, controller, service, route, or JavaScript workflow changes.
+- Updated `docs/core/LAYOUT_GUIDE.md` with the viewport safety baseline and required device QA widths.
+- This is a global hardening pass, not a claim that every individual page has been visually certified. Page-specific clipping and missing mobile/tablet card variants still require browser QA and targeted Blade fixes.
+- Verification: source-level CSS and documentation update committed on `main`. Runtime asset build, PHP/Blade checks, PHPUnit, and real browser QA at mobile/tablet/desktop are not available in this GitHub-only execution context and remain pending local validation.
+
 ## 2026-12-18 — Booking Edit Workspace Refactor & Additional Charge Modals
 
 - Refactored Booking Edit into a cleaner partial-driven page composition and removed commented audit markup.
