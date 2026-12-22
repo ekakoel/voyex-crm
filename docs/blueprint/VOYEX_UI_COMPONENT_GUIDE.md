@@ -1,5 +1,8 @@
 # VOYEX UI Component Guide
 
+Last Updated: 2026-12-22
+Scope: UI standard component reference
+
 ## Compact KPI / Metric Card Standard (Required)
 
 Use the shared compact KPI tile for every dashboard KPI and module-page summary metric.
@@ -25,9 +28,6 @@ Example:
 />
 ```
 
-
-Last Updated: 2026-05-21
-Scope: UI standard component reference
 
 ## Tujuan
 - Menjadi referensi komponen reusable untuk seluruh module CRM BALI KAMI.
