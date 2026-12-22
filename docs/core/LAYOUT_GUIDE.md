@@ -1,5 +1,7 @@
 # Layout Guide
 
+Last Updated: 2026-12-22
+
 ## 2026-12-22 — Global Compact KPI Design System
 
 - All KPI / summary tiles across dashboards and module pages use the shared `.app-kpi-card` visual contract and a two-column parent grid.
@@ -11,8 +13,6 @@
 - Light and dark themes must both use the same spacing, hierarchy and card dimensions.
 - Regression coverage: `tests/Unit/KpiDesignSystemTest.php` checks component compilation and the shared CSS contract.
 
-
-Last Updated: 2026-12-22
 
 ## 2026-12-22 — Global Dashboard KPI Card Layout
 
