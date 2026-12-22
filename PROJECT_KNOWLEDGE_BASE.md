@@ -19,7 +19,7 @@
 
 - Refined the Director Dashboard KPI cards in `resources/views/director/dashboard.blade.php`: separated icon/eyebrow, label, value, and caption into shrink-safe regions with semantic card markup.
 - Added scoped styles in `resources/css/app.css` to keep icons at a stable size, wrap long labels/captions, constrain KPI values (including currency output), and prevent content from overflowing card boundaries.
-- Responsive KPI grid: one column on mobile (up to 767px), two columns on tablet (768px–1279px), and four columns on desktop (1280px and above).
+- Historical responsive KPI grid superseded by the Global Compact KPI Design System: two columns at normal widths, one below 360px.
 - Preserved all existing KPI data sources, permission gates, calculations, labels, and dashboard workflows. No controller, route, model, migration, or JavaScript behavior changed.
 - Verification: source-level markup/CSS update committed on `main`; runtime Blade compilation, Vite build, and browser QA remain pending.
 
