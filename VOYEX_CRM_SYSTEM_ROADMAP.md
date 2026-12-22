@@ -1,3 +1,12 @@
+## 2026-12-22 — Global Compact KPI Design System
+
+- Redesigned KPI presentation across all dashboard and module summary-card patterns into one compact two-column tile system.
+- Shared layout: icon top-left, value top-right, label below, optional caption; consistent compact padding, subtle category colors, border/radius, and dark-mode treatment.
+- Standardized the reusable `x-ui.metric-card` and `x-index-stats` Blade components and applied the shared `.app-kpi-card` contract to dashboard KPI variants.
+- Two columns are enforced across mobile, tablet and desktop; only widths below 360px use a single column.
+- Added a regression test for the shared KPI component/CSS contract.
+- No KPI calculations, source queries, permissions, routes, controllers, models, migrations or workflow behavior were changed. Build, Blade runtime, PHPUnit and browser QA remain pending local execution.
+
 ## 2026-12-22 — Global Dashboard KPI Layout Fix
 
 - Corrected KPI icon/text collisions at the shared CSS source: `.app-card .icon-kpi` previously positioned an 80px icon absolutely over KPI content.
