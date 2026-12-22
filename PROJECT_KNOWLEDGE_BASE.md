@@ -1,3 +1,12 @@
+## 2026-12-22 — Reservation Dashboard KPI Mobile Correction
+
+- Fixed the Reservation Dashboard's specific mobile overlap cause: its `.icon-kpi` is nested inside a flex row, so the generic KPI mobile selector did not reset the legacy absolute 80px icon.
+- Added `.reservation-dashboard-kpi-grid` and scoped mobile CSS. Mobile uses 2 columns, 28px normal-flow icons, and separate grid areas for value, label, and caption. Text wraps inside each tile.
+- Tablet uses 2 columns; desktop ≥1024px uses 4 columns and retains the original horizontal card/icon presentation.
+- Other dashboard and module KPI layouts are not modified by this page-specific correction.
+- Added regression coverage to `tests/Unit/KpiDesignSystemTest.php`.
+- No KPI values, queries, calculations, colors, permissions, or workflows changed. Runtime tests/build/browser QA remain pending.
+
 ## 2026-12-22 — Mobile-Only Compact KPI Design
 
 - Compact two-column KPI tiles apply only on mobile (≤767px); viewports below 360px use one column.
