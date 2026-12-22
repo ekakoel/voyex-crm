@@ -1,6 +1,6 @@
 # Layout Guide
 
-Last Updated: 2026-12-17
+Last Updated: 2026-12-22
 
 
 Panduan ini khusus untuk standar layout halaman agar konsisten lintas modul.
@@ -278,6 +278,21 @@ Checklist cepat sebelum merge:
 4. Tabel besar punya fallback card/list pada mobile/tablet.
 5. Spacing, ukuran font, dan hierarchy tetap konsisten dengan class global (`app-*`, `module-*`, `responsive-*`).
 6. Page header harus memiliki jarak aman dari sticky top navigation pada mobile. Baseline global: `main.app-content` memakai `pt-6` (`1.5rem`) sebelum page header dirender.
+
+## 5e. Responsive Viewport Safety Baseline (2026-12-22)
+
+Global responsive safety rules are implemented in `resources/css/app.css`. These are presentation-only guardrails and must not alter business workflows, route contracts, permissions, validation, or AJAX payloads.
+
+- Every grid/flex child and page/card wrapper must be allowed to shrink with `min-width: 0`.
+- Long labels, references, URLs, and user-provided values must wrap instead of forcing the viewport wider.
+- Images, media, and form controls must remain within their parent width.
+- Tables may scroll inside their own responsive container; they must not create page-level horizontal overflow.
+- Desktop/tablet card grids must reduce column count as viewport width decreases; phone layouts use a single column for KPI and service-card grids.
+- Header actions must wrap and remain reachable. Do not hide primary actions to solve width constraints.
+- Dialog content must fit within the viewport while retaining its existing modal behavior.
+- Keep the established data presentation rule: card/list on mobile and tablet, table on desktop (`xl` and above).
+
+Device QA remains required at 360px, 390px, 480px, 768px, 1024px, 1280px, and 1440px. Verify horizontal overflow, clipped text, action reachability, modal boundaries, form usability, and responsive table/card parity. CSS hardening alone does not certify every module; page-specific exceptions must be fixed in their existing Blade/component structure and documented.
 
 ## 6. Map Standard Section
 
