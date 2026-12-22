@@ -825,3 +825,13 @@ Lanjutan wajib:
 
 - Financial overview refinement: removed the duplicate invoice count and confirmed-payment count from Operation Summary; invoice/payment information is now presented only in Invoice & Payment Summary. The existing Payment Eligibility indicator remains in Operation Summary.
 - Focused test coverage also verifies that a Proforma does not include a Booking Extras charge already assigned to a separately generated invoice.
+
+
+## Booking Item Voucher PDF - Hotel Room Count and Service Quantity (2026-12-22)
+
+- Booking Item Voucher PDF hotel service details now show `Room Name | {room_count} Room | {pax_adult} Adult - {pax_child} Child`; the room name and optional room view are removed from the `Hotel: ...` Service Details line.
+- Hotel room count is resolved from the quotation itinerary `hotel_itinerary` pivot (`room_count`) for the matching hotel and booking day, with fallback `1`.
+- Non-hotel Booking Item Voucher PDFs now show `Qty: {booking_qty}` from `BookingItem->qty`; the existing Total Pax header behavior is unchanged.
+- `BookingItemVoucherController::pdf()` eager-loads `booking.quotation.itinerary.hotels` and passes `CompanySetting` to the view so the template remains renderable without a database query.
+- Scope is limited to `resources/views/pdf/booking-item-voucher.blade.php`; the separate quotation voucher template is unchanged.
+- Added `tests/Feature/Bookings/BookingItemVoucherPdfTest.php`; focused PHPUnit passes (2 tests, 13 assertions).

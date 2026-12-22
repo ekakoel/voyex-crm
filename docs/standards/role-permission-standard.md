@@ -26,7 +26,8 @@ This document is the source of truth for role and permission changes in the CRM.
 2. If a permission must be assigned to a built-in role on deploy, add it to `RolePermissionSeeder`. Keep role defaults idempotent and verify that only the intended roles receive it.
 3. Enforce the permission on every route that performs the protected action. For module resources, use the standard module middleware and CRUD permission middleware.
 4. Add or update a human-readable label in `RoleController::friendlyPermissionLabel()` when a canonical name would be unclear. Keep display labels separate from stored names.
-5. Update this document when authorization behavior or naming rules change.
+5. Add an explicit user-facing description to `PermissionDescriptionCatalog` for every new global/custom permission before adding it to a seeder or the Role form. The description must explain what enabling it permits and what is unavailable when it is disabled. The custom permission field rejects names without a catalog entry. Module CRUD permissions use the generated descriptions for their action; keep those generated descriptions accurate when adding a new module action.
+6. Update this document when authorization behavior or naming rules change.
 
 ## Deployment and review
 

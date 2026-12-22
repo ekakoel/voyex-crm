@@ -18,7 +18,7 @@
 @endphp
 
 @if ($dual && $transactionCurrencyCode !== 'IDR')
-    <span {{ $attributes->merge(['class' => 'inline-flex flex-col items-end leading-tight']) }}>
+    <span {{ $attributes->merge(['class' => 'inline-flex flex-col leading-tight']) }}>
         <span class="font-semibold text-gray-800 dark:text-gray-100">{{ $transactionAmountLabel }}</span>
         <span class="mt-0.5 text-[11px] font-normal text-gray-500 dark:text-gray-400">{{ $transactionAmountIdrLabel }}</span>
     </span>

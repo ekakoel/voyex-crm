@@ -20,11 +20,11 @@ use App\Models\TouristAttraction;
 use App\Models\TransportUnit;
 use App\Models\Vendor;
 use App\Services\ActivityAuditLogger;
-use App\Services\InquiryHandlerClaimService;
 use App\Services\ItineraryHotelSummaryService;
 use App\Services\Quotation\ItineraryQuotationRevisionOrchestrator;
 use App\Services\QuotationItinerarySyncService;
 use App\Support\ImageThumbnailGenerator;
+use App\Support\InquiryProcessingAccess;
 use App\Support\SchemaInspector;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -790,6 +790,9 @@ class ItineraryController extends Controller
             ->orderByDesc('id')
             ->get();
         $prefillInquiryId = $request->integer('inquiry_id') ?: null;
+        if ($prefillInquiryId && ! $inquiries->firstWhere('id', $prefillInquiryId)) {
+            $prefillInquiryId = null;
+        }
 
         return view('modules.itineraries.create', compact('touristAttractions', 'activities', 'islandTransfers', 'foodBeverages', 'hotels', 'airports', 'transportUnits', 'destinations', 'inquiries', 'prefillInquiryId'));
     }
@@ -905,7 +908,7 @@ class ItineraryController extends Controller
 
         $validated = $this->hydrateDayPointArraysFromPayload($validated);
         $requestedInquiryId = (int) ($validated['inquiry_id'] ?? 0);
-        $this->assertAndClaimInquiryHandler($requestedInquiryId);
+        $this->assertInquiryAssignedToCurrentUser($requestedInquiryId);
 
         // Business rule: new itinerary must always start as active.
         $validated['is_active'] = true;
@@ -2534,7 +2537,7 @@ SVG;
     }
 
     /**
-     * @return array{family_css:string,font_face_css:string,default_font:string,font_path:string|null,font_url:string|null}
+     * @return array{family_css:string,font_face_css:string,default_font:string,font_path:string|null,font_url:string|null,bold_font_path:string|null,bold_font_url:string|null}
      */
     private function resolvePdfFontConfig(string $locale): array
     {
@@ -2544,6 +2547,8 @@ SVG;
             'default_font' => 'DejaVu Sans',
             'font_path' => null,
             'font_url' => null,
+            'bold_font_path' => null,
+            'bold_font_url' => null,
         ];
 
         if (! in_array($locale, ['zh_Hant', 'zh_Hans'], true)) {
@@ -2555,21 +2560,37 @@ SVG;
             return $fallback;
         }
 
+        $boldFontPath = $this->resolvePdfCjkFontPath($locale, 'bold') ?: $fontPath;
+
         $extension = strtolower((string) pathinfo($fontPath, PATHINFO_EXTENSION));
         $format = $extension === 'otf' ? 'opentype' : 'truetype';
         $fontUrl = $this->toFileUrl($fontPath);
 
+        $boldExtension = strtolower((string) pathinfo($boldFontPath, PATHINFO_EXTENSION));
+        $boldFormat = $boldExtension === 'otf' ? 'opentype' : 'truetype';
+        $boldFontUrl = $this->toFileUrl($boldFontPath);
+
+        $fontFaceCss = [];
+        foreach ([400, 500, 600] as $weight) {
+            $fontFaceCss[] = "@font-face { font-family: 'VoyexPdfCjk'; font-style: normal; font-weight: {$weight}; src: url('{$fontUrl}') format('{$format}'); }";
+        }
+        foreach ([700, 800, 900] as $weight) {
+            $fontFaceCss[] = "@font-face { font-family: 'VoyexPdfCjk'; font-style: normal; font-weight: {$weight}; src: url('{$boldFontUrl}') format('{$boldFormat}'); }";
+        }
+
         return [
             'family_css' => "'VoyexPdfCjk', 'DejaVu Sans', Arial, sans-serif",
-            'font_face_css' => "@font-face { font-family: 'VoyexPdfCjk'; font-style: normal; font-weight: 400; src: url('{$fontUrl}') format('{$format}'); } @font-face { font-family: 'VoyexPdfCjk'; font-style: normal; font-weight: 700; src: url('{$fontUrl}') format('{$format}'); }",
+            'font_face_css' => implode(' ', $fontFaceCss),
             'default_font' => 'VoyexPdfCjk',
             'font_path' => $fontPath,
             'font_url' => $fontUrl,
+            'bold_font_path' => $boldFontPath,
+            'bold_font_url' => $boldFontUrl,
         ];
     }
 
     /**
-     * @param  array{default_font:string,font_path:string|null,font_url:string|null}  $pdfFontConfig
+     * @param  array{default_font:string,font_path:string|null,font_url:string|null,bold_font_path:string|null,bold_font_url:string|null}  $pdfFontConfig
      */
     private function registerPdfFonts($pdf, array $pdfFontConfig): void
     {
@@ -2588,44 +2609,91 @@ SVG;
             $fontUrl = $this->toFileUrl($fontPath);
         }
 
+        $boldFontPath = (string) ($pdfFontConfig['bold_font_path'] ?? '');
+        if ($boldFontPath === '' || ! File::exists($boldFontPath)) {
+            $boldFontPath = $fontPath;
+        }
+        $boldFontUrl = (string) ($pdfFontConfig['bold_font_url'] ?? '');
+        if ($boldFontUrl === '') {
+            $boldFontUrl = $this->toFileUrl($boldFontPath);
+        }
+
         $fontFamily = (string) ($pdfFontConfig['default_font'] ?? 'VoyexPdfCjk');
         if ($fontFamily === '') {
             $fontFamily = 'VoyexPdfCjk';
         }
 
         $fontMetrics = $pdf->getDomPDF()->getFontMetrics();
-        foreach ([400, 700] as $weight) {
+        $weightUrls = [
+            400 => $fontUrl,
+            500 => $fontUrl,
+            600 => $fontUrl,
+            700 => $boldFontUrl,
+            800 => $boldFontUrl,
+            900 => $boldFontUrl,
+        ];
+        foreach ($weightUrls as $weight => $url) {
             $fontMetrics->registerFont([
                 'family' => $fontFamily,
                 'weight' => $weight,
                 'style' => 'normal',
-            ], $fontUrl);
+            ], $url);
         }
     }
 
-    private function resolvePdfCjkFontPath(string $locale): ?string
+    private function resolvePdfCjkFontPath(string $locale, string $weight = 'normal'): ?string
     {
         $byLocale = [
             'zh_Hant' => [
-                'NotoSansTC-Regular.ttf',
-                'NotoSansTC-VariableFont_wght.ttf',
-                'NotoSerifTC-Regular.ttf',
-                'SourceHanSansTC-Regular.otf',
-                'SourceHanSerifTC-Regular.otf',
-                'msjh.ttc',
-                'mingliub.ttc',
+                'normal' => [
+                    'NotoSansTC-SemiBold.ttf',
+                    'NotoSansTC-Regular.ttf',
+                    'NotoSansTC-VariableFont_wght.ttf',
+                    'NotoSerifTC-Regular.ttf',
+                    'SourceHanSansTC-Regular.otf',
+                    'SourceHanSerifTC-Regular.otf',
+                    'msjh.ttc',
+                    'mingliub.ttc',
+                ],
+                'bold' => [
+                    'NotoSansTC-Bold.ttf',
+                    'NotoSansTC-SemiBold.ttf',
+                    'NotoSansTC-Regular.ttf',
+                    'NotoSansTC-VariableFont_wght.ttf',
+                    'NotoSerifTC-Regular.ttf',
+                    'SourceHanSansTC-Regular.otf',
+                    'SourceHanSerifTC-Regular.otf',
+                    'msjhbd.ttc',
+                    'msjh.ttc',
+                    'mingliub.ttc',
+                ],
             ],
             'zh_Hans' => [
-                'NotoSansSC-Regular.ttf',
-                'NotoSansSC-VariableFont_wght.ttf',
-                'NotoSerifSC-Regular.ttf',
-                'SourceHanSansSC-Regular.otf',
-                'SourceHanSerifSC-Regular.otf',
-                'msyh.ttc',
-                'simsun.ttc',
+                'normal' => [
+                    'NotoSansSC-SemiBold.ttf',
+                    'NotoSansSC-Regular.ttf',
+                    'NotoSansSC-VariableFont_wght.ttf',
+                    'NotoSerifSC-Regular.ttf',
+                    'SourceHanSansSC-Regular.otf',
+                    'SourceHanSerifSC-Regular.otf',
+                    'msyh.ttc',
+                    'simsun.ttc',
+                ],
+                'bold' => [
+                    'NotoSansSC-Bold.ttf',
+                    'NotoSansSC-SemiBold.ttf',
+                    'NotoSansSC-Regular.ttf',
+                    'NotoSansSC-VariableFont_wght.ttf',
+                    'NotoSerifSC-Regular.ttf',
+                    'SourceHanSansSC-Regular.otf',
+                    'SourceHanSerifSC-Regular.otf',
+                    'msyhbd.ttc',
+                    'msyh.ttc',
+                    'simsun.ttc',
+                ],
             ],
         ];
-        $fileNames = $byLocale[$locale] ?? [];
+        $fileNames = $byLocale[$locale][$weight] ?? $byLocale[$locale]['normal'] ?? [];
         if ($fileNames === []) {
             return null;
         }
@@ -2780,7 +2848,7 @@ SVG;
 
         $validated = $this->hydrateDayPointArraysFromPayload($validated);
         $requestedInquiryId = (int) ($validated['inquiry_id'] ?? 0);
-        $this->assertAndClaimInquiryHandler($requestedInquiryId);
+        $this->assertInquiryAssignedToCurrentUser($requestedInquiryId);
         Log::info('itineraries.update.day_points_payload_received', [
             'itinerary_id' => (int) $itinerary->id,
             'user_id' => (int) (auth()->id() ?? 0),
@@ -3240,16 +3308,19 @@ SVG;
             ])
             ->withCount('itineraries');
 
-        if ((SchemaInspector::hasColumn('inquiries', 'handled_by') || SchemaInspector::hasColumn('inquiries', 'assigned_to')) && $user) {
+        $hasHandledBy = SchemaInspector::hasColumn('inquiries', 'handled_by');
+        $hasAssignedTo = SchemaInspector::hasColumn('inquiries', 'assigned_to');
+        if (! $user || (! $hasHandledBy && ! $hasAssignedTo)) {
+            $query->whereRaw('1 = 0');
+        } else {
             $query->where(function ($handlerQuery) use ($user) {
                 if (SchemaInspector::hasColumn('inquiries', 'handled_by')) {
-                    $handlerQuery->whereNull('handled_by')
-                        ->orWhere('handled_by', (int) $user->id);
+                    $handlerQuery->where('handled_by', (int) $user->id);
                 }
                 if (SchemaInspector::hasColumn('inquiries', 'assigned_to')) {
                     SchemaInspector::hasColumn('inquiries', 'handled_by')
                         ? $handlerQuery->orWhere('assigned_to', (int) $user->id)
-                        : $handlerQuery->whereNull('assigned_to')->orWhere('assigned_to', (int) $user->id);
+                        : $handlerQuery->where('assigned_to', (int) $user->id);
                 }
             });
         }
@@ -3279,19 +3350,19 @@ SVG;
         return $query->select($columns);
     }
 
-    private function assertAndClaimInquiryHandler(?int $inquiryId): void
+    private function assertInquiryAssignedToCurrentUser(?int $inquiryId): void
     {
         $user = auth()->user();
-        if (
-            ! $user
-            || ! $inquiryId
-            || $inquiryId <= 0
-            || (! SchemaInspector::hasColumn('inquiries', 'handled_by') && ! SchemaInspector::hasColumn('inquiries', 'assigned_to'))
-        ) {
+        if (! $inquiryId || $inquiryId <= 0) {
             return;
         }
 
-        app(InquiryHandlerClaimService::class)->claim($inquiryId, $user);
+        $inquiry = Inquiry::query()->find($inquiryId);
+        if (! $user || ! $inquiry || ! InquiryProcessingAccess::isAssignedTo($inquiry, $user)) {
+            throw ValidationException::withMessages([
+                'inquiry_id' => ui_phrase('Start processing this inquiry before creating or updating an itinerary.'),
+            ]);
+        }
     }
 
     private function denyItineraryMutation(Itinerary $itinerary)

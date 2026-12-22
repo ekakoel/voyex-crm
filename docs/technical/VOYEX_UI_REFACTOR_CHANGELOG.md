@@ -1,3 +1,19 @@
+## 2026-12-22 — Mobile Header Notification Center
+
+- Consolidated all header notifications on mobile (`< 768px`) into one bell icon that opens a dropdown grouped by module (Payments, Bookings, Quotations, Item Validation, Inquiries, Itineraries), while desktop keeps its existing individual notification controls.
+- The mobile bell badge aggregates unread counts across all visible modules; pollers for bookings, quotation follow-ups, payment review, manual item validation, inquiries, and itinerary assignments now sync their module count, mobile list, empty state, and mark-read handlers through one helper.
+- Positioned the mobile dropdown below the header across the viewport width, with `70vh` scrolling and a `320px` panel on small tablets; compacted mobile header gaps and hid the currencies shortcut and fullscreen toggle below `sm` so the single bell does not clip the header.
+- Added `Notifications`, `No unread notifications`, `Payments`, and `Payments awaiting verification` translations for `en`, `zh_Hans`, and `zh_Hant`.
+- Verification: `tests/Unit/MobileNotificationCenterTest.php` passed (`OK (5 tests, 49 assertions)`), inline layout script passed `node --check`, and `npm run build` succeeded; manual browser QA on mobile remains pending.
+
+## 2026-12-22 — Invoice Detail Mobile Table Cards
+
+- Added mobile/tablet card fallbacks for Invoice Detail > Payment Schedule and Additional Services & Charges using the shared `responsive-data-shell` pattern; desktop tables remain at `1280px+`.
+- Payment Schedule cards show installment number, due date, status, amount, and paid amount. Additional Services & Charges cards show description, qty, unit price, total, and the section total.
+- Added standard icons to Invoice Detail header actions (`Edit`, `Issue`, `Record Payment`, `Void`, `Cancel Invoice`) to match the required header action pattern.
+- Existing Invoice Detail tables, currency snapshots, payment actions, and other responsive sections are unchanged.
+- Verification: `tests/Unit/InvoiceInstallmentLabelTest.php` passed (`OK (4 tests, 19 assertions)`, no database access).
+
 ## 2026-12-21 — Persistent Inquiry Context in Itinerary Wizard
 
 - Kept the Inquiry Detail card visible in the Itinerary create/edit sidebar across Basic Info, Day Planner, Additional Info, and Review.

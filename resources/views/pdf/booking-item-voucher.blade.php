@@ -34,7 +34,7 @@
 </head>
 <body>
     @php
-        $company = \App\Models\CompanySetting::query()->first();
+        $company = $company ?? \App\Models\CompanySetting::query()->first();
         $companyName = trim((string) ($company?->company_name ?: 'BALI KAMI TOURS'));
         $companyAddress = collect([
             $company?->address,
@@ -116,6 +116,9 @@
                     <span class="service-name">{{ $preview['service_name'] ?? $itemLabel }}</span><br>
                     @if (!empty($itemLabel) && $itemLabel !== ($preview['service_name'] ?? ''))
                         <span class="label">{{ ui_phrase('Service Details') }}:</span> {{ $itemLabel }}<br>
+                    @endif
+                    @if (! ($preview['is_hotel'] ?? false) && (int) ($preview['booking_qty'] ?? 0) > 0)
+                        <span class="label">{{ ui_phrase('Qty') }}:</span> {{ (int) $preview['booking_qty'] }}<br>
                     @endif
                     @if (!empty($preview['room_guests']))
                         {{ $preview['room_guests'] }}<br>

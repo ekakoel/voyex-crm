@@ -183,7 +183,7 @@
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @forelse ($groupedItemsByDay as $dayKey => $dayItems)
                                     <tr>
-                                        <td colspan="7" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50/60 dark:bg-indigo-900/20 dark:text-indigo-300">
+                                        <td colspan="7" class="px-3 py-2 text-center text-xs font-semibold uppercase tracking-wider text-white bg-blue-900 dark:bg-indigo-900/20 dark:text-indigo-300">
                                             {{ $dayKey === 'without_day' ? ui_phrase('Additional Services') : ui_phrase('Day') . ' ' . $dayKey . (filled($quotation->service_date) && is_numeric($dayKey) ? ' - ' . \Illuminate\Support\Carbon::parse($quotation->service_date)->addDays((int) $dayKey - 1)->format('m/d/Y') : '') }}
                                         </td>
                                     </tr>
@@ -255,7 +255,7 @@
                                     </tr>
                                 @endforelse
                             </tbody>
-                            <tfoot class="border-t border-gray-200 dark:border-gray-700">
+                            {{-- <tfoot class="border-t border-gray-200 dark:border-gray-700">
                                 <tr>
                                     <td colspan="6" class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                                         {{ ui_phrase('Sub Total') }}
@@ -280,7 +280,7 @@
                                         <x-ui.transaction-money :amount="$finalAmount" :quotation="$quotation" :dual="true" />
                                     </td>
                                 </tr>
-                            </tfoot>
+                            </tfoot> --}}
                         </table>
                     </div>
 

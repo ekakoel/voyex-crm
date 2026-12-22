@@ -23,7 +23,6 @@ use App\Models\TransportUnit;
 use App\Models\User;
 use App\Services\ActivityAuditLogger;
 use App\Services\InvoiceService;
-use App\Services\InquiryHandlerClaimService;
 use App\Services\ItineraryQuotationService;
 use App\Services\ModuleService;
 use App\Services\Quotation\ItineraryQuotationRevisionOrchestrator;
@@ -32,6 +31,7 @@ use App\Services\Quotation\QuotationStatusService;
 use App\Services\Quotation\QuotationWorkflowService;
 use App\Services\QuotationValidationService;
 use App\Support\ImageThumbnailGenerator;
+use App\Support\InquiryProcessingAccess;
 use App\Support\QuotationActionResolver;
 use App\Support\SafeRichText;
 use App\Support\Workflow\InquiryWorkflow;
@@ -291,7 +291,7 @@ class QuotationController extends Controller
         $selectedInquiryId = (int) ($validated['inquiry_id'] ?? 0);
         $this->assertInquiryEligibleForQuotationGeneration($selectedInquiryId);
         $inquiryId = $this->resolveInquiryIdForQuotation($selectedCustomerId, $selectedInquiryId);
-        $this->assertAndClaimInquiryHandler($inquiryId);
+        $this->assertInquiryAssignedToCurrentUser($inquiryId);
         if (! $this->canApplyGlobalDiscount()) {
             $validated['discount_type'] = null;
             $validated['discount_value'] = 0;
@@ -1586,7 +1586,7 @@ SVG;
     }
 
     /**
-     * @return array{family_css:string,font_face_css:string,default_font:string,font_path:string|null,font_url:string|null}
+     * @return array{family_css:string,font_face_css:string,default_font:string,font_path:string|null,font_url:string|null,bold_font_path:string|null,bold_font_url:string|null}
      */
     private function resolvePdfFontConfig(string $locale): array
     {
@@ -1596,6 +1596,8 @@ SVG;
             'default_font' => 'DejaVu Sans',
             'font_path' => null,
             'font_url' => null,
+            'bold_font_path' => null,
+            'bold_font_url' => null,
         ];
 
         if (! in_array($locale, ['zh_Hant', 'zh_Hans'], true)) {
@@ -1607,21 +1609,37 @@ SVG;
             return $fallback;
         }
 
+        $boldFontPath = $this->resolvePdfCjkFontPath($locale, 'bold') ?: $fontPath;
+
         $extension = strtolower((string) pathinfo($fontPath, PATHINFO_EXTENSION));
         $format = $extension === 'otf' ? 'opentype' : 'truetype';
         $fontUrl = $this->toFileUrl($fontPath);
 
+        $boldExtension = strtolower((string) pathinfo($boldFontPath, PATHINFO_EXTENSION));
+        $boldFormat = $boldExtension === 'otf' ? 'opentype' : 'truetype';
+        $boldFontUrl = $this->toFileUrl($boldFontPath);
+
+        $fontFaceCss = [];
+        foreach ([400, 500, 600] as $weight) {
+            $fontFaceCss[] = "@font-face { font-family: 'VoyexPdfCjk'; font-style: normal; font-weight: {$weight}; src: url('{$fontUrl}') format('{$format}'); }";
+        }
+        foreach ([700, 800, 900] as $weight) {
+            $fontFaceCss[] = "@font-face { font-family: 'VoyexPdfCjk'; font-style: normal; font-weight: {$weight}; src: url('{$boldFontUrl}') format('{$boldFormat}'); }";
+        }
+
         return [
             'family_css' => "'VoyexPdfCjk', 'DejaVu Sans', Arial, sans-serif",
-            'font_face_css' => "@font-face { font-family: 'VoyexPdfCjk'; font-style: normal; font-weight: 400; src: url('{$fontUrl}') format('{$format}'); } @font-face { font-family: 'VoyexPdfCjk'; font-style: normal; font-weight: 700; src: url('{$fontUrl}') format('{$format}'); }",
+            'font_face_css' => implode(' ', $fontFaceCss),
             'default_font' => 'VoyexPdfCjk',
             'font_path' => $fontPath,
             'font_url' => $fontUrl,
+            'bold_font_path' => $boldFontPath,
+            'bold_font_url' => $boldFontUrl,
         ];
     }
 
     /**
-     * @param  array{default_font:string,font_path:string|null,font_url:string|null}  $pdfFontConfig
+     * @param  array{default_font:string,font_path:string|null,font_url:string|null,bold_font_path:string|null,bold_font_url:string|null}  $pdfFontConfig
      */
     private function registerPdfFonts($pdf, array $pdfFontConfig): void
     {
@@ -1640,44 +1658,91 @@ SVG;
             $fontUrl = $this->toFileUrl($fontPath);
         }
 
+        $boldFontPath = (string) ($pdfFontConfig['bold_font_path'] ?? '');
+        if ($boldFontPath === '' || ! File::exists($boldFontPath)) {
+            $boldFontPath = $fontPath;
+        }
+        $boldFontUrl = (string) ($pdfFontConfig['bold_font_url'] ?? '');
+        if ($boldFontUrl === '') {
+            $boldFontUrl = $this->toFileUrl($boldFontPath);
+        }
+
         $fontFamily = (string) ($pdfFontConfig['default_font'] ?? 'VoyexPdfCjk');
         if ($fontFamily === '') {
             $fontFamily = 'VoyexPdfCjk';
         }
 
         $fontMetrics = $pdf->getDomPDF()->getFontMetrics();
-        foreach ([400, 700] as $weight) {
+        $weightUrls = [
+            400 => $fontUrl,
+            500 => $fontUrl,
+            600 => $fontUrl,
+            700 => $boldFontUrl,
+            800 => $boldFontUrl,
+            900 => $boldFontUrl,
+        ];
+        foreach ($weightUrls as $weight => $url) {
             $fontMetrics->registerFont([
                 'family' => $fontFamily,
                 'weight' => $weight,
                 'style' => 'normal',
-            ], $fontUrl);
+            ], $url);
         }
     }
 
-    private function resolvePdfCjkFontPath(string $locale): ?string
+    private function resolvePdfCjkFontPath(string $locale, string $weight = 'normal'): ?string
     {
         $byLocale = [
             'zh_Hant' => [
-                'NotoSansTC-Regular.ttf',
-                'NotoSansTC-VariableFont_wght.ttf',
-                'NotoSerifTC-Regular.ttf',
-                'SourceHanSansTC-Regular.otf',
-                'SourceHanSerifTC-Regular.otf',
-                'msjh.ttc',
-                'mingliub.ttc',
+                'normal' => [
+                    'NotoSansTC-SemiBold.ttf',
+                    'NotoSansTC-Regular.ttf',
+                    'NotoSansTC-VariableFont_wght.ttf',
+                    'NotoSerifTC-Regular.ttf',
+                    'SourceHanSansTC-Regular.otf',
+                    'SourceHanSerifTC-Regular.otf',
+                    'msjh.ttc',
+                    'mingliub.ttc',
+                ],
+                'bold' => [
+                    'NotoSansTC-Bold.ttf',
+                    'NotoSansTC-SemiBold.ttf',
+                    'NotoSansTC-Regular.ttf',
+                    'NotoSansTC-VariableFont_wght.ttf',
+                    'NotoSerifTC-Regular.ttf',
+                    'SourceHanSansTC-Regular.otf',
+                    'SourceHanSerifTC-Regular.otf',
+                    'msjhbd.ttc',
+                    'msjh.ttc',
+                    'mingliub.ttc',
+                ],
             ],
             'zh_Hans' => [
-                'NotoSansSC-Regular.ttf',
-                'NotoSansSC-VariableFont_wght.ttf',
-                'NotoSerifSC-Regular.ttf',
-                'SourceHanSansSC-Regular.otf',
-                'SourceHanSerifSC-Regular.otf',
-                'msyh.ttc',
-                'simsun.ttc',
+                'normal' => [
+                    'NotoSansSC-SemiBold.ttf',
+                    'NotoSansSC-Regular.ttf',
+                    'NotoSansSC-VariableFont_wght.ttf',
+                    'NotoSerifSC-Regular.ttf',
+                    'SourceHanSansSC-Regular.otf',
+                    'SourceHanSerifSC-Regular.otf',
+                    'msyh.ttc',
+                    'simsun.ttc',
+                ],
+                'bold' => [
+                    'NotoSansSC-Bold.ttf',
+                    'NotoSansSC-SemiBold.ttf',
+                    'NotoSansSC-Regular.ttf',
+                    'NotoSansSC-VariableFont_wght.ttf',
+                    'NotoSerifSC-Regular.ttf',
+                    'SourceHanSansSC-Regular.otf',
+                    'SourceHanSerifSC-Regular.otf',
+                    'msyhbd.ttc',
+                    'msyh.ttc',
+                    'simsun.ttc',
+                ],
             ],
         ];
-        $fileNames = $byLocale[$locale] ?? [];
+        $fileNames = $byLocale[$locale][$weight] ?? $byLocale[$locale]['normal'] ?? [];
         if ($fileNames === []) {
             return null;
         }
@@ -3867,16 +3932,17 @@ SVG;
         if ($user && (Schema::hasColumn('inquiries', 'handled_by') || Schema::hasColumn('inquiries', 'assigned_to'))) {
             $query->where(function (Builder $handlerQuery) use ($user): void {
                 if (Schema::hasColumn('inquiries', 'handled_by')) {
-                    $handlerQuery->whereNull('handled_by')
-                        ->orWhere('handled_by', (int) $user->id);
+                    $handlerQuery->where('handled_by', (int) $user->id);
                 }
 
                 if (Schema::hasColumn('inquiries', 'assigned_to')) {
                     Schema::hasColumn('inquiries', 'handled_by')
                         ? $handlerQuery->orWhere('assigned_to', (int) $user->id)
-                        : $handlerQuery->whereNull('assigned_to')->orWhere('assigned_to', (int) $user->id);
+                        : $handlerQuery->where('assigned_to', (int) $user->id);
                 }
             });
+        } else {
+            $query->whereRaw('1 = 0');
         }
 
         $currentQuotationId = $currentQuotationId && $currentQuotationId > 0 ? $currentQuotationId : null;
@@ -3936,30 +4002,29 @@ SVG;
             ? (int) ($inquiry->assigned_to ?? 0)
             : 0;
 
-        $isUnHandled = $handledBy <= 0 && $assignedTo <= 0;
         $isOwnedByUser = $handledBy === (int) $user->id
             || ($handledBy <= 0 && $assignedTo === (int) $user->id);
 
-        if (! $isUnHandled && ! $isOwnedByUser) {
+        if (! $isOwnedByUser) {
             throw ValidationException::withMessages([
-                'inquiry_id' => ui_phrase('Selected inquiry must be handled by you or still unhandled.'),
+                'inquiry_id' => ui_phrase('Start processing this inquiry before generating a quotation.'),
             ]);
         }
     }
 
-    private function assertAndClaimInquiryHandler(?int $inquiryId): void
+    private function assertInquiryAssignedToCurrentUser(?int $inquiryId): void
     {
         $user = auth()->user();
-        if (
-            ! $user
-            || ! $inquiryId
-            || $inquiryId <= 0
-            || (! Schema::hasColumn('inquiries', 'handled_by') && ! Schema::hasColumn('inquiries', 'assigned_to'))
-        ) {
+        if (! $inquiryId || $inquiryId <= 0) {
             return;
         }
 
-        app(InquiryHandlerClaimService::class)->claim($inquiryId, $user);
+        $inquiry = Inquiry::query()->find($inquiryId);
+        if (! $user || ! $inquiry || ! InquiryProcessingAccess::isAssignedTo($inquiry, $user)) {
+            throw ValidationException::withMessages([
+                'inquiry_id' => ui_phrase('Start processing this inquiry before generating a quotation.'),
+            ]);
+        }
     }
 
     private function canManageQuotation(Quotation $quotation, string $ability = 'update'): bool

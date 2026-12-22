@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Activity;
 use App\Models\BookingItem;
 use App\Models\BookingItemVoucher;
+use App\Models\CompanySetting;
 use App\Models\FoodBeverage;
 use App\Models\HotelRoom;
 use App\Models\IslandTransfer;
@@ -185,6 +186,7 @@ class BookingItemVoucherController extends Controller
     {
         $bookingItem->load([
             'booking.quotation.inquiry.customer',
+            'booking.quotation.itinerary.hotels',
             'serviceable',
             'voucher',
             'latestBookingLog',
@@ -210,6 +212,7 @@ class BookingItemVoucherController extends Controller
             'booking' => $bookingItem->booking,
             'quotation' => $bookingItem->booking?->quotation,
             'voucher' => $voucher,
+            'company' => CompanySetting::query()->first(),
             'isCancelledVoucher' => (string) $voucher->status === BookingItemVoucher::STATUS_CANCELLED,
             'preview' => $preview,
         ])->setPaper('a4', 'portrait');
@@ -288,10 +291,10 @@ class BookingItemVoucherController extends Controller
             ?? optional($voucher->service_date)->format('d-M-y')
             ?? optional($booking?->travel_date)->format('d-M-y')
             ?? '-';
-        $qty = (int) ($bookingItem->qty ?? 0);
-        if ($latestLog) {
-            $qty = max(0, (int) ($latestLog->pax_adult ?? 0)) + max(0, (int) ($latestLog->pax_child ?? 0));
-        }
+        $bookingQty = max(0, (int) ($bookingItem->qty ?? 0));
+        $paxAdult = $latestLog ? max(0, (int) ($latestLog->pax_adult ?? 0)) : $bookingQty;
+        $paxChild = $latestLog ? max(0, (int) ($latestLog->pax_child ?? 0)) : 0;
+        $qty = $latestLog ? $paxAdult + $paxChild : $bookingQty;
         // Keep the actual service name separate from provider booking details.
         // This makes the service unmistakable even when confirmation text differs.
         $serviceName = trim((string) (
@@ -314,13 +317,17 @@ class BookingItemVoucherController extends Controller
             $itemLabel = '';
         }
 
+        $isHotel = $serviceable instanceof HotelRoom;
         $roomGuests = '';
-        if ($serviceable instanceof HotelRoom) {
+        if ($isHotel) {
             $roomName = trim((string) ($serviceable->rooms ?? ''));
             $roomName = preg_replace('/^\\s*Day\\s+\\d+\\s*[-:]\\s*/i', '', $roomName) ?? $roomName;
+            $roomCount = $this->resolveHotelRoomCount($bookingItem, $serviceable);
+            $itemLabel = $this->stripHotelRoomFromLabel($itemLabel, $roomName);
             $roomGuests = trim(implode(' | ', array_filter([
                 $roomName,
-                $qty > 0 ? $qty.' '.ui_phrase('Guest') : '',
+                $roomCount > 0 ? $roomCount.' '.ui_phrase('Room') : '',
+                $paxAdult.' '.ui_phrase('Adult').' - '.$paxChild.' '.ui_phrase('Child'),
             ])));
         }
         $confirmation = trim((string) ($latestLog?->confirmation_number ?? ''));
@@ -338,6 +345,8 @@ class BookingItemVoucherController extends Controller
             'service_name' => $serviceName !== '' ? $serviceName : '-',
             'item_label' => $itemLabel,
             'room_guests' => $roomGuests,
+            'is_hotel' => $isHotel,
+            'booking_qty' => $bookingQty,
             'confirmation' => $confirmation !== '' ? $confirmation : '#',
             'qty' => $qty,
             'contacted_person' => $contactedPerson !== '' ? $contactedPerson : '-',
@@ -345,5 +354,48 @@ class BookingItemVoucherController extends Controller
             'contact_detail' => trim((string) ($latestLog?->contact_value ?? '-')) ?: '-',
             'issue_date' => optional($voucher->issued_at)->format('d-M-y') ?? now()->format('d-M-y'),
         ];
+    }
+
+    private function resolveHotelRoomCount(BookingItem $bookingItem, HotelRoom $room): int
+    {
+        $itinerary = $bookingItem->booking?->quotation?->itinerary;
+        $hotelId = (int) ($room->hotels_id ?? 0);
+        if (! $itinerary || $hotelId <= 0) {
+            return 1;
+        }
+
+        $itemDay = (int) ($bookingItem->day_number ?? data_get($bookingItem->serviceable_meta, 'day_number', 0));
+        $stays = $itinerary->hotels
+            ->filter(fn ($hotel): bool => (int) $hotel->id === $hotelId)
+            ->values();
+        if ($stays->isEmpty()) {
+            return 1;
+        }
+
+        $stay = $stays->first(fn ($hotel): bool => (int) ($hotel->pivot->day_number ?? 0) === $itemDay);
+        if (! $stay && $itemDay > 0) {
+            $stay = $stays->first(function ($hotel) use ($itemDay): bool {
+                $start = (int) ($hotel->pivot->day_number ?? 0);
+                $nights = max(1, (int) ($hotel->pivot->night_count ?? 1));
+
+                return $start > 0 && $itemDay >= $start && $itemDay < ($start + $nights);
+            });
+        }
+        $stay ??= $stays->first();
+
+        return max(1, (int) ($stay?->pivot->room_count ?? 1));
+    }
+
+    private function stripHotelRoomFromLabel(string $label, string $roomName): string
+    {
+        $label = trim($label);
+        if ($label === '' || $roomName === '') {
+            return $label;
+        }
+
+        $pattern = '/\s*-\s*'.preg_quote($roomName, '/').'(?:\s*\([^)]*\))?\s*$/iu';
+        $stripped = preg_replace($pattern, '', $label);
+
+        return $stripped !== null ? trim($stripped) : $label;
     }
 }

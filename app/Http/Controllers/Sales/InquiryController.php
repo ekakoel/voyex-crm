@@ -230,12 +230,16 @@ class InquiryController extends Controller
             $canHandleInquiries,
             $firstItem
         ): array {
-            $handlerIdForActions = (int) ($inquiry->handled_by ?? ($inquiry->assigned_to ?? 0));
+            $handlerIdForActions = (int) ($inquiry->handled_by ?? 0);
+            if ($handlerIdForActions <= 0) {
+                $handlerIdForActions = (int) ($inquiry->assigned_to ?? 0);
+            }
             $linkedQuotation = $inquiry->activeQuotation;
             $hasLinkedQuotation = $linkedQuotation !== null;
             $canProcessInquiry = $canHandleInquiries
                 && ! $inquiry->isFinal()
-                && ($handlerIdForActions <= 0 || $handlerIdForActions === $currentUserId);
+                && $handlerIdForActions > 0
+                && $handlerIdForActions === $currentUserId;
 
             $quotationNumber = trim((string) ($linkedQuotation?->quotation_number ?? ''));
             $orderNumber = trim((string) ($linkedQuotation?->order_number ?? ''));

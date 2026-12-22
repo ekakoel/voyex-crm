@@ -11,14 +11,18 @@
     @endif
     @php
         $currentUserId = (int) (auth()->id() ?? 0);
-        $handlerIdForGenerate = (int) ($inquiry->handled_by ?? $inquiry->assigned_to ?? 0);
+        $handlerIdForGenerate = (int) ($inquiry->handled_by ?? 0);
+        if ($handlerIdForGenerate <= 0) {
+            $handlerIdForGenerate = (int) ($inquiry->assigned_to ?? 0);
+        }
         $hasLinkedQuotation = $inquiry->hasLinkedQuotation();
         $currentUser = auth()->user();
         $canHandleInquiries = $currentUser?->hasAnyRole(['Reservation', 'Manager', 'Director'])
             && $currentUser?->can('module.inquiries.update');
         $canProcessInquiry = $canHandleInquiries
             && ! $inquiry->isFinal()
-            && ($handlerIdForGenerate <= 0 || $handlerIdForGenerate === $currentUserId);
+            && $handlerIdForGenerate > 0
+            && $handlerIdForGenerate === $currentUserId;
     @endphp
     @if ($handlerIdForGenerate <= 0 && auth()->user()?->can('claim', $inquiry))
         <form method="POST" action="{{ route('inquiries.claim', $inquiry) }}" class="inline-flex">

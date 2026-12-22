@@ -219,7 +219,7 @@
     <!-- MAIN CONTENT -->
     <div class="flex-1 flex flex-col min-h-0">
 
-        <header class="app-top-nav sticky top-0 z-20 bg-white/95 dark:bg-gray-800/95 backdrop-blur shadow-sm px-3 py-3 sm:px-4 sm:py-3 md:px-6 md:py-4 flex items-center justify-between gap-3">
+        <header class="app-top-nav sticky top-0 z-20 bg-white/95 dark:bg-gray-800/95 backdrop-blur shadow-sm px-3 py-3 sm:px-4 sm:py-3 md:px-6 md:py-4 flex items-center justify-between gap-2 sm:gap-3">
             <!-- mobile-only button -->
             <button @click="sidebarOpen = !sidebarOpen"  class="md:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg border border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-200">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -258,7 +258,7 @@
                 @endif
             </div>
 
-            <div class="ml-auto flex items-center gap-2 min-w-0">
+            <div class="ml-auto flex items-center gap-1 sm:gap-2 min-w-0">
                 @php
                     $editorManualNotif = is_array($editorManualItemNotification ?? null) ? $editorManualItemNotification : ['visible' => false, 'count' => 0];
                     $editorManualCount = (int) ($editorManualNotif['count'] ?? 0);
@@ -272,8 +272,192 @@
                     $itineraryAssignmentCount = (int) ($itineraryAssignmentNotif['count'] ?? 0);
                     $paymentReviewNotif = is_array($paymentReviewNotification ?? null) ? $paymentReviewNotification : ['visible' => false, 'count' => 0];
                     $paymentReviewCount = (int) ($paymentReviewNotif['count'] ?? 0);
+                    $mobileNotificationHasModules = (bool) (
+                        ($paymentReviewNotif['visible'] ?? false)
+                        || ($bookingNotif['visible'] ?? false)
+                        || ($quotationFollowUpNotif['visible'] ?? false)
+                        || ($editorManualNotif['visible'] ?? false)
+                        || ($inquiryNotif['visible'] ?? false)
+                        || ($itineraryAssignmentNotif['visible'] ?? false)
+                    );
+                    $mobileNotificationTotal = (($paymentReviewNotif['visible'] ?? false) ? $paymentReviewCount : 0)
+                        + (($bookingNotif['visible'] ?? false) ? $bookingCount : 0)
+                        + (($quotationFollowUpNotif['visible'] ?? false) ? $quotationFollowUpCount : 0)
+                        + (($editorManualNotif['visible'] ?? false) ? $editorManualCount : 0)
+                        + (($inquiryNotif['visible'] ?? false) ? $inquiryCount : 0)
+                        + (($itineraryAssignmentNotif['visible'] ?? false) ? $itineraryAssignmentCount : 0);
                 @endphp
 
+                @if ($mobileNotificationHasModules)
+                    <div class="md:hidden" x-data="{ open: false }" data-mobile-notification-center="1">
+                        <button
+                            type="button"
+                            class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-gray-700 dark:text-gray-200 dark:hover:border-indigo-600 dark:hover:text-indigo-300"
+                            title="{{ ui_phrase('Notifications') }}"
+                            aria-label="{{ ui_phrase('Notifications') }}"
+                            aria-haspopup="true"
+                            x-bind:aria-expanded="open ? 'true' : 'false'"
+                            x-on:click="open = !open"
+                            data-mobile-notification-bell="1"
+                        >
+                            <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                            <span class="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white {{ $mobileNotificationTotal > 0 ? '' : 'hidden' }}" data-mobile-notification-total="1">
+                                {{ $mobileNotificationTotal > 99 ? '99+' : $mobileNotificationTotal }}
+                            </span>
+                        </button>
+                        <div
+                            x-show="open"
+                            x-cloak
+                            x-on:click.outside="open = false"
+                            x-on:keydown.escape.window="open = false"
+                            class="absolute left-3 right-3 top-full z-40 mt-2 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900 sm:left-auto sm:right-4 sm:w-80"
+                        >
+                            <div class="border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 dark:border-gray-800 dark:text-gray-200">
+                                {{ ui_phrase('Notifications') }}
+                            </div>
+                            <div class="max-h-[70vh] overflow-y-auto" data-mobile-notification-groups="1">
+                                <div class="px-3 py-6 text-center text-xs text-gray-500 dark:text-gray-400 {{ $mobileNotificationTotal > 0 ? 'hidden' : '' }}" data-mobile-notification-empty="1">
+                                    {{ ui_phrase('No unread notifications') }}
+                                </div>
+
+                                @if (($paymentReviewNotif['visible'] ?? false))
+                                    <section
+                                        class="border-b border-gray-100 last:border-b-0 dark:border-gray-800 {{ $paymentReviewCount > 0 ? '' : 'hidden' }}"
+                                        data-mobile-notification-group="1"
+                                        data-mobile-notification-module="payments"
+                                        data-mobile-notification-initial-count="{{ $paymentReviewCount }}"
+                                    >
+                                        <div class="flex items-center justify-between gap-2 bg-gray-50 px-3 py-1.5 dark:bg-gray-800">
+                                            <span class="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+                                                <i class="fa-solid fa-money-bill-wave text-amber-600 dark:text-amber-300" aria-hidden="true"></i>
+                                                <span class="truncate">{{ ui_phrase('Payments') }}</span>
+                                            </span>
+                                            <span class="inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" data-mobile-notification-count="1">
+                                                {{ $paymentReviewCount > 99 ? '99+' : $paymentReviewCount }}
+                                            </span>
+                                        </div>
+                                        <a href="{{ route('payments.index', ['status' => 'pending']) }}" class="flex items-center justify-between gap-2 px-3 py-2 text-xs text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-800">
+                                            <span class="min-w-0 break-words">{{ ui_phrase('Payments awaiting verification') }}</span>
+                                            <i class="fa-solid fa-chevron-right text-[10px] text-gray-400" aria-hidden="true"></i>
+                                        </a>
+                                    </section>
+                                @endif
+
+                                @if (($bookingNotif['visible'] ?? false))
+                                    <section
+                                        class="border-b border-gray-100 last:border-b-0 dark:border-gray-800 {{ $bookingCount > 0 ? '' : 'hidden' }}"
+                                        data-mobile-notification-group="1"
+                                        data-mobile-notification-module="bookings"
+                                        data-mobile-notification-initial-count="{{ $bookingCount }}"
+                                    >
+                                        <div class="flex items-center justify-between gap-2 bg-gray-50 px-3 py-1.5 dark:bg-gray-800">
+                                            <span class="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+                                                <i class="fa-solid fa-suitcase-rolling text-blue-600 dark:text-blue-300" aria-hidden="true"></i>
+                                                <span class="truncate">{{ ui_phrase('Bookings') }}</span>
+                                            </span>
+                                            <span class="inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" data-mobile-notification-count="1">
+                                                {{ $bookingCount > 99 ? '99+' : $bookingCount }}
+                                            </span>
+                                        </div>
+                                        <div data-mobile-notification-list="bookings">
+                                            <div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Loading') }}</div>
+                                        </div>
+                                    </section>
+                                @endif
+
+                                @if (($quotationFollowUpNotif['visible'] ?? false))
+                                    <section
+                                        class="border-b border-gray-100 last:border-b-0 dark:border-gray-800 {{ $quotationFollowUpCount > 0 ? '' : 'hidden' }}"
+                                        data-mobile-notification-group="1"
+                                        data-mobile-notification-module="quotations"
+                                        data-mobile-notification-initial-count="{{ $quotationFollowUpCount }}"
+                                    >
+                                        <div class="flex items-center justify-between gap-2 bg-gray-50 px-3 py-1.5 dark:bg-gray-800">
+                                            <span class="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+                                                <i class="fa-solid fa-headset text-blue-600 dark:text-blue-300" aria-hidden="true"></i>
+                                                <span class="truncate">{{ ui_phrase('Quotations') }}</span>
+                                            </span>
+                                            <span class="inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" data-mobile-notification-count="1">
+                                                {{ $quotationFollowUpCount > 99 ? '99+' : $quotationFollowUpCount }}
+                                            </span>
+                                        </div>
+                                        <div data-mobile-notification-list="quotations">
+                                            <div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Loading') }}</div>
+                                        </div>
+                                    </section>
+                                @endif
+
+                                @if (($editorManualNotif['visible'] ?? false))
+                                    <section
+                                        class="border-b border-gray-100 last:border-b-0 dark:border-gray-800 {{ $editorManualCount > 0 ? '' : 'hidden' }}"
+                                        data-mobile-notification-group="1"
+                                        data-mobile-notification-module="item_validation"
+                                        data-mobile-notification-initial-count="{{ $editorManualCount }}"
+                                    >
+                                        <div class="flex items-center justify-between gap-2 bg-gray-50 px-3 py-1.5 dark:bg-gray-800">
+                                            <span class="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+                                                <i class="fa-solid fa-clipboard-check text-cyan-600 dark:text-cyan-300" aria-hidden="true"></i>
+                                                <span class="truncate">{{ ui_phrase('Item Validation') }}</span>
+                                            </span>
+                                            <span class="inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" data-mobile-notification-count="1">
+                                                {{ $editorManualCount > 99 ? '99+' : $editorManualCount }}
+                                            </span>
+                                        </div>
+                                        <div data-mobile-notification-list="item_validation">
+                                            <a href="{{ route('itineraries.manual-item-validation-queue') }}" class="block px-3 py-2 text-xs font-medium text-cyan-700 hover:bg-gray-50 dark:text-cyan-300 dark:hover:bg-gray-800">{{ ui_phrase('Open Item Validation Queue') }}</a>
+                                        </div>
+                                    </section>
+                                @endif
+
+                                @if (($inquiryNotif['visible'] ?? false))
+                                    <section
+                                        class="border-b border-gray-100 last:border-b-0 dark:border-gray-800 {{ $inquiryCount > 0 ? '' : 'hidden' }}"
+                                        data-mobile-notification-group="1"
+                                        data-mobile-notification-module="inquiries"
+                                        data-mobile-notification-initial-count="{{ $inquiryCount }}"
+                                    >
+                                        <div class="flex items-center justify-between gap-2 bg-gray-50 px-3 py-1.5 dark:bg-gray-800">
+                                            <span class="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+                                                <i class="fa-solid fa-file-lines text-indigo-600 dark:text-indigo-300" aria-hidden="true"></i>
+                                                <span class="truncate">{{ ui_phrase('Inquiries') }}</span>
+                                            </span>
+                                            <span class="inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" data-mobile-notification-count="1">
+                                                {{ $inquiryCount > 99 ? '99+' : $inquiryCount }}
+                                            </span>
+                                        </div>
+                                        <div data-mobile-notification-list="inquiries">
+                                            <div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Loading') }}</div>
+                                        </div>
+                                    </section>
+                                @endif
+
+                                @if (($itineraryAssignmentNotif['visible'] ?? false))
+                                    <section
+                                        class="border-b border-gray-100 last:border-b-0 dark:border-gray-800 {{ $itineraryAssignmentCount > 0 ? '' : 'hidden' }}"
+                                        data-mobile-notification-group="1"
+                                        data-mobile-notification-module="itineraries"
+                                        data-mobile-notification-initial-count="{{ $itineraryAssignmentCount }}"
+                                    >
+                                        <div class="flex items-center justify-between gap-2 bg-gray-50 px-3 py-1.5 dark:bg-gray-800">
+                                            <span class="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+                                                <i class="fa-solid fa-route text-green-600 dark:text-green-300" aria-hidden="true"></i>
+                                                <span class="truncate">{{ ui_phrase('Itineraries') }}</span>
+                                            </span>
+                                            <span class="inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" data-mobile-notification-count="1">
+                                                {{ $itineraryAssignmentCount > 99 ? '99+' : $itineraryAssignmentCount }}
+                                            </span>
+                                        </div>
+                                        <div data-mobile-notification-list="itineraries">
+                                            <div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Loading') }}</div>
+                                        </div>
+                                    </section>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                <div class="hidden md:flex items-center gap-2" data-desktop-notification-group="1">
                 @if (($paymentReviewNotif['visible'] ?? false))
                     <a
                         href="{{ route('payments.index', ['status' => 'pending']) }}"
@@ -451,6 +635,7 @@
                         data-user-id="{{ auth()->id() }}"
                     ></span>
                 @endif
+                </div>
 
                 @php
                     $supportedLocales = (array) config('app.supported_locales', []);
@@ -502,7 +687,7 @@
                 </div>
 
                 @can('module.currencies.access')
-                    <a href="{{ route('currencies.index') }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-gray-700 dark:text-gray-200" title="{{ ui_phrase('Currencies') }}">
+                    <a href="{{ route('currencies.index') }}" class="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-gray-700 dark:text-gray-200" title="{{ ui_phrase('Currencies') }}">
                         <i class="fa-solid fa-coins"></i>
                     </a>
                 @endcan
@@ -510,7 +695,7 @@
                 <button
                     type="button"
                     id="fullscreen-toggle-btn"
-                    class="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-gray-700 dark:text-gray-200 dark:hover:border-indigo-600 dark:hover:text-indigo-300"
+                    class="hidden sm:inline-flex items-center justify-center h-9 w-9 rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-gray-700 dark:text-gray-200 dark:hover:border-indigo-600 dark:hover:text-indigo-300"
                     title="{{ ui_phrase('Toggle fullscreen') }}"
                     aria-label="Toggle fullscreen"
                 >
@@ -661,7 +846,21 @@
                 <section class="mb-3">
                     <x-page-header :title="$pageTitle" :description="$pageSubtitle" :breadcrumbs="$breadcrumbs">
                         @if ($showDefaultBackAction)
-                            <a href="{{ $backUrl }}" class="btn-ghost" data-page-back-action>{{ ui_phrase('Back') }}</a>
+                            <a href="{{ $backUrl }}" class="btn-ghost" data-page-back-action>
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M19 12H5"/>
+                                <path d="m12 19-7-7 7-7"/>
+                            </svg>
+                            {{ ui_phrase('Back') }}
+                        </a>
                         @endif
                         @hasSection('page_actions')
                             @yield('page_actions')
@@ -1182,6 +1381,49 @@
         });
     }
 
+    function updateMobileNotificationModule(moduleKey, count) {
+        const counts = window.__mobileNotificationModuleCounts || (window.__mobileNotificationModuleCounts = {});
+        if (Object.keys(counts).length === 0) {
+            document.querySelectorAll('[data-mobile-notification-group][data-mobile-notification-module]').forEach((node) => {
+                const key = node.getAttribute('data-mobile-notification-module');
+                if (!key || Object.prototype.hasOwnProperty.call(counts, key)) {
+                    return;
+                }
+                const initial = Number(node.getAttribute('data-mobile-notification-initial-count') || 0);
+                counts[key] = Number.isFinite(initial) ? Math.max(0, initial) : 0;
+            });
+        }
+        if (!moduleKey) {
+            return;
+        }
+
+        const safeCount = Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0;
+        counts[moduleKey] = safeCount;
+
+        const groupNode = document.querySelector(`[data-mobile-notification-group][data-mobile-notification-module="${moduleKey}"]`);
+        if (groupNode) {
+            groupNode.classList.toggle('hidden', safeCount < 1);
+            const groupCountNode = groupNode.querySelector('[data-mobile-notification-count="1"]');
+            if (groupCountNode) {
+                groupCountNode.textContent = safeCount > 99 ? '99+' : String(safeCount);
+            }
+        }
+
+        const total = Object.values(counts).reduce((sum, value) => {
+            const safeValue = Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
+            return sum + safeValue;
+        }, 0);
+        const totalNode = document.querySelector('[data-mobile-notification-total="1"]');
+        if (totalNode) {
+            totalNode.textContent = total > 99 ? '99+' : String(total);
+            totalNode.classList.toggle('hidden', total < 1);
+        }
+        const emptyNode = document.querySelector('[data-mobile-notification-empty="1"]');
+        if (emptyNode) {
+            emptyNode.classList.toggle('hidden', total > 0);
+        }
+    }
+
     function initBookingNotificationNotifier() {
         const configNode = document.querySelector('[data-booking-notification-notifier="1"]');
         if (!configNode || configNode.dataset.bound === '1') {
@@ -1195,6 +1437,7 @@
         const bellNode = document.querySelector('[data-booking-notification-bell="1"]');
         const countNode = bellNode ? bellNode.querySelector('[data-booking-notification-count="1"]') : null;
         const listNode = document.querySelector('[data-booking-notification-list="1"]');
+        const mobileListNode = document.querySelector('[data-mobile-notification-list="bookings"]');
         const storageKey = `booking_notification_latest_${userId}`;
 
         if (!endpoint || !bellNode || !countNode || !listNode) {
@@ -1225,6 +1468,7 @@
                 countNode.classList.add('hidden');
                 countNode.textContent = '0';
             }
+            updateMobileNotificationModule('bookings', safeCount);
         };
 
         const markRead = async (id) => {
@@ -1244,36 +1488,46 @@
             }
         };
 
-        const renderItems = (items) => {
-            if (!Array.isArray(items) || items.length === 0) {
-                listNode.innerHTML = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No unread booking notifications'))}</div>`;
+        const bindReadHandlers = (container) => {
+            if (!container) {
                 return;
             }
-
-            listNode.innerHTML = items.map((item) => {
-                const id = item.id || '';
-                const title = escapeHtml(item.title || '');
-                const booking = escapeHtml(item.booking_number || item.quotation_number || '-');
-                const customer = escapeHtml(item.customer_name || '-');
-                const due = escapeHtml(item.due_at ? new Date(item.due_at).toLocaleString() : '-');
-                const url = item.action_url || '#';
-                return `
-                    <a href="${url}" data-booking-notification-read-id="${id}" class="block border-l-4 ${severityClass(item.severity)} border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
-                        <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
-                            <i class="fa-solid fa-suitcase-rolling"></i>
-                            <span>${title}</span>
-                        </div>
-                        <div class="mt-1 text-gray-600 dark:text-gray-300">${booking} - ${customer}</div>
-                        <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${due}</div>
-                    </a>
-                `;
-            }).join('');
-
-            listNode.querySelectorAll('[data-booking-notification-read-id]').forEach((node) => {
+            container.querySelectorAll('[data-booking-notification-read-id]').forEach((node) => {
                 node.addEventListener('click', () => {
                     markRead(node.getAttribute('data-booking-notification-read-id'));
                 });
             });
+        };
+
+        const renderItems = (items) => {
+            const emptyHtml = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No unread booking notifications'))}</div>`;
+            const html = (!Array.isArray(items) || items.length === 0)
+                ? emptyHtml
+                : items.map((item) => {
+                    const id = item.id || '';
+                    const title = escapeHtml(item.title || '');
+                    const booking = escapeHtml(item.booking_number || item.quotation_number || '-');
+                    const customer = escapeHtml(item.customer_name || '-');
+                    const due = escapeHtml(item.due_at ? new Date(item.due_at).toLocaleString() : '-');
+                    const url = item.action_url || '#';
+                    return `
+                        <a href="${url}" data-booking-notification-read-id="${id}" class="block border-l-4 ${severityClass(item.severity)} border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
+                            <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
+                                <i class="fa-solid fa-suitcase-rolling"></i>
+                                <span>${title}</span>
+                            </div>
+                            <div class="mt-1 text-gray-600 dark:text-gray-300">${booking} - ${customer}</div>
+                            <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${due}</div>
+                        </a>
+                    `;
+                }).join('');
+
+            listNode.innerHTML = html;
+            bindReadHandlers(listNode);
+            if (mobileListNode) {
+                mobileListNode.innerHTML = html;
+                bindReadHandlers(mobileListNode);
+            }
         };
 
         const poll = async () => {
@@ -1337,6 +1591,7 @@
         const bellNode = document.querySelector('[data-quotation-follow-up-bell="1"]');
         const countNode = bellNode ? bellNode.querySelector('[data-quotation-follow-up-count="1"]') : null;
         const listNode = document.querySelector('[data-quotation-follow-up-list="1"]');
+        const mobileListNode = document.querySelector('[data-mobile-notification-list="quotations"]');
         const storageKey = `quotation_follow_up_latest_${userId}`;
 
         if (!endpoint || !bellNode || !countNode || !listNode) {
@@ -1366,6 +1621,7 @@
                 bellNode.classList.add('hidden');
                 countNode.textContent = '0';
             }
+            updateMobileNotificationModule('quotations', safeCount);
         };
 
         const markRead = async (id) => {
@@ -1385,36 +1641,46 @@
             }
         };
 
-        const renderItems = (items) => {
-            if (!Array.isArray(items) || items.length === 0) {
-                listNode.innerHTML = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No unread follow-up notifications'))}</div>`;
+        const bindReadHandlers = (container) => {
+            if (!container) {
                 return;
             }
-
-            listNode.innerHTML = items.map((item) => {
-                const id = item.id || '';
-                const title = escapeHtml(item.title || '');
-                const quotation = escapeHtml(item.quotation_number || '-');
-                const customer = escapeHtml(item.customer_name || '-');
-                const due = escapeHtml(item.due_at ? new Date(item.due_at).toLocaleString() : '-');
-                const url = item.action_url || '#';
-                return `
-                    <a href="${url}" data-quotation-follow-up-read-id="${id}" class="block border-l-4 ${severityClass(item.severity)} border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
-                        <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
-                            <i class="fa-solid fa-headset"></i>
-                            <span>${title}</span>
-                        </div>
-                        <div class="mt-1 text-gray-600 dark:text-gray-300">${quotation} - ${customer}</div>
-                        <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${due}</div>
-                    </a>
-                `;
-            }).join('');
-
-            listNode.querySelectorAll('[data-quotation-follow-up-read-id]').forEach((node) => {
+            container.querySelectorAll('[data-quotation-follow-up-read-id]').forEach((node) => {
                 node.addEventListener('click', () => {
                     markRead(node.getAttribute('data-quotation-follow-up-read-id'));
                 });
             });
+        };
+
+        const renderItems = (items) => {
+            const emptyHtml = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No unread follow-up notifications'))}</div>`;
+            const html = (!Array.isArray(items) || items.length === 0)
+                ? emptyHtml
+                : items.map((item) => {
+                    const id = item.id || '';
+                    const title = escapeHtml(item.title || '');
+                    const quotation = escapeHtml(item.quotation_number || '-');
+                    const customer = escapeHtml(item.customer_name || '-');
+                    const due = escapeHtml(item.due_at ? new Date(item.due_at).toLocaleString() : '-');
+                    const url = item.action_url || '#';
+                    return `
+                        <a href="${url}" data-quotation-follow-up-read-id="${id}" class="block border-l-4 ${severityClass(item.severity)} border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
+                            <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
+                                <i class="fa-solid fa-headset"></i>
+                                <span>${title}</span>
+                            </div>
+                            <div class="mt-1 text-gray-600 dark:text-gray-300">${quotation} - ${customer}</div>
+                            <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${due}</div>
+                        </a>
+                    `;
+                }).join('');
+
+            listNode.innerHTML = html;
+            bindReadHandlers(listNode);
+            if (mobileListNode) {
+                mobileListNode.innerHTML = html;
+                bindReadHandlers(mobileListNode);
+            }
         };
 
         const poll = async () => {
@@ -1485,6 +1751,7 @@
                 const count = Math.max(0, Number(payload.count) || 0);
                 countNode.textContent = count > 99 ? '99+' : String(count);
                 countNode.classList.toggle('hidden', count === 0);
+                updateMobileNotificationModule('payments', count);
             } catch (_) {
                 // Keep the server-rendered count if polling is temporarily unavailable.
             }
@@ -1513,6 +1780,9 @@
         const countNode = bellNode ? bellNode.querySelector('[data-editor-manual-item-count="1"]') : null;
         const listUrl = `{{ route('itineraries.manual-item-validation-queue') }}`;
         const listPath = new URL(listUrl, window.location.origin).pathname;
+        const mobileListNode = document.querySelector('[data-mobile-notification-list="item_validation"]');
+        const openQueueLabel = @json(ui_phrase('Open Item Validation Queue'));
+        const manualValidationLabel = @json(ui_phrase('Manual item needs validation'));
         const storageKey = `editor_manual_item_latest_v2_${userId}`;
 
         if (!endpoint || !bellNode || !countNode) {
@@ -1520,6 +1790,13 @@
         }
 
         let bootstrapped = false;
+
+        const escapeHtml = (value) => String(value || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
 
         const setBellCount = (count) => {
             const safeCount = Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0;
@@ -1530,6 +1807,36 @@
                 bellNode.classList.add('hidden');
                 countNode.textContent = '0';
             }
+            updateMobileNotificationModule('item_validation', safeCount);
+        };
+
+        const renderMobileItems = (latest = null) => {
+            if (!mobileListNode) {
+                return;
+            }
+            const queueLink = `<a href="${escapeHtml(listUrl)}" class="block px-3 py-2 text-xs font-medium text-cyan-700 hover:bg-gray-50 dark:text-cyan-300 dark:hover:bg-gray-800">${escapeHtml(openQueueLabel)}</a>`;
+            if (!latest || typeof latest !== 'object') {
+                mobileListNode.innerHTML = queueLink;
+                return;
+            }
+
+            const itemType = String(latest.item_type || '').trim();
+            const itemName = String(latest.item_name || '').trim();
+            const creatorName = String(latest.creator_name || '').trim();
+            const editUrl = latest.edit_url ? String(latest.edit_url) : listUrl;
+            const itemSummary = [itemType.toUpperCase(), itemName].filter(Boolean).join(' · ') || '-';
+
+            mobileListNode.innerHTML = `
+                <a href="${escapeHtml(editUrl)}" class="block border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
+                    <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
+                        <i class="fa-solid fa-clipboard-check text-cyan-500" aria-hidden="true"></i>
+                        <span>${escapeHtml(manualValidationLabel)}</span>
+                    </div>
+                    <div class="mt-1 text-gray-600 dark:text-gray-300">${escapeHtml(itemSummary)}</div>
+                    ${creatorName ? `<div class="mt-1 flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400"><i class="fa-regular fa-user" aria-hidden="true"></i><span>${escapeHtml(creatorName)}</span></div>` : ''}
+                </a>
+                ${queueLink}
+            `;
         };
 
         const showPopupNotification = (itemType = '', itemName = '', creatorName = '', editUrl = '') => {
@@ -1632,11 +1939,13 @@
                 const payload = await response.json();
                 if (!payload || payload.enabled !== true) {
                     setBellCount(0);
+                    renderMobileItems(null);
                     return;
                 }
 
                 const count = Number(payload.count || 0);
                 setBellCount(count);
+                renderMobileItems(payload.latest || null);
 
                 const latestId = payload.latest && payload.latest.id ? String(payload.latest.id) : '';
                 const latestItemType = payload.latest && payload.latest.item_type ? String(payload.latest.item_type) : '';
@@ -1677,6 +1986,7 @@
         const bellNode = document.querySelector('[data-inquiry-notification-bell="1"]');
         const countNode = bellNode?.querySelector('[data-inquiry-notification-count="1"]');
         const listNode = document.querySelector('[data-inquiry-notification-list="1"]');
+        const mobileListNode = document.querySelector('[data-mobile-notification-list="inquiries"]');
         if (!endpoint || !bellNode || !countNode || !listNode) return;
 
         const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
@@ -1690,21 +2000,29 @@
                 });
             } catch (_) {}
         };
+        const bindReadHandlers = (container) => {
+            if (!container) return;
+            container.querySelectorAll('[data-inquiry-read-id]').forEach((node) => node.addEventListener('click', () => markRead(node.getAttribute('data-inquiry-read-id'))));
+        };
         const renderItems = (items) => {
-            if (!Array.isArray(items) || items.length === 0) {
-                listNode.innerHTML = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No inquiries need attention'))}</div>`;
-                return;
+            const emptyHtml = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No inquiries need attention'))}</div>`;
+            const html = (!Array.isArray(items) || items.length === 0)
+                ? emptyHtml
+                : items.map((item) => {
+                    const isAssignment = item.type === 'assignment';
+                    const title = escapeHtml(item.title || '');
+                    const number = escapeHtml(item.inquiry_number || '-');
+                    const customer = escapeHtml(item.customer_name || '-');
+                    const meta = isAssignment ? `${escapeHtml(item.status_label || item.status || '-')} · ${escapeHtml(item.priority || '')}` : (item.type === 'deadline' ? `${escapeHtml(item.deadline_label || '')} · ${escapeHtml(item.deadline || '-')} · ${escapeHtml(item.priority || '')}` : `${escapeHtml(item.status_label || item.status || '-')} · ${escapeHtml(item.priority || '')}`);
+                    const borderClass = item.type === 'deadline' ? 'border-l-rose-500' : (isAssignment ? 'border-l-blue-500' : 'border-l-indigo-500');
+                    return `<a href="${escapeHtml(item.url || '#')}" ${item.notification_id ? `data-inquiry-read-id="${escapeHtml(item.notification_id)}"` : ''} class="block border-l-4 ${borderClass} border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800"><div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100"><i class="fa-solid fa-file-lines text-indigo-500"></i><span>${title}</span></div><div class="mt-1 font-medium text-gray-700 dark:text-gray-200">${number} - ${customer}</div><div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${meta}</div></a>`;
+                }).join('');
+            listNode.innerHTML = html;
+            bindReadHandlers(listNode);
+            if (mobileListNode) {
+                mobileListNode.innerHTML = html;
+                bindReadHandlers(mobileListNode);
             }
-            listNode.innerHTML = items.map((item) => {
-                const isAssignment = item.type === 'assignment';
-                const title = escapeHtml(item.title || '');
-                const number = escapeHtml(item.inquiry_number || '-');
-                const customer = escapeHtml(item.customer_name || '-');
-                const meta = isAssignment ? `${escapeHtml(item.status_label || item.status || '-')} · ${escapeHtml(item.priority || '')}` : (item.type === 'deadline' ? `${escapeHtml(item.deadline_label || '')} · ${escapeHtml(item.deadline || '-')} · ${escapeHtml(item.priority || '')}` : `${escapeHtml(item.status_label || item.status || '-')} · ${escapeHtml(item.priority || '')}`);
-                const borderClass = item.type === 'deadline' ? 'border-l-rose-500' : (isAssignment ? 'border-l-blue-500' : 'border-l-indigo-500');
-                return `<a href="${escapeHtml(item.url || '#')}" ${item.notification_id ? `data-inquiry-read-id="${escapeHtml(item.notification_id)}"` : ''} class="block border-l-4 ${borderClass} border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800"><div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100"><i class="fa-solid fa-file-lines text-indigo-500"></i><span>${title}</span></div><div class="mt-1 font-medium text-gray-700 dark:text-gray-200">${number} - ${customer}</div><div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${meta}</div></a>`;
-            }).join('');
-            listNode.querySelectorAll('[data-inquiry-read-id]').forEach((node) => node.addEventListener('click', () => markRead(node.getAttribute('data-inquiry-read-id'))));
         };
         const poll = async () => {
             if (document.hidden) return;
@@ -1715,6 +2033,7 @@
                 const count = payload?.enabled === true ? Number(payload.count || 0) : 0;
                 bellNode.classList.toggle('hidden', count < 1);
                 countNode.textContent = count > 99 ? '99+' : String(count);
+                updateMobileNotificationModule('inquiries', count);
                 renderItems(payload?.enabled === true ? (payload.items || []) : []);
             } catch (_) {}
         };
@@ -1734,6 +2053,7 @@
         const bellNode = document.querySelector('[data-itinerary-assignment-bell="1"]');
         const countNode = bellNode ? bellNode.querySelector('[data-itinerary-assignment-count="1"]') : null;
         const listNode = document.querySelector('[data-itinerary-assignment-list="1"]');
+        const mobileListNode = document.querySelector('[data-mobile-notification-list="itineraries"]');
         const storageKey = `itinerary_assignment_latest_${userId}`;
 
         if (!endpoint || !bellNode || !countNode || !listNode) {
@@ -1751,6 +2071,7 @@
                 bellNode.classList.add('hidden');
                 countNode.textContent = '0';
             }
+            updateMobileNotificationModule('itineraries', safeCount);
         };
 
         const escapeHtml = (value) => String(value || '')
@@ -1760,37 +2081,47 @@
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
 
-        const renderItems = (items) => {
-            if (!Array.isArray(items) || items.length === 0) {
-                listNode.innerHTML = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No unread assignment notifications'))}</div>`;
+        const bindReadHandlers = (container) => {
+            if (!container) {
                 return;
             }
-
-            listNode.innerHTML = items.map((item) => {
-                const id = item.id || '';
-                const title = escapeHtml(item.title || '');
-                const itineraryTitle = escapeHtml(item.itinerary_title || '-');
-                const duration = escapeHtml(item.itinerary_duration || '-');
-                const destination = escapeHtml(item.destination || '-');
-                const url = item.url || '#';
-                const color = item.color || 'green';
-                return `
-                    <a href="${url}" data-itinerary-assignment-read-id="${id}" class="block border-l-4 border-l-${color}-500 border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
-                        <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
-                            <i class="fa-solid fa-${item.icon || 'route'}"></i>
-                            <span>${title}</span>
-                        </div>
-                        <div class="mt-1 text-gray-600 dark:text-gray-300">${itineraryTitle} (${duration})</div>
-                        <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${destination}</div>
-                    </a>
-                `;
-            }).join('');
-
-            listNode.querySelectorAll('[data-itinerary-assignment-read-id]').forEach((node) => {
+            container.querySelectorAll('[data-itinerary-assignment-read-id]').forEach((node) => {
                 node.addEventListener('click', () => {
                     markRead(node.getAttribute('data-itinerary-assignment-read-id'));
                 });
             });
+        };
+
+        const renderItems = (items) => {
+            const emptyHtml = `<div class="px-3 py-4 text-xs text-gray-500 dark:text-gray-400">${@json(ui_phrase('No unread assignment notifications'))}</div>`;
+            const html = (!Array.isArray(items) || items.length === 0)
+                ? emptyHtml
+                : items.map((item) => {
+                    const id = item.id || '';
+                    const title = escapeHtml(item.title || '');
+                    const itineraryTitle = escapeHtml(item.itinerary_title || '-');
+                    const duration = escapeHtml(item.itinerary_duration || '-');
+                    const destination = escapeHtml(item.destination || '-');
+                    const url = item.url || '#';
+                    const color = item.color || 'green';
+                    return `
+                        <a href="${url}" data-itinerary-assignment-read-id="${id}" class="block border-l-4 border-l-${color}-500 border-b border-gray-100 px-3 py-2 text-xs hover:bg-gray-50 dark:border-b-gray-800 dark:hover:bg-gray-800">
+                            <div class="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100">
+                                <i class="fa-solid fa-${item.icon || 'route'}"></i>
+                                <span>${title}</span>
+                            </div>
+                            <div class="mt-1 text-gray-600 dark:text-gray-300">${itineraryTitle} (${duration})</div>
+                            <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">${destination}</div>
+                        </a>
+                    `;
+                }).join('');
+
+            listNode.innerHTML = html;
+            bindReadHandlers(listNode);
+            if (mobileListNode) {
+                mobileListNode.innerHTML = html;
+                bindReadHandlers(mobileListNode);
+            }
         };
 
         const markRead = async (id) => {

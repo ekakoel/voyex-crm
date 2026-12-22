@@ -108,17 +108,12 @@
                                 $permissionName = $modulePermissionsList[$action] ?? null;
                             @endphp
                             @if ($permissionName)
-                                <label class="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700/40">
-                                    <input
-                                        type="checkbox"
-                                        name="permissions[]"
-                                        value="{{ $permissionName }}"
-                                        class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                                        @checked(in_array($permissionName, $selectedValues, true))
-                                        data-module-action="{{ $action }}"
-                                    >
-                                    <span>{{ $permissionLabels[$permissionName] ?? $label }}</span>
-                                </label>
+                                @include('modules.roles.partials._permission-option', [
+                                    'permissionName' => $permissionName,
+                                    'permissionLabel' => $permissionLabels[$permissionName] ?? $label,
+                                    'isSelected' => in_array($permissionName, $selectedValues, true),
+                                    'moduleAction' => $action,
+                                ])
                             @endif
                         @endforeach
                     </div>
@@ -141,16 +136,11 @@
                         </div>
                         <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                             @foreach ($permissions as $permission)
-                                <label class="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700/40">
-                                    <input
-                                        type="checkbox"
-                                        name="permissions[]"
-                                        value="{{ $permission }}"
-                                        class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                                        @checked(in_array($permission, $selectedValues, true))
-                                    >
-                                    <span>{{ $permissionLabels[$permission] ?? $permission }}</span>
-                                </label>
+                                @include('modules.roles.partials._permission-option', [
+                                    'permissionName' => $permission,
+                                    'permissionLabel' => $permissionLabels[$permission] ?? $permission,
+                                    'isSelected' => in_array($permission, $selectedValues, true),
+                                ])
                             @endforeach
                         </div>
                     </div>
@@ -227,6 +217,59 @@
 
         permissionInputs.forEach(input => {
             input.addEventListener('change', updateSelectedCount);
+        });
+
+        const permissionInfoItems = Array.from(document.querySelectorAll('[data-permission-info]'));
+        const setPermissionInfoOpen = (container, isOpen) => {
+            const trigger = container.querySelector('[data-permission-info-trigger]');
+            const popup = container.querySelector('[data-permission-info-popup]');
+            if (!trigger || !popup) return;
+            popup.classList.toggle('hidden', !isOpen);
+            trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        };
+
+        permissionInfoItems.forEach((container) => {
+            const trigger = container.querySelector('[data-permission-info-trigger]');
+            if (!trigger) return;
+            trigger.addEventListener('mouseenter', () => setPermissionInfoOpen(container, true));
+            trigger.addEventListener('focus', () => setPermissionInfoOpen(container, true));
+            trigger.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+                const wasOpenedByClick = container.dataset.openByClick === 'true';
+                permissionInfoItems.forEach((item) => {
+                    item.dataset.openByClick = 'false';
+                    setPermissionInfoOpen(item, false);
+                });
+                container.dataset.openByClick = wasOpenedByClick && isOpen ? 'false' : 'true';
+                setPermissionInfoOpen(container, container.dataset.openByClick === 'true');
+            });
+            container.addEventListener('mouseleave', () => {
+                if (container.dataset.openByClick !== 'true' && !container.contains(document.activeElement)) {
+                    setPermissionInfoOpen(container, false);
+                }
+            });
+            container.addEventListener('focusout', (event) => {
+                if (container.dataset.openByClick !== 'true' && !container.contains(event.relatedTarget)) {
+                    setPermissionInfoOpen(container, false);
+                }
+            });
+        });
+
+        document.addEventListener('click', (event) => {
+            if (event.target.closest('[data-permission-info]')) return;
+            permissionInfoItems.forEach((item) => {
+                item.dataset.openByClick = 'false';
+                setPermissionInfoOpen(item, false);
+            });
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            permissionInfoItems.forEach((item) => {
+                item.dataset.openByClick = 'false';
+                setPermissionInfoOpen(item, false);
+            });
         });
 
         const moduleCards = Array.from(document.querySelectorAll('[data-module-card]'));

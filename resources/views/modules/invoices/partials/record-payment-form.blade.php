@@ -30,7 +30,7 @@
             @csrf
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                    <label for="invoice-payment-type" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Payment Type') }} *</label>
+                    <label for="invoice-payment-type" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Type') }}</label>
                     <select id="invoice-payment-type" name="payment_type" class="mt-1 app-input" required>
                         @foreach (\App\Models\Payment::TYPE_OPTIONS as $type)
                             <option value="{{ $type }}" @selected(old('payment_type', 'full_payment') === $type)>{{ ui_phrase($type) }}</option>
@@ -39,18 +39,18 @@
                     @error('payment_type')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label for="invoice-payment-date" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Payment Date') }} *</label>
+                    <label for="invoice-payment-date" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Payment Date') }}</label>
                     <input id="invoice-payment-date" type="date" name="payment_date" value="{{ old('payment_date', now()->format('Y-m-d')) }}" class="mt-1 app-input" required>
                     @error('payment_date')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label for="invoice-payment-amount" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Amount') }} *</label>
+                    <label for="invoice-payment-amount" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Amount') }}</label>
                     <x-money-input id="invoice-payment-amount" name="amount" :value="old('amount')" :currency="$paymentCurrencyCode" :badge="$paymentCurrencySymbol" :min="1 / (10 ** $paymentCurrencyDecimals)" required class="mt-1 app-input" />
                     @error('amount')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="invoice-payment-method" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Method') }}</label>
-                    <input id="invoice-payment-method" type="text" name="method" value="{{ old('method') }}" class="mt-1 app-input">
+                    <input id="invoice-payment-method" type="text" name="method" value="{{ old('method') }}" class="mt-1 app-input" placeholder="{{ ui_phrase('Ex: Bank Transfer') }}">
                     @error('method')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                 </div>
                 <div>

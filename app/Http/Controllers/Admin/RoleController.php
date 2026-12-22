@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Module;
+use App\Support\PermissionDescriptionCatalog;
 use App\Support\RoleOtherPermissionGroups;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,7 +74,7 @@ class RoleController extends Controller
     public function create(Request $request): View
     {
         $isSuperAdminActor = $this->isSuperAdminActor($request);
-        [$modulePermissions, $otherPermissionGroups, $permissionLabels] = $this->getPermissionsGrouped();
+        [$modulePermissions, $otherPermissionGroups, $permissionLabels, $permissionDescriptions] = $this->getPermissionsGrouped();
         [$templateRoles, $rolePermissionMap] = $this->getTemplateRoles($isSuperAdminActor);
         $selectedTemplateRoleId = $request->integer('template_role_id');
         $selectedTemplateRoleName = null;
@@ -91,6 +92,7 @@ class RoleController extends Controller
             'modulePermissions',
             'otherPermissionGroups',
             'permissionLabels',
+            'permissionDescriptions',
             'templateRoles',
             'rolePermissionMap',
             'selectedPermissions',
@@ -116,7 +118,7 @@ class RoleController extends Controller
             abort(404);
         }
 
-        [$modulePermissions, $otherPermissionGroups, $permissionLabels] = $this->getPermissionsGrouped();
+        [$modulePermissions, $otherPermissionGroups, $permissionLabels, $permissionDescriptions] = $this->getPermissionsGrouped();
         $selectedPermissions = $role->permissions->pluck('name')->all();
         [$templateRoles, $rolePermissionMap] = $this->getTemplateRoles($isSuperAdminActor);
 
@@ -125,6 +127,7 @@ class RoleController extends Controller
             'modulePermissions',
             'otherPermissionGroups',
             'permissionLabels',
+            'permissionDescriptions',
             'selectedPermissions',
             'templateRoles',
             'rolePermissionMap'
@@ -177,13 +180,22 @@ class RoleController extends Controller
             $templateRoleRule->where(fn ($query) => $query->where('name', '!=', 'Super Admin'));
         }
 
-        return $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('roles', 'name')->ignore($role?->id), ...$protectedNameRules],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', Rule::exists('permissions', 'name')->where('guard_name', 'web')],
             'custom_permission' => ['nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9_.-]+$/'],
             'template_role_id' => ['nullable', 'integer', $templateRoleRule],
         ]);
+
+        $customPermission = trim((string) ($validated['custom_permission'] ?? ''));
+        if ($customPermission !== '' && ! PermissionDescriptionCatalog::hasDescription($customPermission)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'custom_permission' => ui_phrase('Add a user-facing description for this permission before creating it.'),
+            ]);
+        }
+
+        return $validated;
     }
 
     private function saveRole(Role $role, array $validated): Role
@@ -208,6 +220,7 @@ class RoleController extends Controller
         $modulePermissions = [];
         $otherPermissions = [];
         $permissionLabels = [];
+        $permissionDescriptions = [];
 
         $permissions = Permission::query()->orderBy('name')->get();
         $modules = Schema::hasTable('modules')
@@ -219,6 +232,10 @@ class RoleController extends Controller
             if (! str_starts_with($permission->name, 'module.')) {
                 $otherPermissions[] = $permission->name;
                 $permissionLabels[$permission->name] = $this->friendlyPermissionLabel($permission->name);
+                $permissionDescriptions[$permission->name] = PermissionDescriptionCatalog::for(
+                    $permission->name,
+                    $permissionLabels[$permission->name]
+                );
             }
         }
 
@@ -239,6 +256,11 @@ class RoleController extends Controller
                 }
                 $permissionsForModule[$action] = $permissionName;
                 $permissionLabels[$permissionName] = $label;
+                $permissionDescriptions[$permissionName] = PermissionDescriptionCatalog::for(
+                    $permissionName,
+                    $label,
+                    (string) $moduleName
+                );
             }
 
             if ($permissionsForModule !== []) {
@@ -255,6 +277,7 @@ class RoleController extends Controller
             $modulePermissions,
             RoleOtherPermissionGroups::group($otherPermissions),
             $permissionLabels,
+            $permissionDescriptions,
         ];
     }
 

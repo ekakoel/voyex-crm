@@ -98,9 +98,9 @@ PDF rendering uses DOMPDF and requires a CJK-compatible font to display Chinese 
 
 ### How to Activate Chinese PDF
 
-1. Place one of these font files into `resources/fonts/cjk/` (recommended):
-   - Traditional: `NotoSansTC-Regular.ttf` or `NotoSerifTC-Regular.ttf`
-   - Simplified: `NotoSansSC-Regular.ttf` or `NotoSerifSC-Regular.ttf`
+1. Place the bundled CJK font files into `resources/fonts/cjk/` (recommended):
+   - Traditional: `NotoSansTC-SemiBold.ttf` (400) and `NotoSansTC-Bold.ttf` (700)
+   - Simplified: `NotoSansSC-SemiBold.ttf` (400) and `NotoSansSC-Bold.ttf` (700)
 2. Open PDF route with locale query:
    - Itinerary PDF: `...?locale=zh_Hant` or `...?locale=zh_Hans`
    - Quotation PDF: `...?locale=zh_Hant` or `...?locale=zh_Hans`

@@ -1,7 +1,8 @@
 @props([
     'name',
     'show' => false,
-    'maxWidth' => '2xl'
+    'maxWidth' => '2xl',
+    'titleId' => null,
 ])
 
 @php
@@ -89,7 +90,10 @@ $maxWidth = [
             <div class="relative flex min-h-full items-center justify-center py-2">
                 <div
                     x-show="show"
-                    class="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all sm:w-full {{ $maxWidth }} sm:mx-auto max-h-[calc(100vh-2rem)] flex flex-col"
+                    role="dialog"
+                    aria-modal="true"
+                    @if ($titleId) aria-labelledby="{{ $titleId }}" @endif
+                    class="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all sm:w-full {{ $maxWidth }} sm:mx-auto max-h-[calc(100vh-2rem)] flex flex-col dark:bg-gray-900"
                     x-transition:enter="ease-out duration-300"
                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
@@ -97,9 +101,19 @@ $maxWidth = [
                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                 >
-                    <div class="max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain">
+                    @isset($header)
+                        <header class="shrink-0 border-b border-gray-200 px-5 py-4 dark:border-gray-700 sm:px-6">
+                            {{ $header }}
+                        </header>
+                    @endisset
+                    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                         {{ $slot }}
                     </div>
+                    @isset($footer)
+                        <footer class="shrink-0 border-t border-gray-200 bg-gray-50 px-5 py-4 dark:border-gray-700 dark:bg-gray-800 sm:px-6">
+                            {{ $footer }}
+                        </footer>
+                    @endisset
                 </div>
             </div>
         </div>

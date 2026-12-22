@@ -710,62 +710,60 @@
         </template>
     </div>
 
-    <div id="quotation-service-items-section" class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Service Items') }}</p>
-        </div>
-        <div class="mt-3 grid grid-cols-1 items-start gap-3 md:grid-cols-12">
-            <div class="md:col-span-2">
-                <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Service Type') }}</label>
-                <select id="service-item-type-select" class="mt-1 app-input">
-                    <option value="">{{ ui_phrase('Select Service Type') }}</option>
-                    <option value="activity">{{ ui_phrase('Activities') }}</option>
-                    <option value="island_transfer">{{ ui_phrase('Island Transfer') }}</option>
-                    <option value="fnb">{{ ui_phrase('F&B') }}</option>
-                    <option value="hotel_room">{{ ui_phrase('Hotels') }}</option>
-                    <option value="transport">{{ ui_phrase('Transport') }}</option>
-                    <option value="attraction">{{ ui_phrase('Tourist Attraction') }}</option>
-                </select>
-            </div>
-            <div class="md:col-span-4">
-                <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Service Item') }}</label>
-                <div class="relative">
-                    <input
-                        id="service-item-input"
-                        type="text"
-                        class="mt-1 app-input"
-                        placeholder="{{ ui_phrase('Type or select item') }}"
-                        autocomplete="off"
-                    >
-                    <div
-                        id="service-item-dropdown"
-                        class="absolute z-20 mt-1 hidden max-h-56 w-full overflow-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"
-                    ></div>
+    <x-modal name="quotation-add-service-modal" title-id="service-item-modal-day-title" max-width="2xl" focusable>
+        <x-slot name="header">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 id="service-item-modal-day-title" class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ ui_phrase('Add Service') }}</h2>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ ui_phrase('Choose a service and add it to the selected day.') }}</p>
                 </div>
-            </div>
-            <div class="md:col-span-2">
-                <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Qty') }}</label>
-                <input id="service-item-qty" type="number" min="1" value="1" class="mt-1 app-input">
-            </div>
-            <div id="service-item-pax-type-wrap" class="hidden">
-                <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Passenger Type') }}</label>
-                <select id="service-item-pax-type" class="mt-1 app-input">
-                    <option value="adult">{{ ui_phrase('Adult') }}</option>
-                    <option value="child">{{ ui_phrase('Child') }}</option>
-                </select>
-            </div>
-            <div class="md:col-span-2">
-                <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">{{ ui_phrase('Day') }}</label>
-                <select id="service-item-day" class="mt-1 app-input"></select>
-            </div>
-            <div class="md:col-span-2 md:self-start">
-                <span class="hidden h-4 text-xs font-medium md:block" aria-hidden="true">&nbsp;</span>
-                <button type="button" id="service-item-add-btn" class="btn-outline-sm mt-2 flex h-[42px] min-h-[42px] w-full items-center justify-center">
-                    {{ ui_phrase('Add Service') }}
+                <button type="button" class="btn-secondary-sm" data-close-service-modal aria-label="{{ ui_phrase('Close') }}">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
+        </x-slot>
+        <div class="p-5 sm:p-6" x-init="$dispatch('quotation-service-modal-ready')">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="service-item-type-select" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Service Type') }}</label>
+                    <select id="service-item-type-select" class="mt-1 app-input">
+                        <option value="">{{ ui_phrase('Select Service Type') }}</option>
+                        <option value="activity">{{ ui_phrase('Activities') }}</option>
+                        <option value="island_transfer">{{ ui_phrase('Island Transfer') }}</option>
+                        <option value="fnb">{{ ui_phrase('F&B') }}</option>
+                        <option value="hotel_room">{{ ui_phrase('Hotels') }}</option>
+                        <option value="transport">{{ ui_phrase('Transport') }}</option>
+                        <option value="attraction">{{ ui_phrase('Tourist Attraction') }}</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="service-item-qty" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Qty') }}</label>
+                    <input id="service-item-qty" type="number" min="1" value="1" class="mt-1 app-input">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="service-item-input" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Service Item') }}</label>
+                    <div class="relative">
+                        <input id="service-item-input" type="text" class="mt-1 app-input" placeholder="{{ ui_phrase('Type or select item') }}" autocomplete="off">
+                        <div id="service-item-dropdown" class="absolute z-20 mt-1 hidden max-h-56 w-full overflow-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div id="service-item-pax-type-wrap" class="hidden sm:col-span-2">
+                    <label for="service-item-pax-type" class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Passenger Type') }}</label>
+                    <select id="service-item-pax-type" class="mt-1 app-input">
+                        <option value="adult">{{ ui_phrase('Adult') }}</option>
+                        <option value="child">{{ ui_phrase('Child') }}</option>
+                    </select>
+                </div>
+            </div>
+            <p id="service-item-modal-status" class="mt-3 min-h-5 text-sm text-rose-600" role="status" aria-live="polite"></p>
         </div>
-    </div>
+        <x-slot name="footer">
+            <div class="flex justify-end gap-2">
+                <button type="button" class="btn-secondary" data-close-service-modal>{{ ui_phrase('Cancel') }}</button>
+                <button type="button" id="service-item-add-btn" class="btn-primary">{{ ui_phrase('Add Service') }}</button>
+            </div>
+        </x-slot>
+    </x-modal>
 
     <div id="quotation-manual-items-section" class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1051,15 +1049,16 @@
                 const serviceDayLabel = @json(ui_phrase('Day'));
                 const serviceDatePrompt = @json(ui_phrase('Select service date first'));
                 const addItemBtn = document.getElementById('quotation-add-item-btn');
-                const serviceItemsSection = document.getElementById('quotation-service-items-section');
-                const serviceItemTypeSelect = document.getElementById('service-item-type-select');
-                const serviceItemInput = document.getElementById('service-item-input');
-                const serviceItemDropdown = document.getElementById('service-item-dropdown');
-                const serviceItemQtyInput = document.getElementById('service-item-qty');
-                const serviceItemPaxTypeWrap = document.getElementById('service-item-pax-type-wrap');
-                const serviceItemPaxTypeSelect = document.getElementById('service-item-pax-type');
-                const serviceItemDaySelect = document.getElementById('service-item-day');
-                const serviceItemAddBtn = document.getElementById('service-item-add-btn');
+                let serviceItemTypeSelect = null;
+                let serviceItemInput = null;
+                let serviceItemDropdown = null;
+                let serviceItemQtyInput = null;
+                let serviceItemPaxTypeWrap = null;
+                let serviceItemPaxTypeSelect = null;
+                let serviceItemAddBtn = null;
+                let serviceItemModalDayTitle = null;
+                let serviceItemModalStatus = null;
+                let activeServiceDayNumber = '1';
                 const itemDiscountTotalInput = document.getElementById('quotation-item-discount-total');
                 const subTotalInput = document.getElementById('quotation-sub-total');
                 const discountAmountInput = document.getElementById('quotation-global-discount-amount');
@@ -1106,6 +1105,8 @@
                     serviceItemNotFound: @json(ui_phrase('Service item not found. Please choose from suggestion list.')),
                     serviceItemAmbiguous: @json(ui_phrase('Multiple service items match. Please type more specific name.')),
                     serviceItemAdded: @json(ui_phrase('Service item added successfully.')),
+                    addService: @json(ui_phrase('Add Service')),
+                    addServiceToDayPattern: @json(ui_phrase('Add Service to :day')),
                     descriptionLabel: @json(ui_phrase('Description')),
                     qtyLabel: @json(ui_phrase('Qty')),
                     rateLabel: @json(ui_phrase('Rate')),
@@ -1260,7 +1261,7 @@
                     currencyDecimals = Math.max(0, Number(selectedOption?.dataset.decimals || 0));
                     const moneyInputStep = currencyDecimals > 0 ? (1 / (10 ** currencyDecimals)).toFixed(currencyDecimals) : '1';
                     const moneyFields = document.querySelectorAll(
-                        '#quotation-items-section input[data-money-input="1"], #quotation-manual-items-section input[data-money-input="1"], #quotation-service-items-section input[data-money-input="1"], #quotation-item-row-template input[data-money-input="1"], #quotation-final-amount'
+                        '#quotation-items-section input[data-money-input="1"], #quotation-manual-items-section input[data-money-input="1"], #quotation-item-row-template input[data-money-input="1"], #quotation-final-amount'
                     );
                     moneyFields.forEach((field) => {
                         field.dataset.moneyCurrency = selectedCurrency;
@@ -1333,7 +1334,7 @@
                 currencySelect?.addEventListener('change', () => updateQuotationRateContext(true));
                 syncQuotationItemMoneyCurrency();
                 const quotationItemsObserver = new MutationObserver(() => syncQuotationItemMoneyCurrency());
-                ['quotation-items-section', 'quotation-manual-items-section', 'quotation-service-items-section'].forEach((sectionId) => {
+                ['quotation-items-section', 'quotation-manual-items-section'].forEach((sectionId) => {
                     const section = document.getElementById(sectionId);
                     if (section) quotationItemsObserver.observe(section, { childList: true, subtree: true });
                 });
@@ -1493,10 +1494,7 @@
                 };
 
                 const syncServiceItemsMode = () => {
-                    if (serviceItemsSection) {
-                        serviceItemsSection.classList.remove('hidden');
-                    }
-                    [serviceItemTypeSelect, serviceItemInput, serviceItemQtyInput, serviceItemPaxTypeSelect, serviceItemDaySelect, serviceItemAddBtn].forEach((el) => {
+                    [serviceItemTypeSelect, serviceItemInput, serviceItemQtyInput, serviceItemPaxTypeSelect, serviceItemAddBtn].forEach((el) => {
                         if (!el) return;
                         el.disabled = false;
                     });
@@ -1531,9 +1529,9 @@
                         const serviceDate = String(serviceDateInput?.value || '').trim();
                         if (serviceDate.length === 10 && serviceDate.charAt(4) === '-' && serviceDate.charAt(7) === '-') {
                             const [year, month, date] = serviceDate.split('-');
-                            return `Day ${day} - ${month}/${date}/${year}`;
+                            return `${serviceDayLabel} ${day} - ${month}/${date}/${year}`;
                         }
-                        return `Day ${day}`;
+                        return `${serviceDayLabel} ${day}`;
                     }
                     return 'Without Day';
                 };
@@ -1698,6 +1696,21 @@
                         body.dataset.acceptQuotationItem = key !== '' ? '1' : '0';
                         groupRows.forEach((row) => body.appendChild(row));
                         card.appendChild(body);
+
+                        if (key !== '') {
+                            const actions = document.createElement('div');
+                            actions.className = 'mt-3 flex justify-end';
+                            const addServiceButton = document.createElement('button');
+                            addServiceButton.type = 'button';
+                            addServiceButton.className = 'btn-outline-sm inline-flex items-center gap-2';
+                            addServiceButton.dataset.addServiceForDay = '1';
+                            addServiceButton.dataset.dayNumber = key;
+                            const addLabel = document.createElement('span');
+                            addLabel.textContent = i18n.addService;
+                            addServiceButton.appendChild(addLabel);
+                            actions.appendChild(addServiceButton);
+                            card.appendChild(actions);
+                        }
 
                         itemsContainer.appendChild(card);
                     });
@@ -1886,26 +1899,6 @@
                 const updateSummary = (message) => {
                     if (summaryEl) summaryEl.textContent = message || '';
                 };
-                const syncServiceItemDayOptions = () => {
-                    if (!serviceItemDaySelect || !durationDaysInput) return;
-                    const days = Number.parseInt(String(durationDaysInput.value || '1'), 10);
-                    const safeDays = Number.isFinite(days) && days > 0 ? days : 1;
-                    const currentValue = String(serviceItemDaySelect.value || '1');
-                    serviceItemDaySelect.innerHTML = '';
-                    for (let day = 1; day <= safeDays; day++) {
-                        const option = document.createElement('option');
-                        option.value = String(day);
-                        option.textContent = `Day ${day}`;
-                        serviceItemDaySelect.appendChild(option);
-                    }
-                    const normalizedCurrent = Number.parseInt(currentValue, 10);
-                    if (Number.isFinite(normalizedCurrent) && normalizedCurrent >= 1 && normalizedCurrent <= safeDays) {
-                        serviceItemDaySelect.value = String(normalizedCurrent);
-                    } else {
-                        serviceItemDaySelect.value = '1';
-                    }
-                };
-
                 const syncAdditionalServiceDateOptions = () => {
                     if (!manualItemsContainer) return;
                     const baseDate = String(serviceDateInput?.value || '').trim();
@@ -1962,7 +1955,6 @@
                         setStatus(i18n.durationGuardMessage);
                     }
                     durationNightsInput.value = String(Math.max(0, safeDays - 1));
-                    syncServiceItemDayOptions();
                     syncAdditionalServiceDateOptions();
                     regroupItemsByDay();
                     reindexItems();
@@ -2259,24 +2251,27 @@
 
                 const addServiceItem = () => {
                     if (!serviceItemTypeSelect || !serviceItemInput) return;
+                    const setServiceModalError = (message) => {
+                        if (serviceItemModalStatus) serviceItemModalStatus.textContent = message || '';
+                    };
                     const type = String(serviceItemTypeSelect.value || '').trim();
                     if (!type || !serviceTypeConfig[type]) {
-                        setStatus(i18n.selectServiceTypeFirst);
+                        setServiceModalError(i18n.selectServiceTypeFirst);
                         return;
                     }
                     const selectedOption = resolveSelectedServiceItem();
                     if (selectedOption === 'ambiguous') {
-                        setStatus(i18n.serviceItemAmbiguous);
+                        setServiceModalError(i18n.serviceItemAmbiguous);
                         return;
                     }
                     if (!selectedOption) {
-                        setStatus(i18n.selectServiceItemFirst);
+                        setServiceModalError(i18n.selectServiceItemFirst);
                         return;
                     }
                     const selectedId = String(selectedOption?.dataset?.id || '').trim();
                     const normalizedSelectedId = selectedId !== '' ? selectedId : String(selectedOption?.id || '');
                     if (!normalizedSelectedId) {
-                        setStatus(i18n.serviceItemNotFound);
+                        setServiceModalError(i18n.serviceItemNotFound);
                         return;
                     }
 
@@ -2332,7 +2327,7 @@
                         markup,
                         discount_type: 'fixed',
                         discount: 0,
-                        day_number: Number.parseInt(String(serviceItemDaySelect?.value || '1'), 10) || 1,
+                        day_number: Number.parseInt(String(activeServiceDayNumber || '1'), 10) || 1,
                         serviceable_type: config.serviceableType,
                         serviceable_id: Number.parseInt(normalizedSelectedId, 10) || null,
                         serviceable_meta: config?.supportsPaxType
@@ -2352,6 +2347,8 @@
                     serviceItemInput.value = '';
                     populateServiceItemOptions(false);
                     setStatus(i18n.serviceItemAdded);
+                    serviceItemModalStatus.textContent = '';
+                    window.dispatchEvent(new CustomEvent('close-modal', { detail: 'quotation-add-service-modal' }));
                 };
 
                 const convertFieldDisplayToIdr = (inputEl) => {
@@ -2446,24 +2443,57 @@
                     toggleItemsVisibility();
                 });
                 discountValueInput?.addEventListener('input', scheduleRecalcTotals);
-                serviceItemTypeSelect?.addEventListener('change', () => {
+                const bindServiceModalControls = () => {
+                    serviceItemTypeSelect = document.getElementById('service-item-type-select');
+                    serviceItemInput = document.getElementById('service-item-input');
+                    serviceItemDropdown = document.getElementById('service-item-dropdown');
+                    serviceItemQtyInput = document.getElementById('service-item-qty');
+                    serviceItemPaxTypeWrap = document.getElementById('service-item-pax-type-wrap');
+                    serviceItemPaxTypeSelect = document.getElementById('service-item-pax-type');
+                    serviceItemAddBtn = document.getElementById('service-item-add-btn');
+                    serviceItemModalDayTitle = document.getElementById('service-item-modal-day-title');
+                    serviceItemModalStatus = document.getElementById('service-item-modal-status');
+                    if (!serviceItemTypeSelect || serviceItemTypeSelect.dataset.bound === '1') return;
+                    serviceItemTypeSelect.dataset.bound = '1';
+
+                    serviceItemTypeSelect.addEventListener('change', () => {
+                        syncServiceItemPaxTypeVisibility();
+                        populateServiceItemOptions(false);
+                    });
+                    serviceItemInput?.addEventListener('focus', () => populateServiceItemOptions(true));
+                    serviceItemInput?.addEventListener('input', () => populateServiceItemOptions(true));
+                    serviceItemPaxTypeSelect?.addEventListener('change', () => {
+                        if (String(serviceItemTypeSelect?.value || '').trim() === 'fnb') populateServiceItemOptions(true);
+                    });
+                    serviceItemInput?.addEventListener('blur', () => setTimeout(() => serviceItemDropdown?.classList.add('hidden'), 150));
+                    serviceItemAddBtn?.addEventListener('click', addServiceItem);
+                    document.querySelectorAll('[data-close-service-modal]').forEach((button) => {
+                        button.addEventListener('click', () => window.dispatchEvent(new CustomEvent('close-modal', { detail: 'quotation-add-service-modal' })));
+                    });
+                    syncServiceItemPaxTypeVisibility();
+                };
+                document.addEventListener('quotation-service-modal-ready', bindServiceModalControls, { once: true });
+                itemsContainer.addEventListener('click', (event) => {
+                    const addServiceButton = event.target.closest('[data-add-service-for-day="1"]');
+                    if (!addServiceButton) return;
+                    const selectedDay = normalizeDayNumber(addServiceButton.dataset.dayNumber);
+                    if (!selectedDay || !availableDayKeys().includes(String(selectedDay))) return;
+
+                    activeServiceDayNumber = String(selectedDay);
+                    if (serviceItemModalDayTitle) {
+                        serviceItemModalDayTitle.textContent = i18n.addServiceToDayPattern.replace(':day', dayLabel(selectedDay));
+                    }
+                    if (serviceItemModalStatus) serviceItemModalStatus.textContent = '';
+                    if (serviceItemTypeSelect) serviceItemTypeSelect.value = '';
+                    if (serviceItemInput) serviceItemInput.value = '';
+                    if (serviceItemQtyInput) serviceItemQtyInput.value = '1';
+                    if (serviceItemPaxTypeSelect) serviceItemPaxTypeSelect.value = 'adult';
+                    serviceItemDropdown?.classList.add('hidden');
                     syncServiceItemPaxTypeVisibility();
                     populateServiceItemOptions(false);
+                    window.dispatchEvent(new CustomEvent('open-modal', { detail: 'quotation-add-service-modal' }));
+                    serviceItemTypeSelect?.focus();
                 });
-                serviceItemInput?.addEventListener('focus', () => populateServiceItemOptions(true));
-                serviceItemInput?.addEventListener('input', () => populateServiceItemOptions(true));
-                serviceItemPaxTypeSelect?.addEventListener('change', () => {
-                    if (String(serviceItemTypeSelect?.value || '').trim() === 'fnb') {
-                        populateServiceItemOptions(true);
-                    }
-                });
-                serviceItemInput?.addEventListener('blur', () => {
-                    setTimeout(() => {
-                        serviceItemDropdown?.classList.add('hidden');
-                    }, 150);
-                });
-                serviceItemAddBtn?.addEventListener('click', addServiceItem);
-                syncServiceItemPaxTypeVisibility();
                 destinationSelect?.addEventListener('change', () => populateServiceItemOptions(false));
                 populateServiceItemOptions(false);
                 syncServiceItemsMode();
@@ -2475,8 +2505,6 @@
                     toggleItemsVisibility();
                 });
                 syncDurationNightsFromDays();
-                syncServiceItemDayOptions();
-
                 convertExistingRowsFromIdrToDisplay();
                 regroupItemsByDay();
                 recalcTotals();

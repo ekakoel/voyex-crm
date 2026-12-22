@@ -9,8 +9,9 @@ Last Updated: 2026-12-21
 - `assigned_to` remains user-facing and is synchronized to `handled_by` when claimed/assigned.
 - `Assigned To` may be changed while no itinerary reference or quotation is linked to the inquiry. Since bookings, invoices, and payments are downstream of a quotation, they are covered by the same lock.
 - After a downstream link exists, preserve the current assignee in both the form and server-side update handling. Before that point, a user with reassignment permission may change or clear the assignee; a reassignment-only update must preserve all other inquiry fields.
-- An inquiry with no `handled_by` and no `assigned_to` is available to Reservation, Manager, and Director users with inquiry update permission. They can claim it from the inquiry detail page; creating or updating its first itinerary or quotation also claims it for the acting employee.
+- An inquiry with no `handled_by` and no `assigned_to` is available to Reservation, Manager, and Director users with inquiry update permission. They must claim it from the inquiry detail page before creating its itinerary or quotation.
 - Claiming is atomic. The first eligible employee becomes both `handled_by` and `assigned_to`; a concurrent later claim is rejected. An unassigned inquiry may be claimed even if it already has downstream records, but once claimed its assignee follows the downstream lock above.
+- Create Itinerary and Generate Quotation actions appear only for an active inquiry assigned/handled by the current employee. An unassigned inquiry must be claimed from its detail page first; direct itinerary or quotation submission cannot auto-claim it. Create forms only list inquiries owned by the current employee.
 
 ## Eligibility for Quotation Flow
 - Inquiry must not be final (`converted_to_booking`).

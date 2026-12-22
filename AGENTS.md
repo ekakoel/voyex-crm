@@ -34,6 +34,7 @@ Panduan untuk AI coding agents agar dapat membantu pengembangan dan otomasi pada
 - Perubahan permission bawaan harus memperbarui `PermissionSeeder`/`RolePermissionSeeder`, lalu dokumentasi standar jika aturan aksesnya berubah.
 - Wizard Itinerary memakai satu partial bersama untuk create/edit; inquiry detail harus persisten di sidebar pada seluruh step, mengikuti [itinerary-standard.md](docs/standards/itinerary-standard.md).
 - Flow forgot/reset password wajib mengikuti [password-reset-standard.md](docs/standards/password-reset-standard.md), termasuk privasi respons, validitas token, dan konfigurasi mail delivery.
+- Semua modal baru wajib memakai komponen Blade `<x-modal>` dengan slot `header`, body, dan slot `footer`, mengikuti [modal-standard.md](docs/standards/modal-standard.md). Saat mengubah modal lama, migrasikan ke struktur yang sama; jangan membuat wrapper modal khusus.
 
 ## Testing Rules
 - Every code change must include or update a relevant automated test, including additions, edits, refactors, and removals. Bug fixes must add a regression test that fails before the fix and passes after it whenever the behavior can be tested.

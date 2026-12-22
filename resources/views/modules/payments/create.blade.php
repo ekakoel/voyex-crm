@@ -23,12 +23,6 @@
     @endphp
 
     <div class="space-y-6 module-page module-page--payments">
-        <x-ui.page-header :title="ui_phrase('Record Payment')" :subtitle="ui_phrase('Capture payment data with invoice balance reference.')">
-            <x-slot:actions>
-                <a href="{{ route('payments.index') }}" class="btn-ghost">{{ ui_phrase('Back') }}</a>
-            </x-slot:actions>
-        </x-ui.page-header>
-
         @if ($selectedInvoice)
             <x-ui.section-card :title="ui_phrase('Invoice Summary')">
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-3 text-sm">

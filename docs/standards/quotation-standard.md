@@ -73,7 +73,9 @@ Last Updated: 2026-12-10
 - Service items shown only from active master data.
 - Service item list filtered by selected destination and sorted A-Z.
 - Service item picker uses single input + dropdown reference.
-- Add Service controls should render in one row on desktop, with the Add Service button on the far right and the same 42px height as inputs.
+- Add Service is launched from the bottom-right of each generated Day card and opens one shared modal. The selected card's day number is the modal context; do not make the user select the day again inside the modal.
+- The shared Add Service modal keeps service type, searchable service item, quantity, and conditional passenger type. Validation errors keep it open; a successful add writes the item to the selected day and then closes it.
+- Keep Additional Service as its own flow because those rows are date-based and not tied to a Day card.
 - Service items can be added whether quotation is generated from an itinerary or created manually.
 - Generated itinerary items and Add Service items share the same item-row contract:
   - description editable,

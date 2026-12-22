@@ -5,6 +5,8 @@ namespace Tests\Feature\Inquiries;
 use App\Models\Inquiry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\Feature\Inquiries\Concerns\InteractsWithInquiryAccess;
 use Tests\TestCase;
 
@@ -96,6 +98,33 @@ class InquiryPolicyTest extends TestCase
         $this->actingAs($this->otherUser)
             ->put(route('inquiries.update', $inquiry), [])
             ->assertRedirect(route('inquiries.show', $inquiry));
+    }
+
+    public function test_processing_actions_appear_only_after_the_current_employee_claims_an_inquiry(): void
+    {
+        $inquiry = Inquiry::factory()->create([
+            'created_by' => $this->admin->id,
+            'status' => 'new_request',
+        ]);
+        $reservationRole = Role::findByName('Reservation', 'web');
+        $reservationRole->givePermissionTo(Permission::findOrCreate('module.quotations.create', 'web'));
+
+        $this->actingAs($this->reservation)
+            ->get(route('inquiries.show', $inquiry))
+            ->assertOk()
+            ->assertSee(ui_phrase('Start Processing'))
+            ->assertDontSee(ui_phrase('Create Itinerary'))
+            ->assertDontSee(ui_phrase('Generate Quotation'));
+
+        $this->actingAs($this->reservation)
+            ->post(route('inquiries.claim', $inquiry))
+            ->assertRedirect(route('inquiries.show', $inquiry));
+
+        $this->actingAs($this->reservation)
+            ->get(route('inquiries.show', $inquiry->fresh()))
+            ->assertOk()
+            ->assertSee(ui_phrase('Create Itinerary'))
+            ->assertSee(ui_phrase('Generate Quotation'));
     }
 
     public function test_handler_cannot_update_inquiry_with_quotation(): void
