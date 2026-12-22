@@ -2839,7 +2839,6 @@ body.app-standalone .app-content {
  * Shared fix for every dashboard using .dashboard-kpi-grid:
  * icons stay in normal flow; text and values own the remaining card width.
  */
-@layer components {
     .dashboard-kpi-grid > *,
     .dashboard-kpi-grid .app-kpi-card {
         min-width: 0;
@@ -2937,4 +2936,4 @@ body.app-standalone .app-content {
             grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
         }
     }
-}
+
