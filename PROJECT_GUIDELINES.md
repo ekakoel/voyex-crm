@@ -5,16 +5,14 @@ Last Updated: 2026-05-18
 Dokumen ini berisi aturan kerja wajib. Untuk detail domain/fitur, rujuk `PROJECT_KNOWLEDGE_BASE.md`.
 
 
-## 4h. Global KPI / Summary Card Standard (Wajib)
+## 4h. KPI Responsive Standard (Wajib)
 
-1. Seluruh KPI dan summary metric pada dashboard maupun halaman module wajib memakai desain compact shared tile.
-2. Urutan visual: icon kecil kiri atas, nilai KPI kanan atas, label di bawahnya, lalu caption opsional.
-3. Semua grup KPI menggunakan 2 kolom pada mobile, tablet, dan desktop. Hanya viewport di bawah 360px yang boleh turun menjadi 1 kolom.
-4. Gunakan `x-ui.metric-card` untuk metric individual dan `x-index-stats` untuk kumpulan summary index. Dashboard yang memiliki markup khusus wajib mengikuti class global `.app-kpi-card`.
-5. Dilarang memakai icon KPI besar/absolute positioning atau membuat CSS KPI khusus per halaman.
-6. Gunakan icon/tone kategori dari komponen; label dan caption wajib wrap, angka rata kanan dan tabular, serta tidak boleh menyebabkan horizontal overflow.
-7. Dark/light mode wajib konsisten.
-8. Perubahan hanya pada presentation layer; jangan mengubah data source, rumus, permission, route, atau workflow KPI.
+1. Redesign KPI compact dua kolom hanya berlaku pada mobile (viewport ≤767px); di bawah 360px boleh satu kolom.
+2. Pada tablet dan desktop (≥768px), pertahankan tampilan KPI yang sudah ada sebelum redesign mobile: struktur kartu, ukuran/posisi icon, tinggi kartu, dan aturan jumlah kolom desktop tidak boleh diubah oleh style mobile.
+3. Gunakan komponen/class KPI reusable yang sudah tersedia; jangan menambah CSS khusus per halaman.
+4. Label, angka, dan caption pada mobile wajib wrap tanpa horizontal overflow.
+5. Light/dark mode tetap didukung.
+6. Perubahan hanya pada presentation layer; jangan mengubah data source, rumus, permission, route, atau workflow KPI.
 
 
 ## 1. Mandatory Execution Protocol (Wajib)
