@@ -20,6 +20,12 @@
         'activit' => 'fa-solid fa-person-hiking',
         'transport' => 'fa-solid fa-bus',
         'guest' => 'fa-solid fa-user-group',
+        'pending' => 'fa-solid fa-clock',
+        'overdue' => 'fa-solid fa-triangle-exclamation',
+        'approved' => 'fa-solid fa-circle-check',
+        'active' => 'fa-solid fa-circle-check',
+        'upcoming' => 'fa-solid fa-plane-departure',
+        'ready' => 'fa-solid fa-calendar-check',
     ];
     $metricTones = [
         'customer' => 'indigo',
@@ -33,6 +39,12 @@
         'activit' => 'emerald',
         'transport' => 'sky',
         'guest' => 'violet',
+        'pending' => 'amber',
+        'overdue' => 'rose',
+        'approved' => 'emerald',
+        'active' => 'emerald',
+        'upcoming' => 'sky',
+        'ready' => 'emerald',
     ];
 
     $resolvedIcon = $icon;
