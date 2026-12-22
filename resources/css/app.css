@@ -2832,3 +2832,109 @@ body.app-standalone .app-content {
         }
     }
 }
+
+
+/*
+ * Dashboard KPI card layout contract (2026-12-22)
+ * Shared fix for every dashboard using .dashboard-kpi-grid:
+ * icons stay in normal flow; text and values own the remaining card width.
+ */
+@layer components {
+    .dashboard-kpi-grid > *,
+    .dashboard-kpi-grid .app-kpi-card {
+        min-width: 0;
+    }
+
+    .dashboard-kpi-grid .app-kpi-card {
+        display: flex;
+        height: 100%;
+        min-height: 7.5rem;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: hidden;
+    }
+
+    .dashboard-kpi-grid .app-kpi-card > .flex.items-center.justify-between {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .dashboard-kpi-grid .app-kpi-card .data-card {
+        flex: 1 1 0%;
+        width: 0;
+        min-width: 0;
+        height: auto;
+        justify-content: center;
+        gap: 0.25rem;
+    }
+
+    .dashboard-kpi-grid .app-kpi-card .data-card > *,
+    .dashboard-kpi-grid .app-kpi-card > p,
+    .dashboard-kpi-grid .app-kpi-card > b,
+    .dashboard-kpi-grid .app-kpi-card :where(p, span, strong, b) {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .dashboard-kpi-grid .app-kpi-card .icon-kpi {
+        position: static !important;
+        top: auto !important;
+        right: auto !important;
+        transform: none !important;
+        flex: 0 0 2.75rem;
+        width: 2.75rem;
+        height: 2.75rem;
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .dashboard-kpi-grid .app-kpi-card .icon-kpi i {
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+
+    .dashboard-kpi-grid .app-kpi-card .sa-dot {
+        flex: 0 0 2.25rem;
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .dashboard-kpi-grid .app-kpi-card > p {
+        line-height: 1.4;
+    }
+
+    .dashboard-kpi-grid .app-kpi-card > b {
+        font-size: clamp(1.125rem, 2vw, 1.5rem);
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 767px) {
+        .dashboard-kpi-grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+            align-items: stretch;
+        }
+
+        .dashboard-kpi-grid .app-kpi-card {
+            min-height: 7rem;
+            padding: 0.875rem;
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1279px) {
+        .dashboard-kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @media (min-width: 1280px) {
+        .dashboard-kpi-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        }
+    }
+}
