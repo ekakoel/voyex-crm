@@ -91,7 +91,7 @@
     @endif
 
     <div class="space-y-3">
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" data-progressive-group>
+        <div class="dashboard-kpi-grid grid grid-cols-2 gap-3 lg:grid-cols-4" data-progressive-group>
             @foreach($statsCards as $card)
                 <div class="app-card app-kpi-card p-4" data-progressive-item>
                     <div class="flex h-full items-center justify-between gap-3">
