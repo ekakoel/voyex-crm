@@ -32,4 +32,22 @@ class KpiDesignSystemTest extends TestCase
         $this->assertStringContainsString('.app-kpi-value', $css);
         $this->assertStringContainsString('.app-kpi-label', $css);
     }
+
+    public function test_reservation_dashboard_kpis_keep_icons_out_of_mobile_content_and_use_four_desktop_columns(): void
+    {
+        $view = file_get_contents(resource_path('views/reservation/dashboard.blade.php'));
+        $css = file_get_contents(resource_path('css/app.css'));
+
+        $this->assertNotFalse($view);
+        $this->assertNotFalse($css);
+        $this->assertStringContainsString('reservation-dashboard-kpi-grid', $view);
+        $this->assertStringContainsString('.reservation-dashboard-kpi-grid .app-kpi-card > .flex.h-full.items-center.justify-between.gap-3 > .icon-kpi', $css);
+        $this->assertStringContainsString('position: static !important;', $css);
+        $this->assertStringContainsString('@media (max-width: 767px)', $css);
+        $this->assertStringContainsString('grid-template-columns: repeat(2, minmax(0, 1fr)) !important;', $css);
+        $this->assertStringContainsString('@media (min-width: 1024px)', $css);
+        $this->assertStringContainsString('grid-template-columns: repeat(4, minmax(0, 1fr)) !important;', $css);
+    }
+
+
 }
