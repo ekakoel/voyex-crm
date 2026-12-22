@@ -2546,3 +2546,172 @@ body.app-standalone .app-content {
         @apply inline-flex min-h-[34px] min-w-[20px] items-center justify-center px-1 text-sm text-slate-400 dark:text-slate-500;
     }
 }
+
+
+/*
+ * Responsive viewport safety baseline (2026-12-22)
+ * Presentation-only guardrails: preserve existing routes, permissions, data,
+ * validation, AJAX contracts and workflow behavior.
+ */
+@layer components {
+    .app-shell,
+    .app-main,
+    .app-content,
+    .app-page-shell,
+    .module-page,
+    .module-grid-main,
+    .module-grid-side,
+    .responsive-data-shell {
+        min-width: 0;
+    }
+
+    .app-content :where(.grid, .flex, [class*="grid-cols-"]) > * {
+        min-width: 0;
+    }
+
+    .app-content :where(h1, h2, h3, h4, p, a, span, label, td, th, dd, dt, li) {
+        overflow-wrap: anywhere;
+    }
+
+    .app-content :where(img, video, iframe, canvas, svg) {
+        max-width: 100%;
+    }
+
+    .app-content :where(input, select, textarea) {
+        max-width: 100%;
+    }
+
+    .app-content :where(.app-card, .sa-card, .module-card, .responsive-group-card) {
+        min-width: 0;
+    }
+
+    .app-content :where(.page-actions, .module-action-row, .filter-actions) {
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    .app-content :where(.responsive-data-desktop, .table-responsive, .overflow-x-auto) {
+        max-width: 100%;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .app-content table {
+        max-width: 100%;
+    }
+
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        .app-content .app-card-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .app-content .app-card-grid--services {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .app-content .dashboard-kpi-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .app-content .module-kpi-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+        .app-content .app-card-grid,
+        .app-content .app-card-grid--services {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .app-content .dashboard-kpi-grid,
+        .app-content .module-kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .app-content .page-actions > *,
+        .app-content .module-action-row > * {
+            max-width: 100%;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .app-shell {
+            min-width: 0;
+            width: 100%;
+        }
+
+        .app-shell .app-main {
+            width: 100%;
+            max-width: 100%;
+            overscroll-behavior-x: contain;
+        }
+
+        .app-shell .app-content {
+            width: 100%;
+            max-width: 100%;
+            padding-inline: 0.75rem;
+            padding-top: 1.5rem;
+        }
+
+        .app-page-shell {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .app-content .app-card-grid,
+        .app-content .app-card-grid--services,
+        .app-content .dashboard-kpi-grid,
+        .app-content .module-kpi-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .app-content :where(.module-grid-4-8, .module-grid-8-4, .module-grid-9-3, .module-grid-3-9) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .app-content :where(.page-actions, .module-action-row) {
+            align-items: stretch;
+            justify-content: flex-start;
+        }
+
+        .app-content .page-actions > :where(a, button, form) {
+            max-width: 100%;
+        }
+
+        .app-content :where(.app-card, .sa-card, .module-card) {
+            padding-inline: min(1rem, 4vw);
+        }
+
+        .app-content :where(.modal-panel, [role="dialog"] > div) {
+            max-width: calc(100vw - 1.5rem);
+        }
+
+        .app-content :where(.responsive-item-card) {
+            padding: 0.75rem;
+        }
+
+        .app-content :where(.responsive-data-desktop, .table-responsive, .overflow-x-auto) {
+            overscroll-behavior-x: contain;
+        }
+
+        .app-content :where(button, .btn-primary, .btn-secondary, .btn-outline, .btn-ghost) {
+            max-width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .app-content {
+            --app-card-padding: 0.75rem;
+            --app-table-cell-px: 0.5rem;
+        }
+
+        .app-content :where(.page-title, h1) {
+            line-height: 1.25;
+        }
+
+        .app-content :where(.page-actions a, .page-actions button) {
+            white-space: normal;
+            text-align: center;
+        }
+    }
+}
