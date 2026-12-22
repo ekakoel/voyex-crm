@@ -2715,3 +2715,120 @@ body.app-standalone .app-content {
         }
     }
 }
+
+
+/* Director dashboard KPI cards: prevent icon, labels and values colliding on narrow viewports. */
+@layer components {
+    .director-kpi-card {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.45rem;
+        overflow: hidden;
+    }
+
+    .director-kpi-card__top {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .director-kpi-card__top .sa-dot {
+        flex: 0 0 2.25rem;
+        width: 2.25rem;
+        height: 2.25rem;
+        font-size: 0.95rem;
+    }
+
+    .director-kpi-card__eyebrow {
+        flex: 0 0 auto;
+        color: #94a3b8;
+        font-size: 0.625rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+        text-transform: uppercase;
+    }
+
+    .director-kpi-card__label {
+        min-width: 0;
+        margin: 0.25rem 0 0;
+        color: #64748b;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.045em;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        text-transform: uppercase;
+    }
+
+    .director-kpi-card__value {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+        color: #0f172a;
+        font-size: clamp(1.15rem, 2vw, 1.5rem);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    .director-kpi-card__value > *,
+    .director-kpi-card__value :where(span, b, strong) {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .director-kpi-card__caption {
+        min-width: 0;
+        margin: 0;
+        color: #64748b;
+        font-size: 0.6875rem;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .dark .director-kpi-card__label,
+    .dark .director-kpi-card__caption {
+        color: #cbd5e1;
+    }
+
+    .dark .director-kpi-card__value {
+        color: #f8fafc;
+    }
+
+    @media (max-width: 767px) {
+        .dashboard-kpi-grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+            align-items: stretch;
+        }
+
+        .director-kpi-card {
+            padding: 0.875rem;
+        }
+
+        .director-kpi-card__value {
+            font-size: clamp(1.2rem, 6vw, 1.55rem);
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1279px) {
+        .dashboard-kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @media (min-width: 1280px) {
+        .dashboard-kpi-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        }
+    }
+}
