@@ -1,3 +1,13 @@
+## Reservation Dashboard KPI Layout Exception (Required)
+
+- Scope: `resources/views/reservation/dashboard.blade.php` only; use `.reservation-dashboard-kpi-grid`.
+- Mobile (≤767px): exactly 2 columns. The KPI icon is a 28px normal-flow grid item at top-left; value top-right; label and optional caption occupy separate rows below.
+- Tablet (768–1023px): 2 columns.
+- Desktop (≥1024px): exactly 4 columns, retaining the existing horizontal content layout and desktop icon treatment.
+- The icon is nested in the legacy flex row, so the scoped mobile CSS must explicitly target that nested `.icon-kpi`, reset `position: static`, and flatten only the flex/text wrappers. Never rely on the generic direct-child icon selector for this view.
+- Keep all Reservation Dashboard rules scoped; do not change other dashboards or module KPI components.
+- Preserve KPI data, calculations, color mapping, permission gates, and workflows.
+
 # VOYEX UI Component Guide
 
 Last Updated: 2026-12-22
