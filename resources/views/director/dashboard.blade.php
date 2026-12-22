@@ -75,21 +75,23 @@ $kpiCards = [];
 
     <div class="dashboard-kpi-grid grid grid-cols-2 gap-3 lg:grid-cols-4" data-progressive-group>
         @foreach($kpiCards as $card)
-            <div class="sa-card app-kpi-card p-4" data-progressive-item>
-                <div class="flex items-center justify-between">
-                    <span class="sa-dot sa-{{ $card['color'] }}"><i class="fa-solid fa-{{ $card['icon'] }}"></i></span>
-                    <span class="text-[10px] text-slate-400 uppercase">{{ ui_phrase('KPI') }}</span>
+            <article class="sa-card app-kpi-card director-kpi-card p-3 sm:p-4" data-progressive-item>
+                <div class="director-kpi-card__top">
+                    <span class="sa-dot sa-{{ $card['color'] }}" aria-hidden="true">
+                        <i class="fa-solid fa-{{ $card['icon'] }}"></i>
+                    </span>
+                    <span class="director-kpi-card__eyebrow">{{ ui_phrase('KPI') }}</span>
                 </div>
-                <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ $card['label'] }}</p>
-                <b class="mt-1 block text-xl text-slate-900 dark:text-slate-100">
+                <p class="director-kpi-card__label">{{ $card['label'] }}</p>
+                <div class="director-kpi-card__value">
                     @if(($card['format'] ?? null) === 'money')
                         <x-money :amount="$card['value']" currency="IDR" target-currency="IDR" target-symbol="Rp" />
                     @else
                         {{ number_format((float) $card['value'], (int) ($card['decimals'] ?? 0), '.', ',') }}{{ $card['suffix'] ?? '' }}
                     @endif
-                </b>
-                <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{{ $card['caption'] ?? '-' }}</p>
-            </div>
+                </div>
+                <p class="director-kpi-card__caption">{{ $card['caption'] ?? '-' }}</p>
+            </article>
         @endforeach
     </div>
 
