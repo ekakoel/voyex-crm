@@ -1,3 +1,11 @@
+## 2026-12-22 — Reservation Dashboard KPI Mobile Correction
+
+- Corrected the nested icon positioning in Reservation Dashboard KPI cards. The generic compact KPI rules missed the icon because it is nested in the legacy flex row, leaving its absolute 80px positioning active on mobile.
+- Added a page-scoped `.reservation-dashboard-kpi-grid`: 2 columns on mobile and tablet; 4 columns on desktop ≥1024px.
+- Mobile icons are 28px and remain in normal grid flow. Value, label, and caption use distinct grid areas with safe wrapping. Desktop retains the original horizontal card composition and icon.
+- Added regression coverage. No data, KPI calculations, permission, or workflow changes.
+- Source-level implementation completed on `main`; PHPUnit, Vite build, and browser visual verification remain pending.
+
 ## 2026-12-22 — Mobile-Only Compact KPI Design
 
 - Applied the compact two-column KPI tile redesign only to mobile viewports (≤767px), with one column below 360px.
