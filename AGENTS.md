@@ -1,13 +1,12 @@
 # AGENTS.md
 
 
-## Global KPI Design System (Required)
+## KPI Responsive Standard (Required)
 
-- Every KPI / summary metric across dashboards and module pages must follow the shared compact two-column tile design.
-- Use `x-ui.metric-card` for individual metrics and `x-index-stats` for index summary collections. Existing dashboard KPI cards must use the shared `.app-kpi-card` contract.
-- Card layout: small icon top-left, value top-right, label below, optional caption last. Use two columns at mobile/tablet/desktop; below 360px use one column.
-- Do not introduce page-specific KPI markup/CSS or absolute-positioned icons. Use shared component props and global tokens.
-- Preserve existing KPI data, calculations, permission gates, and workflow logic. Update `docs/core/LAYOUT_GUIDE.md` and `docs/blueprint/VOYEX_UI_COMPONENT_GUIDE.md` when this standard changes.
+- The compact two-column KPI redesign applies to **mobile only** (viewport ≤767px); below 360px use one column.
+- At tablet/desktop widths (≥768px), preserve the page's established pre-redesign KPI card structure, icon sizing/position, card height, and grid column rules. Do not apply mobile compact styles to desktop.
+- Use existing reusable KPI components/classes where already present. Do not introduce new per-page KPI CSS.
+- Preserve KPI data, calculations, permission gates, and workflow logic. Update layout documentation when this breakpoint scope changes.
 
 
 ## Purpose
