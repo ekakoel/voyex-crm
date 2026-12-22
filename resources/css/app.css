@@ -2957,6 +2957,7 @@ body.app-standalone .app-content {
 }
 
 .app-kpi-card .data-card > p:first-child,
+.app-kpi-card > .flex.h-full.items-center.justify-between.gap-3 > div:first-child > p:first-child,
 .app-kpi-card > .flex.items-center.gap-3 > p,
 .app-kpi-card > p:first-of-type,
 .app-kpi-card .director-kpi-card__label,
@@ -2972,6 +2973,7 @@ body.app-standalone .app-content {
 }
 
 .app-kpi-card .data-card > p:nth-child(2),
+.app-kpi-card > .flex.h-full.items-center.justify-between.gap-3 > div:first-child > p:nth-child(2),
 .app-kpi-card .director-kpi-card__value,
 .app-kpi-card > b,
 .app-kpi-card > p.text-right {
@@ -2990,6 +2992,7 @@ body.app-standalone .app-content {
 }
 
 .app-kpi-card .data-card > p:nth-child(3),
+.app-kpi-card > .flex.h-full.items-center.justify-between.gap-3 > div:first-child > p:nth-child(3),
 .app-kpi-card .director-kpi-card__caption,
 .app-kpi-card > p.text-xs:not(:first-of-type) {
     grid-area: caption;
