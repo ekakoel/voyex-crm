@@ -1,3 +1,8 @@
+## 2026-12-23 — Quotation Status Summary Revision Metric
+
+- Updated `QuotationController::show()` to calculate and pass `currentRevisionNumber`, reconciling the stored quotation revision number with the highest revision number in the built Revision History collection.
+- Updated Quotation Detail `Quotation Status Summary → Revision` to render that current revision number rather than `pendingRevisionResponseCount`.
+- Pending customer revision-response count remains dedicated to workflow flow/blocking decisions. No route, database schema, revision lifecycle, or history data was changed.
 ## 2026-12-23 — Revised Quotation Send Action
 
 - Added `send_revised_quotation` to `QuotationActionResolver` and its action catalog. It is displayed only for `ready_to_send` quotations identified as revisions (`revision_number > 1` or `revision_of_id > 0`).
