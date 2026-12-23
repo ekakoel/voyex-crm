@@ -520,8 +520,11 @@
                                         @if ($linkedResponse)
                                             <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
                                                 <div class="font-semibold">{{ ui_phrase('Customer Response') }}: {{ \Illuminate\Support\Str::headline((string) ($linkedResponse->response_status ?? '-')) }}</div>
-                                                @if (!empty($linkedResponse->response_note))
-                                                    <div class="mt-1">{{ $linkedResponse->response_note }}</div>
+                                                @php
+                                                    $linkedResponseNote = \App\Support\SafeRichText::plainTextWithBreaks($linkedResponse->response_note ?? null);
+                                                @endphp
+                                                @if ($linkedResponseNote !== '')
+                                                    <div class="mt-1 whitespace-pre-line break-words">{{ $linkedResponseNote }}</div>
                                                 @endif
                                             </div>
                                         @elseif ((int) ($revisionRow->revision_number ?? 1) <= 1)
@@ -600,7 +603,7 @@
                             @php
                                 $responseStatus = (string) ($response->response_status ?? '-');
                                 $responseStatusLabel = $responseStatus !== '-' ? \Illuminate\Support\Str::headline($responseStatus) : '-';
-                                $responseNote = trim((string) ($response->response_note ?? ''));
+                                $responseNote = \App\Support\SafeRichText::plainTextWithBreaks($response->response_note ?? null);
                             @endphp
                             <li class="rounded-md border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-900/30">
                                 <div class="flex items-center justify-between gap-2">
@@ -611,25 +614,21 @@
                                     <span class="truncate">{{ $responseStatusLabel }}</span>
                                     <span class="shrink-0"><x-local-time :value="$response->response_at" /></span>
                                 </div>
-                                <div class="mt-1 flex items-center justify-between gap-2 text-[11px] text-gray-500 dark:text-gray-400">
-                                    <span class="min-w-0 truncate">
-                                        {{ $responseNote !== '' ? \Illuminate\Support\Str::limit($responseNote, 72) : ui_phrase('No response note') }}
-                                    </span>
+                                                                @if ($responseNote !== '')
+                                    <p class="mt-2 whitespace-pre-line break-words text-xs leading-relaxed text-gray-700 dark:text-gray-200">{{ $responseNote }}</p>
+                                @else
+                                    <p class="mt-2 text-[11px] text-gray-500 dark:text-gray-400">{{ ui_phrase('No response note') }}</p>
+                                @endif
+                                <div class="mt-2 flex items-center justify-between gap-2 text-[11px] text-gray-500 dark:text-gray-400">
                                     @if ($response->requires_revision)
                                         @if ($response->is_used_for_revision)
                                             <span class="shrink-0 font-semibold text-emerald-600 dark:text-emerald-300">{{ ui_phrase('Handled') }}</span>
                                         @else
                                             <span class="shrink-0 font-semibold text-amber-600 dark:text-amber-300">{{ ui_phrase('Pending') }}</span>
                                         @endif
-                                    @else
-                                        <span class="shrink-0">{{ ui_phrase('By') }}: {{ ui_user_name($response->creator) }}</span>
                                     @endif
+                                    <span class="ml-auto truncate">{{ ui_phrase('By') }}: {{ ui_user_name($response->creator) }}</span>
                                 </div>
-                                @if ($response->requires_revision)
-                                    <div class="mt-1 text-right text-[11px] text-gray-500 dark:text-gray-400">
-                                        {{ ui_phrase('By') }}: {{ ui_user_name($response->creator) }}
-                                    </div>
-                                @endif
                             </li>
                         @empty
                             <li class="text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('No customer response recorded yet.') }}</li>
