@@ -77,3 +77,14 @@ These rules define the email behavior for inquiry assignment and deadline remind
 - Cover assignment on create, assignment change, unchanged assignment, and unassignment with notification fakes.
 - Cover deadline date boundaries, assignment recipient selection, terminal/deleted exclusions, duplicate prevention, and notification failure handling for the scheduled command.
 - Email notification fakes verify routing and content, not delivery to a real inbox. Verify production delivery only after SMTP and public `APP_URL` are configured.
+
+## First Response SLA & Customer Communication
+- First-response target is 24 elapsed calendar hours from the Inquiry `created_at` timestamp; weekends and holidays are included.
+- Only an outbound message or call actually sent to the customer counts. The Inquiry Detail communication form is explicitly an outbound log; assignment, page views, and internal notes do not count.
+- Each communication record must include channel, summary, staff member, and contact timestamp. An omitted timestamp defaults to the current application time.
+- The first-response timestamp is the earliest non-null `contact_at` in the Inquiry communication history.
+- A response at or before the 24-hour deadline is `on_time`; a response after it is `late`.
+- Without a response, SLA remains `pending` before the deadline and becomes `overdue` at the exact deadline (24 hours elapsed).
+- Contact timestamps cannot be in the future or before the Inquiry creation timestamp.
+- Finalized inquiries remain read-only. Customer silence does not automatically transition an Inquiry to Lost or Cancelled.
+- Calculation is centralized in `App\\Support\\InquiryFirstResponseSla`; its boundary behavior is covered by `tests/Unit/InquiryFirstResponseSlaTest.php`.
