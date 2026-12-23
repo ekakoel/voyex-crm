@@ -40,6 +40,30 @@ class SafeRichText
         return trim(html_entity_decode(strip_tags($safe), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
+
+    /**
+     * Convert rich text to readable plain text while preserving paragraph and list structure.
+     * The returned value must be rendered through escaped Blade output.
+     */
+    public static function plainTextWithBreaks(?string $html): string
+    {
+        $value = static::sanitize($html);
+        if ($value === '') {
+            return '';
+        }
+
+        $value = preg_replace('/<\s*br\s*\/?\s*>/iu', "\n", $value) ?? $value;
+        $value = preg_replace('/<\s*li\b[^>]*>/iu', "• ", $value) ?? $value;
+        $value = preg_replace('/<\s*\/\s*(p|li|h[1-6]|blockquote|div)\s*>/iu', "\n", $value) ?? $value;
+
+        $text = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = str_replace(["\r\n", "\r", "\xC2\xA0"], ["\n", "\n", ' '], $text);
+        $text = preg_replace('/[ \t]+\n/u', "\n", $text) ?? $text;
+        $text = preg_replace('/\n{3,}/u', "\n\n", $text) ?? $text;
+
+        return trim($text);
+    }
+
     public static function excerpt(?string $html, int $limit = 180): string
     {
         return Str::limit(static::plainText($html), $limit);
