@@ -3011,3 +3011,10 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Updated the Inquiry KPI test to expect the current label `Inquiries`.
 - Restored the quotation PDF default `.desc-type` color to `#0f766e` and made the Chinese locale override `#000000`, preserving the intended locale distinction.
 - CI previously reported five failures across these four causes. A clean CI rerun is required; production database and deployment remain untouched.
+
+
+## 2026-12-23 — Inquiry KPI CI Assertion Correction
+
+- Fixed the shared PHPUnit failure in `InquiryIndexTest::test_index_shows_kpi_cards`: the `assertViewHas` callback now explicitly returns `true` after checking the four KPI cards, their `Inquiries` label, and the expected total.
+- Root cause was test-only: Laravel expects a boolean result from the callback; assertions succeeded but the callback implicitly returned `null`, causing `Failed asserting that null is true.`
+- No application/controller/view/KPI behavior or database schema changed. The next CI run continues to use only the disposable MariaDB service container; production CRM data remains untouched and no deployment is performed.
