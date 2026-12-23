@@ -71,6 +71,6 @@ class InquiryWorkflowClassifier
             'waiting_payment', 'invoiced' => 'review_payment',
             'completed', 'finalized', 'converted_to_booking', 'booking_in_progress', 'booking_issue', 'in_operation', 'operation_adjustment', 'lost', 'cancelled', 'rejected' => 'view_details',
             default => 'review_quotation',
-        };;
+        };
     }
 }
