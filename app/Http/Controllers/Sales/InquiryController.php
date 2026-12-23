@@ -269,6 +269,11 @@ class InquiryController extends Controller
                 $workflow['is_unattended'],
                 $canProcessInquiry
             );
+            $nextActionUrl = $canOpenLinkedQuotation
+                ? route('quotations.show', $linkedQuotation)
+                : ($canProcessInquiry && ! $hasLinkedQuotation
+                    ? route('itineraries.create', ['inquiry_id' => $inquiry->id])
+                    : route('inquiries.show', $inquiry));
 
             return [
                 'inquiry' => $inquiry,
@@ -281,6 +286,7 @@ class InquiryController extends Controller
                 'workflow_unattended' => $workflow['is_unattended'],
                 'workflow_overdue' => $workflow['is_overdue'],
                 'next_action' => $nextAction,
+                'next_action_url' => $nextActionUrl,
                 'priority' => (string) ($inquiry->priority ?? ''),
                 'creator_name' => trim((string) ($inquiry->creator?->name ?? '')) !== ''
                     ? (string) $inquiry->creator->name
