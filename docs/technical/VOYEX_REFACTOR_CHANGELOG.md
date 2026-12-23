@@ -1,3 +1,9 @@
+## 2026-12-23 — Booking Edit Voucher Reissue Navigation
+
+- Fixed `BookingItemVoucherController::reissue()` to return to `bookings.edit` after successful voucher reissue, rather than redirecting to Booking Detail.
+- Preserved the existing reissue service, authorization, voucher revision lifecycle, activity log, and success message. No new route, schema, or workflow state.
+- Source-level review only; CI and browser QA are pending.
+
 ## 2026-12-21 — Password Reset Flow and Mail Transport Handling
 
 - Normalized email input for password-reset requests and kept Laravel's generic account-enumeration-safe success response.
