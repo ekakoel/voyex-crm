@@ -2608,3 +2608,12 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - [x] Add isolated unit tests for the classifier and next-action resolver.
 - [ ] Verify PHPUnit, PHP lint, Blade compilation, and responsive browser behavior in the Laravel runtime.
 - No new database status, column, or automatic Lost/Cancelled transition was introduced.
+
+## 2026-12-23 — Inquiry Supervisor Notifications & Action Integration (Phase 3)
+
+- [x] Add five permission-aware, positive-count-only Manager Dashboard alerts: unattended inquiries, overdue inquiries, pending quotations, customer follow-ups due today, and overdue follow-ups.
+- [x] Reuse existing team ownership scope, Inquiry/Quotation/Follow-up models, and current quotation status values.
+- [x] Make Inquiry index Next Action navigation actionable on desktop and mobile without adding a parallel mutation flow.
+- [x] Add isolated unit tests for notification catalog filtering and destination validation.
+- [ ] Verify PHPUnit, PHP lint, Blade compilation, and responsive browser behavior in the Laravel runtime.
+- No database schema, permission, or workflow status changes.
