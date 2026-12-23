@@ -1,3 +1,10 @@
+## 2026-12-23 — Quotation Status Summary Revision Metric
+
+- Quotation Detail right-sidebar `Quotation Status Summary → Revision` represents the current quotation revision number, not the number of pending customer revision responses.
+- The controller calculates `currentRevisionNumber` as the maximum of the persisted `quotations.revision_number` (minimum 1) and the highest revision number already present in `revisionHistory`. This keeps the metric aligned with in-place revision history (e.g. Revision 3 displays `3`).
+- `pendingRevisionResponseCount` remains in the Blade view only for workflow-flow selection; it is not reused as the revision metric.
+- No database changes, revision workflow changes, or history mutations were made.
+
 ## 2026-12-23 — Revised Quotation Send Action
 
 - Quotation Detail distinguishes the first send (`Mark as Sent`) from a subsequent revision send (`Send Revised Quotation`). The revised action is shown only when the quotation is in `ready_to_send` and has `revision_number > 1` or a `revision_of_id` reference.
