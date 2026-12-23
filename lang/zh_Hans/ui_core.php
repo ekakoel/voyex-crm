@@ -1480,4 +1480,5 @@ return [
     'View Details' => '查看详情',
     'Review Quotation' => '检查报价',
     'Workflow' => '工作流程',
+    'Start Processing' => '开始处理',
 ];
