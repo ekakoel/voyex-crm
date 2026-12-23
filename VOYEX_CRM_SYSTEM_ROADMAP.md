@@ -2633,3 +2633,9 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - [x] Expand unit coverage to all declared Inquiry statuses and canonical/legacy Quotation status mappings.
 - [x] Align the list Next Action label with existing claim eligibility: only eligible handlers see Assign Inquiry; other users see Await Assignment.
 - [ ] Review the automatically triggered GitHub Actions results before marking Phase 4 verified.
+
+## 2026-12-23 — CI Regression Corrections
+
+- Fixed four sources behind the five shared-suite PHPUnit failures: invalid Booking Item test fixture identity, missing `validated` status expectation, stale Inquiry KPI label expectation, and quotation PDF locale color regression (affecting both Chinese and non-Chinese assertions).
+- No business calculation, invoice amount, KPI count, workflow status, or database schema was changed by these corrections. Booking billing production logic remains unchanged.
+- Verification must be completed through the isolated GitHub Actions CI database only. Never point tests or migrations at `crm.balikamitour.com`; no production reset, data deletion, or deployment is authorized.
