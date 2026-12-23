@@ -110,7 +110,7 @@ class DashboardController extends Controller
             : 0;
 
         $quotationsPendingCount = $canQuotations
-            ? (clone $teamPendingQuotations = (clone $teamQuotationQuery)->whereIn('status', [Quotation::STATUS_NEED_VALIDATION, Quotation::STATUS_PENDING_VALIDATION]))->count()
+            ? (clone $teamQuotationQuery)->whereIn('status', [Quotation::STATUS_NEED_VALIDATION, Quotation::STATUS_PENDING_VALIDATION])->count()
             : 0;
 
         $followUpsDueTodayCount = $canInquiries
