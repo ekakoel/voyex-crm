@@ -1,3 +1,9 @@
+## 2026-12-23 — Booking Edit Voucher Reissue Return
+
+- Reissuing a Booking Item voucher from Booking Edit now redirects back to `bookings.edit` instead of Booking Detail.
+- The existing success flash and voucher reissue service, authorization, revision increment, voucher number suffix, and activity log remain unchanged.
+- This keeps repeated voucher operations in the Booking Edit workspace and matches the existing voucher generation return behavior. No route, schema, or workflow change.
+
 ## 2026-12-23 — Quotation Customer Response Note Rendering
 
 - Quotation Detail right-sidebar Customer Response History converts rich-text `response_note` values to readable plain text through `SafeRichText::plainTextWithBreaks()`.
