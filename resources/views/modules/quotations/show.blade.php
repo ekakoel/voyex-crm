@@ -231,7 +231,7 @@
                                                         </span>
                                                     @endif
                                                 </div>                                            </td>
-                                            <td class="px-3 py-2 text-left text-gray-700 dark:text-gray-200">
+                                            <td class="px-3 py-2 text-left whitespace-nowrap text-gray-700 dark:text-gray-200">
                                                 <x-ui.status-badge :status="(string) ($item->status ?? 'active')" size="xs" />
                                             </td>
                                             <td class="px-3 py-2 text-right text-gray-700 dark:text-gray-200">
@@ -255,32 +255,6 @@
                                     </tr>
                                 @endforelse
                             </tbody>
-                            {{-- <tfoot class="border-t border-gray-200 dark:border-gray-700">
-                                <tr>
-                                    <td colspan="6" class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                        {{ ui_phrase('Sub Total') }}
-                                    </td>
-                                    <td class="px-3 py-2 text-right text-sm font-semibold text-gray-800 dark:text-gray-100">
-                                        <x-ui.transaction-money :amount="$subTotal" :quotation="$quotation" :dual="true" />
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="6" class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                        {{ ui_phrase('Discount') }}
-                                    </td>
-                                    <td class="px-3 py-2 text-right text-sm font-semibold text-gray-800 dark:text-gray-100">
-                                        <x-ui.transaction-money :amount="$globalDiscountAmount" :quotation="$quotation" :dual="true" />
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="6" class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
-                                        {{ ui_phrase('Final Amount') }}
-                                    </td>
-                                    <td class="px-3 py-2 text-right text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                                        <x-ui.transaction-money :amount="$finalAmount" :quotation="$quotation" :dual="true" />
-                                    </td>
-                                </tr>
-                            </tfoot> --}}
                         </table>
                     </div>
 
