@@ -87,4 +87,4 @@ These rules define the email behavior for inquiry assignment and deadline remind
 - Without a response, SLA remains `pending` before the deadline and becomes `overdue` at the exact deadline (24 hours elapsed).
 - Contact timestamps cannot be in the future or before the Inquiry creation timestamp.
 - Finalized inquiries remain read-only. Customer silence does not automatically transition an Inquiry to Lost or Cancelled.
-- Calculation is centralized in `App\\Support\\InquiryFirstResponseSla`; its boundary behavior is covered by `tests/Unit/InquiryFirstResponseSlaTest.php`.
+- Calculation is centralized in `App\Support\InquiryFirstResponseSla`; its boundary behavior is covered by `tests/Unit/InquiryFirstResponseSlaTest.php`.
