@@ -928,3 +928,10 @@ Lanjutan wajib:
 - Aligned the Inquiry KPI feature-test label with the existing UI label `Inquiries`; no KPI calculation or presentation behavior changed.
 - Restored the default quotation PDF service-type color to the existing teal (`#0f766e`) and applied pure black (`#000000`) only for Simplified/Traditional Chinese PDFs. Added/retained locale-specific assertions.
 - These changes address five failures reported by the CI shared PHPUnit suite. CI rerun is pending. No production database operation or deployment was performed.
+
+
+## 2026-12-23 — Inquiry KPI CI Assertion Correction
+
+- Fixed the shared PHPUnit failure in `InquiryIndexTest::test_index_shows_kpi_cards`: the `assertViewHas` callback now explicitly returns `true` after checking the four KPI cards, their `Inquiries` label, and the expected total.
+- Root cause was test-only: Laravel expects a boolean result from the callback; assertions succeeded but the callback implicitly returned `null`, causing `Failed asserting that null is true.`
+- No application/controller/view/KPI behavior or database schema changed. The next CI run continues to use only the disposable MariaDB service container; production CRM data remains untouched and no deployment is performed.
