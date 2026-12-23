@@ -31,6 +31,56 @@
             <x-ui.kpi-grid :cards="$statsCards ?? []" />
         </div>
 
+        @if (!empty($supervisorNotifications))
+            <section aria-labelledby="supervisor-notifications-title" class="space-y-2" data-progressive-group>
+                <h2 id="supervisor-notifications-title" class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    {{ ui_phrase('Supervisor Notifications') }}
+                </h2>
+                <div class="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($supervisorNotifications as $notification)
+                        @php
+                            $notificationTitle = match ($notification['key']) {
+                                'unattended_inquiries' => 'Unattended Inquiries',
+                                'overdue_inquiries' => 'Overdue Inquiries',
+                                'quotations_pending' => 'Quotations Pending',
+                                'customer_followups_due' => 'Customer Follow-ups Due',
+                                'overdue_followups' => 'Overdue Follow-ups',
+                                default => 'Action Required',
+                            };
+                            $notificationDescription = match ($notification['key']) {
+                                'unattended_inquiries' => 'Active inquiries have no assigned handler. Assign an owner and ensure the customer receives a response.',
+                                'overdue_inquiries' => 'Active inquiries passed their deadline without a quotation. Review the inquiry and contact the customer.',
+                                'quotations_pending' => 'Quotations are waiting for validation. Review the pending quotation queue.',
+                                'customer_followups_due' => 'Customer follow-ups are due today. Review the scheduled follow-up and record the outcome.',
+                                'overdue_followups' => 'Scheduled customer follow-ups have passed their due date. Review and complete the outstanding follow-up.',
+                                default => 'Review the outstanding work.',
+                            };
+                            $notificationTone = match ($notification['tone']) {
+                                'rose' => 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200',
+                                'amber' => 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200',
+                                default => 'border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/30 dark:text-sky-200',
+                            };
+                        @endphp
+                        <article class="rounded-xl border p-3 {{ $notificationTone }}" data-progressive-item>
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <h3 class="text-sm font-semibold">{{ ui_phrase($notificationTitle) }}</h3>
+                                    <p class="mt-1 text-xs leading-5 opacity-90">{{ ui_phrase($notificationDescription) }}</p>
+                                </div>
+                                <span class="shrink-0 rounded-full bg-white/70 px-2.5 py-1 text-sm font-bold tabular-nums dark:bg-slate-900/60">
+                                    {{ number_format($notification['count']) }}
+                                </span>
+                            </div>
+                            <a href="{{ $notification['url'] }}" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-2">
+                                {{ ui_phrase('Review now') }}
+                                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                            </a>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <div class="grid grid-cols-1 gap-3 xl:grid-cols-12">
             <section class="xl:col-span-8 space-y-3" data-progressive-group>
                 @if($canQuotations)
