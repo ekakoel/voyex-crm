@@ -1479,4 +1479,5 @@ return [
     'Review Payment' => '审核付款',
     'View Details' => '查看详情',
     'Review Quotation' => '检查报价',
+    'Workflow' => '工作流程',
 ];
