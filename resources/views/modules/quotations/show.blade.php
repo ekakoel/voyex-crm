@@ -171,13 +171,13 @@
                         <table class="app-table w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                             <thead class="table-header">
                                 <tr>
-                                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Description') }}</th>
-                                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Status') }}</th>
-                                    <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Contract Rate') }}</th>
-                                    <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Markup') }}</th>
-                                    <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Unit Price') }}</th>
-                                    <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Qty') }}</th>
-                                    <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">{{ ui_phrase('Total') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 whitespace-nowrap">{{ ui_phrase('Description') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 whitespace-nowrap">{{ ui_phrase('Status') }}</th>
+                                    <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 whitespace-nowrap">{{ ui_phrase('Contract Rate') }}</th>
+                                    <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 whitespace-nowrap">{{ ui_phrase('Markup') }}</th>
+                                    <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 whitespace-nowrap">{{ ui_phrase('Unit Price') }}</th>
+                                    <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 whitespace-nowrap">{{ ui_phrase('Qty') }}</th>
+                                    <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300 whitespace-nowrap">{{ ui_phrase('Total') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
