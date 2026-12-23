@@ -195,6 +195,13 @@ Route::middleware('auth')->group(function () {
             'permission:module.customer_management.read',
         ]);
 
+    Route::post('inquiries/{inquiry}/communications', [SalesInquiryController::class, 'storeCommunication'])
+        ->name('inquiries.communications.store')
+        ->middleware([
+            'module:inquiries',
+            'permission:module.inquiries.access',
+            'module.permission:inquiries',
+        ]);
     Route::resource('inquiries', SalesInquiryController::class)
         ->middleware([
             'module:inquiries',
