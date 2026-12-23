@@ -1,3 +1,9 @@
+## 2026-12-23 — Booking Edit Voucher Reissue Navigation
+
+- The Reissue Voucher action in Booking Edit now returns to the same Booking Edit workspace after a successful reissue.
+- The success message and existing voucher lifecycle behavior are preserved; no UI action, route, permission, or schema changes were introduced.
+- CI and browser QA remain pending.
+
 ## 2026-12-23 — Quotation Status Summary Revision Metric
 
 - Updated `QuotationController::show()` to calculate and pass `currentRevisionNumber`, reconciling the stored quotation revision number with the highest revision number in the built Revision History collection.
