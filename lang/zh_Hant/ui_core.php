@@ -1,6 +1,7 @@
 <?php
 
 return [
+    "Send Revised Quotation" => "發送修訂報價單",
     "Action Required" => "需要處理",
     "No Action Required" => "無需處理",
     "Booking action status legend" => "預訂處理狀態圖例",
