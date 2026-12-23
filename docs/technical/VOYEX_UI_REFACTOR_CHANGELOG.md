@@ -3018,3 +3018,11 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Fixed the shared PHPUnit failure in `InquiryIndexTest::test_index_shows_kpi_cards`: the `assertViewHas` callback now explicitly returns `true` after checking the four KPI cards, their `Inquiries` label, and the expected total.
 - Root cause was test-only: Laravel expects a boolean result from the callback; assertions succeeded but the callback implicitly returned `null`, causing `Failed asserting that null is true.`
 - No application/controller/view/KPI behavior or database schema changed. The next CI run continues to use only the disposable MariaDB service container; production CRM data remains untouched and no deployment is performed.
+
+
+## 2026-12-23 — Inquiry Verification Pipeline Completion
+
+- Extended the Laravel Tests GitHub Actions workflow with PHP syntax validation across application, configuration, database, language, route, and test PHP files.
+- Added full Blade compilation using `php artisan view:cache` after the ephemeral MariaDB migration step.
+- This makes PHP lint and Blade compilation repeatable CI gates alongside the MariaDB PHPUnit suites. The workflow database remains `voyex_crm_testing` in an isolated service container.
+- Responsive browser QA is not covered by these server-side checks and remains pending a connected project/browser runtime. No production database action or deployment was performed.
