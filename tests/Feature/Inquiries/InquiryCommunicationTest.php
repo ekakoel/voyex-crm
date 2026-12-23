@@ -20,6 +20,26 @@ class InquiryCommunicationTest extends TestCase
         $this->setUpInquiryAccess();
     }
 
+    public function test_customer_communication_required_markers_render_immediately_after_field_labels(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('Reservation');
+        $inquiry = Inquiry::factory()->create(['handled_by' => $user->id]);
+
+        $response = $this->actingAs($user)->get(route('inquiries.show', $inquiry));
+
+        $response->assertOk();
+        $response->assertSee(
+            'Channel</span><select name="channel"',
+            false
+        );
+        $response->assertSee(
+            'Communication Summary</span><textarea name="summary"',
+            false
+        );
+        $response->assertSee('class="required-asterisk" aria-hidden="true">*</span>', false);
+    }
+
     public function test_assigned_reservation_can_record_an_outbound_customer_communication(): void
     {
         $user = User::factory()->create();
