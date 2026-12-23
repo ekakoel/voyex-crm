@@ -935,3 +935,11 @@ Lanjutan wajib:
 - Fixed the shared PHPUnit failure in `InquiryIndexTest::test_index_shows_kpi_cards`: the `assertViewHas` callback now explicitly returns `true` after checking the four KPI cards, their `Inquiries` label, and the expected total.
 - Root cause was test-only: Laravel expects a boolean result from the callback; assertions succeeded but the callback implicitly returned `null`, causing `Failed asserting that null is true.`
 - No application/controller/view/KPI behavior or database schema changed. The next CI run continues to use only the disposable MariaDB service container; production CRM data remains untouched and no deployment is performed.
+
+
+## 2026-12-23 — Inquiry Completion Verification Gate
+
+- Extended `.github/workflows/laravel-tests.yml` with repository PHP syntax validation (`php -l`) and full Blade view compilation (`php artisan view:cache`) before the PHPUnit suites.
+- These checks complement the successful MariaDB-backed PHPUnit and Date Format Guard workflows, covering the remaining repeatable server-side verification gates for Inquiry changes.
+- The workflow is restricted to the disposable `voyex_crm_testing` MariaDB service container. `migrate:fresh` remains confined to that ephemeral CI container; production `crm.balikamitour.com` is never targeted. No production reset, data deletion, or deployment is included.
+- The new CI run must pass before automated verification is marked complete. Responsive browser QA remains a separate visual check and must not be claimed from CI alone.
