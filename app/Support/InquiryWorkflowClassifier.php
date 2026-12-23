@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Inquiry;
+use App\Support\Workflow\QuotationStatusNormalizer;
 use Carbon\CarbonInterface;
 
 class InquiryWorkflowClassifier
@@ -60,16 +61,16 @@ class InquiryWorkflowClassifier
             return $canProcess ? 'continue_processing' : 'await_assignment';
         }
 
-        return match ($quotationStatus) {
+        return match (QuotationStatusNormalizer::normalize($quotationStatus)) {
             'draft' => 'edit_quotation',
-            'pending_validation', 'need_validation' => 'validate_quotation',
-            'validated' => 'send_quotation',
+            'need_validation', 'need_revalidation' => 'validate_quotation',
+            'ready_to_send' => 'send_quotation',
             'sent' => 'follow_up_customer',
-            'revision_requested' => 'start_revision',
+            'revision_requested', 'under_revision' => 'start_revision',
             'approved' => 'generate_booking',
-            'waiting_payment' => 'review_payment',
-            'completed', 'lost', 'cancelled' => 'view_details',
+            'waiting_payment', 'invoiced' => 'review_payment',
+            'completed', 'finalized', 'converted_to_booking', 'booking_in_progress', 'booking_issue', 'in_operation', 'operation_adjustment', 'lost', 'cancelled', 'rejected' => 'view_details',
             default => 'review_quotation',
-        };
+        };;
     }
 }
