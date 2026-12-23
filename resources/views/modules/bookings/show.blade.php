@@ -455,7 +455,7 @@
                                                         $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
                                                         $roomName = preg_replace('/^\s*Hotel\s*:\s*/i', '', $roomName) ?? $roomName;
                                                         if ($hotelName !== '') {
-                                                            $roomName = preg_replace('/^\s*' . preg_quote($hotelName, '/') . '\s*[-:|]\s*/i', '', $roomName) ?? $roomName;
+                                                            $roomName = preg_replace('/^\s*' . preg_quote($hotelName, '/') . '\s*(?:-|:|\|)\s*/i', '', $roomName) ?? $roomName;
                                                         }
                                                         $roomName = trim((string) $roomName);
                                                     }
@@ -497,7 +497,7 @@
                                                         $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
                                                         $roomName = preg_replace('/^\s*Hotel\s*:\s*/i', '', $roomName) ?? $roomName;
                                                         if ($hotelName !== '') {
-                                                            $roomName = preg_replace('/^\s*' . preg_quote($hotelName, '/') . '\s*[-:|]\s*/i', '', $roomName) ?? $roomName;
+                                                            $roomName = preg_replace('/^\s*' . preg_quote($hotelName, '/') . '\s*(?:-|:|\|)\s*/i', '', $roomName) ?? $roomName;
                                                         }
                                                         $roomName = trim((string) $roomName);
                                                     }
