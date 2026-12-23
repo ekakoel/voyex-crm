@@ -1,6 +1,7 @@
 <?php
 
 return [
+    "Send Revised Quotation" => "发送修订报价单",
     "Action Required" => "Action Required",
     "No Action Required" => "No Action Required",
     "Booking action status legend" => "Booking action status legend",
