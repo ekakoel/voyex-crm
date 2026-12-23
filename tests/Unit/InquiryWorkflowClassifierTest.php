@@ -2,6 +2,8 @@
 
 namespace Tests\Unit;
 
+use App\Models\Inquiry;
+use App\Models\Quotation;
 use App\Support\InquiryWorkflowClassifier;
 use Carbon\Carbon;
 use PHPUnit\Framework\TestCase;
@@ -80,4 +82,61 @@ class InquiryWorkflowClassifierTest extends TestCase
             InquiryWorkflowClassifier::nextAction('accepted', 'approved', true, false, true)
         );
     }
+    public function test_every_defined_inquiry_status_resolves_to_a_supported_category(): void
+    {
+        $supportedCategories = [
+            'new_unprocessed',
+            'overdue_unprocessed',
+            'in_progress',
+            'overdue_in_progress',
+            'finalized',
+        ];
+
+        foreach (Inquiry::STATUS_OPTIONS as $status) {
+            $result = InquiryWorkflowClassifier::classify(
+                $status,
+                false,
+                false,
+                null,
+                Carbon::parse('2026-12-23 12:00:00')
+            );
+
+            $this->assertContains($result['category'], $supportedCategories, $status);
+
+            if (in_array($status, Inquiry::TERMINAL_STATUSES, true)) {
+                $this->assertSame('finalized', $result['category'], $status);
+            }
+        }
+    }
+
+    public function test_all_canonical_quotation_statuses_resolve_to_the_expected_next_action(): void
+    {
+        $expectedActions = [
+            'draft' => 'edit_quotation',
+            'need_validation' => 'validate_quotation',
+            'ready_to_send' => 'send_quotation',
+            'sent' => 'follow_up_customer',
+            'revision_requested' => 'start_revision',
+            'under_revision' => 'start_revision',
+            'need_revalidation' => 'validate_quotation',
+            'approved' => 'generate_booking',
+            'converted_to_booking' => 'view_details',
+            'in_operation' => 'view_details',
+            'completed' => 'view_details',
+            'rejected' => 'view_details',
+            'cancelled' => 'view_details',
+            'lost' => 'view_details',
+        ];
+
+        foreach (Quotation::STATUS_OPTIONS as $quotationStatus) {
+            $expected = $expectedActions[$quotationStatus] ?? 'review_quotation';
+
+            $this->assertSame(
+                $expected,
+                InquiryWorkflowClassifier::nextAction('quotation_in_progress', $quotationStatus, true, false, true),
+                $quotationStatus
+            );
+        }
+    }
+
 }
