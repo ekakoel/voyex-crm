@@ -34,7 +34,7 @@ class InquiryCommunicationTest extends TestCase
             false
         );
         $response->assertSee(
-            'Communication Summary<span class="required-asterisk" aria-hidden="true">*</span></span><textarea name="summary"',
+            '<label for="inquiry-communication-summary" class="mb-1 block text-gray-600 dark:text-gray-300">Communication Summary<span class="required-asterisk" aria-hidden="true">*</span></label><textarea id="inquiry-communication-summary" name="summary"',
             false
         );
         $response->assertSee('class="required-asterisk" aria-hidden="true">*</span>', false);
