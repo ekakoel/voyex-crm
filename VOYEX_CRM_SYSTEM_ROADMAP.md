@@ -2678,3 +2678,11 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Corrected the Inquiry Detail `Record Outbound Communication` form so the required asterisk for `Channel` and `Communication Summary` is rendered directly after each field label, rather than after the input control.
 - `Contact At` remains optional and does not receive a required marker.
 - Added a feature regression test for the rendered label/field order. No validation rules, communication data, SLA calculation, or database schema changed.
+
+
+## 2026-12-23 — Quotation Customer Response Note Rendering
+
+- Customer Response History and linked customer-response notes in Revision History render readable plain text from rich-text notes.
+- Paragraphs and list items preserve line breaks; entities are decoded; full notes are shown without the previous 72-character truncation.
+- Uses `SafeRichText::plainTextWithBreaks()` and escaped Blade output. No raw HTML rendering, data rewrite, schema, or workflow change.
+- Added unit coverage for formatting, plain text, empty values, and script removal.
