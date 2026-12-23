@@ -3003,3 +3003,18 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Eligible Reservation/Manager/Director users with inquiry update permission see `Assign Inquiry`; other users see `Await Assignment`.
 - Expanded unit coverage across all defined Inquiry statuses and canonical/legacy Quotation lifecycle statuses.
 - No permission names, policies, routes, or mutation endpoints were added.
+
+## 2026-12-23 — PHPUnit Regression Corrections
+
+- Fixed the Booking billing test fixture by explicitly setting the quotation item's primary key; the prior constructor silently discarded the non-fillable `id` attribute and caused the test to use the wrong total source. No production billing code changed.
+- Added the `validated` → `send_quotation` expected mapping to the Inquiry workflow classifier test, consistent with `QuotationStatusNormalizer`.
+- Updated the Inquiry KPI test to expect the current label `Inquiries`.
+- Restored the quotation PDF default `.desc-type` color to `#0f766e` and made the Chinese locale override `#000000`, preserving the intended locale distinction.
+- CI previously reported five failures across these four causes. A clean CI rerun is required; production database and deployment remain untouched.
+
+
+## 2026-12-23 — Inquiry KPI CI Assertion Correction
+
+- Fixed the shared PHPUnit failure in `InquiryIndexTest::test_index_shows_kpi_cards`: the `assertViewHas` callback now explicitly returns `true` after checking the four KPI cards, their `Inquiries` label, and the expected total.
+- Root cause was test-only: Laravel expects a boolean result from the callback; assertions succeeded but the callback implicitly returned `null`, causing `Failed asserting that null is true.`
+- No application/controller/view/KPI behavior or database schema changed. The next CI run continues to use only the disposable MariaDB service container; production CRM data remains untouched and no deployment is performed.

@@ -119,6 +119,7 @@ class InquiryWorkflowClassifierTest extends TestCase
             'draft' => 'edit_quotation',
             'need_validation' => 'validate_quotation',
             'ready_to_send' => 'send_quotation',
+            'validated' => 'send_quotation',
             'sent' => 'follow_up_customer',
             'revision_requested' => 'start_revision',
             'under_revision' => 'start_revision',

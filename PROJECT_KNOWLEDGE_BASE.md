@@ -920,3 +920,18 @@ Lanjutan wajib:
 - Expanded classifier unit coverage across every declared `Inquiry::STATUS_OPTIONS` state and canonical/legacy Quotation statuses.
 - Corrected Next Action permission behavior: an unassigned Inquiry shows `Assign Inquiry` only to an eligible Reservation/Manager/Director user with inquiry update permission; otherwise it shows `Await Assignment`. An inquiry assigned to another handler does not offer the current user a claim/process action.
 - The claim eligibility calculation mirrors the existing `InquiryPolicy::claim` role/permission constraints and the existing claim service; no new permission or endpoint was added.
+
+## 2026-12-23 — CI Regression Failure Corrections
+
+- Corrected the Booking billing unit-test fixture to assign the quotation item's primary key explicitly. The previous mass-assignment fixture silently discarded `id`, so the service-total assertion exercised the quotation fallback instead of the persisted Booking Item total. Production billing logic and invoice totals are unchanged.
+- Added the canonical `validated` quotation status to the Next Action test expectation; it normalizes to `ready_to_send` and therefore maps to `send_quotation`.
+- Aligned the Inquiry KPI feature-test label with the existing UI label `Inquiries`; no KPI calculation or presentation behavior changed.
+- Restored the default quotation PDF service-type color to the existing teal (`#0f766e`) and applied pure black (`#000000`) only for Simplified/Traditional Chinese PDFs. Added/retained locale-specific assertions.
+- These changes address five failures reported by the CI shared PHPUnit suite. CI rerun is pending. No production database operation or deployment was performed.
+
+
+## 2026-12-23 — Inquiry KPI CI Assertion Correction
+
+- Fixed the shared PHPUnit failure in `InquiryIndexTest::test_index_shows_kpi_cards`: the `assertViewHas` callback now explicitly returns `true` after checking the four KPI cards, their `Inquiries` label, and the expected total.
+- Root cause was test-only: Laravel expects a boolean result from the callback; assertions succeeded but the callback implicitly returned `null`, causing `Failed asserting that null is true.`
+- No application/controller/view/KPI behavior or database schema changed. The next CI run continues to use only the disposable MariaDB service container; production CRM data remains untouched and no deployment is performed.

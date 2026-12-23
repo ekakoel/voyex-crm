@@ -50,9 +50,12 @@ class BookingBillingBreakdownServiceTest extends TestCase
     {
         $booking = new Booking();
         $quotation = new Quotation();
-        $quotation->setRelation('items', collect([
-            new QuotationItem(['id' => 10, 'itinerary_item_type' => 'activity', 'total' => 100]),
-        ]));
+        $quotationItem = new QuotationItem([
+            'itinerary_item_type' => 'activity',
+            'total' => 100,
+        ]);
+        $quotationItem->setAttribute('id', 10);
+        $quotation->setRelation('items', collect([$quotationItem]));
         $booking->setRelation('quotation', $quotation);
         $bookedQuotationItem = new BookingItem(['quotation_item_id' => 10, 'total' => 90]);
         $bookedQuotationItem->setRelation('latestBookingLog', new BookingItemBookingLog());

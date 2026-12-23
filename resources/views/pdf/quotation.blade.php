@@ -126,7 +126,7 @@
 
         .desc-type {
             font-weight: 700;
-            color: #000268;
+            color: #0f766e;
         }
 
         .desc-sep {
@@ -172,7 +172,7 @@
             }
 
             .desc-type {
-                color: #000268;
+                color: #000000;
             }
 
             .desc-sep {
