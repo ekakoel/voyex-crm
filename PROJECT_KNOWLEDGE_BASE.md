@@ -886,3 +886,12 @@ Lanjutan wajib:
 - Added synchronized English, Simplified Chinese, and Traditional Chinese phrases plus `InquiryCommunicationTest` coverage for handler authorization and first-response SLA.
 - No automatic Lost/Cancelled transition, quotation status change, or new database column was added.
 - Verification: source-level review only. PHPUnit/MariaDB, PHP/Blade runtime checks, and browser QA remain pending; database tests were not run because explicit database-target permission has not been granted.
+
+## 2026-12-23 — Inquiry Workflow Classification (Phase 2)
+
+- Added a derived workflow classifier without introducing database statuses or columns. It separates New / Unprocessed, Overdue / Unprocessed, In Progress, Overdue / In Progress, and Finalized.
+- Unattended is an independent indicator for active inquiries with no assigned/handled staff; it does not become a terminal state.
+- Inquiry index rows now expose a derived Next Action based on assignment, inquiry state, quotation presence, and quotation lifecycle status.
+- Existing inquiry and quotation status values remain unchanged. Customer silence does not trigger Lost or Cancelled.
+- Added pure unit coverage for classification boundaries, finalized handling, and quotation next-action mapping.
+- Runtime execution and browser QA remain pending; no database command was run.
