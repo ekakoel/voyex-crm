@@ -6,7 +6,6 @@ use App\Http\Controllers\Concerns\HandlesActivityTimelineAjax;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Inquiry;
-use App\Models\InquiryCommunication;
 use App\Models\Quotation;
 use App\Models\User;
 use App\Notifications\InquiryAssignedNotification;
