@@ -2599,3 +2599,12 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Added a focused feature test covering authorized logging, handler ownership, the 24-hour overdue boundary, and an on-time first response.
 - No automatic Lost/Cancelled transition, quotation status change, or new database column was added.
 - Verification: source-level review only. PHPUnit/MariaDB, PHP/Blade runtime checks, and browser QA remain pending; database tests were not run because explicit database-target permission has not been granted.
+
+## 2026-12-23 — Inquiry Workflow Classification (Phase 2)
+
+- [x] Derive New / Unprocessed, Overdue / Unprocessed, In Progress, Overdue / In Progress, and Finalized classifications from existing inquiry state, quotation presence, and deadline.
+- [x] Keep Unattended as a cross-cutting indicator for active inquiries without an assigned handler.
+- [x] Expose a contextual Next Action on Inquiry index rows using existing quotation lifecycle states.
+- [x] Add isolated unit tests for the classifier and next-action resolver.
+- [ ] Verify PHPUnit, PHP lint, Blade compilation, and responsive browser behavior in the Laravel runtime.
+- No new database status, column, or automatic Lost/Cancelled transition was introduced.
