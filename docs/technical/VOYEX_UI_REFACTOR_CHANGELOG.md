@@ -3026,3 +3026,10 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Added full Blade compilation using `php artisan view:cache` after the ephemeral MariaDB migration step.
 - This makes PHP lint and Blade compilation repeatable CI gates alongside the MariaDB PHPUnit suites. The workflow database remains `voyex_crm_testing` in an isolated service container.
 - Responsive browser QA is not covered by these server-side checks and remains pending a connected project/browser runtime. No production database action or deployment was performed.
+
+
+## 2026-12-23 — Inquiry Communication Required Marker Alignment
+
+- Corrected the Inquiry Detail `Record Outbound Communication` form so the required asterisk for `Channel` and `Communication Summary` is rendered directly after each field label, rather than after the input control.
+- `Contact At` remains optional and does not receive a required marker.
+- Added a feature regression test for the rendered label/field order. No validation rules, communication data, SLA calculation, or database schema changed.
