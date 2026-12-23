@@ -1,3 +1,9 @@
+## 2026-12-23 — Tailwind CSS Scanner False Candidate
+
+- Fixed a production asset-build CSS syntax warning caused by Tailwind scanning the literal PHP regex character class `[-:|]` in Booking Detail and Booking Edit Blade source as an arbitrary utility candidate.
+- Replaced the regex character class with `(?:-|:|\\|)`, preserving equivalent hotel/room separator handling without emitting malformed CSS.
+- Added a regression test covering hyphen, colon, pipe, and absence of the scanner-triggering token. Local Vite build and PHPUnit execution remain pending.
+
 ## 2026-12-23 — Booking Edit Voucher Reissue Navigation
 
 - Fixed `BookingItemVoucherController::reissue()` to return to `bookings.edit` after successful voucher reissue, rather than redirecting to Booking Detail.
