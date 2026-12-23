@@ -88,3 +88,10 @@ These rules define the email behavior for inquiry assignment and deadline remind
 - Contact timestamps cannot be in the future or before the Inquiry creation timestamp.
 - Finalized inquiries remain read-only. Customer silence does not automatically transition an Inquiry to Lost or Cancelled.
 - Calculation is centralized in `App\Support\InquiryFirstResponseSla`; its boundary behavior is covered by `tests/Unit/InquiryFirstResponseSlaTest.php`.
+
+
+## 2026-12-23 — Inquiry Communication Required Marker Alignment
+
+- Corrected the Inquiry Detail `Record Outbound Communication` form so the required asterisk for `Channel` and `Communication Summary` is rendered directly after each field label, rather than after the input control.
+- `Contact At` remains optional and does not receive a required marker.
+- Added a feature regression test for the rendered label/field order. No validation rules, communication data, SLA calculation, or database schema changed.
