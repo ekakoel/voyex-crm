@@ -538,6 +538,12 @@ Kebijakan ini wajib untuk setiap update code (penambahan, perubahan, pengurangan
 
 # CHANGELOG (LATEST)
 
+- 2026-12-23 — Quotation Status Summary Revision Count
+  - Fixed the Quotation Detail right-sidebar `Revision` metric to show the current revision number, not the pending customer revision-response count.
+  - The displayed value uses the persisted quotation revision number reconciled with the highest revision number in the already-built Revision History collection; Revision 3 therefore displays `3`.
+  - Pending customer revision responses remain separately used by the workflow state/blocking logic. No workflow transition, database schema, or revision-history data was changed.
+
+
 - 2026-12-23 — Revised Quotation Send Action
   - Added `Send Revised Quotation` on Quotation Detail for revised quotations that are fully validated and `ready_to_send` (`revision_number > 1` or `revision_of_id` is present).
   - Reuses the existing `quotations.mark-sent` endpoint and `QuotationWorkflowService`; no new route, status, schema, permission, email transport, or parallel workflow.
