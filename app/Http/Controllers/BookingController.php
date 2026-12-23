@@ -1926,7 +1926,31 @@ class BookingController extends Controller
             return;
         }
 
-        $this->voucherService->generateOrRefresh($bookingItem);
+        $previousVoucher = $bookingItem->voucher;
+        $previousRevision = (int) ($previousVoucher?->revision_number ?? 0);
+        $previousVoucherStatus = (string) ($previousVoucher?->status ?? '');
+        $voucher = $this->voucherService->synchronize($bookingItem);
+
+        if (! $previousVoucher || $previousVoucherStatus === \\App\\Models\\BookingItemVoucher::STATUS_CANCELLED) {
+            $bookingItem->booking?->logActivity(
+                $previousVoucher ? 'voucher.replacement_generated' : 'voucher.generated',
+                $bookingItem->booking,
+                [
+                    'booking_item_id' => (int) $bookingItem->id,
+                    'voucher_number' => (string) $voucher->voucher_number,
+                    'revision_number' => (int) $voucher->revision_number,
+                    'trigger' => $trigger,
+                ]
+            );
+        } elseif ((int) $voucher->revision_number > $previousRevision) {
+            $bookingItem->booking?->logActivity('voucher.reissued', $bookingItem->booking, [
+                'booking_item_id' => (int) $bookingItem->id,
+                'voucher_number' => (string) $voucher->voucher_number,
+                'revision_number' => (int) $voucher->revision_number,
+                'trigger' => $trigger,
+                'automatic' => true,
+            ]);
+        }
 
         $booking = $bookingItem->booking?->fresh(['items.voucher', 'invoices']);
         if (! $booking) {
