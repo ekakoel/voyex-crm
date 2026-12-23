@@ -876,3 +876,13 @@ Lanjutan wajib:
 - `BookingItemVoucherController::pdf()` eager-loads `booking.quotation.itinerary.hotels` and passes `CompanySetting` to the view so the template remains renderable without a database query.
 - Scope is limited to `resources/views/pdf/booking-item-voucher.blade.php`; the separate quotation voucher template is unchanged.
 - Added `tests/Feature/Bookings/BookingItemVoucherPdfTest.php`; focused PHPUnit passes (2 tests, 13 assertions).
+
+## 2026-12-23 — Inquiry First Response & Communication Log (Phase 1)
+
+- Activated the existing `inquiry_communications` table and `InquiryCommunication` model through a permission-guarded outbound communication form on Inquiry Detail; no new schema or duplicate communication store was introduced.
+- Reservation handlers, inquiry creators with update access, and authorized managers/directors can record an actual customer-facing message or call with channel, contact timestamp, and summary. Final inquiries remain read-only.
+- Inquiry Detail shows communication history and calculates first-response SLA from `inquiries.created_at` with a 24-calendar-hour target. Only explicitly recorded outbound communication satisfies the SLA; assignment, internal notes, and opening the record do not.
+- Inquiry Detail now loads the complete quotation history collection instead of limiting the panel to the latest quotation.
+- Added synchronized English, Simplified Chinese, and Traditional Chinese phrases. Automated feature coverage is the next verification gate.
+- No automatic Lost/Cancelled transition, quotation status change, or new database column was added.
+- Verification: source-level review only. PHPUnit/MariaDB, PHP/Blade runtime checks, and browser QA remain pending; database tests were not run because explicit database-target permission has not been granted.
