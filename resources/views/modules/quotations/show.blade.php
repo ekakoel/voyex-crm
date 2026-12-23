@@ -614,7 +614,7 @@
                                     <span class="truncate">{{ $responseStatusLabel }}</span>
                                     <span class="shrink-0"><x-local-time :value="$response->response_at" /></span>
                                 </div>
-                                                                @if ($responseNote !== '')
+                                @if ($responseNote !== '')
                                     <p class="mt-2 whitespace-pre-line break-words text-xs leading-relaxed text-gray-700 dark:text-gray-200">{{ $responseNote }}</p>
                                 @else
                                     <p class="mt-2 text-[11px] text-gray-500 dark:text-gray-400">{{ ui_phrase('No response note') }}</p>
