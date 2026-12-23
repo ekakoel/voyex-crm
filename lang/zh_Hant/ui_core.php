@@ -1514,4 +1514,5 @@ return [
     'Action Required' => '需要處理',
     'Review the outstanding work.' => '請檢查待處理事項。',
     'Review now' => '立即查看',
+    'Contact time cannot be before inquiry creation.' => '聯絡時間不能早於詢價建立時間。',
 ];
