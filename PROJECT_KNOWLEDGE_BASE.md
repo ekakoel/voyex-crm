@@ -908,7 +908,7 @@ Lanjutan wajib:
 
 ## 2026-12-23 — Inquiry SLA Verification & Boundary Correction (Phase 4)
 
-- Centralized the first-response SLA calculation in `App\\Support\\InquiryFirstResponseSla` with a 24-hour elapsed-time target from Inquiry `created_at`.
+- Centralized the first-response SLA calculation in `App\Support\InquiryFirstResponseSla` with a 24-hour elapsed-time target from Inquiry `created_at`.
 - A first outbound communication at or before the due timestamp is on time; after the due timestamp is late. If no response exists, the SLA becomes overdue at the exact 24-hour boundary (not one second later).
 - The existing Inquiry Detail communication form is explicitly outbound. Assignment, page views, and internal notes are not included in first-response measurement.
 - Communication timestamps are rejected when they are in the future or before Inquiry creation. An omitted contact timestamp continues to default to the current application time.
