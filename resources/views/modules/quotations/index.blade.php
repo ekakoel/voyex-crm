@@ -18,12 +18,12 @@
 @section('content')
     <div class="space-y-6 module-page module-page--quotations" data-service-filter-page data-page-spinner="off">
         <div class="module-grid-main" data-service-filter-results>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <x-ui.kpi-grid>
                 <x-ui.metric-card :title="ui_phrase('Total Quotations')" :value="(int) ($quotationMetrics['total'] ?? 0)" icon="fa-solid fa-file-invoice" />
                 <x-ui.metric-card :title="ui_phrase('Need Validation')" :value="(int) ($quotationMetrics['need_validation'] ?? 0)" icon="fa-solid fa-hourglass-half" />
                 <x-ui.metric-card :title="ui_phrase('Sent')" :value="(int) ($quotationMetrics['sent'] ?? 0)" icon="fa-solid fa-paper-plane" />
                 <x-ui.metric-card :title="ui_phrase('Approved')" :value="(int) ($quotationMetrics['approved'] ?? 0)" icon="fa-solid fa-thumbs-up" />
-            </div>
+            </x-ui.kpi-grid>
 
             <section>
                 <div class="md:hidden space-y-3">

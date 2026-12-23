@@ -11,12 +11,12 @@
 @section('content')
     <div class="space-y-5 module-page module-page--payments">
 
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <x-ui.kpi-grid>
             <x-ui.metric-card :title="ui_phrase('Total Payment')" :value="(string) ($summaries['total'] ?? 0)" />
             <x-ui.metric-card :title="ui_phrase('Pending')" :value="(string) ($summaries['pending'] ?? 0)" />
             <x-ui.metric-card :title="ui_phrase('Confirmed')" :value="(string) ($summaries['confirmed'] ?? 0)" />
             <x-ui.metric-card :title="ui_phrase('Rejected')" :value="(string) ($summaries['rejected'] ?? 0)" />
-        </div>
+        </x-ui.kpi-grid>
 
         <x-ui.filter-bar :title="ui_phrase('Filters')" :description="ui_phrase('Search payments by number, invoice reference, type, and date range.')" formClass="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <form method="GET" action="{{ route('payments.index') }}" class="contents">

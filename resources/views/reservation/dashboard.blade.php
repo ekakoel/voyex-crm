@@ -89,24 +89,8 @@
             </div>
         </section>
     @endif
-
     <div class="space-y-3">
-        <div class="dashboard-kpi-grid reservation-dashboard-kpi-grid grid grid-cols-2 gap-3 lg:grid-cols-4" data-progressive-group>
-            @foreach($statsCards as $card)
-                <div class="app-card app-kpi-card p-4" data-progressive-item>
-                    <div class="flex h-full items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ $card['label'] }}</p>
-                            <p class="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">{{ number_format((int) ($card['value'] ?? 0)) }}</p>
-                            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ $card['caption'] ?? '-' }}</p>
-                        </div>
-                        <div class="icon-kpi icon-kpi--{{ $card['color'] ?? 'slate' }}">
-                            <i class="fa-solid fa-{{ $card['icon'] ?? 'chart-pie' }}"></i>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
+        <x-ui.kpi-grid :cards="$statsCards" data-progressive-group />
 
         <div class="grid grid-cols-1 gap-3 xl:grid-cols-12">
             <section class="space-y-3 xl:col-span-8" data-progressive-group>

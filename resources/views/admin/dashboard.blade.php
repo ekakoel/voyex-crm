@@ -1,7 +1,8 @@
 @extends('layouts.master')
 
 @section('content')
-    @php\n// Prepare chart and display data
+    @php
+        // Prepare chart and display data
         $monthNames = [];
         for ($i = 1; $i <= 12; $i++) {
             $monthNames[$i] = now()->copy()->month($i)->translatedFormat('M');
@@ -157,38 +158,28 @@
     @endif
 
     <!-- Main KPI Grid -->
-    <div class="dashboard-kpi-grid grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <!-- Monthly Revenue -->
-        @if($canBookings)
-        <div class="app-card app-kpi-card p-4">
-            <div class="flex items-center justify-between h-full relative">
-                <div class="data-card">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ ui_phrase('Monthly Revenue') }}</p>
-                    <p class="mt-2 text-2xl font-semibold text-gray-900"><x-money :amount="$monthlyRevenue ?? 0" currency="IDR" target-currency="IDR" target-symbol="Rp" /></p>
-                </div>
-                <div class="icon-kpi icon-kpi--emerald">
-                    <i class="fa-solid fa-wallet"></i>
-                </div>
-            </div>
-        </div>
-        @endif
-
-        <!-- Conversion Rate -->
-        @if($canBookings && $canInquiries)
-        <div class="app-card app-kpi-card p-4">
-            <div class="flex items-center justify-between h-full relative">
-                <div class="data-card">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ ui_phrase('Conversion Rate') }}</p>
-                    <p class="mt-2 text-2xl font-semibold text-gray-900">{{ number_format((float) $conversionRate, 2) }}%</p>
-                </div>
-                <div class="icon-kpi icon-kpi--indigo">
-                    <i class="fa-solid fa-chart-line"></i>
-                </div>
-            </div>
-        </div>
-        @endif
-
-    </div>
+    @if($canBookings || ($canBookings && $canInquiries))
+        <x-ui.kpi-grid>
+            @if($canBookings)
+                <x-ui.metric-card
+                    :title="ui_phrase('Monthly Revenue')"
+                    :value="(float) ($monthlyRevenue ?? 0)"
+                    format="money"
+                    icon="fa-solid fa-wallet"
+                    tone="emerald" />
+            @endif
+            @if($canBookings && $canInquiries)
+                <x-ui.metric-card
+                    :title="ui_phrase('Conversion Rate')"
+                    :value="(float) $conversionRate"
+                    format="number"
+                    :decimals="2"
+                    suffix="%"
+                    icon="fa-solid fa-chart-line"
+                    tone="indigo" />
+            @endif
+        </x-ui.kpi-grid>
+    @endif
 
     <!-- Chart and List -->
     <div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">

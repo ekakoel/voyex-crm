@@ -55,7 +55,7 @@
             <x-ui.lock-alert :title="ui_phrase('Reconciliation Locked')" :message="ui_phrase('Reconciliation has been finalized. Booking items are locked.')" type="warning" />
         @endif
 
-        <div class="grid grid-cols-2 gap-3 xl:grid-cols-5">
+        <x-ui.kpi-grid>
             <x-ui.metric-card :title="ui_phrase('Total Booking Items')" :value="$totalItems" icon="fa-solid fa-list" />
             <x-ui.metric-card :title="ui_phrase('Used Items')" :value="$usedItems" icon="fa-solid fa-circle-check" />
             <x-ui.metric-card :title="ui_phrase('Cancelled Items')" :value="$cancelledItems" icon="fa-solid fa-ban" />
@@ -65,7 +65,7 @@
             <x-ui.metric-card :title="ui_phrase('Final Invoice Preview')" icon="fa-solid fa-file-invoice-dollar">
                 <x-slot:value><x-ui.transaction-money :amount="$finalPreviewTotal" :quotation="$booking->quotation" /></x-slot:value>
             </x-ui.metric-card>
-        </div>
+        </x-ui.kpi-grid>
 
         <x-ui.section-card :title="ui_phrase('Booking Summary')">
             <div class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 xl:grid-cols-3">

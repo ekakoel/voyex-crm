@@ -28,7 +28,7 @@
 
     <div class="space-y-3">
             <div data-progressive-group>
-            <x-index-stats :cards="$statsCards ?? []" class="dashboard-kpi-grid grid grid-cols-2 gap-3 lg:grid-cols-4" />
+            <x-ui.kpi-grid :cards="$statsCards ?? []" />
         </div>
 
         <div class="grid grid-cols-1 gap-3 xl:grid-cols-12">

@@ -8,7 +8,7 @@ This document is the source of truth for role and permission changes in the CRM.
 - Permission names are stable identifiers. Module permissions use `module.{module_key}.{action}`, where action is `access`, `create`, `read`, `update`, or `delete`. Other permissions use the existing dotted names declared by `PermissionSeeder`.
 - Route middleware is the enforcement point. Resource routes use both the module-level access check and `module.permission:{module_key}` for CRUD checks. Blade `@can` checks only hide actions; they never replace route authorization.
 - Sidebar module links use the corresponding `module.{module_key}.read` permission and the module enabled state. Payment links and read routes use `payments.view`; payment creation routes use `payments.create`. Do not maintain a separate role-name allowlist for permission-controlled links.
-- Keep the `Super Admin` bypass in the existing Gate and middleware. Do not grant equivalent blanket bypasses to another role.
+- Keep the `Super Admin` bypass in the existing Gate and middleware. Do not grant equivalent blanket bypasses to another role. Exception: inquiry `update`, `delete`, and `restore` policy checks enforce creator ownership for every user, including `Super Admin` and `Administrator`, so the Gate bypass does not apply to those Inquiry abilities.
 
 ## Role screen behavior
 

@@ -12,14 +12,14 @@
     @endphp
     <div class="space-y-5 module-page module-page--invoices" data-service-filter-page data-page-spinner="off">
         <div class="module-grid-main" data-service-filter-results>
-            <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <x-ui.kpi-grid>
                 <x-ui.metric-card :title="ui_phrase('Total Invoice')" :value="(string) ($summaries['total'] ?? 0)" />
                 <x-ui.metric-card :title="ui_phrase('Proforma')" :value="(string) ($summaries['proforma'] ?? 0)" />
                 <x-ui.metric-card :title="ui_phrase('Final')" :value="(string) ($summaries['final'] ?? 0)" />
                 <x-ui.metric-card :title="ui_phrase('Unpaid Balance')">
                     <x-slot:value><x-ui.money :amount="(float) ($summaries['unpaid_balance'] ?? 0)" currency="IDR" target-currency="IDR" exchange-rate="1" /></x-slot:value>
                 </x-ui.metric-card>
-            </div>
+            </x-ui.kpi-grid>
             <x-module-status-tabs :tabs="$invoiceTabs" :active="$activeInvoiceStatus" />
             <div class="app-card p-4 mt-3">
                 <form method="GET" action="{{ route('invoices.index') }}"

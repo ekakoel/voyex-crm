@@ -1,45 +1,18 @@
 # Layout Guide
 
-Last Updated: 2026-12-22
+Last Updated: 2026-12-23
 
-## 2026-12-22 — Reservation Dashboard KPI Mobile Correction
+## 2026-12-23 — Unified KPI Standard
 
-- Reservation Dashboard has its own scoped `.reservation-dashboard-kpi-grid` layout contract to support its existing nested flex markup without changing other dashboards.
-- Mobile (≤767px): exactly two columns. The icon nested inside the card's flex row is explicitly moved into normal grid flow at 28px; the flex/text wrappers are flattened with `display: contents`, allowing label, value, and caption to occupy separate grid areas.
-- Tablet (768–1023px): two columns. Desktop (≥1024px): exactly four columns.
-- Desktop keeps the original horizontal card composition and 80px category icon; mobile rules are scoped to the Reservation Dashboard only.
-- Long labels, values, and captions wrap within the card. KPI values/data sources, colors, permissions, and dashboard workflows are unchanged.
-- Added a regression assertion in `tests/Unit/KpiDesignSystemTest.php` for the scoped grid, static mobile icon positioning, and four-column desktop breakpoint.
-- Verification: source-level inspection only; PHPUnit, Vite build, Blade runtime compilation, and browser visual QA remain pending.
+- Semua dashboard, index modul, detail summary, dan partial administrator memakai `<x-ui.kpi-grid>` dan `<x-ui.metric-card>`.
+- Mobile (`< 768px`): dua kolom. Tablet dan desktop (`>= 768px`): empat kolom. Tidak ada breakpoint satu kolom khusus KPI.
+- Kontrak lengkap ada di [docs/standards/kpi-standard.md](../standards/kpi-standard.md).
+- Class/grid KPI lama (`.dashboard-kpi-grid`, `.module-kpi-grid`, `.director-kpi-card`, `.reservation-dashboard-kpi-grid`, `.sa-kpi`) tidak boleh dipakai untuk implementasi baru atau dipertahankan sebagai override halaman.
+- Data KPI, kalkulasi, permission, route, progressive reveal, dan workflow tidak berubah.
 
-## 2026-12-22 — Mobile-Only Compact KPI Design
+## KPI Mobile Correction (Superseded)
 
-- The compact two-column KPI tile treatment is restricted to mobile viewports (≤767px); below 360px, KPI groups collapse to one column.
-- The compact mobile tile hierarchy is icon top-left, value top-right, label below, optional caption last.
-- At tablet and desktop widths (≥768px), the existing pre-redesign KPI card appearance and layout are preserved. Mobile rules must not change desktop icon dimensions/position, card height, spacing, or established grid column rules.
-- Shared CSS in `resources/css/app.css` scopes compact card/grid styles to the mobile media query. Do not apply the mobile KPI contract globally.
-- Existing reusable Blade KPI components remain available; presentation changes must preserve data, calculations, permissions, routes, and workflows.
-
-## 2026-12-22 — Global Dashboard KPI Card Layout
-
-- Standardized every dashboard KPI grid through `.dashboard-kpi-grid` in `resources/css/app.css`.
-- This was an intermediate dashboard-only fix. It is superseded by the Global Compact KPI Design System below, which uses a compact 28px category icon and value on the same top row.
-- KPI labels, values, captions, and currency output are constrained to the card width. Its earlier 1/2/4-column grid is superseded by the Global Compact KPI Design System: two columns at normal widths, one below 360px.
-- Applied the shared grid class to Reservation Dashboard and retained the shared class already used by Director, Admin, Sales, Finance, Marketing, Manager, and Administrator KPI panels.
-- Preserved KPI data, calculations, permissions, routes, and workflow behavior. Presentation-only change.
-- Verification: source-level CSS/template inspection only; local Vite build, Blade compilation, PHPUnit, and browser QA remain pending.
-
-
-## 2026-12-22 — Director Dashboard KPI Mobile Layout
-
-- Refined the Director Dashboard KPI cards in `resources/views/director/dashboard.blade.php`: separated icon/eyebrow, label, value, and caption into shrink-safe regions with semantic card markup.
-- Added scoped styles in `resources/css/app.css` to keep icons at a stable size, wrap long labels/captions, constrain KPI values (including currency output), and prevent content from overflowing card boundaries.
-- Historical Director-only layout rule superseded on 2026-12-22 by the Global Compact KPI Design System: two columns at all normal viewport widths, with one column only below 360px.
-- Preserved all existing KPI data sources, permission gates, calculations, labels, and dashboard workflows. No controller, route, model, migration, or JavaScript behavior changed.
-- Verification: source-level markup/CSS update committed on `main`; runtime Blade compilation, Vite build, and browser QA remain pending.
-
-
-
+- Catatan KPI 2026-12-22 sebelumnya (mobile-only, satu kolom di bawah 360px, dan aturan khusus Reservation/Director) resmi digantikan oleh Unified KPI Standard di atas.
 
 Panduan ini khusus untuk standar layout halaman agar konsisten lintas modul.
 Detail domain/business rule ada di `PROJECT_KNOWLEDGE_BASE.md`.
@@ -264,7 +237,7 @@ Gunakan class global ini agar implementasi responsive konsisten:
 - Desktop variant:
   - `.responsive-data-desktop`
 - Shared page blocks:
-  - `.module-kpi-grid`
+  - `.app-kpi-grid`
   - `.module-action-row`
 
 Contoh pola wajib (table desktop + card mobile/tablet):
@@ -325,7 +298,7 @@ Global responsive safety rules are implemented in `resources/css/app.css`. These
 - Long labels, references, URLs, and user-provided values must wrap instead of forcing the viewport wider.
 - Images, media, and form controls must remain within their parent width.
 - Tables may scroll inside their own responsive container; they must not create page-level horizontal overflow.
-- Desktop/tablet card grids must reduce column count as viewport width decreases; phone layouts use a single column for KPI and service-card grids.
+- Desktop/tablet card grids must reduce column count as viewport width decreases; KPI grids are the deliberate exception: two columns on mobile and four columns on tablet/desktop. General service-card grids use a single column on phone layouts.
 - Header actions must wrap and remain reachable. Do not hide primary actions to solve width constraints.
 - Dialog content must fit within the viewport while retaining its existing modal behavior.
 - Keep the established data presentation rule: card/list on mobile and tablet, table on desktop (`xl` and above).

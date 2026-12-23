@@ -73,27 +73,7 @@ $kpiCards = [];
         </div>
     @endif
 
-    <div class="dashboard-kpi-grid grid grid-cols-2 gap-3 lg:grid-cols-4" data-progressive-group>
-        @foreach($kpiCards as $card)
-            <article class="sa-card app-kpi-card director-kpi-card p-3 sm:p-4" data-progressive-item>
-                <div class="director-kpi-card__top">
-                    <span class="sa-dot sa-{{ $card['color'] }}" aria-hidden="true">
-                        <i class="fa-solid fa-{{ $card['icon'] }}"></i>
-                    </span>
-                    <span class="director-kpi-card__eyebrow">{{ ui_phrase('KPI') }}</span>
-                </div>
-                <p class="director-kpi-card__label">{{ $card['label'] }}</p>
-                <div class="director-kpi-card__value">
-                    @if(($card['format'] ?? null) === 'money')
-                        <x-money :amount="$card['value']" currency="IDR" target-currency="IDR" target-symbol="Rp" />
-                    @else
-                        {{ number_format((float) $card['value'], (int) ($card['decimals'] ?? 0), '.', ',') }}{{ $card['suffix'] ?? '' }}
-                    @endif
-                </div>
-                <p class="director-kpi-card__caption">{{ $card['caption'] ?? '-' }}</p>
-            </article>
-        @endforeach
-    </div>
+    <x-ui.kpi-grid :cards="$kpiCards" data-progressive-group />
 
     <div class="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-12" data-progressive-group>
         <section class="xl:col-span-8 space-y-3" data-progressive-group>
@@ -230,7 +210,7 @@ $kpiCards = [];
 @push('scripts')
 <script>
     (function () {
-        const cards = document.querySelectorAll('.sa-card, .sa-kpi, .sa-mini');
+        const cards = document.querySelectorAll('.sa-card, .sa-mini, .app-kpi-card');
         cards.forEach((el, idx) => {
             el.classList.add('sa-reveal');
             setTimeout(() => el.classList.add('is-in'), 28 * idx);

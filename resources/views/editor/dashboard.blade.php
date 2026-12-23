@@ -9,7 +9,8 @@
 @endsection
 
 @section('content')
-    @php\n$catalogSummary = [];
+    @php
+$catalogSummary = [];
         if ($canDestinations) {
             $catalogSummary[] = ['label' => ui_phrase('destinations'), 'value' => (int) ($catalogCounts['destinations'] ?? 0)];
         }
@@ -28,35 +29,34 @@
     @endphp
 
     <div class="space-y-6 module-page module-page--editor-dashboard">
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <div class="app-card p-5">
-                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Need Validation') }}</p>
-                <p class="mt-2 text-2xl font-semibold text-gray-900 dark:text-gray-100">
-                    {{ number_format((int) ($pendingManualItemsCount ?? 0)) }}
-                </p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Manual items waiting for validation.') }}</p>
-            </div>
+        <x-ui.kpi-grid>
+            <x-ui.metric-card
+                :title="ui_phrase('Need Validation')"
+                :value="(int) ($pendingManualItemsCount ?? 0)"
+                format="number"
+                :description="ui_phrase('Manual items waiting for validation.')"
+                icon="fa-solid fa-clock"
+                tone="amber" />
+            <x-ui.metric-card
+                :title="ui_phrase('Validated Today')"
+                :value="(int) ($myValidatedTodayCount ?? 0)"
+                format="number"
+                :description="ui_phrase('Items you validated today.')"
+                icon="fa-solid fa-circle-check"
+                tone="emerald" />
+        </x-ui.kpi-grid>
 
-            <div class="app-card p-5">
-                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Validated Today') }}</p>
-                <p class="mt-2 text-2xl font-semibold text-gray-900 dark:text-gray-100">
-                    {{ number_format((int) ($myValidatedTodayCount ?? 0)) }}
+        <div class="app-card p-5">
+            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Priority') }}</p>
+            @if (($pendingManualItemsCount ?? 0) > 0)
+                <p class="mt-2 text-sm font-medium text-amber-700 dark:text-amber-300">
+                    {{ ui_phrase(':count item(s) are waiting for validation.', ['count' => number_format((int) $pendingManualItemsCount)]) }}
                 </p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Items you validated today.') }}</p>
-            </div>
-
-            <div class="app-card p-5 md:col-span-2 xl:col-span-2">
-                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ui_phrase('Priority') }}</p>
-                @if (($pendingManualItemsCount ?? 0) > 0)
-                    <p class="mt-2 text-sm font-medium text-amber-700 dark:text-amber-300">
-                        {{ ui_phrase(':count item(s) are waiting for validation.', ['count' => number_format((int) $pendingManualItemsCount)]) }}
-                    </p>
-                @else
-                    <p class="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                        {{ ui_phrase('No pending validation items.') }}
-                    </p>
-                @endif
-            </div>
+            @else
+                <p class="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                    {{ ui_phrase('No pending validation items.') }}
+                </p>
+            @endif
         </div>
 
         <div class="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">

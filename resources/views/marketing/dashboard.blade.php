@@ -1,7 +1,8 @@
 @extends('layouts.master')
 
 @section('content')
-@php\n$kpiCards = [];
+@php
+$kpiCards = [];
     if ($canBookings) {
         $kpiCards[] = ['label' => ui_phrase('My Revenue This Month'), 'value' => $kpis['monthly_revenue'] ?? 0, 'icon' => 'wallet', 'color' => 'emerald', 'format' => 'money'];
     }
@@ -34,23 +35,7 @@
 
     <div class="space-y-3">
         <div class="sa-card p-5">
-             <div class="dashboard-kpi-grid grid grid-cols-2 gap-3 lg:grid-cols-4">
-                @foreach($kpiCards as $card)
-                    <div class="sa-kpi sa-kpi-sm app-kpi-card">
-                        <div class="flex items-center justify-between">
-                            <span class="sa-dot sa-{{ $card['color'] }}"><i class="fa-solid fa-{{ $card['icon'] }}"></i></span>
-                        </div>
-                        <p>{{ $card['label'] }}</p>
-                        <b>
-                            @if(($card['format'] ?? null) === 'money')
-                                <x-money :amount="$card['value']" currency="IDR" target-currency="IDR" target-symbol="Rp" />
-                            @else
-                                {{ number_format($card['value']) }}{{ $card['suffix'] ?? '' }}
-                            @endif
-                        </b>
-                    </div>
-                @endforeach
-            </div>
+            <x-ui.kpi-grid :cards="$kpiCards" data-progressive-group />
         </div>
 
         @if($canInquiries || $canQuotations || $canBookings)
@@ -149,7 +134,7 @@
 @push('scripts')
 <script>
     (function () {
-        const cards = document.querySelectorAll('.sa-card, .sa-kpi');
+        const cards = document.querySelectorAll('.sa-card, .app-kpi-card');
         cards.forEach((el, idx) => {
             el.classList.add('sa-reveal');
             setTimeout(() => el.classList.add('is-in'), 35 * idx);

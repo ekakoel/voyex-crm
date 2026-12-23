@@ -10,11 +10,7 @@
     <div class="space-y-5 module-page module-page--itineraries" data-service-filter-page data-page-spinner="off">
         <div class="module-grid-main min-w-0">
             <div data-service-filter-results>
-                <div class="grid grid-cols-2 gap-3 xl:grid-cols-4 mb-3">
-                    @foreach (collect($statsCards ?? [])->take(4) as $stat)
-                        <x-ui.metric-card :title="(string) ($stat['label'] ?? '-')" :value="(string) ($stat['value'] ?? 0)" />
-                    @endforeach
-                </div>
+                <x-ui.kpi-grid class="mb-3" :cards="collect($statsCards ?? [])->take(4)" />
 
                 <div class="app-card p-4 mb-3">
                     <form method="GET" action="{{ route('itineraries.index') }}"

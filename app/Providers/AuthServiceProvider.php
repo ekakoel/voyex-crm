@@ -38,8 +38,17 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::before(function ($user) {
-            return $user && method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin() ? true : null;
+        Gate::before(function ($user, string $ability, array $arguments = []) {
+            if (! $user || ! method_exists($user, 'isSuperAdmin') || ! $user->isSuperAdmin()) {
+                return null;
+            }
+
+            if (($arguments[0] ?? null) instanceof Inquiry
+                && in_array($ability, ['update', 'delete', 'restore'], true)) {
+                return null;
+            }
+
+            return true;
         });
     }
 }

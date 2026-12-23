@@ -1,10 +1,10 @@
 # Inquiry Module Standard
 
-Last Updated: 2026-12-21
+Last Updated: 2026-12-23
 
 ## Ownership & Assignment
-- Any employee with `module.inquiries.access` may view inquiry details. Only `created_by` may edit inquiry details or deactivate/reactivate the inquiry; the assigned employee may process it through the itinerary/quotation workflow without changing its core details.
-- Manager/Director reassignment remains a separate assignment-only operation before downstream documents are linked; it must not allow edits to the other inquiry fields.
+- Any employee with `module.inquiries.access` may view inquiry details. Editing inquiry details requires both `module.inquiries.update` and creator ownership (`created_by`); deactivating/reactivating requires both `module.inquiries.delete` and creator ownership. This ownership rule applies to every user, including Super Admin and Administrator. Final inquiries and inquiries with a linked quotation remain locked for update. Edit actions on index and detail screens must be hidden for non-creators, including users who only have reassign permission.
+- Manager/Director reassignment remains a separate authorization check (`reassign` permission plus Manager/Director role, or Super Admin/Administrator full access) before downstream documents are linked; a reassignment-only update must preserve all other inquiry fields and cannot bypass the creator ownership rule for detail changes.
 - Primary operational ownership uses `handled_by`.
 - `assigned_to` remains user-facing and is synchronized to `handled_by` when claimed/assigned.
 - `Assigned To` may be changed while no itinerary reference or quotation is linked to the inquiry. Since bookings, invoices, and payments are downstream of a quotation, they are covered by the same lock.

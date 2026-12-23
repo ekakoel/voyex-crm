@@ -1,7 +1,8 @@
 @extends('layouts.master')
 
 @section('content')
-@php\n$kpiCards = [];
+@php
+$kpiCards = [];
     if ($canInvoices) {
         $kpiCards = [
             ['label' => ui_phrase('Monthly Total'), 'value' => $monthlyTotal ?? 0, 'icon' => 'wallet', 'color' => 'emerald', 'format' => 'money'],
@@ -21,25 +22,8 @@
     <div class="grid grid-cols-1 gap-3 xl:grid-cols-12" data-progressive-group>
         @if($canInvoices)
         <section class="xl:col-span-8 space-y-3" data-progressive-group>
-            <div class="sa-card p-5" data-progressive-item>
-                <div class="dashboard-kpi-grid grid grid-cols-2 gap-3 lg:grid-cols-3">
-                    @foreach($kpiCards as $card)
-                        <div class="sa-kpi app-kpi-card" data-progressive-item>
-                            <div class="flex items-center justify-between">
-                                <span class="sa-dot sa-{{ $card['color'] }}"><i class="fa-solid fa-{{ $card['icon'] }}"></i></span>
-                                <span class="text-[10px] text-slate-400">{{ ui_phrase('live') }}</span>
-                            </div>
-                            <p>{{ $card['label'] }}</p>
-                            <b>
-                                @if(($card['format'] ?? null) === 'money')
-                                    <x-money :amount="$card['value']" currency="IDR" target-currency="IDR" target-symbol="Rp" />
-                                @else
-                                    {{ number_format($card['value']) }}
-                                @endif
-                            </b>
-                        </div>
-                    @endforeach
-                </div>
+            <div class="sa-card p-5">
+                <x-ui.kpi-grid :cards="$kpiCards" data-progressive-group />
             </div>
 
         </section>
@@ -67,7 +51,7 @@
 @push('scripts')
 <script>
     (function () {
-        const cards = document.querySelectorAll('.sa-card, .sa-kpi, .sa-mini');
+        const cards = document.querySelectorAll('.sa-card, .sa-mini, .app-kpi-card');
         cards.forEach((el, idx) => {
             el.classList.add('sa-reveal');
             setTimeout(() => el.classList.add('is-in'), 35 * idx);

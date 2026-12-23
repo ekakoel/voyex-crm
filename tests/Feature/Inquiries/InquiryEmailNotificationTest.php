@@ -107,7 +107,7 @@ class InquiryEmailNotificationTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_reassignment_only_user_cannot_change_other_inquiry_details(): void
+    public function test_reassignment_only_user_cannot_change_another_users_inquiry_details(): void
     {
         Notification::fake();
         $originalHandler = $this->createHandler('original-handler@example.test');
@@ -115,6 +115,7 @@ class InquiryEmailNotificationTest extends TestCase
         $manager = User::factory()->create();
         $manager->assignRole(Role::findOrCreate('Manager', 'web'));
         $inquiry = Inquiry::factory()->create([
+            'created_by' => $this->administrator->id,
             'handled_by' => $originalHandler->id,
             'assigned_to' => $originalHandler->id,
             'status' => 'new_request',

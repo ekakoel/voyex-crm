@@ -10,24 +10,28 @@
 @section('content')
     <div class="space-y-5 module-page module-page--vendors" data-service-filter-page data-page-spinner="off">
         <div class="module-grid-main" data-service-filter-results>
-            <div class="grid grid-cols-2 gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <x-ui.kpi-grid>
                 <x-ui.metric-card
                     :title="ui_phrase('Transportation Vendors')"
                     :value="(string) ($summaries['transportation'] ?? 0)"
+                    icon="fa-solid fa-bus"
                     :description="ui_phrase(':count of :total filtered vendors', ['count' => (string) ($summaries['transportation'] ?? 0), 'total' => (string) ($summaries['total'] ?? 0)])" />
                 <x-ui.metric-card
                     :title="ui_phrase('Island Transfer Vendors')"
                     :value="(string) ($summaries['island_transfer'] ?? 0)"
+                    icon="fa-solid fa-ship"
                     :description="ui_phrase(':count of :total filtered vendors', ['count' => (string) ($summaries['island_transfer'] ?? 0), 'total' => (string) ($summaries['total'] ?? 0)])" />
                 <x-ui.metric-card
                     :title="ui_phrase('F&B Vendors')"
                     :value="(string) ($summaries['food_beverage'] ?? 0)"
+                    icon="fa-solid fa-utensils"
                     :description="ui_phrase(':count of :total filtered vendors', ['count' => (string) ($summaries['food_beverage'] ?? 0), 'total' => (string) ($summaries['total'] ?? 0)])" />
                 <x-ui.metric-card
                     :title="ui_phrase('Activities Vendors')"
                     :value="(string) ($summaries['activities'] ?? 0)"
+                    icon="fa-solid fa-person-hiking"
                     :description="ui_phrase(':active active / :inactive inactive', ['active' => (string) ($summaries['active'] ?? 0), 'inactive' => (string) ($summaries['inactive'] ?? 0)])" />
-            </div>
+            </x-ui.kpi-grid>
             <div class="app-card p-4">
                 <form method="GET" action="{{ route('vendors.index') }}"
                     class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5" data-service-filter-form data-filter-min-text="3"

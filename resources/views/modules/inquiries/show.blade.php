@@ -2,7 +2,7 @@
 @section('page_title', ui_phrase('Inquiry Detail'))
 @section('page_subtitle', ui_phrase('Review complete inquiry information.'))
 @section('page_actions')
-    @if (auth()->user()?->can('update', $inquiry) || auth()->user()?->can('reassign', $inquiry))
+    @if (auth()->user()?->can('update', $inquiry))
         @if (! $inquiry->hasLinkedQuotation() && ! $inquiry->isFinal())
             <a href="{{ route('inquiries.edit', $inquiry) }}" class="btn-secondary">
                 {{ ui_phrase('Edit Inquiry') }}

@@ -1,6 +1,6 @@
 # Standards Index
 
-Last Updated: 2026-12-21
+Last Updated: 2026-12-23
 
 Dokumen ini adalah pintu masuk standar implementasi modul agar tim dev memiliki referensi tunggal sebelum melakukan perubahan fitur.
 
@@ -12,6 +12,7 @@ Dokumen ini adalah pintu masuk standar implementasi modul agar tim dev memiliki 
 - Password Reset: [password-reset-standard.md](/D:/Eka Koel/App/2026/crm-balikamitour/docs/standards/password-reset-standard.md)
 - Map & Location Standard: [map-location-standard.md](/D:/Eka Koel/App/2026/crm-balikamitour/docs/standards/map-location-standard.md)
 - Modal UI Standard: [modal-standard.md](/D:/Eka Koel/App/2026/crm-balikamitour/docs/standards/modal-standard.md)
+- KPI Standard: [kpi-standard.md](/D:/Eka Koel/App/2026/crm-balikamitour/docs/standards/kpi-standard.md)
 
 ## How To Use
 1. Baca standar modul terkait sebelum coding.

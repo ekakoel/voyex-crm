@@ -3,10 +3,12 @@
 
 ## KPI Responsive Standard (Required)
 
-- The compact two-column KPI redesign applies to **mobile only** (viewport ≤767px); below 360px use one column.
-- At tablet/desktop widths (≥768px), preserve the page's established pre-redesign KPI card structure, icon sizing/position, card height, and grid column rules. Do not apply mobile compact styles to desktop.
-- Use existing reusable KPI components/classes where already present. Do not introduce new per-page KPI CSS.
-- Preserve KPI data, calculations, permission gates, and workflow logic. Update layout documentation when this breakpoint scope changes.
+- Follow [docs/standards/kpi-standard.md](docs/standards/kpi-standard.md) as the single KPI standard.
+- Use `<x-ui.kpi-grid>` and `<x-ui.metric-card>` for every dashboard, module index, detail summary, and administrator partial KPI group.
+- Mobile (`< 768px`): exactly two columns. Tablet and desktop (`>= 768px`): four columns. Do not add one-column KPI breakpoints or per-page grid overrides.
+- Every KPI card must expose label, value, icon, and optional caption with shrink-safe wrapping; keep numbers tabular and use currency components for money.
+- Do not introduce per-page KPI CSS or revive legacy classes (`.dashboard-kpi-grid`, `.module-kpi-grid`, `.director-kpi-card`, `.reservation-dashboard-kpi-grid`, `.sa-kpi`).
+- Preserve KPI data, calculations, permission gates, routes, and workflow logic.
 
 
 ## Purpose

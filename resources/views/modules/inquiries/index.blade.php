@@ -9,11 +9,7 @@
 @section('content')
     <div class="space-y-6 module-page module-page--inquiries" data-service-filter-page data-page-spinner="off">
         <div class="module-grid-main" data-service-filter-results>
-            <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-                @foreach (collect($statsCards ?? [])->take(4) as $stat)
-                    <x-ui.metric-card :title="(string) ($stat['label'] ?? '-')" :value="(string) ($stat['value'] ?? 0)" />
-                @endforeach
-            </div>
+            <x-ui.kpi-grid :cards="collect($statsCards ?? [])->take(4)" />
 
             <div class="app-card p-4">
                 @include('modules.inquiries.partials.index-filters')

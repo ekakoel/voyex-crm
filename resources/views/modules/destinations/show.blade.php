@@ -116,7 +116,7 @@
 
         @endphp
         <div class="space-y-2 mb-5">
-            <x-index-stats :cards="$serviceCards" />
+            <x-ui.kpi-grid :cards="$serviceCards" />
         </div>
 
         <div class="module-grid-8-4">

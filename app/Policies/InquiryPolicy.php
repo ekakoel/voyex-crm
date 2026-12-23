@@ -35,13 +35,17 @@ class InquiryPolicy
         if (! $user->can('module.inquiries.update')) {
             return false;
         }
+        if (! $inquiry->isCreator($user)) {
+            return false;
+        }
         if ($inquiry->isFinal()) {
             return false;
         }
         if ($inquiry->hasLinkedQuotation()) {
             return false;
         }
-        return $inquiry->isCreator($user);
+
+        return true;
     }
 
     public function delete(User $user, Inquiry $inquiry): bool
@@ -49,11 +53,14 @@ class InquiryPolicy
         if (! $user->can('module.inquiries.delete')) {
             return false;
         }
+        if (! $inquiry->isCreator($user)) {
+            return false;
+        }
         if ($inquiry->isFinal()) {
             return false;
         }
 
-        return $inquiry->isCreator($user);
+        return true;
     }
 
     public function reassign(User $user, Inquiry $inquiry): bool

@@ -15,49 +15,36 @@
 
         {{-- Main KPI row --}}
         @if($canBookings || $canInquiries)
-            <div class="dashboard-kpi-grid grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <x-ui.kpi-grid>
                 @if($canBookings)
-                    <div class="app-card app-kpi-card p-4">
-                        <div class="flex items-center justify-between h-full relative">
-                            <div class="data-card">
-                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ ui_phrase('Monthly Revenue') }}</p>
-                                <p class="mt-2 text-2xl font-semibold text-gray-900"><x-money :amount="$monthlyRevenue ?? 0" currency="IDR" target-currency="IDR" target-symbol="Rp" /></p>
-                            </div>
-                            <div class="icon-kpi icon-kpi--emerald">
-                                <i class="fa-solid fa-wallet"></i>
-                            </div>
-                        </div>
-                    </div>
+                    <x-ui.metric-card
+                        :title="ui_phrase('Monthly Revenue')"
+                        :value="(float) ($monthlyRevenue ?? 0)"
+                        format="money"
+                        icon="fa-solid fa-wallet"
+                        tone="emerald" />
                 @endif
 
                 @if($canBookings && $canInquiries)
-                    <div class="app-card app-kpi-card p-4">
-                        <div class="flex items-center justify-between h-full relative">
-                            <div class="data-card">
-                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ ui_phrase('Conversion Rate') }}</p>
-                                <p class="mt-2 text-2xl font-semibold text-gray-900">{{ number_format((float) $conversionRate, 2) }}%</p>
-                            </div>
-                            <div class="icon-kpi icon-kpi--indigo">
-                                <i class="fa-solid fa-chart-line"></i>
-                            </div>
-                        </div>
-                    </div>
+                    <x-ui.metric-card
+                        :title="ui_phrase('Conversion Rate')"
+                        :value="(float) $conversionRate"
+                        format="number"
+                        :decimals="2"
+                        suffix="%"
+                        icon="fa-solid fa-chart-line"
+                        tone="indigo" />
                 @endif
 
                 @if($canInquiries)
-                    <div class="app-card app-kpi-card p-4">
-                        <div class="flex items-center justify-between h-full relative">
-                            <div class="data-card">
-                                <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ ui_phrase('Pending Follow-up') }}</p>
-                                <p class="mt-2 text-2xl font-semibold text-gray-900">{{ number_format($pendingInquiries->count()) }}</p>
-                            </div>
-                            <div class="icon-kpi icon-kpi--amber">
-                                <i class="fa-solid fa-calendar-check"></i>
-                            </div>
-                        </div>
-                    </div>
+                    <x-ui.metric-card
+                        :title="ui_phrase('Pending Follow-up')"
+                        :value="$pendingInquiries->count()"
+                        format="number"
+                        icon="fa-solid fa-calendar-check"
+                        tone="amber" />
                 @endif
-            </div>
+            </x-ui.kpi-grid>
 
             <hr class="my-4">
         @endif

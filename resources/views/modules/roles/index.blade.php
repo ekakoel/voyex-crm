@@ -8,15 +8,13 @@
 @endsection
 @section('content')
     <div class="space-y-6 module-page module-page--roles" data-roles-index data-page-spinner="off">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            @foreach ($statsCards as $card)
-                <section class="app-card border p-4 {{ $card['tone'] }}">
-                    <p class="text-xs font-semibold uppercase tracking-wide">{{ ui_phrase($card['label']) }}</p>
-                    <p class="mt-1 text-2xl font-bold">{{ $card['value'] }}</p>
-                    <p class="text-xs">{{ ui_phrase($card['caption']) }}</p>
-                </section>
-            @endforeach
-        </div>
+        <x-ui.kpi-grid :cards="collect($statsCards ?? [])->map(fn ($card) => [
+            'label' => ui_phrase((string) ($card['label'] ?? '-')),
+            'value' => (int) ($card['value'] ?? 0),
+            'caption' => filled($card['caption'] ?? null) ? ui_phrase((string) $card['caption']) : null,
+            'tone' => $card['tone'] ?? null,
+            'key' => $card['key'] ?? null,
+        ])->all()" />
         <div class="module-grid-main" data-roles-index-results-wrap>
                 <div class="app-card p-5">
                     <form

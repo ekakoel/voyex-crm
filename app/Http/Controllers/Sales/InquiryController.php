@@ -166,20 +166,24 @@ class InquiryController extends Controller
 
         return [
             [
-                'label' => ui_phrase('Total Inquiries'),
+                'label' => ui_phrase('Inquiries'),
                 'value' => (string) $total,
+                'tone' => ui_phrase('indigo'),
             ],
             [
                 'label' => ui_phrase('New'),
                 'value' => (string) $newCount,
+                'tone' => ui_phrase('violet'),
             ],
             [
                 'label' => ui_phrase('In Progress'),
                 'value' => (string) $inProgressCount,
+                'tone' => ui_phrase('tael'),
             ],
             [
                 'label' => ui_phrase('Archived'),
                 'value' => (string) $archivedCount,
+                'tone' => ui_phrase('emerald'),
             ],
         ];
     }
@@ -273,8 +277,7 @@ class InquiryController extends Controller
                 'quotation_show_url' => $canOpenLinkedQuotation ? route('quotations.show', $linkedQuotation) : null,
                 'show_url' => route('inquiries.show', $inquiry),
                 'edit_url' => route('inquiries.edit', $inquiry),
-                'can_edit' => (bool) (($user?->can('update', $inquiry) ?? false)
-                    || ($user?->can('reassign', $inquiry) ?? false))
+                'can_edit' => (bool) ($user?->can('update', $inquiry) ?? false)
                     && ! $hasLinkedQuotation
                     && ! $inquiry->isFinal(),
                 'can_process' => $canProcessInquiry,

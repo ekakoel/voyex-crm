@@ -1,18 +1,19 @@
 # CRM BALI KAMI Project Guidelines
 
-Last Updated: 2026-05-18
+Last Updated: 2026-12-23
 
 Dokumen ini berisi aturan kerja wajib. Untuk detail domain/fitur, rujuk `PROJECT_KNOWLEDGE_BASE.md`.
 
 
 ## 4h. KPI Responsive Standard (Wajib)
 
-1. Redesign KPI compact dua kolom hanya berlaku pada mobile (viewport ≤767px); di bawah 360px boleh satu kolom.
-2. Pada tablet dan desktop (≥768px), pertahankan tampilan KPI yang sudah ada sebelum redesign mobile: struktur kartu, ukuran/posisi icon, tinggi kartu, dan aturan jumlah kolom desktop tidak boleh diubah oleh style mobile.
-3. Gunakan komponen/class KPI reusable yang sudah tersedia; jangan menambah CSS khusus per halaman.
-4. Label, angka, dan caption pada mobile wajib wrap tanpa horizontal overflow.
-5. Light/dark mode tetap didukung.
-6. Perubahan hanya pada presentation layer; jangan mengubah data source, rumus, permission, route, atau workflow KPI.
+1. Ikuti `docs/standards/kpi-standard.md` sebagai standar tunggal KPI.
+2. Gunakan `<x-ui.kpi-grid>` dan `<x-ui.metric-card>` untuk semua dashboard, index modul, detail summary, dan partial administrator.
+3. Mobile (`< 768px`): tepat dua kolom. Tablet dan desktop (`>= 768px`): empat kolom. Tidak ada breakpoint satu kolom khusus KPI.
+4. Setiap kartu wajib memiliki label, nilai, ikon, dan caption opsional yang wrap tanpa horizontal overflow; angka tabular dan nominal memakai komponen currency.
+5. Jangan membuat CSS KPI per halaman atau memakai class lama (`dashboard-kpi-grid`, `module-kpi-grid`, `director-kpi-card`, `reservation-dashboard-kpi-grid`, `sa-kpi`).
+6. Light/dark mode tetap didukung.
+7. Perubahan hanya pada presentation layer; jangan mengubah data source, rumus, permission, route, atau workflow KPI.
 
 
 ## 1. Mandatory Execution Protocol (Wajib)
@@ -64,7 +65,7 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 5. Untuk modul transaksi berbasis owner, aksi mutasi `update/delete` wajib ownership-based dengan permission check:
    - wajib lolos permission terkait, dan
    - wajib lolos ownership check sesuai policy modul.
-   - untuk `Inquiry`: `creator-only` dapat memutasi inquiry.
+   - untuk `Inquiry`: mutasi `update/delete/restore` wajib lolos permission modul (`module.inquiries.update/delete`) dan `creator-only` (`created_by`), berlaku untuk semua user termasuk Super Admin/Administrator, serta tetap tunduk pada lock status final dan linked quotation; reassign tetap operasi terpisah.
    - untuk `Itinerary`, `Quotation`, dan `Booking`: tetap `creator-only`.
 6. Ownership check harus diletakkan di Policy (bukan di Blade saja), dan UI hanya mengikuti hasil Policy via `@can`.
 7. Untuk modul read-only (contoh Invoice saat ini), jangan menambahkan endpoint mutasi (`create/store/edit/update/destroy`) tanpa keputusan arsitektur dan update policy/standar akses.
@@ -81,7 +82,7 @@ Aturan: jika `final`, data view-only (tanpa mutasi).
 6. Gunakan utility global responsive dari `resources/css/app.css`:
    - `.responsive-data-shell`, `.responsive-data-mobile`, `.responsive-data-desktop`,
    - `.responsive-group-card`, `.responsive-group-header`, `.responsive-item-card`,
-   - `.module-kpi-grid`, `.module-action-row`.
+   - `.app-kpi-grid`, `.module-action-row`.
 7. Implementasi layout data besar wajib memakai pola:
    - card/list untuk mobile-tablet,
    - table untuk desktop (`xl` ke atas), kecuali ada alasan UX yang terdokumentasi.

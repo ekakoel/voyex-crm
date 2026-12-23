@@ -1,27 +1,18 @@
-## Reservation Dashboard KPI Layout Exception (Required)
-
-- Scope: `resources/views/reservation/dashboard.blade.php` only; use `.reservation-dashboard-kpi-grid`.
-- Mobile (≤767px): exactly 2 columns. The KPI icon is a 28px normal-flow grid item at top-left; value top-right; label and optional caption occupy separate rows below.
-- Tablet (768–1023px): 2 columns.
-- Desktop (≥1024px): exactly 4 columns, retaining the existing horizontal content layout and desktop icon treatment.
-- The icon is nested in the legacy flex row, so the scoped mobile CSS must explicitly target that nested `.icon-kpi`, reset `position: static`, and flatten only the flex/text wrappers. Never rely on the generic direct-child icon selector for this view.
-- Keep all Reservation Dashboard rules scoped; do not change other dashboards or module KPI components.
-- Preserve KPI data, calculations, color mapping, permission gates, and workflows.
-
 # VOYEX UI Component Guide
 
-Last Updated: 2026-12-22
+Last Updated: 2026-12-23
 Scope: UI standard component reference
 
 ## KPI Responsive Standard (Required)
 
-The compact two-column KPI tile redesign is **mobile-only**.
+Follow [docs/standards/kpi-standard.md](../standards/kpi-standard.md) as the single KPI standard.
 
-- Mobile (≤767px): compact tile with small icon top-left, value top-right, label below, and optional caption; two columns.
-- Very narrow mobile (<360px): one column to preserve readability.
-- Tablet and desktop (≥768px): preserve the established pre-mobile-redesign KPI card appearance, including existing icon sizing/position, card height, and grid column rules.
-- Do not apply compact mobile grid/card styles globally or override desktop KPI layouts.
-- Reuse existing KPI components and classes; preserve data, calculations, permissions, and workflows.
+- Use `<x-ui.kpi-grid>` for every KPI group and `<x-ui.metric-card>` for every KPI card.
+- Mobile (`< 768px`): exactly two columns. Tablet and desktop (`>= 768px`): four columns.
+- Card anatomy: label, icon, value, optional caption. Values use tabular numerals; money uses the existing currency component.
+- Long labels/values/captions must wrap inside the card without overflow. No per-page KPI CSS or one-column KPI breakpoint.
+- Legacy per-page classes and exceptions (`.dashboard-kpi-grid`, `.module-kpi-grid`, `.director-kpi-card`, `.reservation-dashboard-kpi-grid`, `.sa-kpi`) are retired.
+- Preserve KPI data, calculations, permissions, routes, and workflows.
 
 
 ## Tujuan
@@ -37,6 +28,7 @@ The compact two-column KPI tile redesign is **mobile-only**.
 - `x-ui.filter-bar`
 - `x-ui.data-table`
 - `x-ui.metric-card`
+- `x-ui.kpi-grid`
 - `x-ui.info-card`
 - `x-ui.timeline`
 - `x-ui.section-card`
@@ -191,10 +183,14 @@ Contoh baseline:
   - tampilkan actor, action, timestamp.
 
 ## Summary/KPI Card
-- Fungsi: ringkasan angka penting pada module index/detail.
+- Fungsi: ringkasan angka penting pada module index/detail dan dashboard.
 - Aturan:
+  - gunakan `<x-ui.kpi-grid>` + `<x-ui.metric-card>`; ikuti [kpi-standard.md](../standards/kpi-standard.md).
+  - tampilkan label, nilai, ikon, dan caption opsional yang informatif.
+  - mobile dua kolom; tablet/desktop empat kolom.
   - hanya tampil jika relevan.
   - hindari metrik yang butuh query berat tanpa cache/agregasi.
+  - jangan membuat markup atau CSS KPI khusus per halaman.
 
 ## Action Dropdown
 - Fungsi: merapikan banyak action baris table.
