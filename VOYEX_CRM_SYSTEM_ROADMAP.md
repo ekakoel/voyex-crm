@@ -538,6 +538,15 @@ Kebijakan ini wajib untuk setiap update code (penambahan, perubahan, pengurangan
 
 # CHANGELOG (LATEST)
 
+- 2026-12-23 — Revised Quotation Send Action
+  - Added `Send Revised Quotation` on Quotation Detail for revised quotations that are fully validated and `ready_to_send` (`revision_number > 1` or `revision_of_id` is present).
+  - Reuses the existing `quotations.mark-sent` endpoint and `QuotationWorkflowService`; no new route, status, schema, permission, email transport, or parallel workflow.
+  - Existing handler permission, validation completeness, pending customer response guard, send logs/timestamps/count, and follow-up initialization remain authoritative.
+  - Initial quotations retain `Mark as Sent`; under-revision, pending revalidation, closed, and already-sent states do not expose the revised-send action.
+  - Added resolver regression coverage and `en`, `zh_Hant`, `zh_Hans` translations.
+  - Verification pending local PHPUnit/MariaDB, PHP/Blade checks, GitHub Actions result, and browser QA. No production DB operation or deployment.
+
+
 - 2026-12-18
   - Refactored Booking Edit charge management into Additional Services & Charges with in-page Add/Edit/View Detail/Cancel modals and AJAX table/total refresh.
   - Consolidated Booking Extras charges from BookingAdjustment metadata.source=booking_extras while preserving legacy BookingAdditionalCharge rows; no duplicate records.
