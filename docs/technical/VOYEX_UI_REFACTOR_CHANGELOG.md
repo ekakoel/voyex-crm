@@ -1,3 +1,10 @@
+## 2026-12-23 — Booking Edit Automatic Voucher Refresh
+
+- Booking Edit no longer requires a manual Reissue Voucher action merely because a booked service's source data changed. Saving the service automatically synchronizes the voucher and issues the next revision when necessary.
+- New bookings still generate vouchers immediately after service booking; unchanged voucher sources do not create unnecessary revisions.
+- Existing voucher history is preserved before reissue. The source-updated warning is reserved for exceptional cases where synchronization could not complete, rather than being the normal edit workflow.
+- No table layout, action placement, or booking form structure changed. Regression coverage added; runtime PHPUnit and browser QA remain pending.
+
 ## 2026-12-23 — Vite CSS Minifier Warning Fix
 
 - Removed the malformed Tailwind candidate generated from a hotel-name prefix regex in Booking Detail and Booking Edit templates.
