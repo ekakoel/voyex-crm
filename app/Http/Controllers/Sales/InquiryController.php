@@ -246,6 +246,9 @@ class InquiryController extends Controller
                 && ! $inquiry->isFinal()
                 && $handlerIdForActions > 0
                 && $handlerIdForActions === $currentUserId;
+            $canClaimOrProcessInquiry = $canHandleInquiries
+                && ! $inquiry->isFinal()
+                && ($handlerIdForActions <= 0 || $handlerIdForActions === $currentUserId);
 
             $quotationNumber = trim((string) ($linkedQuotation?->quotation_number ?? ''));
             $orderNumber = trim((string) ($linkedQuotation?->order_number ?? ''));
@@ -268,7 +271,7 @@ class InquiryController extends Controller
                 $linkedQuotation?->status,
                 $hasLinkedQuotation,
                 $workflow['is_unattended'],
-                $canProcessInquiry
+                $canClaimOrProcessInquiry
             );
             $nextActionUrl = $canOpenLinkedQuotation
                 ? route('quotations.show', $linkedQuotation)
