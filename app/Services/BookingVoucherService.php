@@ -22,6 +22,45 @@ class BookingVoucherService
         });
     }
 
+    /**
+     * Generate a voucher for a newly booked service or automatically reissue it
+     * when the booked service source data has changed.
+     */
+    public function synchronize(BookingItem $bookingItem): BookingItemVoucher
+    {
+        return DB::transaction(function () use ($bookingItem): BookingItemVoucher {
+            $lockedBookingItem = BookingItem::query()
+                ->whereKey($bookingItem->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $lockedBookingItem->load([
+                'booking.quotation.inquiry.customer',
+                'booking.quotation.itinerary',
+                'serviceable',
+                'latestBookingLog',
+                'quotationItem',
+                'voucher',
+            ]);
+            $booking = $lockedBookingItem->booking()->lockForUpdate()->firstOrFail();
+            $lockedBookingItem->setRelation('booking', $booking);
+
+            $voucher = $lockedBookingItem->voucher;
+            if (
+                $voucher
+                && ! in_array((string) $voucher->status, [
+                    BookingItemVoucher::STATUS_CANCELLED,
+                    BookingItemVoucher::STATUS_USED,
+                ], true)
+                && $this->isSourceUpdated($lockedBookingItem)
+            ) {
+                return $this->reissueLocked($lockedBookingItem);
+            }
+
+            return $this->generateOrRefreshLocked($lockedBookingItem);
+        });
+    }
+
     private function generateOrRefreshLocked(BookingItem $bookingItem, bool $force = false): BookingItemVoucher
     {
         $bookingItem->load([
@@ -268,36 +307,45 @@ class BookingVoucherService
             ]);
             $booking = $lockedBookingItem->booking()->lockForUpdate()->firstOrFail();
             $lockedBookingItem->setRelation('booking', $booking);
-            $this->assertVoucherEligible($lockedBookingItem);
 
-            $voucher = $lockedBookingItem->voucher;
-            if (! $voucher) {
-                throw ValidationException::withMessages([
-                    'booking_item_id' => ui_phrase('Generate the voucher before reissuing it.'),
-                ]);
-            }
-            if (in_array((string) $voucher->status, [BookingItemVoucher::STATUS_USED, BookingItemVoucher::STATUS_CANCELLED], true)) {
-                throw ValidationException::withMessages([
-                    'booking_item_id' => ui_phrase('Used or cancelled vouchers cannot be reissued.'),
-                ]);
-            }
-
-            $voucher = $this->generateOrRefreshLocked($lockedBookingItem, true);
-            $nextRevision = max(1, (int) ($voucher->revision_number ?? 1)) + 1;
-            [$voucherNumber, $revisionNumber] = $this->buildReissuedVoucherNumber(
-                (string) ($voucher->voucher_number ?? ''),
-                $nextRevision
-            );
-
-            $voucher->revision_number = $revisionNumber;
-            $voucher->voucher_number = $voucherNumber;
-            $voucher->status = BookingItemVoucher::STATUS_REISSUED;
-            $voucher->issued_at = now();
-            $voucher->updated_by = auth()->id();
-            $voucher->save();
-
-            return $voucher;
+            return $this->reissueLocked($lockedBookingItem);
         });
+    }
+
+    private function reissueLocked(BookingItem $bookingItem): BookingItemVoucher
+    {
+        $this->assertVoucherEligible($bookingItem);
+
+        $voucher = $bookingItem->voucher;
+        if (! $voucher) {
+            throw ValidationException::withMessages([
+                'booking_item_id' => ui_phrase('Generate the voucher before reissuing it.'),
+            ]);
+        }
+        if (in_array((string) $voucher->status, [BookingItemVoucher::STATUS_USED, BookingItemVoucher::STATUS_CANCELLED], true)) {
+            throw ValidationException::withMessages([
+                'booking_item_id' => ui_phrase('Used or cancelled vouchers cannot be reissued.'),
+            ]);
+        }
+
+        // Preserve the previously issued voucher snapshot before updating its data.
+        $this->archiveVoucherRevision($voucher);
+
+        $voucher = $this->generateOrRefreshLocked($bookingItem, true);
+        $nextRevision = max(1, (int) ($voucher->revision_number ?? 1)) + 1;
+        [$voucherNumber, $revisionNumber] = $this->buildReissuedVoucherNumber(
+            (string) ($voucher->voucher_number ?? ''),
+            $nextRevision
+        );
+
+        $voucher->revision_number = $revisionNumber;
+        $voucher->voucher_number = $voucherNumber;
+        $voucher->status = BookingItemVoucher::STATUS_REISSUED;
+        $voucher->issued_at = now();
+        $voucher->updated_by = auth()->id();
+        $voucher->save();
+
+        return $voucher;
     }
 
     private function buildPayloadFromSources(BookingItem $bookingItem): array
