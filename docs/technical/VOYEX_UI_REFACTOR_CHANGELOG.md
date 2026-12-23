@@ -2990,7 +2990,7 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 
 ## 2026-12-23 — Inquiry First Response SLA Boundary Verification (Phase 4)
 
-- Extracted the 24-hour first-response SLA calculation into `App\\Support\\InquiryFirstResponseSla` so the business rule has one testable source.
+- Extracted the 24-hour first-response SLA calculation into `App\Support\InquiryFirstResponseSla` so the business rule has one testable source.
 - Corrected the no-response threshold to become overdue at the exact due timestamp. A first outbound communication at the due timestamp remains on time.
 - Kept the existing communication history and outbound-only form; added server-side validation against future timestamps and timestamps earlier than Inquiry creation.
 - Added `tests/Unit/InquiryFirstResponseSlaTest.php` covering on-time, exact deadline, late, pending, and overdue states.
