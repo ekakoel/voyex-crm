@@ -1504,4 +1504,5 @@ return [
     'Review Payment' => 'Review Payment',
     'View Details' => 'View Details',
     'Review Quotation' => 'Review Quotation',
+    'Workflow' => 'Workflow',
 ];
