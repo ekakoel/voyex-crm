@@ -300,6 +300,7 @@ Last Updated: 2026-12-10
 
 ## Revision Card and History
 - Detail quotation must show the current version/revision card with revision label, current status, last revision date, last revised by, total revisions, and validation progress.
+- Quotation Status Summary `Revision` must show the current quotation revision number (for example `3` when Revision History reaches Revision 3), sourced from the persisted `quotations.revision_number` and reconciled with the highest revision number in the displayed revision history. It must not display the count of pending customer revision responses; that count is used only for workflow blocking/flow-state decisions.
 - Revision history sidebar should show compact revision cards only; users can click a card to open a detail modal.
 - Revision detail modal uses existing data only: in-place `quotation_revisions` logs, quotation status logs, customer responses, and item validation progress.
 - History must not invent unavailable data. Safe fallbacks are `Original quotation`, `Not revised yet`, and `No revision history`.
