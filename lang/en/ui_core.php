@@ -1,6 +1,7 @@
 <?php
 
 return [
+    "Send Revised Quotation" => "Send Revised Quotation",
     "Action Required" => "Action Required",
     "No Action Required" => "No Action Required",
     "Booking action status legend" => "Booking action status legend",
