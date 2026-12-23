@@ -131,7 +131,7 @@ class BookingItemVoucherController extends Controller
         ]);
 
         return redirect()
-            ->route('bookings.show', $bookingItem->booking_id)
+            ->route('bookings.edit', $bookingItem->booking_id)
             ->with('success', ui_phrase('Voucher reissued successfully: :number', ['number' => $voucher->voucher_number]));
     }
 
