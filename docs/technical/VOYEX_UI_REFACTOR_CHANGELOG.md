@@ -1,3 +1,9 @@
+## 2026-12-23 — Vite CSS Minifier Warning Fix
+
+- Removed the malformed Tailwind candidate generated from a hotel-name prefix regex in Booking Detail and Booking Edit templates.
+- Hotel room labels continue to strip `-`, `:`, and `|` separators. No rendered layout or booking behavior changed.
+- Added regression coverage; local `npm run build` and PHPUnit verification are pending.
+
 ## 2026-12-23 — Booking Edit Voucher Reissue Navigation
 
 - The Reissue Voucher action in Booking Edit now returns to the same Booking Edit workspace after a successful reissue.
