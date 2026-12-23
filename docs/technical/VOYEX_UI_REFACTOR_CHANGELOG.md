@@ -2978,3 +2978,12 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Classification is computed from existing status, assignment, deadline, and quotation data; no schema changes or parallel workflow states were introduced.
 - Added `InquiryWorkflowClassifierTest` for category and next-action behavior.
 - Runtime PHPUnit, lint, Blade compilation, and responsive browser QA remain pending.
+
+## 2026-12-23 — Inquiry Supervisor Notifications & Action Integration (Phase 3)
+
+- Added five actionable, team-scoped alerts to Manager Dashboard. Alerts are permission-aware and only render when their count is positive.
+- Added counts for unassigned active inquiries, overdue active inquiries without quotation, quotations pending validation, customer follow-ups due today, and overdue customer follow-ups.
+- Reused existing Inquiry, Quotation, InquiryFollowUp, and manager team scope. No schema or permission changes.
+- Inquiry list Next Action is now a link to the accessible Quotation Detail or Inquiry Detail, preserving existing authorization and action controls.
+- Added `InquirySupervisorNotificationsTest` for positive-count filtering and missing destinations.
+- Runtime PHPUnit, PHP lint, Blade compilation, and responsive browser QA remain pending.
