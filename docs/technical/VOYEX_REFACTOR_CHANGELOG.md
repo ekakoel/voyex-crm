@@ -1,3 +1,13 @@
+## 2026-12-23 — Booking Voucher Auto-Generation & Automatic Reissue
+
+- Added `BookingVoucherService::synchronize()` as the shared lock-protected entry point for voucher creation and source-change detection.
+- New booked services continue to receive vouchers automatically. If an existing active voucher's source hash differs from the latest booking/service data, the service automatically archives the prior snapshot and issues the next revision instead of throwing a manual-reissue validation error.
+- Refactored `reissue()` through a shared locked routine and archive the old voucher snapshot before refreshing its data. Used/cancelled voucher guards remain intact; cancelled vouchers continue through replacement generation.
+- BookingController's shared voucher/proforma synchronization now calls `synchronize()` and logs generated, replacement, and automatic reissue activity with the triggering workflow.
+- Provider contact synchronization runs before voucher synchronization so the source hash is calculated from the final vendor data.
+- Added regression coverage in `BookingEditBladeCompilationTest` for the automatic synchronization path and provider-before-voucher ordering.
+- No schema, migration, route, permission, invoice readiness, or currency behavior changed. Database-backed PHPUnit and browser QA remain pending explicit permission for database operations.
+
 ## 2026-12-23 — Tailwind CSS Scanner False Candidate
 
 - Fixed a production asset-build CSS syntax warning caused by Tailwind scanning the literal PHP regex character class `[-:|]` in Booking Detail and Booking Edit Blade source as an arbitrary utility candidate.
