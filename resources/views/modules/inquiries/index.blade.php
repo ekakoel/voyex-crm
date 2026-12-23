@@ -67,6 +67,15 @@
                                     <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
                                         {{ $row['customer_name'] }}<br>
                                         <x-ui.status-badge :status="$row['status']" size="xs" />
+                                        <div class="mt-1 flex flex-wrap items-center gap-1">
+                                            <x-ui.status-badge :status="$row['workflow_category']" size="xs" />
+                                            @if ($row['workflow_unattended'])
+                                                <x-ui.status-badge status="unassigned" size="xs" />
+                                            @endif
+                                            <span class="text-[11px] text-gray-500 dark:text-gray-400">
+                                                {{ ui_phrase('Next action') }}: {{ ui_phrase(ucwords(str_replace('_', ' ', $row['next_action']))) }}
+                                            </span>
+                                        </div>
                                     </td>
 
                                     <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
