@@ -429,7 +429,7 @@
                         </div>
                         <div class="rounded-md border border-gray-200 px-2 py-1.5 dark:border-gray-700">
                             <dt>{{ ui_phrase('Revision') }}</dt>
-                            <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">{{ $pendingRevisionResponseCount }}</dd>
+                            <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">{{ $currentRevisionNumber ?? max(1, (int) ($quotation->revision_number ?? 1)) }}</dd>
                         </div>
                         <div class="rounded-md border border-gray-200 px-2 py-1.5 dark:border-gray-700">
                             <dt>{{ ui_phrase('Next') }}</dt>
