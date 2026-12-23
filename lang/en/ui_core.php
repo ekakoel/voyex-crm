@@ -1505,4 +1505,5 @@ return [
     'View Details' => 'View Details',
     'Review Quotation' => 'Review Quotation',
     'Workflow' => 'Workflow',
+    'Start Processing' => 'Start Processing',
 ];
