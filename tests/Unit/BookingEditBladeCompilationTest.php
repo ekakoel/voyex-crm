@@ -7,6 +7,27 @@ use Tests\TestCase;
 
 class BookingEditBladeCompilationTest extends TestCase
 {
+    public function test_booking_hotel_prefix_regex_does_not_generate_invalid_tailwind_candidate(): void
+    {
+        $viewPaths = [
+            'modules/bookings/show.blade.php',
+            'modules/bookings/partials/_services-workspace.blade.php',
+        ];
+
+        foreach ($viewPaths as $viewPath) {
+            $source = file_get_contents(resource_path('views/'.$viewPath));
+
+            $this->assertNotFalse($source);
+            $this->assertStringNotContainsString('[-:|]', $source);
+        }
+
+        $pattern = '/^\\s*Hotel Name\\s*(?:-|:|\\|)\\s*/i';
+
+        foreach (['Hotel Name - Deluxe Room', 'Hotel Name: Deluxe Room', 'Hotel Name|Deluxe Room'] as $value) {
+            $this->assertSame('Deluxe Room', preg_replace($pattern, '', $value));
+        }
+    }
+
     public function test_booking_edit_workspace_partials_compile_without_blade_syntax_errors(): void
     {
         $this->assertTrue(class_exists(\App\Http\Controllers\BookingExtraController::class));
