@@ -259,7 +259,7 @@
                             <p class="text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Only record a message or call that was actually sent to the customer. Assignment and internal notes do not count as a first response.') }}</p>
                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <label class="block text-sm">
-                                    <span class="mb-1 block text-gray-600 dark:text-gray-300">{{ ui_phrase('Channel') }}</span>
+                                    <span class="mb-1 block text-gray-600 dark:text-gray-300">{{ ui_phrase('Channel') }}<span class="required-asterisk" aria-hidden="true">*</span></span>
                                     <select name="channel" class="form-select w-full" required>
                                         @foreach ($communicationChannels as $channel)
                                             <option value="{{ $channel }}" @selected(old('channel') === $channel)>{{ ui_phrase($channel) }}</option>
@@ -272,7 +272,7 @@
                                 </label>
                             </div>
                             <label class="block text-sm">
-                                <span class="mb-1 block text-gray-600 dark:text-gray-300">{{ ui_phrase('Communication Summary') }}</span>
+                                <span class="mb-1 block text-gray-600 dark:text-gray-300">{{ ui_phrase('Communication Summary') }}<span class="required-asterisk" aria-hidden="true">*</span></span>
                                 <textarea name="summary" rows="3" maxlength="2000" required class="form-textarea w-full" placeholder="{{ ui_phrase('Briefly describe the message or call sent to the customer.') }}">{{ old('summary') }}</textarea>
                             </label>
                             <div class="flex justify-end">
