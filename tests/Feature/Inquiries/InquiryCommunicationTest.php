@@ -30,11 +30,11 @@ class InquiryCommunicationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee(
-            'Channel</span><select name="channel"',
+            'Channel<span class="required-asterisk" aria-hidden="true">*</span></span><select name="channel"',
             false
         );
         $response->assertSee(
-            'Communication Summary</span><textarea name="summary"',
+            'Communication Summary<span class="required-asterisk" aria-hidden="true">*</span></span><textarea name="summary"',
             false
         );
         $response->assertSee('class="required-asterisk" aria-hidden="true">*</span>', false);
