@@ -2627,3 +2627,9 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - [x] Add isolated unit tests for all SLA boundary outcomes.
 - [ ] Run focused PHPUnit, affected test suite, PHP lint, Blade compilation, and browser QA when the Laravel runtime is available.
 - No database schema, permission, or Inquiry/Quotation lifecycle changes.
+
+## 2026-12-23 — Inquiry Status & Claim Permission Verification
+
+- [x] Expand unit coverage to all declared Inquiry statuses and canonical/legacy Quotation status mappings.
+- [x] Align the list Next Action label with existing claim eligibility: only eligible handlers see Assign Inquiry; other users see Await Assignment.
+- [ ] Review the automatically triggered GitHub Actions results before marking Phase 4 verified.
