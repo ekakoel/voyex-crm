@@ -35,6 +35,7 @@ class QuotationActionResolver
         'view_expired_items' => ['label' => 'View Expired Items', 'icon' => 'fa-triangle-exclamation', 'style' => 'secondary'],
         'preview_download_pdf' => ['label' => 'Preview / Download PDF', 'icon' => 'fa-file-pdf', 'style' => 'secondary'],
         'mark_as_sent' => ['label' => 'Mark as Sent', 'icon' => 'fa-paper-plane', 'style' => 'primary'],
+        'send_revised_quotation' => ['label' => 'Send Revised Quotation', 'icon' => 'fa-paper-plane', 'style' => 'primary'],
         'add_follow_up' => ['label' => 'Add Follow-up', 'icon' => 'fa-headset', 'style' => 'primary'],
         'add_customer_response' => ['label' => 'Add Customer Response', 'icon' => 'fa-reply', 'style' => 'primary'],
         'set_pending' => ['label' => 'Set Pending', 'icon' => 'fa-clock', 'style' => 'secondary'],
@@ -60,6 +61,8 @@ class QuotationActionResolver
     {
         $status = Quotation::normalizeStatus((string) ($quotation->status ?? 'draft'));
         $logicalStatus = QuotationStatusNormalizer::normalize($status);
+        $isRevisedQuotation = (int) ($quotation->revision_number ?? 1) > 1
+            || (int) ($quotation->revision_of_id ?? 0) > 0;
         $bookingsModuleEnabled = ModuleService::isEnabledStatic('bookings');
         $validationStatus = (string) ($quotation->validation_status ?? '');
         $approvalStatus = (string) ($quotation->approval_status ?? '');
@@ -128,7 +131,11 @@ class QuotationActionResolver
 
         if ($this->isReadyToSend($logicalStatus)) {
             $this->addStandard($actions, $quotation, 'preview_download_pdf', 'quotations.pdf', 'GET', 'secondary');
-            $this->addStandard($actions, $quotation, 'mark_as_sent', 'quotations.mark-sent', 'POST', 'primary', 'Mark this quotation as sent?', null, $this->canUpdate($quotation, $user));
+            if ($isRevisedQuotation) {
+                $this->addStandard($actions, $quotation, 'send_revised_quotation', 'quotations.mark-sent', 'POST', 'primary', 'Send this revised quotation to the customer?', null, $this->canUpdate($quotation, $user));
+            } else {
+                $this->addStandard($actions, $quotation, 'mark_as_sent', 'quotations.mark-sent', 'POST', 'primary', 'Mark this quotation as sent?', null, $this->canUpdate($quotation, $user));
+            }
             $this->addStandard($actions, $quotation, 'revalidate_quotation', 'quotations.validate.show', 'GET', 'secondary', null, null, $this->canValidate($user));
             $this->addStandard($actions, $quotation, 'start_revision', 'quotations.request-revision', 'POST', 'secondary', null, null, $this->canUpdate($quotation, $user));
             $this->addStandardModal($actions, 'add_customer_response', 'quotation-customer-response-modal', 'secondary', $this->canUpdate($quotation, $user));
