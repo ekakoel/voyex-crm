@@ -1,3 +1,12 @@
+## 2026-12-23 — Revised Quotation Send Action
+
+- Added `send_revised_quotation` to `QuotationActionResolver` and its action catalog. It is displayed only for `ready_to_send` quotations identified as revisions (`revision_number > 1` or `revision_of_id > 0`).
+- The action uses the existing `quotations.mark-sent` POST route. No controller endpoint, workflow status, database schema, or duplicate send/follow-up process was introduced.
+- Existing controller/service guards continue to enforce quotation handler permission, full validation, no unhandled revision response, allowed transition, send timestamp/count, send log, and follow-up notification behavior.
+- Initial quotations keep `mark_as_sent`; pending revision responses and `under_revision` states suppress both send actions.
+- Added `QuotationActionResolverTest` regression coverage and translations in `lang/en/ui_core.php`, `lang/zh_Hant/ui_core.php`, and `lang/zh_Hans/ui_core.php`.
+- Runtime PHPUnit/MariaDB, PHP/Blade checks, CI result, and browser QA remain pending; no production DB operation or deployment.
+
 ## 2026-12-22 — Mobile Header Notification Center
 
 - Consolidated all header notifications on mobile (`< 768px`) into one bell icon that opens a dropdown grouped by module (Payments, Bookings, Quotations, Item Validation, Inquiries, Itineraries), while desktop keeps its existing individual notification controls.
