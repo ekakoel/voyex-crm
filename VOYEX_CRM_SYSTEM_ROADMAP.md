@@ -2656,3 +2656,10 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - CI uses only the temporary `voyex_crm_testing` MariaDB service. No command targets the production CRM database, and no deployment is part of this work.
 - [ ] Confirm the new workflow run passes PHP lint, Blade compilation, shared PHPUnit, and schema-isolated PHPUnit before marking automated verification complete.
 - [ ] Perform responsive browser QA on mobile, tablet, and desktop when the project runtime/browser is available.
+
+
+## 2026-12-23 — Inquiry Communication Required Marker Alignment
+
+- Corrected the Inquiry Detail `Record Outbound Communication` form so the required asterisk for `Channel` and `Communication Summary` is rendered directly after each field label, rather than after the input control.
+- `Contact At` remains optional and does not receive a required marker.
+- Added a feature regression test for the rendered label/field order. No validation rules, communication data, SLA calculation, or database schema changed.
