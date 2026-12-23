@@ -914,3 +914,9 @@ Lanjutan wajib:
 - Communication timestamps are rejected when they are in the future or before Inquiry creation. An omitted contact timestamp continues to default to the current application time.
 - Added pure unit coverage for on-time, exact-boundary, late, pending, and overdue outcomes. No schema change or database access was introduced.
 - Runtime PHPUnit, PHP lint, Blade compilation, and browser QA remain pending.
+
+## 2026-12-23 — Inquiry Status & Claim Permission Verification (Phase 4 follow-up)
+
+- Expanded classifier unit coverage across every declared `Inquiry::STATUS_OPTIONS` state and canonical/legacy Quotation statuses.
+- Corrected Next Action permission behavior: an unassigned Inquiry shows `Assign Inquiry` only to an eligible Reservation/Manager/Director user with inquiry update permission; otherwise it shows `Await Assignment`. An inquiry assigned to another handler does not offer the current user a claim/process action.
+- The claim eligibility calculation mirrors the existing `InquiryPolicy::claim` role/permission constraints and the existing claim service; no new permission or endpoint was added.
