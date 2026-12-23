@@ -53,6 +53,8 @@ class InquiryIndexTest extends TestCase
             $this->assertCount(4, $cards);
             $this->assertEquals('Inquiries', $cards[0]['label']);
             $this->assertEquals('6', $cards[0]['value']);
+
+            return true;
         });
     }
 
