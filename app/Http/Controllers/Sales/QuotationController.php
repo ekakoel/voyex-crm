@@ -423,6 +423,11 @@ class QuotationController extends Controller
         }
 
         $revisionHistory = $this->buildRevisionHistory($quotation);
+        $currentRevisionNumber = max(
+            1,
+            (int) ($quotation->revision_number ?? 1),
+            (int) ($revisionHistory->max(fn (Quotation $revision): int => (int) ($revision->revision_number ?? 1)) ?? 1)
+        );
         $followUpHistory = $this->buildFollowUpHistory($quotation);
         $bookingsModuleEnabled = ModuleService::isEnabledStatic('bookings');
         $invoicesModuleEnabled = ModuleService::isEnabledStatic('invoices');
@@ -435,7 +440,7 @@ class QuotationController extends Controller
         $availableActions = $this->quotationActionResolver->availableActions($quotation, $request->user());
         $canManageQuotationGuests = $request->user()?->can('update', $quotation) ?? false;
 
-        return view('modules.quotations.show', compact('quotation', 'validationProgress', 'canValidateQuotation', 'activities', 'kpiSummary', 'groupedItemsByDay', 'revisionHistory', 'followUpHistory', 'workflowOverview', 'availableActions', 'bookingsModuleEnabled', 'invoicesModuleEnabled', 'canManageQuotationGuests'));
+        return view('modules.quotations.show', compact('quotation', 'validationProgress', 'canValidateQuotation', 'activities', 'kpiSummary', 'groupedItemsByDay', 'revisionHistory', 'currentRevisionNumber', 'followUpHistory', 'workflowOverview', 'availableActions', 'bookingsModuleEnabled', 'invoicesModuleEnabled', 'canManageQuotationGuests'));
     }
 
     /**
