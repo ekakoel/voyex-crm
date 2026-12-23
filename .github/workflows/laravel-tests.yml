@@ -54,8 +54,14 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      - name: Check PHP syntax
+        run: find app bootstrap config database lang routes tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
       - name: Run database migrations against MariaDB
         run: php artisan migrate --force
+
+      - name: Compile Blade views
+        run: php artisan view:cache
 
       - name: Run PHPUnit suite against MariaDB
         run: vendor/bin/phpunit --exclude-group=schema-isolated
