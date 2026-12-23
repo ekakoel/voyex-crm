@@ -1,3 +1,13 @@
+## 2026-12-23 — Automatic Booking Voucher Synchronization
+
+- Booking service booking continues to generate a voucher automatically as soon as the service is booked. The shared `BookingController::syncBookingItemVoucherAndProforma()` path now uses `BookingVoucherService::synchronize()` for single services, grouped services, hotel stays, and service-item edits.
+- When an active voucher's source hash no longer matches the current booking/service data, synchronization automatically reissues it as the next revision (e.g. `R1` → `R2`) instead of showing “Source updated. Please reissue voucher.” as a manual action.
+- Before reissue, the previous voucher snapshot is archived in `booking_item_voucher_histories`; the new voucher contains the latest booking log and provider data. Used and cancelled vouchers are not reissued through this path; cancelled vouchers retain the replacement-generation lifecycle.
+- Provider contact details are synchronized before voucher generation/reissue so the newly generated source hash reflects the final vendor/hotel data and does not immediately become stale.
+- Automatic generation, replacement, and reissue are recorded in booking activity history with the triggering workflow.
+- Added regression coverage for the synchronization entry point, automatic revision/archive path, and provider-before-voucher ordering. No schema, migration, route, permission, or invoice eligibility changes.
+- Verification: source-level review and GitHub commits completed. PHPUnit/MariaDB and browser workflow verification have not been run; `AGENTS.md` requires explicit user permission before any database-connected test or operation.
+
 ## 2026-12-23 — Vite CSS Minifier Warning from Tailwind Content Scan
 
 - Fixed the invalid CSS utility candidate emitted by Tailwind when it scanned the literal hotel-name separator regex `[-:|]` in Booking Detail and Booking Edit Blade templates.
