@@ -818,17 +818,16 @@ class BookingController extends Controller
             'cancelled_at' => null,
         ]);
         $bookingItem->loadMissing(['serviceable', 'booking.items', 'booking.quotation.inquiry.customer', 'booking.quotation.itinerary']);
+        $this->syncProviderContactFromBookingInput($quotationItem, $validated);
         try {
             $this->syncBookingItemVoucherAndProforma($bookingItem->fresh(), 'service_booking');
         } catch (\Throwable $exception) {
             report($exception);
-            $this->syncProviderContactFromBookingInput($quotationItem, $validated);
 
             return redirect()
                 ->route('bookings.edit', $booking)
                 ->with('warning', ui_phrase(extension_loaded('gd') ? 'Service was booked successfully, but voucher or proforma invoice generation needs to be retried.' : 'Service was booked, but voucher issuance is blocked because PHP GD is not enabled. Enable GD and retry voucher generation.'));
         }
-        $this->syncProviderContactFromBookingInput($quotationItem, $validated);
         if ($wasCancelledBookingItem) {
             $this->bookingAdjustmentService->recordServiceChange(
                 $booking,
@@ -1021,6 +1020,8 @@ class BookingController extends Controller
                 ->with('success', ui_phrase('All items in this service group have already been booked.'));
         }
 
+        $this->syncProviderContactFromBookingInput($groupItems->first(), $validated);
+
         $voucherRetryNeeded = false;
         foreach ($bookedItems as $bookingItem) {
             try {
@@ -1030,8 +1031,6 @@ class BookingController extends Controller
                 $voucherRetryNeeded = true;
             }
         }
-
-        $this->syncProviderContactFromBookingInput($groupItems->first(), $validated);
 
         $message = $bookedItems->count() . ' service item(s) booked together in one vendor booking.';
         return redirect()->route('bookings.edit', $booking)
@@ -1318,10 +1317,10 @@ class BookingController extends Controller
         });
 
         $bookingItem->loadMissing(['serviceable', 'booking.items', 'booking.quotation.inquiry.customer', 'booking.quotation.itinerary']);
+        $this->syncProviderContactFromBookingInput($quotationItem, $validated);
         if ((string) $bookingItem->status === BookingItem::STATUS_BOOKED) {
             $this->syncBookingItemVoucherAndProforma($bookingItem->fresh(), 'service_item_updated');
         }
-        $this->syncProviderContactFromBookingInput($quotationItem, $validated);
         $this->bookingLifecycleService->advanceIfReady($booking, 'service_item_updated');
 
         return redirect()
