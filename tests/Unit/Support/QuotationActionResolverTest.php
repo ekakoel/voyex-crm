@@ -28,6 +28,7 @@ class QuotationActionResolverTest extends TestCase
             $table->string('quotation_number')->nullable();
             $table->string('status', 80)->default('draft');
             $table->unsignedBigInteger('revision_of_id')->nullable();
+            $table->unsignedInteger('revision_number')->default(1);
             $table->string('validation_status', 80)->nullable();
             $table->string('approval_status', 80)->nullable();
             $table->string('booking_status', 80)->nullable();
@@ -144,6 +145,26 @@ class QuotationActionResolverTest extends TestCase
 
         $this->assertContains('preview_download_pdf', $keys);
         $this->assertContains('mark_as_sent', $keys);
+        $this->assertNotContains('send_revised_quotation', $keys);
+    }
+
+    public function test_revised_ready_to_send_shows_send_revised_quotation_action(): void
+    {
+        $quotation = $this->quotation([
+            'status' => 'ready_to_send',
+            'validation_status' => 'valid',
+            'revision_number' => 2,
+        ]);
+
+        $actions = app(QuotationActionResolver::class)->availableActions($quotation);
+        $sendAction = collect($actions)->firstWhere('key', 'send_revised_quotation');
+        $keys = collect($actions)->pluck('key')->all();
+
+        $this->assertContains('send_revised_quotation', $keys);
+        $this->assertNotContains('mark_as_sent', $keys);
+        $this->assertSame('Send Revised Quotation', (string) ($sendAction['label'] ?? ''));
+        $this->assertSame('POST', (string) ($sendAction['method'] ?? ''));
+        $this->assertSame(route('quotations.mark-sent', $quotation), (string) ($sendAction['route'] ?? ''));
     }
 
     public function test_pending_revision_response_hides_mark_sent_and_shows_start_revision(): void
@@ -161,6 +182,7 @@ class QuotationActionResolverTest extends TestCase
 
         $this->assertContains('start_revision', $keys);
         $this->assertNotContains('mark_as_sent', $keys);
+        $this->assertNotContains('send_revised_quotation', $keys);
     }
 
     public function test_sent_shows_follow_up_and_customer_response(): void
@@ -216,6 +238,7 @@ class QuotationActionResolverTest extends TestCase
 
             $this->assertContains('revise_quotation', $keys);
             $this->assertNotContains('mark_as_sent', $keys);
+            $this->assertNotContains('send_revised_quotation', $keys);
             $this->assertNotContains('validate_quotation', $keys);
         }
     }
