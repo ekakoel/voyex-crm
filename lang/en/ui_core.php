@@ -1519,4 +1519,5 @@ return [
     'Action Required' => 'Action Required',
     'Review the outstanding work.' => 'Review the outstanding work.',
     'Review now' => 'Review now',
+    'Contact time cannot be before inquiry creation.' => 'Contact time cannot be before inquiry creation.',
 ];
