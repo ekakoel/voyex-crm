@@ -3047,3 +3047,13 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Corrected the Inquiry Detail `Record Outbound Communication` form so the required asterisk for `Channel` and `Communication Summary` is rendered directly after each field label, rather than after the input control.
 - `Contact At` remains optional and does not receive a required marker.
 - Added a feature regression test for the rendered label/field order. No validation rules, communication data, SLA calculation, or database schema changed.
+
+
+## 2026-12-23 — Quotation Customer Response History Plain-Text Notes
+
+- Added `SafeRichText::plainTextWithBreaks()` to convert stored rich-text notes into readable text while preserving paragraph and list structure and decoding HTML entities.
+- Quotation Detail > Customer Response History now shows the complete note, with wrapping and line breaks, instead of HTML markup or a 72-character excerpt.
+- Revision History's linked Customer Response note uses the same converter.
+- All note output remains escaped by Blade; no raw HTML rendering or stored-data mutation.
+- Added `tests/Unit/Support/SafeRichTextTest.php` for formatting preservation, plain text, empty values, and script removal.
+- No database, migration, route, permission, or workflow changes. Runtime PHP lint, focused PHPUnit, Blade compilation, and browser QA remain pending local runtime.
