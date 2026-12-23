@@ -1931,7 +1931,7 @@ class BookingController extends Controller
         $previousVoucherStatus = (string) ($previousVoucher?->status ?? '');
         $voucher = $this->voucherService->synchronize($bookingItem);
 
-        if (! $previousVoucher || $previousVoucherStatus === \\App\\Models\\BookingItemVoucher::STATUS_CANCELLED) {
+        if (! $previousVoucher || $previousVoucherStatus === \App\Models\BookingItemVoucher::STATUS_CANCELLED) {
             $bookingItem->booking?->logActivity(
                 $previousVoucher ? 'voucher.replacement_generated' : 'voucher.generated',
                 $bookingItem->booking,
