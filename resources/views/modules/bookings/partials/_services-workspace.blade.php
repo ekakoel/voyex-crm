@@ -156,7 +156,7 @@
                             $roomName = trim((string) ($serviceable?->rooms ?? $serviceable?->name ?? $baseServiceName));
                             $roomName = preg_replace('/^\s*Day\s+\d+\s*[-:]\s*/i', '', $roomName) ?? $roomName;
                             $roomName = preg_replace('/^\s*Hotel\s*:\s*/i', '', $roomName) ?? $roomName;
-                            $roomName = preg_replace('/^\s*' . preg_quote($hotelName, '/') . '\s*[-:|]\s*/i', '', $roomName) ?? $roomName;
+                            $roomName = preg_replace('/^\s*' . preg_quote($hotelName, '/') . '\s*(?:-|:|\|)\s*/i', '', $roomName) ?? $roomName;
                             $displayServiceName = trim((string) $roomName) !== '' ? trim((string) $roomName) : $baseServiceName;
                             $serviceProviderName = $hotelName;
                         }
