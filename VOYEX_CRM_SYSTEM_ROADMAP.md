@@ -2617,3 +2617,13 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - [x] Add isolated unit tests for notification catalog filtering and destination validation.
 - [ ] Verify PHPUnit, PHP lint, Blade compilation, and responsive browser behavior in the Laravel runtime.
 - No database schema, permission, or workflow status changes.
+
+## 2026-12-23 — Inquiry SLA Verification & Boundary Correction (Phase 4)
+
+- [x] Audit existing communication logging and confirm only the explicit outbound communication form records customer responses.
+- [x] Centralize the 24-hour first-response SLA calculation from Inquiry `created_at`.
+- [x] Correct no-response boundary: status becomes overdue at exactly 24 elapsed hours; a response at the exact due timestamp remains on time.
+- [x] Reject future communication timestamps and timestamps before Inquiry creation.
+- [x] Add isolated unit tests for all SLA boundary outcomes.
+- [ ] Run focused PHPUnit, affected test suite, PHP lint, Blade compilation, and browser QA when the Laravel runtime is available.
+- No database schema, permission, or Inquiry/Quotation lifecycle changes.
