@@ -1,3 +1,10 @@
+## 2026-12-23 — Vite CSS Minifier Warning
+
+- [x] Remove Tailwind's false utility candidate generated from the hotel room-name separator regex in Booking Detail and Booking Edit templates.
+- [x] Preserve matching behavior for hyphen, colon, and pipe separators.
+- [x] Add regression coverage for separator behavior and scanner-token absence.
+- [ ] Confirm clean local `npm run build` and run focused PHPUnit test.
+
 ## 2026-12-23 — Booking Edit Voucher Reissue Return
 
 - [x] Keep the user on Booking Edit after a successful voucher reissue.
