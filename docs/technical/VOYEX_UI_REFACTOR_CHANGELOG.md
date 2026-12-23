@@ -2970,3 +2970,11 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 
 - Removed the duplicate invoice and confirmed-payment counters from Operation Summary; the consolidated Invoice & Payment Summary is now the only detailed financial record area. Payment Eligibility remains visible in Operation Summary.
 - Extended the billing read-model test to cover Proforma exclusion of Booking Extras charges already generated as separate invoices.
+
+## 2026-12-23 — Inquiry Workflow Classification (Phase 2)
+
+- Added a derived classification layer for New / Unprocessed, Overdue / Unprocessed, In Progress, Overdue / In Progress, and Finalized inquiries.
+- Added the independent Unattended indicator and contextual Next Action to Inquiry index rows.
+- Classification is computed from existing status, assignment, deadline, and quotation data; no schema changes or parallel workflow states were introduced.
+- Added `InquiryWorkflowClassifierTest` for category and next-action behavior.
+- Runtime PHPUnit, lint, Blade compilation, and responsive browser QA remain pending.
