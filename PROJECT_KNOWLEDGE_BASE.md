@@ -895,3 +895,13 @@ Lanjutan wajib:
 - Existing inquiry and quotation status values remain unchanged. Customer silence does not trigger Lost or Cancelled.
 - Added pure unit coverage for classification boundaries, finalized handling, and quotation next-action mapping.
 - Runtime execution and browser QA remain pending; no database command was run.
+
+## 2026-12-23 — Inquiry Supervisor Notifications & Action Integration (Phase 3)
+
+- Manager Dashboard now derives five team-scoped actionable alerts: Unattended Inquiries, Overdue Inquiries, Quotations Pending, Customer Follow-ups Due, and Overdue Follow-ups.
+- Counts are permission-aware (`module.inquiries.access` / `module.quotations.access`) and each alert is rendered only when its count is positive and a destination exists.
+- Inquiry alerts use the existing manager team scope (`created_by` in Manager/Marketing team IDs plus current manager). Overdue inquiries require an active inquiry, deadline before today, and no quotation linked directly or through an itinerary.
+- Unattended means an active inquiry with no `handled_by` and no `assigned_to` handler (NULL/0 treated as unassigned); it is an attention indicator, not a new inquiry status.
+- Follow-up due today and overdue follow-up counts reuse the existing `inquiry_followups` records. Pending quotation alerts reuse existing quotation validation statuses.
+- Inquiry list Next Action labels are now links to the authorized quotation detail when accessible, otherwise Inquiry Detail. No mutation endpoint or duplicate workflow was introduced.
+- Added unit coverage for notification filtering. Runtime tests, PHP/Blade lint, and browser QA remain pending; no database command was run.
