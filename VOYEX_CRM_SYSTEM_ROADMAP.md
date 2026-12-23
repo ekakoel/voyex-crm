@@ -1,3 +1,10 @@
+## 2026-12-23 — Booking Edit Voucher Reissue Return
+
+- [x] Keep the user on Booking Edit after a successful voucher reissue.
+- [x] Preserve existing voucher reissue lifecycle, authorization, revision numbering, activity logging, and success feedback.
+- [x] No route, schema, or workflow status changes.
+- [ ] Verify CI and perform browser QA for the reissue action.
+
 ## 2026-12-22 — Reservation Dashboard KPI Mobile Correction
 
 - Corrected the nested icon positioning in Reservation Dashboard KPI cards. The generic compact KPI rules missed the icon because it is nested in the legacy flex row, leaving its absolute 80px positioning active on mobile.
