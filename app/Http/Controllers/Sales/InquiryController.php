@@ -13,6 +13,7 @@ use App\Services\ActivityAuditLogger;
 use App\Services\InquiryHandlerClaimService;
 use App\Support\InquiryDeadlineReminder;
 use App\Support\InquiryWorkflowClassifier;
+use App\Support\InquiryFirstResponseSla;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -431,10 +432,13 @@ class InquiryController extends Controller
             ->get();
         $firstResponse = $communications->whereNotNull('contact_at')->sortBy('contact_at')->first();
         $firstResponseAt = $firstResponse?->contact_at;
-        $firstResponseDueAt = $inquiry->created_at?->copy()->addHours(24);
-        $firstResponseStatus = $firstResponseAt
-            ? ($firstResponseDueAt && $firstResponseAt->lte($firstResponseDueAt) ? 'on_time' : 'late')
-            : ($firstResponseDueAt && now()->gt($firstResponseDueAt) ? 'overdue' : 'pending');
+        $firstResponseSla = InquiryFirstResponseSla::assess(
+            $inquiry->created_at ?? now(),
+            $firstResponseAt,
+            now()
+        );
+        $firstResponseDueAt = $firstResponseSla['due_at'];
+        $firstResponseStatus = $firstResponseSla['status'];
         $communicationChannels = self::SOURCE_OPTIONS;
 
         $activities = $inquiry->activities()
@@ -473,7 +477,16 @@ class InquiryController extends Controller
         $validated = $request->validate([
             'channel' => ['required', Rule::in(self::SOURCE_OPTIONS)],
             'summary' => ['required', 'string', 'max:2000'],
-            'contact_at' => ['nullable', 'date'],
+            'contact_at' => [
+                'nullable',
+                'date',
+                'before_or_equal:now',
+                function (string $attribute, mixed $value, \Closure $fail) use ($inquiry): void {
+                    if ($value && $inquiry->created_at && \Illuminate\Support\Carbon::parse($value)->lt($inquiry->created_at)) {
+                        $fail(ui_phrase('Contact time cannot be before inquiry creation.'));
+                    }
+                },
+            ],
         ]);
 
         $inquiry->communications()->create([
