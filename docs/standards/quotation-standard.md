@@ -312,6 +312,8 @@ Last Updated: 2026-12-10
 - Follow-up History must render human-readable event labels from `quotation_follow_ups.follow_up_type` and keep both automatic system entries (`quotation_sent`) and manual customer follow-up entries in descending actual event time.
 - Manual quotation follow-up records must store `follow_up_type = customer_follow_up`; detail page should not rely on raw `channel` alone to determine the meaning of a follow-up row.
 
+- Customer Response History and linked customer-response notes in Revision History must display the actual note content as readable plain text, not HTML tags. Convert rich text through `SafeRichText::plainTextWithBreaks()`; preserve paragraph/list line breaks, decode HTML entities, and render with escaped Blade `{{ }}` output. Do not use raw HTML output or mutate stored response notes.
+
 ## Index Rendering Standard
 - For heavy module index pages, controllers must prepare final display payloads for tabs, metric cards, row summaries, and action visibility flags before rendering the Blade view.
 - Blade index files should avoid building business/display state with inline collection pipelines, permission branching, or repeated desktop/mobile row computations.
