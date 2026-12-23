@@ -58,7 +58,13 @@ class InquiryWorkflowClassifier
         }
 
         if (! $hasQuotation) {
-            return $canProcess ? 'continue_processing' : 'await_assignment';
+            if (! $canProcess) {
+                return 'await_assignment';
+            }
+
+            return in_array($status, self::UNPROCESSED_STATUSES, true)
+                ? 'start_processing'
+                : 'continue_processing';
         }
 
         return match (QuotationStatusNormalizer::normalize($quotationStatus)) {
