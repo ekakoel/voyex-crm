@@ -265,6 +265,10 @@
                             <div>{{ ui_phrase($row['priority']) }}</div>
                             <div>{{ ui_phrase('Status') }}</div>
                             <div><x-ui.status-badge :status="$row['status']" size="xs" /></div>
+                            <div>{{ ui_phrase('Workflow') }}</div>
+                            <div class="flex flex-wrap items-center gap-1"><x-ui.status-badge :status="$row['workflow_category']" size="xs" /> @if ($row['workflow_unattended']) <x-ui.status-badge status="unassigned" size="xs" /> @endif</div>
+                            <div>{{ ui_phrase('Next action') }}</div>
+                            <div>{{ ui_phrase(ucwords(str_replace('_', ' ', $row['next_action']))) }}</div>
                             <div>{{ ui_phrase('Created By') }}</div>
                             <div>{{ $row['creator_name'] }}</div>
                             <div>{{ ui_phrase('Assigned To') }}</div>
