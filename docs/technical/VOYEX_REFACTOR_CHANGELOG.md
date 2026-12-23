@@ -821,3 +821,13 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Added all new UI phrases to English, Traditional Chinese, and Simplified Chinese dictionaries.
 - Added `tests/Unit/BookingExtraServiceDayAssignmentTest.php` for date resolution, duration bounds, and missing travel-date validation.
 - Verification: Date Format Guard passed. Laravel Tests workflow is still running; PHP lint, invoice/PDF rendering, and browser QA remain pending.
+
+## 2026-12-23 — Inquiry First Response & Communication Log (Phase 1)
+
+- Activated the existing `inquiry_communications` table and `InquiryCommunication` model through a permission-guarded outbound communication form on Inquiry Detail; no new schema or duplicate communication store was introduced.
+- Reservation handlers, inquiry creators with update access, and authorized managers/directors can record an actual customer-facing message or call with channel, contact timestamp, and summary. Final inquiries remain read-only.
+- Inquiry Detail shows communication history and calculates first-response SLA from `inquiries.created_at` with a 24-calendar-hour target. Only explicitly recorded outbound communication satisfies the SLA; assignment, internal notes, and opening the record do not.
+- Inquiry Detail now loads the complete quotation history collection instead of limiting the panel to the latest quotation.
+- Added synchronized English, Simplified Chinese, and Traditional Chinese phrases. Automated feature coverage is the next verification gate.
+- No automatic Lost/Cancelled transition, quotation status change, or new database column was added.
+- Verification: source-level review only. PHPUnit/MariaDB, PHP/Blade runtime checks, and browser QA remain pending; database tests were not run because explicit database-target permission has not been granted.
