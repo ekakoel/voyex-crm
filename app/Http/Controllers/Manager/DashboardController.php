@@ -89,6 +89,38 @@ class DashboardController extends Controller
             ? round(($totalBookings / $totalInquiries) * 100, 1)
             : 0;
 
+        $unattendedInquiryCount = $canInquiries
+            ? (clone $teamInquiryQuery)
+                ->whereNotIn('status', Inquiry::TERMINAL_STATUSES)
+                ->whereNull('handled_by')
+                ->where(function (Builder $query): void {
+                    $query->whereNull('assigned_to')->orWhere('assigned_to', 0);
+                })
+                ->count()
+            : 0;
+
+        $overdueInquiryCount = $canInquiries
+            ? (clone $teamInquiryQuery)
+                ->whereNotIn('status', Inquiry::TERMINAL_STATUSES)
+                ->whereNotNull('deadline')
+                ->whereDate('deadline', '<', $now->toDateString())
+                ->whereDoesntHave('quotation')
+                ->whereDoesntHave('itineraries.quotations')
+                ->count()
+            : 0;
+
+        $quotationsPendingCount = $canQuotations
+            ? (clone $teamPendingQuotations = (clone $teamQuotationQuery)->whereIn('status', [Quotation::STATUS_NEED_VALIDATION, Quotation::STATUS_PENDING_VALIDATION]))->count()
+            : 0;
+
+        $followUpsDueTodayCount = $canInquiries
+            ? InquiryFollowUp::query()
+                ->where('is_done', false)
+                ->whereDate('due_date', $now->toDateString())
+                ->whereHas('inquiry', fn (Builder $query) => $query->whereIn('created_by', $teamIds))
+                ->count()
+            : 0;
+
         $kpis['overdue_followups'] = $canInquiries
             ? InquiryFollowUp::query()
                 ->where('is_done', false)
@@ -235,6 +267,17 @@ class DashboardController extends Controller
                 ->pluck('total', 'status'))
             : collect();
 
+        $supervisorNotifications = \App\Support\InquirySupervisorNotifications::build([
+            'unattended_inquiries' => $unattendedInquiryCount,
+            'overdue_inquiries' => $overdueInquiryCount,
+            'quotations_pending' => $quotationsPendingCount,
+            'customer_followups_due' => $followUpsDueTodayCount,
+            'overdue_followups' => (int) $kpis['overdue_followups'],
+        ], [
+            'inquiries' => route('inquiries.index'),
+            'quotations' => route('quotations.index', ['status' => 'pending']),
+        ]);
+
         $upcomingFollowUps = $canInquiries
             ? InquiryFollowUp::query()
                 ->where('is_done', false)
@@ -266,6 +309,7 @@ class DashboardController extends Controller
             'managerApprovalQueue',
             'recentInquiries',
             'upcomingFollowUps',
+            'supervisorNotifications',
             'needsReservationApprovalCount',
             'needsManagerApprovalCount',
             'needsDirectorApprovalCount',
