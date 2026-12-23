@@ -905,3 +905,12 @@ Lanjutan wajib:
 - Follow-up due today and overdue follow-up counts reuse the existing `inquiry_followups` records. Pending quotation alerts reuse existing quotation validation statuses.
 - Inquiry list Next Action labels are now links to the authorized quotation detail when accessible, otherwise Inquiry Detail. No mutation endpoint or duplicate workflow was introduced.
 - Added unit coverage for notification filtering. Runtime tests, PHP/Blade lint, and browser QA remain pending; no database command was run.
+
+## 2026-12-23 — Inquiry SLA Verification & Boundary Correction (Phase 4)
+
+- Centralized the first-response SLA calculation in `App\\Support\\InquiryFirstResponseSla` with a 24-hour elapsed-time target from Inquiry `created_at`.
+- A first outbound communication at or before the due timestamp is on time; after the due timestamp is late. If no response exists, the SLA becomes overdue at the exact 24-hour boundary (not one second later).
+- The existing Inquiry Detail communication form is explicitly outbound. Assignment, page views, and internal notes are not included in first-response measurement.
+- Communication timestamps are rejected when they are in the future or before Inquiry creation. An omitted contact timestamp continues to default to the current application time.
+- Added pure unit coverage for on-time, exact-boundary, late, pending, and overdue outcomes. No schema change or database access was introduced.
+- Runtime PHPUnit, PHP lint, Blade compilation, and browser QA remain pending.
