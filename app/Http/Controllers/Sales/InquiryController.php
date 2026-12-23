@@ -12,6 +12,7 @@ use App\Notifications\InquiryAssignedNotification;
 use App\Services\ActivityAuditLogger;
 use App\Services\InquiryHandlerClaimService;
 use App\Support\InquiryDeadlineReminder;
+use App\Support\InquiryWorkflowClassifier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -254,6 +255,20 @@ class InquiryController extends Controller
             $canOpenLinkedQuotation = $hasLinkedQuotation
                 && Route::has('quotations.show')
                 && $canAccessQuotationModule;
+            $workflow = InquiryWorkflowClassifier::classify(
+                (string) ($inquiry->status ?? 'new_request'),
+                $hasLinkedQuotation,
+                $handlerIdForActions <= 0,
+                $inquiry->deadline,
+                now()
+            );
+            $nextAction = InquiryWorkflowClassifier::nextAction(
+                (string) ($inquiry->status ?? 'new_request'),
+                $linkedQuotation?->status,
+                $hasLinkedQuotation,
+                $workflow['is_unattended'],
+                $canProcessInquiry
+            );
 
             return [
                 'inquiry' => $inquiry,
@@ -262,6 +277,10 @@ class InquiryController extends Controller
                     ? (string) $inquiry->customer->name
                     : '-',
                 'status' => (string) ($inquiry->status ?? 'new_request'),
+                'workflow_category' => $workflow['category'],
+                'workflow_unattended' => $workflow['is_unattended'],
+                'workflow_overdue' => $workflow['is_overdue'],
+                'next_action' => $nextAction,
                 'priority' => (string) ($inquiry->priority ?? ''),
                 'creator_name' => trim((string) ($inquiry->creator?->name ?? '')) !== ''
                     ? (string) $inquiry->creator->name
