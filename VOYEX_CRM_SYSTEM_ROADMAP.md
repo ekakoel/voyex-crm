@@ -2646,3 +2646,13 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Fixed the shared PHPUnit failure in `InquiryIndexTest::test_index_shows_kpi_cards`: the `assertViewHas` callback now explicitly returns `true` after checking the four KPI cards, their `Inquiries` label, and the expected total.
 - Root cause was test-only: Laravel expects a boolean result from the callback; assertions succeeded but the callback implicitly returned `null`, causing `Failed asserting that null is true.`
 - No application/controller/view/KPI behavior or database schema changed. The next CI run continues to use only the disposable MariaDB service container; production CRM data remains untouched and no deployment is performed.
+
+
+## 2026-12-23 — Inquiry Completion Verification Gate
+
+- Added PHP syntax validation across `app`, `bootstrap`, `config`, `database`, `lang`, `routes`, and `tests` to the Laravel Tests workflow.
+- Added `php artisan view:cache` after migrations to compile all Blade views in the isolated CI application.
+- These automated gates close the previously undocumented PHP lint and Blade compilation gap; PHPUnit and Date Format Guard remain mandatory.
+- CI uses only the temporary `voyex_crm_testing` MariaDB service. No command targets the production CRM database, and no deployment is part of this work.
+- [ ] Confirm the new workflow run passes PHP lint, Blade compilation, shared PHPUnit, and schema-isolated PHPUnit before marking automated verification complete.
+- [ ] Perform responsive browser QA on mobile, tablet, and desktop when the project runtime/browser is available.
