@@ -40,7 +40,6 @@ class SafeRichText
         return trim(html_entity_decode(strip_tags($safe), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
-
     /**
      * Convert rich text to readable plain text while preserving paragraph and list structure.
      * The returned value must be rendered through escaped Blade output.
