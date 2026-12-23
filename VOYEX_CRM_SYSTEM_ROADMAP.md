@@ -1,3 +1,12 @@
+## 2026-12-23 — Booking Voucher Auto-Generation & Auto-Reissue
+
+- [x] Generate vouchers automatically immediately after each service is booked (single, grouped, and hotel stay).
+- [x] Automatically synchronize/reissue the voucher when a booked service's voucher source changes during Booking Edit.
+- [x] Archive the previous voucher revision before updating the active voucher; retain revision numbering and activity history.
+- [x] Synchronize provider contact data before voucher generation to prevent an immediately stale source hash.
+- [x] Add regression coverage for automatic synchronization and operation ordering.
+- [ ] Run focused PHPUnit test and Booking Edit browser QA after explicit approval for the test database operation.
+
 ## 2026-12-23 — Vite CSS Minifier Warning
 
 - [x] Remove Tailwind's false utility candidate generated from the hotel room-name separator regex in Booking Detail and Booking Edit templates.
