@@ -406,7 +406,7 @@ class InquiryController extends Controller
             ->latest('contact_at')
             ->latest('id')
             ->get();
-        $firstResponse = $communications->sortBy('contact_at')->first();
+        $firstResponse = $communications->whereNotNull('contact_at')->sortBy('contact_at')->first();
         $firstResponseAt = $firstResponse?->contact_at;
         $firstResponseDueAt = $inquiry->created_at?->copy()->addHours(24);
         $firstResponseStatus = $firstResponseAt
