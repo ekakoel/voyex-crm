@@ -2996,3 +2996,10 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Added `tests/Unit/InquiryFirstResponseSlaTest.php` covering on-time, exact deadline, late, pending, and overdue states.
 - Synchronized the new validation message across English, Simplified Chinese, and Traditional Chinese.
 - Runtime PHPUnit, PHP lint, Blade compilation, and browser QA remain pending.
+
+## 2026-12-23 — Inquiry Next Action Permission Correction
+
+- Next Action now reflects whether the current user may claim an unassigned inquiry under the existing Inquiry claim policy.
+- Eligible Reservation/Manager/Director users with inquiry update permission see `Assign Inquiry`; other users see `Await Assignment`.
+- Expanded unit coverage across all defined Inquiry statuses and canonical/legacy Quotation lifecycle statuses.
+- No permission names, policies, routes, or mutation endpoints were added.
