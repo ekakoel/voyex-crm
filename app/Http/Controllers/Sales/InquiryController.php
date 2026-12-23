@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\HandlesActivityTimelineAjax;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Inquiry;
+use App\Models\InquiryCommunication;
 use App\Models\Quotation;
 use App\Models\User;
 use App\Notifications\InquiryAssignedNotification;
@@ -391,7 +392,6 @@ class InquiryController extends Controller
             ->where('inquiry_id', $inquiry->id)
             ->with('itinerary:id,title')
             ->latest('quotations.updated_at')
-            ->limit(1)
             ->get([
                 'quotations.id',
                 'quotations.quotation_number',
@@ -402,6 +402,19 @@ class InquiryController extends Controller
                 'quotations.updated_at',
                 'quotations.deleted_at',
             ]);
+        $communications = $inquiry->communications()
+            ->with('creator:id,name')
+            ->latest('contact_at')
+            ->latest('id')
+            ->get();
+        $firstResponse = $communications->sortBy('contact_at')->first();
+        $firstResponseAt = $firstResponse?->contact_at;
+        $firstResponseDueAt = $inquiry->created_at?->copy()->addHours(24);
+        $firstResponseStatus = $firstResponseAt
+            ? ($firstResponseDueAt && $firstResponseAt->lte($firstResponseDueAt) ? 'on_time' : 'late')
+            : ($firstResponseDueAt && now()->gt($firstResponseDueAt) ? 'overdue' : 'pending');
+        $communicationChannels = self::SOURCE_OPTIONS;
+
         $activities = $inquiry->activities()
             ->with('user:id,name')
             ->latest()
@@ -411,7 +424,7 @@ class InquiryController extends Controller
             return $this->activityTimelineFragmentResponse($activities);
         }
 
-        return view('modules.inquiries.show', compact('inquiry', 'itineraries', 'quotations', 'activities'));
+        return view('modules.inquiries.show', compact('inquiry', 'itineraries', 'quotations', 'activities', 'communications', 'firstResponseAt', 'firstResponseDueAt', 'firstResponseStatus', 'communicationChannels'));
     }
 
     public function claim(Request $request, Inquiry $inquiry, InquiryHandlerClaimService $claimService): RedirectResponse
@@ -423,6 +436,34 @@ class InquiryController extends Controller
         return redirect()
             ->route('inquiries.show', $claimedInquiry)
             ->with('success', ui_phrase('Inquiry has been assigned to you.'));
+    }
+
+    public function storeCommunication(Request $request, Inquiry $inquiry): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user && (
+            $user->can('claim', $inquiry)
+            || $user->can('update', $inquiry)
+            || $user->can('reassign', $inquiry)
+        ), 403);
+        abort_if($inquiry->isFinal(), 403);
+
+        $validated = $request->validate([
+            'channel' => ['required', Rule::in(self::SOURCE_OPTIONS)],
+            'summary' => ['required', 'string', 'max:2000'],
+            'contact_at' => ['nullable', 'date'],
+        ]);
+
+        $inquiry->communications()->create([
+            'created_by' => $user->id,
+            'channel' => $validated['channel'],
+            'summary' => trim($validated['summary']),
+            'contact_at' => $validated['contact_at'] ?? now(),
+        ]);
+
+        return redirect()
+            ->route('inquiries.show', $inquiry)
+            ->with('success', ui_phrase('Customer communication recorded successfully.'));
     }
 
     public function notifications(Request $request)
