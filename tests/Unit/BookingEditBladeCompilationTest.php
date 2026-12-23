@@ -28,6 +28,35 @@ class BookingEditBladeCompilationTest extends TestCase
         }
     }
 
+    public function test_booking_service_vouchers_are_automatically_synchronized_and_reissued_after_source_changes(): void
+    {
+        $controller = file_get_contents(app_path('Http/Controllers/BookingController.php'));
+        $voucherService = file_get_contents(app_path('Services/BookingVoucherService.php'));
+
+        $this->assertNotFalse($controller);
+        $this->assertNotFalse($voucherService);
+        $this->assertStringContainsString('$this->voucherService->synchronize($bookingItem);', $controller);
+        $this->assertStringContainsString('$this->isSourceUpdated($lockedBookingItem)', $voucherService);
+        $this->assertStringContainsString('$this->reissueLocked($lockedBookingItem)', $voucherService);
+        $this->assertStringContainsString('$this->archiveVoucherRevision($voucher);', $voucherService);
+
+        $bookingMethodStart = strpos($controller, 'public function bookServiceItem');
+        $bookingMethodEnd = strpos($controller, 'public function bookServiceGroup', $bookingMethodStart);
+        $bookingMethod = substr($controller, $bookingMethodStart, $bookingMethodEnd - $bookingMethodStart);
+        $this->assertLessThan(
+            strpos($bookingMethod, '$this->syncBookingItemVoucherAndProforma('),
+            strpos($bookingMethod, '$this->syncProviderContactFromBookingInput(')
+        );
+
+        $updateMethodStart = strpos($controller, 'public function updateServiceItem');
+        $updateMethodEnd = strpos($controller, 'public function cancelServiceItem', $updateMethodStart);
+        $updateMethod = substr($controller, $updateMethodStart, $updateMethodEnd - $updateMethodStart);
+        $this->assertLessThan(
+            strpos($updateMethod, '$this->syncBookingItemVoucherAndProforma('),
+            strpos($updateMethod, '$this->syncProviderContactFromBookingInput(')
+        );
+    }
+
     public function test_booking_edit_workspace_partials_compile_without_blade_syntax_errors(): void
     {
         $this->assertTrue(class_exists(\App\Http\Controllers\BookingExtraController::class));
