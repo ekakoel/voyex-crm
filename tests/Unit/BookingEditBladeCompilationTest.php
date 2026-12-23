@@ -48,6 +48,14 @@ class BookingEditBladeCompilationTest extends TestCase
             strpos($bookingMethod, '$this->syncProviderContactFromBookingInput(')
         );
 
+        $groupMethodStart = strpos($controller, 'public function bookServiceGroup');
+        $groupMethodEnd = strpos($controller, 'private function bookHotelStay', $groupMethodStart);
+        $groupMethod = substr($controller, $groupMethodStart, $groupMethodEnd - $groupMethodStart);
+        $this->assertLessThan(
+            strpos($groupMethod, '$this->syncBookingItemVoucherAndProforma('),
+            strpos($groupMethod, '$this->syncProviderContactFromBookingInput(')
+        );
+
         $updateMethodStart = strpos($controller, 'public function updateServiceItem');
         $updateMethodEnd = strpos($controller, 'public function cancelServiceItem', $updateMethodStart);
         $updateMethod = substr($controller, $updateMethodStart, $updateMethodEnd - $updateMethodStart);
