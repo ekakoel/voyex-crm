@@ -72,9 +72,9 @@
                                             @if ($row['workflow_unattended'])
                                                 <x-ui.status-badge status="unassigned" size="xs" />
                                             @endif
-                                            <span class="text-[11px] text-gray-500 dark:text-gray-400">
+                                            <a href="{{ $row['next_action_url'] }}" class="text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
                                                 {{ ui_phrase('Next action') }}: {{ ui_phrase(ucwords(str_replace('_', ' ', $row['next_action']))) }}
-                                            </span>
+                                            </a>
                                         </div>
                                     </td>
 
@@ -268,7 +268,7 @@
                             <div>{{ ui_phrase('Workflow') }}</div>
                             <div class="flex flex-wrap items-center gap-1"><x-ui.status-badge :status="$row['workflow_category']" size="xs" /> @if ($row['workflow_unattended']) <x-ui.status-badge status="unassigned" size="xs" /> @endif</div>
                             <div>{{ ui_phrase('Next action') }}</div>
-                            <div>{{ ui_phrase(ucwords(str_replace('_', ' ', $row['next_action']))) }}</div>
+                            <div><a href="{{ $row['next_action_url'] }}" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">{{ ui_phrase(ucwords(str_replace('_', ' ', $row['next_action']))) }}</a></div>
                             <div>{{ ui_phrase('Created By') }}</div>
                             <div>{{ $row['creator_name'] }}</div>
                             <div>{{ ui_phrase('Assigned To') }}</div>
