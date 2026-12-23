@@ -92,7 +92,9 @@ class DashboardController extends Controller
         $unattendedInquiryCount = $canInquiries
             ? (clone $teamInquiryQuery)
                 ->whereNotIn('status', Inquiry::TERMINAL_STATUSES)
-                ->whereNull('handled_by')
+                ->where(function (Builder $query): void {
+                    $query->whereNull('handled_by')->orWhere('handled_by', 0);
+                })
                 ->where(function (Builder $query): void {
                     $query->whereNull('assigned_to')->orWhere('assigned_to', 0);
                 })
