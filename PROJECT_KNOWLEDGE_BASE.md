@@ -1,3 +1,11 @@
+## 2026-12-23 — Revised Quotation Send Action
+
+- Quotation Detail distinguishes the first send (`Mark as Sent`) from a subsequent revision send (`Send Revised Quotation`). The revised action is shown only when the quotation is in `ready_to_send` and has `revision_number > 1` or a `revision_of_id` reference.
+- Both actions submit to the existing `quotations.mark-sent` endpoint. `QuotationController::markAsSent()` and `QuotationWorkflowService` remain the single source of truth for authorization, validation completeness, pending customer revision response checks, status transition, send timestamps/count, send log, and follow-up initialization.
+- No new status, route, table, migration, permission, email delivery implementation, or duplicate follow-up workflow was added. Initial-send behavior and all other quotation states remain unchanged.
+- Regression test: `tests/Unit/Support/QuotationActionResolverTest.php` covers initial vs revised action visibility, route/method, pending customer response, and under-revision suppression.
+- Verification is pending local PHPUnit/MariaDB, PHP/Blade checks, CI result, and mobile/tablet/desktop browser QA. Production database and deployment were not touched.
+
 ## 2026-12-22 — Reservation Dashboard KPI Mobile Correction
 
 - Fixed the Reservation Dashboard's specific mobile overlap cause: its `.icon-kpi` is nested inside a flex row, so the generic KPI mobile selector did not reset the legacy absolute 80px icon.
