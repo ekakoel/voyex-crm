@@ -1,3 +1,10 @@
+## 2026-12-23 — Vite CSS Minifier Warning from Tailwind Content Scan
+
+- Fixed the invalid CSS utility candidate emitted by Tailwind when it scanned the literal hotel-name separator regex `[-:|]` in Booking Detail and Booking Edit Blade templates.
+- Replaced the character class with the equivalent non-capturing alternation `(?:-|:|\\|)` in all three occurrences. Runtime matching still strips a hyphen, colon, or pipe separator from hotel-prefixed room names.
+- Added regression coverage to `BookingEditBladeCompilationTest` for all three separators and to ensure the scanner-triggering token is absent from both templates.
+- No layout, service data, route, or booking workflow behavior changed. The separate Browserslist/caniuse-lite age notice is not the CSS syntax warning and is not changed by this fix.
+
 ## 2026-12-23 — Booking Edit Voucher Reissue Return
 
 - Reissuing a Booking Item voucher from Booking Edit now redirects back to `bookings.edit` instead of Booking Detail.
