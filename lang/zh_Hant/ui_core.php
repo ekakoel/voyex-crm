@@ -1499,4 +1499,5 @@ return [
     'Review Payment' => '審核付款',
     'View Details' => '查看詳細資料',
     'Review Quotation' => '檢查報價',
+    'Workflow' => '工作流程',
 ];
