@@ -271,9 +271,7 @@ class InquiryController extends Controller
             );
             $nextActionUrl = $canOpenLinkedQuotation
                 ? route('quotations.show', $linkedQuotation)
-                : ($canProcessInquiry && ! $hasLinkedQuotation
-                    ? route('itineraries.create', ['inquiry_id' => $inquiry->id])
-                    : route('inquiries.show', $inquiry));
+                : route('inquiries.show', $inquiry);
 
             return [
                 'inquiry' => $inquiry,
