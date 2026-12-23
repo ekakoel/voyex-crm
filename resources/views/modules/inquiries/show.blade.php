@@ -271,10 +271,10 @@
                                     <input type="datetime-local" name="contact_at" value="{{ old('contact_at', now()->format('Y-m-d\\TH:i')) }}" class="form-input w-full">
                                 </label>
                             </div>
-                            <label class="block text-sm">
-                                <span class="mb-1 block text-gray-600 dark:text-gray-300">{{ ui_phrase('Communication Summary') }}<span class="required-asterisk" aria-hidden="true">*</span></span>
-                                <textarea name="summary" rows="3" maxlength="2000" required class="form-textarea w-full" placeholder="{{ ui_phrase('Briefly describe the message or call sent to the customer.') }}">{{ old('summary') }}</textarea>
-                            </label>
+                            <div class="block text-sm">
+                                <label for="inquiry-communication-summary" class="mb-1 block text-gray-600 dark:text-gray-300">{{ ui_phrase('Communication Summary') }}<span class="required-asterisk" aria-hidden="true">*</span></label>
+                                <textarea id="inquiry-communication-summary" name="summary" rows="3" maxlength="2000" required class="form-textarea w-full" placeholder="{{ ui_phrase('Briefly describe the message or call sent to the customer.') }}">{{ old('summary') }}</textarea>
+                            </div>
                             <div class="flex justify-end">
                                 <button type="submit" class="btn-primary">{{ ui_phrase('Save Communication') }}</button>
                             </div>
