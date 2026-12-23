@@ -1,3 +1,12 @@
+## 2026-12-23 — Quotation Customer Response Note Rendering
+
+- Quotation Detail right-sidebar Customer Response History converts rich-text `response_note` values to readable plain text through `SafeRichText::plainTextWithBreaks()`.
+- Paragraphs, line breaks and list items retain readable spacing/bullets; HTML entities are decoded. Notes are displayed in full rather than truncated to 72 characters.
+- The linked customer response note inside Revision History uses the same conversion.
+- Blade output remains escaped (`{{ }}`); raw HTML is never rendered. Existing response-note database values are not rewritten.
+- Added `SafeRichTextTest` coverage for formatting preservation, plain text, empty values and script removal.
+- No schema, migration, route, workflow, permission, or database changes.
+
 ## 2026-12-23 — Quotation Status Summary Revision Metric
 
 - Quotation Detail right-sidebar `Quotation Status Summary → Revision` represents the current quotation revision number, not the number of pending customer revision responses.
