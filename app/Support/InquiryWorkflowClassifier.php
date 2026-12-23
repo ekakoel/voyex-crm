@@ -54,7 +54,7 @@ class InquiryWorkflowClassifier
         }
 
         if ($isUnattended) {
-            return 'assign_inquiry';
+            return $canProcess ? 'assign_inquiry' : 'await_assignment';
         }
 
         if (! $hasQuotation) {
