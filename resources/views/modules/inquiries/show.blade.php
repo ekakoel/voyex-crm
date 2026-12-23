@@ -220,6 +220,68 @@
                     </dl>
                 </div>
 
+                <div class="app-card p-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Customer Communication') }}</h2>
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('First Response SLA') }} · 24 {{ ui_phrase('calendar hours') }}</p>
+                        </div>
+                        <div class="text-right">
+                            <x-status-badge :status="$firstResponseStatus === 'on_time' ? 'completed' : (in_array($firstResponseStatus, ['late', 'overdue'], true) ? 'overdue' : 'pending')" size="xs" />
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                @if ($firstResponseAt)
+                                    {{ ui_phrase('First response') }}: {{ $firstResponseAt->format('Y-m-d H:i') }}
+                                @else
+                                    {{ ui_phrase('Response due') }}: {{ $firstResponseDueAt?->format('Y-m-d H:i') ?? '-' }}
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                    @if ($communications->isNotEmpty())
+                        <div class="mt-4 space-y-3">
+                            @foreach ($communications as $communication)
+                                <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                    <div class="flex flex-wrap justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                        <span>{{ ui_phrase((string) $communication->channel) }} · {{ ui_user_name($communication->creator) }}</span>
+                                        <time datetime="{{ $communication->contact_at?->toIso8601String() }}">{{ $communication->contact_at?->format('Y-m-d H:i') ?? '-' }}</time>
+                                    </div>
+                                    <p class="mt-2 whitespace-pre-wrap break-words text-sm text-gray-800 dark:text-gray-100">{{ $communication->summary }}</p>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">{{ ui_phrase('No customer communication has been recorded.') }}</p>
+                    @endif
+                    @if (! $inquiry->isFinal() && (auth()->user()?->can('claim', $inquiry) || auth()->user()?->can('update', $inquiry) || auth()->user()?->can('reassign', $inquiry)))
+                        <form method="POST" action="{{ route('inquiries.communications.store', $inquiry) }}" class="mt-5 space-y-3 border-t border-gray-200 pt-4 dark:border-gray-700">
+                            @csrf
+                            <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ ui_phrase('Record Outbound Communication') }}</h3>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Only record a message or call that was actually sent to the customer. Assignment and internal notes do not count as a first response.') }}</p>
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <label class="block text-sm">
+                                    <span class="mb-1 block text-gray-600 dark:text-gray-300">{{ ui_phrase('Channel') }}</span>
+                                    <select name="channel" class="form-select w-full" required>
+                                        @foreach ($communicationChannels as $channel)
+                                            <option value="{{ $channel }}" @selected(old('channel') === $channel)>{{ ui_phrase($channel) }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label class="block text-sm">
+                                    <span class="mb-1 block text-gray-600 dark:text-gray-300">{{ ui_phrase('Contact At') }}</span>
+                                    <input type="datetime-local" name="contact_at" value="{{ old('contact_at', now()->format('Y-m-d\\TH:i')) }}" class="form-input w-full">
+                                </label>
+                            </div>
+                            <label class="block text-sm">
+                                <span class="mb-1 block text-gray-600 dark:text-gray-300">{{ ui_phrase('Communication Summary') }}</span>
+                                <textarea name="summary" rows="3" maxlength="2000" required class="form-textarea w-full" placeholder="{{ ui_phrase('Briefly describe the message or call sent to the customer.') }}">{{ old('summary') }}</textarea>
+                            </label>
+                            <div class="flex justify-end">
+                                <button type="submit" class="btn-primary">{{ ui_phrase('Save Communication') }}</button>
+                            </div>
+                        </form>
+                    @endif
+                </div>
+
             </div>
         </div>
     </div>
