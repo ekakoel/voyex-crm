@@ -71,6 +71,10 @@ class InquiryWorkflowClassifierTest extends TestCase
     {
         $this->assertSame(
             'assign_inquiry',
+            InquiryWorkflowClassifier::nextAction('new_request', null, false, true, true)
+        );
+        $this->assertSame(
+            'await_assignment',
             InquiryWorkflowClassifier::nextAction('new_request', null, false, true, false)
         );
         $this->assertSame(
@@ -126,9 +130,18 @@ class InquiryWorkflowClassifierTest extends TestCase
             'rejected' => 'view_details',
             'cancelled' => 'view_details',
             'lost' => 'view_details',
+            'pending_validation' => 'validate_quotation',
+            'pending_revalidation' => 'validate_quotation',
+            'customer_approved' => 'generate_booking',
+            'booking_created' => 'view_details',
+            'waiting_payment' => 'review_payment',
+            'invoiced' => 'review_payment',
+            'booking_issue' => 'view_details',
+            'operation_adjustment' => 'view_details',
+            'finalized' => 'view_details',
         ];
 
-        foreach (Quotation::STATUS_OPTIONS as $quotationStatus) {
+        foreach (array_unique(array_merge(Quotation::STATUS_OPTIONS, Quotation::LEGACY_STATUS_OPTIONS, ['waiting_payment', 'invoiced', 'booking_issue', 'operation_adjustment', 'finalized'])) as $quotationStatus) {
             $expected = $expectedActions[$quotationStatus] ?? 'review_quotation';
 
             $this->assertSame(
