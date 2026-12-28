@@ -1542,4 +1542,5 @@ return [
     'Unable to create a quotation revision. Please review the quotation and try again.' => 'Unable to create a quotation revision. Please review the quotation and try again.',
     'New quotation revision created. Revalidate vendor pricing before sending.' => 'New quotation revision created. Revalidate vendor pricing before sending.',
     'Only the current quotation revision can be revised.' => 'Only the current quotation revision can be revised.',
+    'Create Revision' => 'Create Revision',
 ];
