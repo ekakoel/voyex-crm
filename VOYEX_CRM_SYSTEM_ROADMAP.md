@@ -2816,3 +2816,5 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Revision creation is allowed only from the current quotation revision. Historical/non-current revisions remain read-only with PDF preview and summary access.
 
 - The revalidation predicate also treats an already-passed Validity Date as ineligible, including legacy quotations without a Service Date.
+
+- Validity Date is inclusive through its calendar day; it becomes expired only on the following day (date comparison, not midnight timestamp comparison).
