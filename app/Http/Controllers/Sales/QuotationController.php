@@ -2114,6 +2114,11 @@ SVG;
     public function updateGlobalDiscount(Request $request, Quotation $quotation)
     {
         $this->autoFinalizeApprovedQuotationIfExpired($quotation);
+        if ($this->isExpiredUnbookedQuotation($quotation)) {
+            return redirect()
+                ->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('This quotation cannot be processed because its service date has passed.'));
+        }
         if ($quotation->isFinal()) {
             return redirect()->back()->with('error', 'Final quotation cannot be modified.');
         }
@@ -4102,6 +4107,11 @@ SVG;
     {
         if ((int) ($item->quotation_id ?? 0) !== (int) ($quotation->id ?? 0)) {
             abort(404);
+        }
+        if ($this->isExpiredUnbookedQuotation($quotation)) {
+            return redirect()
+                ->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('This quotation cannot be processed because its service date has passed.'));
         }
         if (! $this->canManageQuotation($quotation, 'update')) {
             return $this->denyQuotationMutation($quotation);
