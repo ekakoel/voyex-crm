@@ -44,7 +44,7 @@ class AuthServiceProvider extends ServiceProvider
             }
 
             if (($arguments[0] ?? null) instanceof Inquiry
-                && in_array($ability, ['update', 'delete', 'restore'], true)) {
+                && in_array($ability, ['update', 'delete', 'restore', 'setDeadline'], true)) {
                 return null;
             }
 
