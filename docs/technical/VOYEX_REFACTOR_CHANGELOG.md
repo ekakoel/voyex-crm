@@ -936,3 +936,12 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Extended the Service Date guard to prevent restoring a soft-deleted unbooked quotation and prevent recording new quotation follow-ups after Service Date.
 - Existing Booking records remain exempt. Customer response history can still be recorded for audit, but non-terminal approval/revision transitions remain blocked by the workflow service.
 - Date Format Guard passed for the latest code commit; Laravel Tests are running.
+
+
+## 2026-12-28 — Sent Quotation Price Snapshot Protection
+
+- Added `Quotation::hasBeenSent()` to centralize sent-history detection.
+- `QuotationValidationService` no longer synchronizes current master rates into a previously sent quotation. `QuotationValidationController` requires a new revision for revalidation after send.
+- Any master-rate change on an unsent quotation resets validation flags and validator metadata.
+- Added `QuotationSentPriceHistoryTest` for sent detection, master-rate sync suppression and validation lock behavior.
+- Service Date-specific vendor contract source-of-truth remains an open release blocker.
