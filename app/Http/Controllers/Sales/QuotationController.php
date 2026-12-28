@@ -409,6 +409,7 @@ class QuotationController extends Controller
         $kpiSummary = $this->computeQuotationKpiSummary($quotation);
         $groupedItemsByDay = $this->buildGroupedQuotationItemsByDay($quotation);
         $canValidateQuotation = $this->quotationValidationService->isValidationActor($request->user())
+            && ! $quotation->hasBeenSent()
             && ! $quotation->isStatus(Quotation::STATUS_SENT, Quotation::STATUS_CUSTOMER_APPROVED, Quotation::FINAL_STATUS, Quotation::STATUS_IN_OPERATION, Quotation::STATUS_COMPLETED)
             && (bool) ($validationProgress['requires_validation'] ?? false);
 
