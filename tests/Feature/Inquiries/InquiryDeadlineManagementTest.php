@@ -50,6 +50,7 @@ class InquiryDeadlineManagementTest extends TestCase
         $manager->assignRole('Manager');
         $reservation = User::factory()->create();
         $reservation->assignRole('Reservation');
+        $reservation->givePermissionTo('inquiries.set-deadline');
         $inquiry = Inquiry::factory()->create(['status' => 'new_request', 'deadline' => null]);
 
         $this->actingAs($manager)
