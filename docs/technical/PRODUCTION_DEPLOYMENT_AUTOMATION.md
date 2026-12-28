@@ -93,7 +93,7 @@ Never commit or share the private key. Do not store it in Obsidian, project docu
 - [ ] Add HOSTINGER_SSH_KEY to repository Actions secrets.
 - [x] Confirm the latest GitHub CI run passes.
 - [x] Verify the Vite manifest and protected source paths.
-- [ ] Obtain explicit approval before any production database query, migration, or other database operation.
+- [x] Complete approved read-only production database connectivity and table-count verification; write operations still require separate explicit approval.
 
 ## Production recovery record — 2026-12-28
 
@@ -112,3 +112,16 @@ Never commit or share the private key. Do not store it in Obsidian, project docu
 ## Operational note
 
 CI green alone is not proof of production deployment. For automated releases, production is considered deployed only when the GitHub deploy job succeeds and its smoke checks pass. A skipped deploy job means its SSH secret is not configured. For manual recovery, record the deployed commit and production HTTP smoke checks as above. Dynamic database-dependent and authenticated workflow checks require separate authorization and verification.
+
+
+## Read-only production database verification — 2026-12-28
+
+- Explicit user approval was obtained before this check.
+- Laravel bootstrapped successfully and connected to the configured production MariaDB database. The selected database matched the Laravel MySQL connection configuration.
+- The check ran inside `START TRANSACTION READ ONLY` and ended with `ROLLBACK`. It executed only `SELECT` statements against the current database and `information_schema`; no INSERT, UPDATE, DELETE, DDL, migration, seeder, reset, import, or other data mutation was run.
+- MariaDB version: 12.3.4-MariaDB-log. Base tables: 73. Migration records: 229.
+- Row-count snapshot: users 13; customers 5; inquiries 6; inquiry communications 2; quotations 3; quotation items 34; quotation revisions 4; bookings 0; booking items 0; booking adjustments 0; booking item vouchers 0; invoices 0; payments 0; failed jobs 0.
+- Application runtime checks: APP_KEY configured, APP_DEBUG=false, APP_ENV=production, session driver=file, config cache and route cache present.
+- Live HTTP checks remained successful: /, /login, and /build/manifest.json returned 200.
+- No database data was deleted or modified by this verification. The row counts are a point-in-time snapshot; they are not a comparison against an earlier backup. Authenticated end-to-end workflows were not tested.
+- Any future database writes, migrations, or operational changes require separate explicit approval.
