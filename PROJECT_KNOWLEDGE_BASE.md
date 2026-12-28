@@ -1012,3 +1012,10 @@ Lanjutan wajib:
 - Quotation actions reduce to View Summary for an expired unbooked quotation; direct Quotation Edit and Update endpoints also reject processing.
 - Added a schema-isolated regression test for the workflow transition guard.
 - Vendor contract price applicability by each service's Service Date remains unverified. `ServiceRateHistory` is tied to quotation/item snapshots and must not be assumed to be a vendor contract register. Do not add vendor contract schema without a separately approved data model.
+
+
+## 2026-12-28 — Expired Quotation Mutation Coverage Extension
+
+- Service Date guards now cover workflow transitions, Quotation Edit/Update, validation page and validation mutations, global discount, quotation item cancellation, and both Booking creation entry points (`BookingController` and `StoreBookingRequest`).
+- Terminal Lost/Cancelled/Rejected outcomes remain permitted; existing Booking records continue through Booking/Invoice/Payment lifecycle.
+- CI verification is pending for the expanded guard scope.
