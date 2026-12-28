@@ -6,6 +6,7 @@
 - [x] Reset the active revision's send_status and last_sent_at after recording the prior sent state, so the revised quotation can be validated and sent again.
 - [x] Reset validation state for all required service items during vendor-price revalidation.
 - [x] Add regression coverage for Inquiry uniqueness, stable quotation identity, preserved historical send state, item revalidation, and sequential revisions.
+- [x] Add feature coverage for expired Service Date rejection through both direct Generate Booking and legacy booking form entry points.
 - [ ] Verify the latest GitHub Actions PHPUnit and schema-isolated test results, then confirm Hostinger deployment result.
 
 ## 2026-12-23 — Booking Voucher Auto-Generation & Auto-Reissue

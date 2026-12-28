@@ -5,6 +5,7 @@
 - The active revision resets send_status and last_sent_at after preserving the previous send state in the snapshot/send log, so hasBeenSent() no longer blocks fresh vendor revalidation. Cumulative sent history remains available in quotation_send_logs.
 - Required service items are reset for vendor revalidation; previously validated rates and commercial values remain in the historical snapshot.
 - Added regression coverage for unique inquiry_id, stable quotation identity, no duplicate quotation rows, send-state reset, item validation reset, immutable snapshots, and multiple sequential revisions.
+- Added a feature-level regression test proving both direct Generate Booking and legacy booking form entry points reject an expired Service Date before creating a Booking.
 - Updated the Quotation Module Standard and PROJECT_KNOWLEDGE_BASE.md. No migration or production database change.
 
 ## 2026-12-23 — Booking Edit Automatic Voucher Refresh
