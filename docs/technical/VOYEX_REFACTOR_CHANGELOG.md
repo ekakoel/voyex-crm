@@ -975,3 +975,16 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Stabilized `InquiryDeadlineManagementTest` by explicitly setting `deadline = null` in the visibility fixture; `InquiryFactory` intentionally randomizes optional deadlines, so the UI label must not depend on factory randomness.
 
 - The deadline access regression test now deliberately grants the dedicated permission to a Reservation role and verifies the role allowlist still denies the control; permission assignment alone cannot expand the authorized roles.
+
+
+## 2026-12-28 — Hostinger production deployment hardening
+
+- Added root `.htaccess` rules for Hostinger shared hosting so requests route through Laravel `public/` while dotfiles, Git metadata, source/runtime directories, Composer manifests, test files, and project documentation are denied.
+- Added `HostingerRootHtaccessTest` to guard the required rewrite and source-protection rules.
+- Updated GitHub Actions production deployment to run only after the complete CI test job succeeds on pushes to `main`.
+- Hostinger native auto-deploy remains disabled; GitHub Actions uses a dedicated SSH key and verifies the pinned Hostinger ED25519 host-key fingerprint before connecting.
+- Deployment reuses the existing domain-owned `.env` only if the current application root has none, preserves APP_KEY/database/mail credentials, and sets production-safe APP_ENV, APP_DEBUG, LOG_LEVEL, APP_TIMEZONE, and APP_URL values.
+- Deployment is fail-closed for unexpected repository/branch, dirty working tree, missing credentials, incorrect existing CRM database identity, missing APP_KEY/DB_PASSWORD, or any changed database migration.
+- Production deployment does not run migrations, seeders, resets, imports, or database password/key rotation.
+- Added/updated `docs/technical/PRODUCTION_DEPLOYMENT_AUTOMATION.md` with the verified Hostinger setup and first-release checklist.
+- Production deployment is not yet active until GitHub Actions secret `HOSTINGER_SSH_KEY` is configured and the deployment job is verified.
