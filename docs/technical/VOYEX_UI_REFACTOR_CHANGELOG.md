@@ -3084,3 +3084,11 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Expired unbooked quotations now expose only View Summary in the Quotation action area; Edit, validation, price adjustment and item cancellation are blocked by their server-side guards.
 - Added localized service-date expiry messages for English, Simplified Chinese and Traditional Chinese.
 - Browser QA remains pending; CI PHP syntax, Blade compilation and shared PHPUnit results must be checked separately from visual verification.
+
+
+## 2026-12-28 — Quotation Deadline UI
+
+- Renamed Inquiry deadline labels to `Quotation Deadline` in Inquiry forms, detail and index views.
+- Added a Manager/Director-only modal on Inquiry Detail with explanatory copy that the deadline is an internal Reservation performance target and does not change transaction status.
+- Updated the unassigned Inquiry deadline digest to identify the date as `Quotation Deadline`.
+- Added English, Simplified Chinese and Traditional Chinese translations for the new labels, actions and explanatory text.
