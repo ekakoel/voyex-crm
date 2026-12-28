@@ -1536,4 +1536,5 @@ return [
     'Only a previously sent quotation can be revised through this action.' => '只有已發送的報價才能透過此操作建立修訂版。',
     'Unable to create a quotation revision. Please review the quotation and try again.' => '無法建立報價修訂版。請檢查報價後重試。',
     'New quotation revision created. Revalidate vendor pricing before sending.' => '已建立新的報價修訂版。發送前請重新驗證供應商價格。',
+    'Only the current quotation revision can be revised.' => '只能修訂目前報價版本。',
 ];
