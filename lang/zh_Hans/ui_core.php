@@ -1504,4 +1504,7 @@ return [
     'Change Quotation Deadline' => '更改报价截止日期',
     'Save Quotation Deadline' => '保存报价截止日期',
     'Quotation deadline updated successfully.' => '报价截止日期已更新。',
+    'Quotation Deadline Watch' => '报价截止日期监控',
+    'Quotation deadline overdue' => '报价截止日期已逾期',
+    'Quotation deadline approaching' => '报价截止日期临近',
 ];
