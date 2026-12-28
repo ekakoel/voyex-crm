@@ -564,7 +564,9 @@ class InquiryController extends Controller
                     'deadline' => optional($inquiry->deadline)->toDateString(),
                     'deadline_label' => $isDeadline ? InquiryDeadlineReminder::reminderLabel($inquiry->deadline) : null,
                     'type' => $isDeadline ? 'deadline' : 'unprocessed',
-                    'title' => $isDeadline ? ui_phrase('Deadline approaching') : ui_phrase('Needs processing'),
+                    'title' => $isDeadline
+                        ? ui_phrase($inquiry->deadline && $inquiry->deadline->toDateString() < today()->toDateString() ? 'Quotation deadline overdue' : 'Quotation deadline approaching')
+                        : ui_phrase('Needs processing'),
                     'url' => route('inquiries.show', $inquiry),
                 ];
             })
