@@ -144,3 +144,13 @@ CI green alone is not proof of production deployment. For automated releases, pr
 - This confirms the repository secret currently contains malformed/non-private/encrypted key material, not merely an escaped-newline formatting issue. The secret value is intentionally not readable through the GitHub connector and was never printed.
 - Required operator action: replace the repository secret with the complete unencrypted OpenSSH private key corresponding to the Hostinger public-key fingerprint above. Do not paste the `.pub` public key. If the matching private key is unavailable, generate a new ED25519 pair, install its public key in Hostinger, then store its private key in the GitHub secret.
 - After the secret is corrected, rerun the latest failed deployment job/run. Do not consider deployment complete until the deploy job and final production smoke check both succeed.
+
+
+### Confirmed deploy-key fingerprint — 2026-12-28
+
+- The user verified the local ED25519 public key paired with `$HOME\\.ssh\\voyex_crm_deploy` using `ssh-keygen -lf "$HOME\\.ssh\\voyex_crm_deploy.pub" -E sha256`.
+- Confirmed fingerprint: `SHA256:uCg1KiIv0jaO/2rItyH2m37gLTr6Gt2PHhWsXK1sqVw`. It matches the Hostinger authorized key named `github-actions-voyex-crm-prod`.
+- The earlier fingerprint `SHA256:jm2+snLz0cq0LDRrSPHuYYnt7b0BSzfJE+xWqINep7g` is historical and has been superseded.
+- Workflow commit `b577b547b82e824dcaa45be366702cd6acafde4` updates `EXPECTED_DEPLOY_KEY_FINGERPRINT` to the confirmed value. The private key itself is never copied to GitHub chat, repository files, or Obsidian.
+- Before deployment can pass, update repository Actions secret `HOSTINGER_SSH_KEY` with the matching unencrypted private key, preferably as `BASE64:` plus Base64 of the raw private-key file bytes. Never use the `.pub` file.
+- No deployment retry, production SSH connection, or production file/database modification has occurred as part of this correction.
