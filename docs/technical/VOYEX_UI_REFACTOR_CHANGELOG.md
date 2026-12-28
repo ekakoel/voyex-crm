@@ -1,3 +1,12 @@
+## 2026-12-28 — Quotation Vendor Price Revalidation Revision Integrity
+
+- Corrected the active controller-driven revision service to use in-place revisioning, preserving the existing Quotation primary key and required unique Inquiry relationship.
+- Before a revision mutates the active Quotation/items, it stores a complete previous commercial snapshot (quotation attributes and item attributes) in quotation_revisions.metadata. Revision History reconstructs historical rows and validation progress from those snapshots.
+- The active revision resets send_status and last_sent_at after preserving the previous send state in the snapshot/send log, so hasBeenSent() no longer blocks fresh vendor revalidation. Cumulative sent history remains available in quotation_send_logs.
+- Required service items are reset for vendor revalidation; previously validated rates and commercial values remain in the historical snapshot.
+- Added regression coverage for unique inquiry_id, stable quotation identity, no duplicate quotation rows, send-state reset, item validation reset, immutable snapshots, and multiple sequential revisions.
+- Updated the Quotation Module Standard and PROJECT_KNOWLEDGE_BASE.md. No migration or production database change.
+
 ## 2026-12-23 — Booking Edit Automatic Voucher Refresh
 
 - Booking Edit no longer requires a manual Reissue Voucher action merely because a booked service's source data changed. Saving the service automatically synchronizes the voucher and issues the next revision when necessary.

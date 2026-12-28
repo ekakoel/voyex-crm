@@ -297,9 +297,12 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
     {
         $quotation = Quotation::withoutActivityLogging(fn () => Quotation::query()->create([
             'quotation_number' => 'QTN-MULTI',
+            'inquiry_id' => 77,
             'revision_number' => 1,
             'is_current_revision' => true,
             'status' => Quotation::STATUS_SENT,
+            'send_status' => 'sent',
+            'last_sent_at' => now()->subDay(),
             'validation_status' => QuotationValidationService::STATUS_VALID,
             'validity_date' => now()->addDays(7)->toDateString(),
             'service_date' => now()->addDays(14)->toDateString(),
@@ -325,27 +328,37 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
             'last_validated_markup' => 25,
         ]);
 
-        $auditLogger = $this->mock(ActivityAuditLogger::class);
-        $auditLogger->shouldReceive('logCreated')->twice();
+        $validationService = $this->mock(CurrentQuotationValidationService::class);
+        $validationService->shouldReceive('syncValidationStatus')->twice();
 
-        $validationService = $this->mock(QuotationValidationService::class);
-        $validationService->shouldReceive('syncValidationRequirementsAndMasterRates')->twice();
+        $workflowService = $this->mock(CurrentQuotationWorkflowService::class);
+        $workflowService->shouldReceive('syncDimensions')->twice();
 
-        $revisionOne = app(QuotationRevisionService::class)->createRevisionFromQuotation($quotation, [
+        $revisionService = app(CurrentQuotationRevisionService::class);
+        $revisionOne = $revisionService->createRevisionFromQuotation($quotation, [
             'status' => Quotation::STATUS_UNDER_REVISION,
-            'revision_reason' => 'Customer requested transport change.',
+            'revision_reason' => 'Vendor contract revalidation.',
+            'force_revalidation' => true,
         ]);
-        $revisionTwo = app(QuotationRevisionService::class)->createRevisionFromQuotation($revisionOne, [
+        $revisionTwo = $revisionService->createRevisionFromQuotation($revisionOne, [
             'status' => Quotation::STATUS_UNDER_REVISION,
             'revision_reason' => 'Customer requested hotel change.',
+            'force_revalidation' => true,
         ]);
 
+        $this->assertSame((int) $quotation->id, (int) $revisionOne->id);
+        $this->assertSame((int) $quotation->id, (int) $revisionTwo->id);
+        $this->assertSame(77, (int) $revisionTwo->inquiry_id);
+        $this->assertSame(1, Quotation::query()->count());
         $this->assertSame(2, (int) $revisionOne->revision_number);
         $this->assertSame(3, (int) $revisionTwo->revision_number);
-        $this->assertSame((int) $quotation->id, (int) $revisionOne->revision_of_id);
-        $this->assertSame((int) $quotation->id, (int) $revisionTwo->revision_of_id);
-        $this->assertFalse((bool) $quotation->fresh()->is_current_revision);
-        $this->assertFalse((bool) $revisionOne->fresh()->is_current_revision);
-        $this->assertTrue((bool) $revisionTwo->fresh()->is_current_revision);
+        $this->assertTrue((bool) $revisionTwo->is_current_revision);
+        $this->assertFalse($revisionTwo->hasBeenSent());
+        $this->assertSame([2, 3], DB::table('quotation_revisions')
+            ->where('quotation_id', $quotation->id)
+            ->orderBy('version')
+            ->pluck('version')
+            ->map(fn ($version): int => (int) $version)
+            ->all());
     }
 }
