@@ -560,36 +560,38 @@ class QuotationValidationService
         Quotation $quotation,
         string $reason = 'Vendor price revalidation required.'
     ): int {
-        $quotation->unsetRelation('items');
-        $this->syncValidationRequirements($quotation, false);
+        return DB::transaction(function () use ($quotation, $reason): int {
+            $quotation->unsetRelation('items');
+            $this->syncValidationRequirements($quotation, false);
 
-        $invalidatedItems = $quotation->items()
-            ->where('is_validation_required', true)
-            ->where('is_validated', true)
-            ->update([
-                'is_validated' => false,
+            $invalidatedItems = $quotation->items()
+                ->where('is_validation_required', true)
+                ->where('is_validated', true)
+                ->update([
+                    'is_validated' => false,
+                    'validated_at' => null,
+                    'validated_by' => null,
+                    'validation_notes' => $reason,
+                ]);
+
+            $quotationPatch = [];
+            foreach ([
+                'validation_status' => 'needs_revalidation',
+                'next_action' => 'revalidate_quotation',
                 'validated_at' => null,
                 'validated_by' => null,
-                'validation_notes' => $reason,
-            ]);
-
-        $quotationPatch = [];
-        foreach ([
-            'validation_status' => 'needs_revalidation',
-            'next_action' => 'revalidate_quotation',
-            'validated_at' => null,
-            'validated_by' => null,
-        ] as $column => $value) {
-            if (Schema::hasColumn('quotations', $column) && $quotation->getAttribute($column) !== $value) {
-                $quotationPatch[$column] = $value;
+            ] as $column => $value) {
+                if (Schema::hasColumn('quotations', $column) && $quotation->getAttribute($column) !== $value) {
+                    $quotationPatch[$column] = $value;
+                }
             }
-        }
 
-        if ($quotationPatch !== []) {
-            $quotation->forceFill($quotationPatch)->saveQuietly();
-        }
+            if ($quotationPatch !== []) {
+                $quotation->forceFill($quotationPatch)->saveQuietly();
+            }
 
-        return (int) $invalidatedItems;
+            return (int) $invalidatedItems;
+        });
     }
 
     public function getProgress(Quotation $quotation): array
