@@ -208,6 +208,50 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
         $this->assertSame('Vendor price revalidation required.', $item->validation_notes);
     }
 
+    public function test_vendor_price_revalidation_invalidates_validated_items_on_unsent_quotation(): void
+    {
+        $quotation = Quotation::withoutActivityLogging(fn () => Quotation::query()->create([
+            'quotation_number' => 'QTN-DRAFT-REVALIDATE',
+            'status' => Quotation::STATUS_NEED_VALIDATION,
+            'validation_status' => QuotationValidationService::STATUS_VALID,
+            'validity_date' => now()->addDays(7)->toDateString(),
+            'service_date' => now()->addDays(14)->toDateString(),
+            'pax_adult' => 2,
+            'final_amount' => 125,
+        ]));
+
+        $item = $quotation->items()->create([
+            'description' => 'Draft transfer',
+            'qty' => 1,
+            'contract_rate' => 100,
+            'markup_type' => 'fixed',
+            'markup' => 25,
+            'unit_price' => 125,
+            'total' => 125,
+            'serviceable_type' => \App\Models\Activity::class,
+            'serviceable_id' => 123,
+            'is_validation_required' => true,
+            'is_validated' => true,
+            'validated_at' => now()->subDay(),
+            'validated_by' => 9,
+            'validation_notes' => 'Previously confirmed.',
+        ]);
+
+        $invalidated = app(QuotationValidationService::class)
+            ->invalidateItemsForVendorPriceRevalidation($quotation);
+
+        $item->refresh();
+        $quotation->refresh();
+
+        $this->assertSame(1, $invalidated);
+        $this->assertTrue((bool) $item->is_validation_required);
+        $this->assertFalse((bool) $item->is_validated);
+        $this->assertNull($item->validated_at);
+        $this->assertNull($item->validated_by);
+        $this->assertSame('Vendor price revalidation required.', $item->validation_notes);
+        $this->assertSame('needs_revalidation', $quotation->validation_status);
+    }
+
     public function test_quotation_can_create_multiple_revisions_before_approval(): void
     {
         $quotation = Quotation::withoutActivityLogging(fn () => Quotation::query()->create([
