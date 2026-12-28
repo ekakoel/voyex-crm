@@ -2756,3 +2756,9 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Added `npm ci` and `npm run build` to the Laravel Tests workflow so production Vite compilation is verified on pushes and pull requests to `main` alongside PHP syntax, Blade compilation, MariaDB PHPUnit and Date Format Guard.
 - The build runs without connecting to or mutating the database.
 - Verification of the newly added CI step is pending its first completed run.
+
+
+## 2026-12-28 — Inquiry Deadline Permission Access Correction
+
+- The first feature test exposed that Manager/Director default roles had Inquiry module access but lacked `module.inquiries.read`, which prevented opening Inquiry Detail. Added read-only permission to both role defaults; no Inquiry edit/delete permission was granted.
+- Updated the feature-test role fixture to mirror the default grants. Manager/Director can now access the detail page for deadline management while Reservation remains unable to set the deadline.
