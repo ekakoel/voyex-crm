@@ -1528,4 +1528,7 @@ return [
     'Quotation deadline overdue' => '報價截止日期已逾期',
     'Quotation deadline approaching' => '報價截止日期將至',
     'This quotation was previously sent. Create a new revision to revalidate vendor pricing while preserving the sent quotation history.' => '此報價先前已發送。請建立新修訂版以重新驗證供應商價格，並保留已發送報價的歷史紀錄。',
+    'Service date is outside vendor price validity. Revalidate vendor pricing before sending or booking.' => '服務日期超出供應商價格有效期。發送報價或建立預訂前，請重新驗證供應商價格。',
+    'The service date is outside vendor price validity. Revalidate vendor pricing before creating a booking.' => '服務日期超出供應商價格有效期。建立預訂前，請重新驗證供應商價格。',
+    'Vendor price revalidation required.' => '需要重新驗證供應商價格。',
 ];
