@@ -50,7 +50,7 @@ class QuotationSentPriceHistoryTest extends TestCase
 
     public function test_sent_quotation_must_be_revised_before_revalidation(): void
     {
-        $quotation = new Quotation([
+        $quotation = (new Quotation())->forceFill([
             'status' => Quotation::STATUS_NEED_REVALIDATION,
             'last_sent_at' => now()->subDay(),
         ]);
