@@ -40,6 +40,7 @@ Hostinger's document root is public_html, while the Laravel entry point is publi
 The root .htaccess:
 - Routes requests through Laravel's public/ directory without changing the visible URL.
 - Blocks direct access to dotfiles, .env, .git, Laravel source/runtime directories, Composer manifests, test configuration, and project documentation.
+- Routes public /storage URLs to public/storage while keeping the project-root storage directory private.
 - Keeps .well-known available for domain verification.
 
 A regression test, tests/Unit/HostingerRootHtaccessTest.php, protects the required rewrite and deny rules.
