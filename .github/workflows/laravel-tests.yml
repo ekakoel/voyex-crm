@@ -240,7 +240,7 @@ jobs:
 
           REMOTE_URL="$(git remote get-url origin)"
           case "$REMOTE_URL" in
-            https://github.com/ekakoel/voyex-crm.git|git@github.com:ekakoel/voyex-crm.git) ;;
+            https://github.com/ekakoel/voyex-crm|https://github.com/ekakoel/voyex-crm.git|git@github.com:ekakoel/voyex-crm|git@github.com:ekakoel/voyex-crm.git) ;;
             *) echo "Unexpected Git origin; refusing deployment"; exit 1 ;;
           esac
 
