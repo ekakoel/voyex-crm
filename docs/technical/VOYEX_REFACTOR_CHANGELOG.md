@@ -964,3 +964,6 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - `QuotationRevisionService` accepts `force_revalidation` and resets validation state/validator metadata on all required copied items.
 - The source quotation remains unchanged; revisions are blocked for existing Bookings and past Service Dates.
 - Added regression coverage for forced validation reset and action resolution.
+
+
+- Revision creation is allowed only from the current quotation revision. Historical/non-current revisions remain read-only with PDF preview and summary access.
