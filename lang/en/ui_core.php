@@ -1521,4 +1521,6 @@ return [
     'Review the outstanding work.' => 'Review the outstanding work.',
     'Review now' => 'Review now',
     'Contact time cannot be before inquiry creation.' => 'Contact time cannot be before inquiry creation.',
+    'A quotation cannot be converted into a booking after its service date has passed.' => 'A quotation cannot be converted into a booking after its service date has passed.',
+    'This quotation cannot be processed because its service date has passed.' => 'This quotation cannot be processed because its service date has passed.',
 ];
