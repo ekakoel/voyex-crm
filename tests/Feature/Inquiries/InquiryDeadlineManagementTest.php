@@ -63,9 +63,9 @@ class InquiryDeadlineManagementTest extends TestCase
         $reservation->assignRole('Reservation');
         $originalDeadline = today()->addDays(5)->toDateString();
         $inquiry = Inquiry::factory()->create([
-            'created_by' => $reservation->id,
             'deadline' => $originalDeadline,
         ]);
+        Inquiry::query()->whereKey($inquiry->id)->update(['created_by' => $reservation->id]);
 
         $this->actingAs($reservation)
             ->put(route('inquiries.update', $inquiry), [
