@@ -132,6 +132,13 @@ jobs:
     concurrency:
       group: crm-production-deploy
       cancel-in-progress: false
+    env:
+      DEPLOY_HOST: "153.92.9.252"
+      DEPLOY_PORT: "65002"
+      DEPLOY_USER: "u624036840"
+      DEPLOY_PATH: "/home/u624036840/domains/crm.balikamitour.com/public_html"
+      LEGACY_ENV_PATH: "/home/u624036840/domains/crm.balikamitour.com/voyex-crm/.env"
+      EXPECTED_HOST_KEY_FINGERPRINT: "SHA256:s3hEgL5TQJSyaR6JK31/HwYTkyXW3fzjvooG/VOpoWE"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -139,26 +146,14 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Check deployment configuration
+      - name: Check deployment credential
         id: config
         env:
-          DEPLOY_HOST: ${{ secrets.HOSTINGER_HOST }}
-          DEPLOY_PORT: ${{ secrets.HOSTINGER_PORT }}
-          DEPLOY_USER: ${{ secrets.HOSTINGER_USER }}
-          DEPLOY_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
-          DEPLOY_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+          DEPLOY_SSH_KEY: \${{ secrets.HOSTINGER_SSH_KEY }}
         run: |
-          missing=0
-          for name in DEPLOY_HOST DEPLOY_PORT DEPLOY_USER DEPLOY_PATH DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
-            if [ -z "${!name}" ]; then
-              echo "::warning::Missing GitHub secret required for production deployment: ${name#DEPLOY_}"
-              missing=1
-            fi
-          done
-          if [ "$missing" -eq 1 ]; then
+          if [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::warning::Missing HOSTINGER_SSH_KEY. Production deployment remains disabled until the dedicated SSH private key is stored as a repository secret."
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "Deployment skipped. Add the required Hostinger secrets to enable auto deployment."
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
@@ -166,10 +161,10 @@ jobs:
       - name: Block automatic deployment when migrations changed
         if: steps.config.outputs.configured == 'true'
         run: |
-          BASE="${{ github.event.before }}"
+          BASE="\${{ github.event.before }}"
           if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ]; then
-            if git diff --name-only "$BASE" "${{ github.sha }}" -- database/migrations | grep -q .; then
-              echo "::error::Production deployment blocked: database migrations changed. Review migration, take a production backup, obtain explicit approval, and apply the migration through the controlled release procedure before deploying."
+            if git diff --name-only "$BASE" "\${{ github.sha }}" -- database/migrations | grep -q .; then
+              echo "::error::Production deployment blocked: database migrations changed. Review the migration, take a verified production backup, obtain explicit approval, and apply the migration through the controlled release procedure before deploying."
               exit 1
             fi
           fi
@@ -179,64 +174,119 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: crm-vite-build
-          path: ${{ runner.temp }}/crm-vite-build
+          path: \${{ runner.temp }}/crm-vite-build
 
-      - name: Configure SSH
+      - name: Configure SSH and verify Hostinger host key
         if: steps.config.outputs.configured == 'true'
         env:
-          DEPLOY_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+          DEPLOY_SSH_KEY: \${{ secrets.HOSTINGER_SSH_KEY }}
         run: |
+          set -euo pipefail
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/crm_deploy_key
           chmod 600 ~/.ssh/crm_deploy_key
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+          ssh-keyscan -T 10 -t ed25519 -p "$DEPLOY_PORT" "$DEPLOY_HOST" > ~/.ssh/known_hosts
+          ACTUAL_HOST_KEY_FINGERPRINT="$(ssh-keygen -lf ~/.ssh/known_hosts -E sha256 | awk '{print $2}')"
+          if [ "$ACTUAL_HOST_KEY_FINGERPRINT" != "$EXPECTED_HOST_KEY_FINGERPRINT" ]; then
+            echo "::error::Hostinger SSH host-key fingerprint mismatch. Refusing production connection."
+            exit 1
+          fi
           chmod 600 ~/.ssh/known_hosts
 
       - name: Deploy application and Vite assets
         if: steps.config.outputs.configured == 'true'
-        env:
-          DEPLOY_HOST: ${{ secrets.HOSTINGER_HOST }}
-          DEPLOY_PORT: ${{ secrets.HOSTINGER_PORT }}
-          DEPLOY_USER: ${{ secrets.HOSTINGER_USER }}
-          DEPLOY_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
         run: |
           set -euo pipefail
-          SSH=(ssh -i ~/.ssh/crm_deploy_key -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes)
+          SSH=(ssh -i ~/.ssh/crm_deploy_key -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts")
           TARGET="$DEPLOY_USER@$DEPLOY_HOST"
 
-          "${SSH[@]}" "$TARGET" "APP_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+          "\${SSH[@]}" "$TARGET" "APP_PATH='$DEPLOY_PATH' LEGACY_ENV_PATH='$LEGACY_ENV_PATH' bash -s" <<'REMOTE'
           set -euo pipefail
           cd "$APP_PATH"
+
           test -f artisan || { echo "Laravel artisan file not found in APP_PATH"; exit 1; }
-          test -f .env || { echo "Production .env is missing; refusing deployment"; exit 1; }
-          test -d .git || { echo "Git repository is missing from APP_PATH"; exit 1; }
+          test -d .git || { echo "Git checkout is missing from APP_PATH"; exit 1; }
+
+          # Reuse the existing domain-owned production environment without exposing or rotating secrets.
+          if [ ! -f .env ]; then
+            test -f "$LEGACY_ENV_PATH" || { echo "Existing production .env backup is unavailable; refusing deployment"; exit 1; }
+            cp "$LEGACY_ENV_PATH" .env
+          fi
+          chmod 600 .env
+
+          set_env() {
+            key="$1"
+            value="$2"
+            if grep -q "^\${key}=" .env; then
+              sed -i "s|^\${key}=.*$|\${key}=\${value}|" .env
+            else
+              printf '%s=%s\n' "$key" "$value" >> .env
+            fi
+          }
+
+          set_env APP_ENV production
+          set_env APP_DEBUG false
+          set_env LOG_LEVEL error
+          set_env APP_TIMEZONE Asia/Makassar
+          set_env APP_URL https://crm.balikamitour.com
+
+          # Fail closed unless this is the existing CRM database configuration.
+          grep -Fxq 'DB_CONNECTION=mysql' .env || { echo "Production DB_CONNECTION is not the expected MySQL driver"; exit 1; }
+          grep -Fxq 'DB_DATABASE=u624036840_crm_balikami' .env || { echo "Production DB_DATABASE does not match the existing CRM database"; exit 1; }
+          grep -Fxq 'DB_USERNAME=u624036840_crm_balikami' .env || { echo "Production DB_USERNAME does not match the existing CRM database user"; exit 1; }
+          grep -Eq '^APP_KEY=base64:.+' .env || { echo "Existing APP_KEY is missing; refusing to generate or rotate it"; exit 1; }
+          grep -Eq '^DB_PASSWORD=.+$' .env || { echo "Existing DB_PASSWORD is missing; refusing to change database credentials"; exit 1; }
+
+          REMOTE_URL="$(git remote get-url origin)"
+          case "$REMOTE_URL" in
+            https://github.com/ekakoel/voyex-crm.git|git@github.com:ekakoel/voyex-crm.git) ;;
+            *) echo "Unexpected Git origin; refusing deployment"; exit 1 ;;
+          esac
+
+          CURRENT_BRANCH="$(git branch --show-current)"
+          [ "$CURRENT_BRANCH" = "main" ] || { echo "Production checkout is not on main; refusing deployment"; exit 1; }
+
           if [ -n "$(git status --porcelain)" ]; then
             echo "Server working tree is not clean; refusing to overwrite server-side changes"
             git status --short
             exit 1
           fi
+
           git fetch origin main:refs/remotes/origin/main
           git merge --ff-only origin/main
+
+          command -v composer >/dev/null 2>&1 || { echo "Composer CLI is unavailable for the SSH account"; exit 1; }
           composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+          php artisan optimize:clear
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
           REMOTE
 
-          tar -czf "$RUNNER_TEMP/crm-vite-build.tar.gz" -C "${{ runner.temp }}/crm-vite-build" .
-          cat "$RUNNER_TEMP/crm-vite-build.tar.gz" | "${SSH[@]}" "$TARGET" "mkdir -p '$DEPLOY_PATH/public/build' && tar -xzf - -C '$DEPLOY_PATH/public/build'"
+          tar -czf "$RUNNER_TEMP/crm-vite-build.tar.gz" -C "\${{ runner.temp }}/crm-vite-build" .
+          cat "$RUNNER_TEMP/crm-vite-build.tar.gz" | "\${SSH[@]}" "$TARGET" "mkdir -p '$DEPLOY_PATH/public/build' && tar -xzf - -C '$DEPLOY_PATH/public/build'"
 
-          "${SSH[@]}" "$TARGET" "cd '$DEPLOY_PATH' && php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache"
-
-      - name: Production HTTP health check
+      - name: Verify production static assets and source protection
         if: steps.config.outputs.configured == 'true'
         run: |
+          set -euo pipefail
           for attempt in $(seq 1 12); do
-            code=$(curl -sS -L -o /dev/null -w '%{http_code}' https://crm.balikamitour.com/ || true)
-            if [ "$code" = "200" ] || [ "$code" = "302" ]; then
-              echo "Production endpoint responded with HTTP $code"
-              exit 0
+            code="$(curl -sS -o /dev/null -w '%{http_code}' https://crm.balikamitour.com/build/manifest.json || true)"
+            if [ "$code" = "200" ]; then
+              echo "Production Vite manifest is accessible (HTTP 200)."
+              break
             fi
-            echo "Health check attempt $attempt returned HTTP ${code:-unknown}"
+            echo "Waiting for production Vite manifest; attempt $attempt returned HTTP \${code:-unknown}."
             sleep 10
           done
-          echo "::error::Production health check failed for https://crm.balikamitour.com"
-          exit 1
+          [ "$code" = "200" ] || { echo "::error::Production Vite manifest is not accessible"; exit 1; }
+
+          for path in composer.json .env .git/config vendor/autoload.php; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' "https://crm.balikamitour.com/$path" || true)"
+            case "$code" in
+              403|404) echo "Protected path /$path returned HTTP $code." ;;
+              *) echo "::error::Sensitive path /$path is unexpectedly accessible (HTTP $code)."; exit 1 ;;
+            esac
+          done
