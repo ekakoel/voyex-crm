@@ -16,13 +16,13 @@ class QuotationSentPriceHistoryTest extends TestCase
         $draft = new Quotation(['status' => Quotation::STATUS_DRAFT]);
         $this->assertFalse($draft->hasBeenSent());
 
-        $sentByTimestamp = new Quotation([
+        $sentByTimestamp = (new Quotation())->forceFill([
             'status' => Quotation::STATUS_NEED_REVALIDATION,
             'last_sent_at' => now(),
         ]);
         $this->assertTrue($sentByTimestamp->hasBeenSent());
 
-        $sentByFlag = new Quotation([
+        $sentByFlag = (new Quotation())->forceFill([
             'status' => Quotation::STATUS_NEED_REVALIDATION,
             'send_status' => 'sent',
         ]);
@@ -36,7 +36,7 @@ class QuotationSentPriceHistoryTest extends TestCase
 
     public function test_master_rate_sync_does_not_mutate_a_previously_sent_quotation(): void
     {
-        $quotation = new Quotation([
+        $quotation = (new Quotation())->forceFill([
             'status' => Quotation::STATUS_NEED_REVALIDATION,
             'last_sent_at' => now()->subDay(),
         ]);
