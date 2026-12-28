@@ -114,7 +114,9 @@ class QuotationActionResolver
                 || (string) ($quotation->validation_status ?? '') === 'needs_revalidation'
             );
 
-        if ($requiresRevisionForRevalidation && ! $booking) {
+        if ($requiresRevisionForRevalidation
+            && ! $booking
+            && ! in_array($logicalStatus, ['completed', 'cancelled', 'lost', 'rejected'], true)) {
             $this->addStandard($actions, $quotation, 'create_revision', 'quotations.revisions.store', 'POST', 'primary', null, null, $this->canUpdate($quotation, $user));
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
 
