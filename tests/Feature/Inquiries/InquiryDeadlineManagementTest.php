@@ -57,6 +57,33 @@ class InquiryDeadlineManagementTest extends TestCase
             ->assertDontSee('Set Quotation Deadline');
     }
 
+    public function test_reservation_inquiry_edits_preserve_manager_set_deadline(): void
+    {
+        $reservation = User::factory()->create();
+        $reservation->assignRole('Reservation');
+        $originalDeadline = today()->addDays(5)->toDateString();
+        $inquiry = Inquiry::factory()->create([
+            'created_by' => $reservation->id,
+            'deadline' => $originalDeadline,
+        ]);
+
+        $this->actingAs($reservation)
+            ->put(route('inquiries.update', $inquiry), [
+                'customer_id' => $inquiry->customer_id,
+                'source' => $inquiry->source,
+                'priority' => $inquiry->priority,
+                'assigned_to' => $inquiry->assigned_to,
+                'notes' => $inquiry->notes,
+                'deadline' => today()->addDays(1)->toDateString(),
+            ])
+            ->assertRedirect(route('inquiries.show', $inquiry));
+
+        $this->assertDatabaseHas('inquiries', [
+            'id' => $inquiry->id,
+            'deadline' => $originalDeadline,
+        ]);
+    }
+
     public function test_reservation_cannot_change_manager_owned_quotation_deadline(): void
     {
         $reservation = User::factory()->create();
