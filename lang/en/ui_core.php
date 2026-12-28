@@ -1511,7 +1511,7 @@ return [
     'Unattended Inquiries' => 'Unattended Inquiries',
     'Active inquiries have no assigned handler. Assign an owner and ensure the customer receives a response.' => 'Active inquiries have no assigned handler. Assign an owner and ensure the customer receives a response.',
     'Overdue Inquiries' => 'Overdue Inquiries',
-    'Active inquiries passed their deadline without a quotation. Review the inquiry and contact the customer.' => 'Active inquiries passed their deadline without a quotation. Review the inquiry and contact the customer.',
+    'Active inquiries passed their quotation deadline without a sent quotation. Review the inquiry and contact the customer.' => 'Active inquiries passed their quotation deadline without a sent quotation. Review the inquiry and contact the customer.',
     'Quotations Pending' => 'Quotations Pending',
     'Quotations are waiting for validation. Review the pending quotation queue.' => 'Quotations are waiting for validation. Review the pending quotation queue.',
     'Customer Follow-ups Due' => 'Customer Follow-ups Due',
