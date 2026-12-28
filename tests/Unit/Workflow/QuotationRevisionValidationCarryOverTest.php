@@ -194,6 +194,16 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
             'final_amount' => 125,
         ]));
 
+        // send_status/last_sent_at are intentionally set with forceFill because
+        // they are workflow-managed fields, not ordinary mass-assignable inputs.
+        $quotation->forceFill([
+            'send_status' => 'sent',
+            'last_sent_at' => now()->subDay(),
+        ]);
+        Quotation::withoutActivityLogging(fn () => $quotation->save());
+        $quotation->refresh();
+        $this->assertTrue($quotation->hasBeenSent(), 'The fixture must represent a previously sent quotation.');
+
         $quotation->items()->create([
             'description' => 'Validated transfer',
             'qty' => 1,
