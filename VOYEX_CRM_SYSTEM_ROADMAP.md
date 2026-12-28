@@ -2803,3 +2803,11 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - `QuotationActionResolver` routes invalid unsent quotes to revalidation/edit and sent quotes to revision; `QuotationController` displays a risk warning.
 - Previously sent quotes are immutable for master-rate sync and direct validation; edits create a new revision. Existing Booking records remain exempt.
 - This is a quotation-level guard only. Per-service vendor contract coverage and service-date-specific price selection remain an open release blocker.
+
+
+## 2026-12-28 — Sent Quotation Revalidation Revision Workflow
+
+- Added `quotations.revisions.store` and `QuotationController::createRevision()` using `QuotationRevisionService`.
+- Previously sent quotations that require revalidation now expose Create Revision instead of direct edit/validation. Existing Booking and passed Service Date are blocked.
+- Vendor-price revalidation revisions reset validation state on all required items, including items validated on the source quotation. The source quote and its sent price snapshot remain unchanged.
+- The new revision is opened for editing; the user must update contract validity/pricing and complete validation before sending.
