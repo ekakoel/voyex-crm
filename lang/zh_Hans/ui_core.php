@@ -1486,7 +1486,7 @@ return [
     'Unattended Inquiries' => '未分配询价',
     'Active inquiries have no assigned handler. Assign an owner and ensure the customer receives a response.' => '仍有进行中的询价尚未分配负责人。请指派负责人并确保客户收到回复。',
     'Overdue Inquiries' => '逾期询价',
-    'Active inquiries passed their deadline without a quotation. Review the inquiry and contact the customer.' => '进行中的询价已超过截止日期且尚无报价。请检查询价并联系客户。',
+    'Active inquiries passed their quotation deadline without a sent quotation. Review the inquiry and contact the customer.' => '进行中的询价已超过报价截止日期且尚未发送报价。请检查询价并联系客户。',
     'Quotations Pending' => '待处理报价',
     'Quotations are waiting for validation. Review the pending quotation queue.' => '报价正在等待审核。请检查待审核报价队列。',
     'Customer Follow-ups Due' => '今日客户跟进',
