@@ -77,7 +77,8 @@ class InquiryPolicy
 
     public function setDeadline(User $user, Inquiry $inquiry): bool
     {
-        return $user->can('inquiries.set-deadline')
+        return $user->hasAnyRole(['Manager', 'Director', 'Administrator'])
+            && $user->can('inquiries.set-deadline')
             && ! $inquiry->isFinal()
             && ! $inquiry->hasLinkedQuotation();
     }
