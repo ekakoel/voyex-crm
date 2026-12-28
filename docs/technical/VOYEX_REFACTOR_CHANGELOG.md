@@ -882,3 +882,12 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Added regression coverage to `QuotationWorkflowServicePhase5Test` for blocked sent/approved/revision transitions and permitted terminal closure.
 - Vendor contract pricing by each service's Service Date remains unverified. Existing `ServiceRateHistory` is quotation/item history; it is not assumed to be a full vendor contract register. No schema was added.
 - Verification: source changes committed; database-connected CI tests are pending. No production database command or deployment was run.
+
+
+## 2026-12-28 — Expanded Service Date Guard Coverage
+
+- `QuotationValidationController::isValidationLocked()` now prevents opening or mutating validation for an unbooked quotation after Service Date.
+- `StoreBookingRequest` now validates the same date boundary as the controller's direct Booking generation path.
+- Global discount and quotation item cancellation endpoints reject expired unbooked quotations.
+- Existing Booking lifecycle is intentionally unaffected. Terminal Lost/Cancelled/Rejected outcomes remain available.
+- Regression coverage exists for the central workflow transition guard; latest Laravel Tests and Date Format Guard runs are pending for the expanded implementation.
