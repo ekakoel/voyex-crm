@@ -2818,3 +2818,5 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - The revalidation predicate also treats an already-passed Validity Date as ineligible, including legacy quotations without a Service Date.
 
 - Validity Date is inclusive through its calendar day; it becomes expired only on the following day (date comparison, not midnight timestamp comparison).
+
+- Unsent quotations now reset validation metadata on all required service items when the vendor price period expires or its Validity Date changes; previously sent quotations preserve the source snapshot and use a new revision.
