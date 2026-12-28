@@ -38,6 +38,25 @@ class InquiryDeadlineManagementTest extends TestCase
         ]);
     }
 
+    public function test_only_authorized_managers_see_the_deadline_control(): void
+    {
+        $manager = User::factory()->create();
+        $manager->assignRole('Manager');
+        $reservation = User::factory()->create();
+        $reservation->assignRole('Reservation');
+        $inquiry = Inquiry::factory()->create(['status' => 'new_request']);
+
+        $this->actingAs($manager)
+            ->get(route('inquiries.show', $inquiry))
+            ->assertOk()
+            ->assertSee('Set Quotation Deadline');
+
+        $this->actingAs($reservation)
+            ->get(route('inquiries.show', $inquiry))
+            ->assertOk()
+            ->assertDontSee('Set Quotation Deadline');
+    }
+
     public function test_reservation_cannot_change_manager_owned_quotation_deadline(): void
     {
         $reservation = User::factory()->create();
