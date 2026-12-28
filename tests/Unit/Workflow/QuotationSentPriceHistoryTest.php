@@ -21,6 +21,7 @@ class QuotationSentPriceHistoryTest extends TestCase
             'last_sent_at' => now(),
         ]);
         $this->assertTrue($sentByTimestamp->hasBeenSent());
+        $this->assertTrue($sentByTimestamp->isLockedForDirectEdit());
 
         $sentByFlag = (new Quotation())->forceFill([
             'status' => Quotation::STATUS_NEED_REVALIDATION,
