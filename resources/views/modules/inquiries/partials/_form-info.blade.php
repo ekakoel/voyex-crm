@@ -23,8 +23,8 @@
         </div>
 
         <div>
-            <p class="font-semibold text-slate-700 dark:text-slate-200">{{ ui_phrase('Deadline') }}</p>
-            <p class="mt-1 text-xs">{{ ui_phrase('Set expected follow-up or response date to prevent overdue inquiries and keep handling priority visible.') }}</p>
+            <p class="font-semibold text-slate-700 dark:text-slate-200">{{ ui_phrase('Quotation Deadline') }}</p>
+            <p class="mt-1 text-xs">{{ ui_phrase('Internal Reservation response and quotation preparation target. This does not change transaction status.') }}</p>
         </div>
 
         <div>
