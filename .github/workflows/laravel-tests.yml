@@ -46,6 +46,11 @@ jobs:
       - name: Validate Composer configuration
         run: composer validate --no-check-publish
 
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
