@@ -10,6 +10,7 @@ use App\Models\Itinerary;
 use App\Models\Quotation;
 use App\Models\User;
 use App\Services\ModuleService;
+use App\Support\InquiryDeadlineReminder;
 use App\Support\Workflow\QuotationStatusNormalizer;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -102,12 +103,9 @@ class DashboardController extends Controller
             : 0;
 
         $overdueInquiryCount = $canInquiries
-            ? (clone $teamInquiryQuery)
-                ->whereNotIn('status', Inquiry::TERMINAL_STATUSES)
-                ->whereNotNull('deadline')
+            ? InquiryDeadlineReminder::pendingQuotationQuery()
+                ->whereIn('inquiries.id', (clone $teamInquiryQuery)->select('inquiries.id'))
                 ->whereDate('deadline', '<', $now->toDateString())
-                ->whereDoesntHave('quotation')
-                ->whereDoesntHave('itineraries.quotations')
                 ->count()
             : 0;
 
