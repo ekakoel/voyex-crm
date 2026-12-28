@@ -184,7 +184,7 @@
                 @if($canInquiries)
                     <div class="sa-card p-4" data-progressive-item>
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ ui_phrase('Deadline Watch') }}</h3>
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ ui_phrase('Quotation Deadline Watch') }}</h3>
                             <a href="{{ route('inquiries.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-300">{{ ui_phrase('View all') }}</a>
                         </div>
                         <div class="mt-3 space-y-2">
