@@ -1524,4 +1524,7 @@ return [
     'Change Quotation Deadline' => '變更報價截止日期',
     'Save Quotation Deadline' => '儲存報價截止日期',
     'Quotation deadline updated successfully.' => '報價截止日期已更新。',
+    'Quotation Deadline Watch' => '報價截止日期監控',
+    'Quotation deadline overdue' => '報價截止日期已逾期',
+    'Quotation deadline approaching' => '報價截止日期將至',
 ];
