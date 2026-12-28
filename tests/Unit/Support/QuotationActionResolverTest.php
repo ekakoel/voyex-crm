@@ -292,8 +292,9 @@ class QuotationActionResolverTest extends TestCase
 
         $keys = $this->keys($quotation);
 
-        $this->assertContains('edit_quotation', $keys);
+        $this->assertContains('create_revision', $keys);
         $this->assertContains('view_summary', $keys);
+        $this->assertNotContains('edit_quotation', $keys);
         $this->assertNotContains('generate_booking', $keys);
     }
 
