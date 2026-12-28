@@ -410,3 +410,11 @@ Last Updated: 2026-12-10
 - Until the validity period covers the Service Date and pricing is revalidated, block quotation send, customer approval, internal approval and Booking conversion.
 - A previously sent quotation must be revised before price revalidation; preserve its sent price snapshot. Existing Booking records are exempt and continue their operational/financial lifecycle.
 - The quotation-level date guard is conservative. Per-service/per-vendor contract validity remains necessary where a quotation contains multiple vendors or different service contract periods.
+
+
+### Creating a Vendor Price Revalidation Revision
+
+- A previously sent quotation requiring vendor price revalidation must not be edited or revalidated in place.
+- Use `POST quotations/{quotation}/revisions` (`quotations.revisions.store`) to create a new quotation revision. The source quotation remains unchanged and retains its sent price snapshot.
+- The new revision resets validation state for all items that require validation, including previously validated items. Revalidate each required service before sending the revision.
+- A quotation with an existing Booking must be managed through the Booking module, not revised from the quotation. A quotation whose Service Date has passed cannot create a new revision.
