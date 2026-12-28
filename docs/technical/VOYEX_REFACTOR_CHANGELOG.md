@@ -913,3 +913,12 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 
 - Added `module.inquiries.read` to Manager and Director default permissions. The first feature test caught that module access alone did not authorize the Inquiry Detail `show` route.
 - Kept Inquiry edit/delete ownership restrictions unchanged; deadline updates remain controlled by the dedicated `inquiries.set-deadline` permission and policy.
+
+
+## 2026-12-28 — Quotation Deadline Measurement Logic
+
+- Centralized active deadline work in `InquiryDeadlineReminder::pendingQuotationQuery()` and detect sent quotations via `last_sent_at`, `sent_at`, `send_status`, with legacy status fallback.
+- Draft quotations remain pending until sent; sent quotations leave the deadline watch.
+- Deadline Watch includes overdue active inquiries; dashboard overdue KPI now shares the same query. H+N indicates days overdue.
+- Reservation deadline email reminders now reuse the shared query and stop after Quotation send. No transaction status is mutated.
+- Added `InquiryDeadlineReminderTest` for overdue, draft, and sent cases.
