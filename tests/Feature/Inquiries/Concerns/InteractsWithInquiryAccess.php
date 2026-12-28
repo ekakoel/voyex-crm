@@ -36,7 +36,7 @@ trait InteractsWithInquiryAccess
         $deadlinePermission = Permission::findOrCreate('inquiries.set-deadline', 'web');
 
         $manager = Role::findOrCreate('Manager', 'web');
-        $manager->givePermissionTo(['module.inquiries.access', 'module.inquiries.update', $deadlinePermission]);
+        $manager->givePermissionTo(['module.inquiries.access', 'module.inquiries.read', 'module.inquiries.update', $deadlinePermission]);
 
         $administrator = Role::findOrCreate('Administrator', 'web');
         $administrator->syncPermissions($permissions);
