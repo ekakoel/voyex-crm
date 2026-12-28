@@ -1036,3 +1036,9 @@ Lanjutan wajib:
 - Added `npm ci` and `npm run build` to the Laravel Tests workflow so production Vite compilation is verified on pushes and pull requests to `main` alongside PHP syntax, Blade compilation, MariaDB PHPUnit and Date Format Guard.
 - The build runs without connecting to or mutating the database.
 - Verification of the newly added CI step is pending its first completed run.
+
+
+## 2026-12-28 — Inquiry Deadline Access Correction
+
+- Manager and Director default roles now include `module.inquiries.read` in addition to module access and `inquiries.set-deadline`, allowing them to open Inquiry Detail for deadline management without granting creator-owned Inquiry update/delete access.
+- Updated test role fixtures to match the seeded defaults. Latest CI verification is pending.
