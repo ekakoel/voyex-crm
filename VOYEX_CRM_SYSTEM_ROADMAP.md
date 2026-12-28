@@ -2784,3 +2784,12 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Extended the Service Date guard to prevent restoring a soft-deleted unbooked quotation and prevent recording new quotation follow-ups after Service Date.
 - Existing Booking records remain exempt. Customer response history can still be recorded for audit, but non-terminal approval/revision transitions remain blocked by the workflow service.
 - Date Format Guard passed for the latest code commit; Laravel Tests are running.
+
+
+## 2026-12-28 — Sent Quotation Price Snapshot Protection
+
+- Added `Quotation::hasBeenSent()` as the canonical sent-history check using `last_sent_at`, `send_status`, and sent/approved/booking states.
+- Master-rate synchronization now skips quotations with sent history. Revalidation of a sent quotation is locked and must occur in a new revision, preserving the original customer-facing price snapshot.
+- When a master rate changes on an unsent draft/revision, validation metadata is reset so the changed rate must be revalidated.
+- Added unit regression coverage for sent-history detection, rate-sync suppression, and revision-required validation lock.
+- Vendor contract period matching per service/date remains an open release blocker; this change prevents silent mutation but does not supply the missing contract source of truth.
