@@ -32,3 +32,11 @@ This document is the source of truth for role and permission changes in the CRM.
 ## Deployment and review
 
 Seeder changes require running the project's normal baseline seed process in the target environment; do not run production database commands from a code review session. No schema migration is required for ordinary role/permission edits. Review route middleware, UI action visibility, built-in role defaults, and this standard together before merging authorization changes.
+
+
+## Inquiry Quotation Deadline Permission
+
+- `inquiries.set-deadline` is a global permission for Manager/Director roles; Administrator and Super Admin receive it through their full permission set.
+- It authorizes setting or revising the internal Reservation quotation-response deadline only while the Inquiry is active and has no linked Quotation.
+- It does not grant Inquiry edit, reassignment, Quotation approval, or any transaction status permission.
+- The route must enforce the permission and the Inquiry policy; the UI must hide the control from users without it.
