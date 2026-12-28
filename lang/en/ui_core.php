@@ -1529,4 +1529,7 @@ return [
     'Change Quotation Deadline' => 'Change Quotation Deadline',
     'Save Quotation Deadline' => 'Save Quotation Deadline',
     'Quotation deadline updated successfully.' => 'Quotation deadline updated successfully.',
+    'Quotation Deadline Watch' => 'Quotation Deadline Watch',
+    'Quotation deadline overdue' => 'Quotation deadline overdue',
+    'Quotation deadline approaching' => 'Quotation deadline approaching',
 ];
