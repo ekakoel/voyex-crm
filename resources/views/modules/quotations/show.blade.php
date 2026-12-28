@@ -493,7 +493,7 @@
                                             </div>
                                             <div class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700">
                                                 <div class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Items') }}</div>
-                                                <div class="mt-1 font-semibold">{{ $revisionRow->getAttribute('revision_changed_summary') ?? '-' }}</div>
+                                                <div class="mt-1 font-  semibold">{{ $revisionRow->getAttribute('revision_changed_summary') ?? '-' }}</div>
                                             </div>
                                             <div class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700">
                                                 <div class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Validation Progress') }}</div>

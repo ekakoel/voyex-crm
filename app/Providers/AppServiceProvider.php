@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Http\View\CompanyBrandComposer;
 use App\Http\View\IndexStatsComposer;
 use App\Http\View\SidebarComposer;
+use App\Support\ResilientFileStore;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -18,6 +19,24 @@ class AppServiceProvider extends ServiceProvider
         $helpers = app_path('Support/helpers.php');
         if (is_file($helpers)) {
             require_once $helpers;
+        }
+
+        $extendFileCache = function ($cache): void {
+            $cache->extend('file', function ($app, array $config) use ($cache) {
+                $store = (new ResilientFileStore(
+                    $app['files'],
+                    $config['path'],
+                    $config['permission'] ?? null
+                ))->setLockDirectory($config['lock_path'] ?? null);
+
+                return $cache->repository($store);
+            });
+        };
+
+        if ($this->app->resolved('cache')) {
+            $extendFileCache($this->app->make('cache'));
+        } else {
+            $this->app->resolving('cache', $extendFileCache);
         }
     }
 

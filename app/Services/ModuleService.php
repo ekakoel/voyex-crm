@@ -44,26 +44,13 @@ class ModuleService
             ]
         );
 
-        $permissions = [
+        self::ensurePermissionsAssigned([
             'module.island_transfers.access',
             'module.island_transfers.create',
             'module.island_transfers.read',
             'module.island_transfers.update',
             'module.island_transfers.delete',
-        ];
-
-        foreach ($permissions as $permissionName) {
-            Permission::firstOrCreate([
-                'name' => $permissionName,
-                'guard_name' => 'web',
-            ]);
-        }
-
-        $roles = ['Administrator', 'Super Admin', 'Manager', 'Marketing', 'Reservation', 'Editor'];
-        $roleModels = Role::query()->whereIn('name', $roles)->get();
-        foreach ($roleModels as $role) {
-            $role->givePermissionTo($permissions);
-        }
+        ]);
     }
 
     private static function ensureHotelModule(): void
@@ -81,26 +68,13 @@ class ModuleService
             ]
         );
 
-        $permissions = [
+        self::ensurePermissionsAssigned([
             'module.hotels.access',
             'module.hotels.create',
             'module.hotels.read',
             'module.hotels.update',
             'module.hotels.delete',
-        ];
-
-        foreach ($permissions as $permissionName) {
-            Permission::firstOrCreate([
-                'name' => $permissionName,
-                'guard_name' => 'web',
-            ]);
-        }
-
-        $roles = ['Administrator', 'Super Admin', 'Manager', 'Marketing', 'Reservation', 'Editor'];
-        $roleModels = Role::query()->whereIn('name', $roles)->get();
-        foreach ($roleModels as $role) {
-            $role->givePermissionTo($permissions);
-        }
+        ]);
     }
 
     private static function ensureItemValidationQueueModule(): void
@@ -118,7 +92,7 @@ class ModuleService
             ]
         );
 
-        $permissions = [
+        self::ensurePermissionsAssigned([
             'module.item_validation_queue.access',
             'module.item_validation_queue.create',
             'module.item_validation_queue.read',
@@ -126,19 +100,48 @@ class ModuleService
             'module.item_validation_queue.delete',
             'itineraries.manual_item_queue.view',
             'itineraries.manual_item_queue.validate',
-        ];
+        ]);
+    }
 
-        foreach ($permissions as $permissionName) {
-            Permission::firstOrCreate([
-                'name' => $permissionName,
-                'guard_name' => 'web',
-            ]);
+    /**
+     * @param  array<int, string>  $permissionNames
+     */
+    private static function ensurePermissionsAssigned(array $permissionNames): void
+    {
+        $permissions = Permission::query()
+            ->where('guard_name', 'web')
+            ->whereIn('name', $permissionNames)
+            ->get()
+            ->keyBy('name');
+
+        foreach ($permissionNames as $permissionName) {
+            if (! $permissions->has($permissionName)) {
+                $permissions->put($permissionName, Permission::firstOrCreate([
+                    'name' => $permissionName,
+                    'guard_name' => 'web',
+                ]));
+            }
         }
 
         $roles = ['Administrator', 'Super Admin', 'Manager', 'Marketing', 'Reservation', 'Editor'];
         $roleModels = Role::query()->whereIn('name', $roles)->get();
+
         foreach ($roleModels as $role) {
-            $role->givePermissionTo($permissions);
+            $assignedNames = $role->permissions()
+                ->whereIn('name', $permissionNames)
+                ->pluck('name')
+                ->all();
+
+            $missingNames = array_diff($permissionNames, $assignedNames);
+
+            $missingPermissions = $permissions
+                ->filter(fn ($permission, $name): bool => in_array($name, $missingNames, true))
+                ->values()
+                ->all();
+
+            if ($missingPermissions !== []) {
+                $role->givePermissionTo($missingPermissions);
+            }
         }
     }
 
