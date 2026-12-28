@@ -305,12 +305,16 @@ class Quotation extends Model
 
     public function requiresVendorPriceRevalidation(): bool
     {
-        if (! $this->service_date) {
-            return false;
+        if (! $this->validity_date) {
+            return (bool) $this->service_date;
         }
 
-        if (! $this->validity_date) {
+        if ($this->validity_date->toDateString() < today()->toDateString()) {
             return true;
+        }
+
+        if (! $this->service_date) {
+            return false;
         }
 
         return $this->service_date->toDateString() > $this->validity_date->toDateString();
