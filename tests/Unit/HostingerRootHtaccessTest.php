@@ -13,6 +13,7 @@ class HostingerRootHtaccessTest extends TestCase
         $this->assertNotFalse($rules);
         $this->assertStringContainsString('RewriteRule (^|/)\.(?!well-known', $rules);
         $this->assertStringContainsString('app|bootstrap|config|database|docs|lang|resources|routes', $rules);
+        $this->assertStringContainsString('RewriteRule ^storage/?(.*)$ public/storage/$1 [L]', $rules);
         $this->assertStringContainsString('composer\.(?:json|lock)', $rules);
         $this->assertStringContainsString('RewriteRule ^(.*)$ public/$1 [L]', $rules);
     }
