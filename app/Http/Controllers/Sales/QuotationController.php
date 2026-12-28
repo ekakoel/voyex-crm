@@ -450,6 +450,11 @@ class QuotationController extends Controller
     {
         $quotation = Quotation::query()->findOrFail($id);
         $this->autoFinalizeApprovedQuotationIfExpired($quotation);
+        if ($this->isExpiredUnbookedQuotation($quotation)) {
+            return redirect()
+                ->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('This quotation cannot be processed because its service date has passed.'));
+        }
         $quotation->setAttribute('status', Quotation::normalizeStatus((string) ($quotation->status ?? '')));
         $isRevisionMode = $this->isQuotationRevisionModeRequest($request, $quotation);
         if ($quotation->isFinal()) {
@@ -605,6 +610,11 @@ class QuotationController extends Controller
     {
         $quotation = Quotation::query()->findOrFail($id);
         $this->autoFinalizeApprovedQuotationIfExpired($quotation);
+        if ($this->isExpiredUnbookedQuotation($quotation)) {
+            return redirect()
+                ->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('This quotation cannot be processed because its service date has passed.'));
+        }
         if ($quotation->isFinal()) {
             return redirect()
                 ->route('quotations.show', $quotation)
@@ -4030,6 +4040,15 @@ SVG;
                 'inquiry_id' => ui_phrase('Start processing this inquiry before generating a quotation.'),
             ]);
         }
+    }
+
+    private function isExpiredUnbookedQuotation(Quotation $quotation): bool
+    {
+        if (! $quotation->service_date || $quotation->service_date->toDateString() >= today()->toDateString()) {
+            return false;
+        }
+
+        return ! $quotation->booking()->exists();
     }
 
     private function canManageQuotation(Quotation $quotation, string $ability = 'update'): bool
