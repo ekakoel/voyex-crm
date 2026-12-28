@@ -107,3 +107,6 @@ These rules define the email behavior for inquiry assignment and deadline remind
 - Once a Quotation is linked, the deadline is locked to preserve the original performance target.
 - This deadline is distinct from the First Response SLA, which remains 24 elapsed calendar hours from Inquiry creation and is satisfied only by recorded outbound customer communication.
 - No new database column or table was introduced; the existing deadline field, reminders and overdue attention indicators are reused.
+
+
+- Manager and Director default roles have Inquiry read access and the separate `inquiries.set-deadline` permission. They can review Inquiry Detail and set the deadline without receiving creator-owned Inquiry update permission.
