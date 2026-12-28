@@ -1496,4 +1496,6 @@ return [
     'Review the outstanding work.' => '请检查待处理事项。',
     'Review now' => '立即查看',
     'Contact time cannot be before inquiry creation.' => '联系时间不能早于询价创建时间。',
+    'A quotation cannot be converted into a booking after its service date has passed.' => '报价服务日期已过，无法再转换为预订。',
+    'This quotation cannot be processed because its service date has passed.' => '此报价的服务日期已过，无法继续处理。',
 ];
