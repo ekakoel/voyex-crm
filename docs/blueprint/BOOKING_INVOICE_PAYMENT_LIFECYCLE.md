@@ -31,3 +31,12 @@ php artisan billing:send-installment-reminders --date=YYYY-MM-DD --dry-run
 - `credit_applied_amount` records confirmed payments carried from prior invoice types onto the final invoice. The original payment rows remain linked to their original invoices for audit.
 - `invoice_installments` stores the final invoice schedule and the amount applied to each installment.
 - The invoice service enforces voucher readiness in its generation methods as well as in the booking detail action visibility. Hiding the action is only a user-interface aid; it is not the billing rule.
+
+
+## Quotation Service Date Boundary
+
+- An unbooked quotation cannot be processed or converted into a new Booking after its Service Date has passed.
+- The Booking creation service must enforce this server-side; hiding the Generate Booking action is not sufficient.
+- This boundary applies only before Booking creation. Once a Booking exists, the Booking, Invoice, Payment, operation, reconciliation and settlement lifecycle remains valid after the Service Date and must not be blocked by quotation expiry logic.
+- Vendor Validity Date is a separate commercial control: it represents the applicable vendor contract price end date and requires price revalidation when the Service Date is outside the contract period.
+- Quotation Deadline is an internal Reservation performance target only and never controls transaction state.
