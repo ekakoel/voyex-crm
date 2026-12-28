@@ -2065,6 +2065,12 @@ class BookingController extends Controller
     {
         $this->assertInquiryHandlerOwnership($quotation);
 
+        if ($quotation->service_date && $quotation->service_date->toDateString() < today()->toDateString()) {
+            throw ValidationException::withMessages([
+                'quotation_id' => ui_phrase('A quotation cannot be converted into a booking after its service date has passed.'),
+            ]);
+        }
+
         if (! QuotationStatusNormalizer::isApproved((string) ($quotation->status ?? ''))) {
             throw ValidationException::withMessages([
                 'quotation_id' => ui_phrase('Booking can only be created from an approved quotation.'),
