@@ -969,3 +969,5 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Revision creation is allowed only from the current quotation revision. Historical/non-current revisions remain read-only with PDF preview and summary access.
 
 - Revalidation detection also covers a Validity Date already earlier than today, including legacy quotations with no Service Date.
+
+- Added `QuotationValidationService::invalidateItemsForVendorPriceRevalidation()` and wired it into validity automation and unsent Quotation updates. Required validated items are reset without changing their saved price values; sent source quotations remain untouched.
