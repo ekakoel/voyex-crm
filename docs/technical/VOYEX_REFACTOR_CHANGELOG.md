@@ -955,3 +955,12 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Action resolver and Quotation Detail provide revalidation/revision guidance. Sent quotations are protected from automatic master-rate mutation and direct revalidation; a new revision is required.
 - Added feature tests for missing validity, date boundary, send blocking and revalidation transition.
 - Per-service vendor contract periods and service-date-specific rate source remain unresolved.
+
+
+## 2026-12-28 — Sent Quotation Revalidation Revision Endpoint
+
+- Added `POST quotations/{quotation}/revisions` and `QuotationController::createRevision()` using `QuotationRevisionService`.
+- Action resolver now offers Create Revision for previously sent quotations requiring vendor-price revalidation; direct edit/validation and Booking conversion remain blocked.
+- `QuotationRevisionService` accepts `force_revalidation` and resets validation state/validator metadata on all required copied items.
+- The source quotation remains unchanged; revisions are blocked for existing Bookings and past Service Dates.
+- Added regression coverage for forced validation reset and action resolution.
