@@ -46,6 +46,7 @@ class InquiryDeadlineReminderTest extends TestCase
                 'status' => 'sent',
                 'send_status' => 'sent',
                 'last_sent_at' => now()->subDay(),
+                'deleted_at' => now(),
                 'validity_date' => today()->addDays(30)->toDateString(),
                 'created_at' => now(),
                 'updated_at' => now(),
