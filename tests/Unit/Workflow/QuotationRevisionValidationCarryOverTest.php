@@ -185,6 +185,8 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
             'quotation_number' => 'QTN-REVALIDATE',
             'inquiry_id' => 42,
             'status' => Quotation::STATUS_SENT,
+            'send_status' => 'sent',
+            'last_sent_at' => now()->subDay(),
             'validation_status' => QuotationValidationService::STATUS_VALID,
             'validity_date' => now()->addDays(7)->toDateString(),
             'service_date' => now()->addDays(14)->toDateString(),

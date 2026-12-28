@@ -417,7 +417,7 @@ Last Updated: 2026-12-28
 - A previously sent quotation requiring vendor price revalidation must start a new in-place revision; do not create another row in `quotations` because `inquiry_id` is unique and required.
 - Use `POST quotations/{quotation}/revisions` (`quotations.revisions.store`). The existing quotation row and `inquiry_id` remain stable; `revision_number` increments and the status moves to the validation workflow.
 - Before mutation, persist an immutable snapshot of the previous quotation attributes and item attributes in `quotation_revisions.metadata` (`mode=in_place`, `snapshot.quotation`, and `snapshot.items`). Revision History must render each historical snapshot from this metadata rather than reading the current mutable quotation/items.
-- Reset validation state for all items that require validation, including previously validated items. Keep the previous commercial values in the snapshot, then revalidate each required service before sending the revision.
+- Reset validation state for all items that require validation, including previously validated items. Clear the active revision's `send_status` and `last_sent_at` after their prior values have been captured in the snapshot; this makes `Quotation::hasBeenSent()` false for the new revision so validation can run again. Existing `quotation_send_logs` remain the durable send history. Keep the previous commercial values in the snapshot, then revalidate each required service before sending the revision.
 - A quotation with an existing Booking must be managed through the Booking module, not revised from the quotation. A quotation whose Service Date has passed cannot create a new revision.
 
 
