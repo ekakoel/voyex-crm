@@ -586,7 +586,7 @@ class QuotationValidationService
         }
 
         if ($quotationPatch !== []) {
-            $quotation->forceFill($quotationPatch)->save();
+            $quotation->forceFill($quotationPatch)->saveQuietly();
         }
 
         return (int) $invalidatedItems;
