@@ -947,7 +947,7 @@ Lanjutan wajib:
 
 - Manager Dashboard now derives five team-scoped actionable alerts: Unattended Inquiries, Overdue Inquiries, Quotations Pending, Customer Follow-ups Due, and Overdue Follow-ups.
 - Counts are permission-aware (`module.inquiries.access` / `module.quotations.access`) and each alert is rendered only when its count is positive and a destination exists.
-- Inquiry alerts use the existing manager team scope (`created_by` in Manager/Marketing team IDs plus current manager). Overdue inquiries require an active inquiry, deadline before today, and no quotation linked directly or through an itinerary.
+- Inquiry alerts use the existing manager team scope (`created_by` in Manager/Marketing team IDs plus current manager). Overdue inquiries require an active inquiry, a deadline before today, and no quotation sent directly or through an itinerary; an unsent draft quotation remains pending.
 - Unattended means an active inquiry with no `handled_by` and no `assigned_to` handler (NULL/0 treated as unassigned); it is an attention indicator, not a new inquiry status.
 - Follow-up due today and overdue follow-up counts reuse the existing `inquiry_followups` records. Pending quotation alerts reuse existing quotation validation statuses.
 - Inquiry list Next Action labels are now links to the authorized quotation detail when accessible, otherwise Inquiry Detail. No mutation endpoint or duplicate workflow was introduced.
