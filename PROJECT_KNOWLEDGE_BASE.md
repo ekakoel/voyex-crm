@@ -1080,3 +1080,11 @@ Lanjutan wajib:
 - Send, approval and Booking conversion are blocked until the quotation's price-validity period covers the Service Date.
 - Sent quotations preserve their customer-facing price snapshot and must be revised before revalidation; existing Bookings are exempt.
 - The guard is quotation-level only. Per-vendor/per-service contract periods and date-specific vendor rate selection are still not fully implemented and remain a release blocker.
+
+
+## 2026-12-28 — Sent Quotation Revalidation Revision Action
+
+- Sent quotations requiring revalidation use `quotations.revisions.store` to create a new revision rather than mutating the original.
+- The revision service preserves the original sent price snapshot and resets validation for all required service items.
+- Existing Booking records and quotations past Service Date cannot be revised through this action.
+- The revision must be edited to cover the new Service Date with valid vendor pricing and then revalidated before sending.
