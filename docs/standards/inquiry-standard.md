@@ -110,3 +110,11 @@ These rules define the email behavior for inquiry assignment and deadline remind
 
 
 - Manager and Director default roles have Inquiry read access and the separate `inquiries.set-deadline` permission. They can review Inquiry Detail and set the deadline without receiving creator-owned Inquiry update permission.
+
+
+### Quotation Deadline Completion and Overdue Measurement
+
+- The deadline is satisfied only when the linked Quotation has actually been sent (`last_sent_at`/`sent_at`, `send_status=sent`, or legacy `status=sent`). Merely creating a draft Quotation does not satisfy the Reservation deadline.
+- Deadline Watch includes active inquiries with no sent Quotation, including inquiries with an unsent draft quotation.
+- Overdue deadlines remain visible after the deadline date; the Reservation dashboard uses H+N to indicate days overdue and H-N for days remaining.
+- Reservation deadline email reminders stop after a Quotation is sent. These reminders and counts are performance indicators only and never update transaction statuses.
