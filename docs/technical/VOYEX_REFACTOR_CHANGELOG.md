@@ -967,3 +967,5 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 
 
 - Revision creation is allowed only from the current quotation revision. Historical/non-current revisions remain read-only with PDF preview and summary access.
+
+- Revalidation detection also covers a Validity Date already earlier than today, including legacy quotations with no Service Date.
