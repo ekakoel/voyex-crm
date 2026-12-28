@@ -467,6 +467,31 @@ class InquiryController extends Controller
             ->with('success', ui_phrase('Inquiry has been assigned to you.'));
     }
 
+    public function setDeadline(Request $request, Inquiry $inquiry): RedirectResponse
+    {
+        $this->authorize('setDeadline', $inquiry);
+
+        $validated = $request->validate([
+            'deadline' => ['nullable', 'date'],
+        ]);
+
+        $beforeAudit = $this->buildInquiryAuditSnapshot($inquiry);
+        $inquiry->update([
+            'deadline' => $validated['deadline'] ?? null,
+        ]);
+        $inquiry->refresh();
+        $this->activityAuditLogger->logUpdated(
+            $inquiry,
+            $beforeAudit,
+            $this->buildInquiryAuditSnapshot($inquiry),
+            'Inquiry'
+        );
+
+        return redirect()
+            ->route('inquiries.show', $inquiry)
+            ->with('success', ui_phrase('Quotation deadline updated successfully.'));
+    }
+
     public function storeCommunication(Request $request, Inquiry $inquiry): RedirectResponse
     {
         $user = $request->user();
@@ -799,19 +824,25 @@ class InquiryController extends Controller
                 ->get(),
             'handlerUsers' => $this->handlerUsersQuery()->get(['id', 'name']),
             'sourceOptions' => self::SOURCE_OPTIONS,
+            'canSetDeadline' => (bool) auth()->user()?->can('inquiries.set-deadline'),
         ];
     }
 
     private function validateInquiryPayload(Request $request): array
     {
-        return $request->validate([
+        $rules = [
             'customer_id' => ['required', 'exists:customers,id'],
             'source' => ['nullable', Rule::in(self::SOURCE_OPTIONS)],
             'priority' => ['required', Rule::in(['low', 'normal', 'high'])],
-            'deadline' => ['nullable', 'date'],
             'assigned_to' => ['nullable', 'integer', Rule::exists('users', 'id')],
             'notes' => ['nullable', 'string'],
-        ]);
+        ];
+
+        if ($request->user()?->can('inquiries.set-deadline')) {
+            $rules['deadline'] = ['nullable', 'date'];
+        }
+
+        return $request->validate($rules);
     }
 
     private function normalizeInquiryAssignmentPayload(
