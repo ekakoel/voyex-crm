@@ -11,6 +11,12 @@
 - Preserve KPI data, calculations, permission gates, routes, and workflow logic.
 
 
+## User Manual Synchronization (Required)
+- For every change to a module, feature, workflow, form, field, validation, status, permission, notification, integration, document output, or user-visible behavior, update the bilingual CRM User Manual in `resources/views/manual/index.blade.php` in the same change.
+- Read `PROJECT_GUIDELINES.md` section **1a. User Manual & Documentation Synchronization** before work. Verify each instruction against actual routes, policies, validation, controllers/services, views/JS, translations, and tests; never document unimplemented or unverified behavior as available.
+- Document prerequisites, authorized roles/permissions, navigation, end-to-end steps, field definitions, validations, outcomes, next actions, and limitations. Synchronize every affected module section and both Indonesian/English versions.
+- A feature/flow change is not complete until the manual and impacted canonical module docs/knowledge/changelog are synchronized and consistency-checked. Record the documentation update in Obsidian.
+
 ## Purpose
 Panduan untuk AI coding agents agar dapat membantu pengembangan dan otomasi pada project ini secara efektif, khususnya agar struktur halaman index mengikuti baseline resmi `Customers / Agents`.
 
