@@ -218,6 +218,10 @@ class QuotationValidationController extends Controller
             return true;
         }
 
+        if ($quotation->hasBeenSent()) {
+            return true;
+        }
+
         return in_array(QuotationStatusNormalizer::normalize((string) ($quotation->status ?? '')), [
             Quotation::STATUS_SENT,
             Quotation::STATUS_APPROVED,
@@ -238,6 +242,10 @@ class QuotationValidationController extends Controller
             && $quotation->service_date->toDateString() < today()->toDateString()
             && ! $quotation->booking()->exists()) {
             return ui_phrase('This quotation cannot be processed because its service date has passed.');
+        }
+
+        if ($quotation->hasBeenSent()) {
+            return ui_phrase('This quotation was previously sent. Create a new revision to revalidate vendor pricing while preserving the sent quotation history.');
         }
 
         $status = QuotationStatusNormalizer::normalize((string) ($quotation->status ?? ''));
