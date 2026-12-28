@@ -28,6 +28,7 @@ class SendReservationDraftDeadlineReminder extends Command
         $tomorrow = $baseDate->copy()->addDay()->toDateString();
 
         $inquiries = InquiryDeadlineReminder::pendingQuotationQuery()
+            ->where('reminder_enabled', true)
             ->whereDate('deadline', '>=', $today)
             ->whereDate('deadline', '<=', $tomorrow)
             ->with(['customer:id,name'])
