@@ -1106,3 +1106,14 @@ Lanjutan wajib:
 - Validity Date is inclusive through its calendar day; it becomes expired only on the following day (date comparison, not midnight timestamp comparison).
 
 - Unsent quotation service items are invalidated when vendor price validity expires or the quotation's Validity Date changes. Sent quotations preserve their original snapshot and require a new revision with required item validation reset.
+
+
+## 2026-12-28 — Mandatory User Manual Synchronization Rule
+
+- The bilingual CRM User Manual at `resources/views/manual/index.blade.php` is the user-facing operational reference and must match the actual application behavior on `main`.
+- Every change affecting a module, feature, business flow, form/field, validation, status/lifecycle, action, permission, notification/SLA, integration, document output, or user-visible behavior must update the manual in the same change.
+- Both Indonesian and English versions must be kept semantically equivalent.
+- Manual instructions must be verified against actual routes, policies, requests, controllers/services, models, views/JavaScript, translations, and tests. Do not claim unimplemented or unverified behavior as available.
+- Each affected module section must document access/prerequisites, navigation, end-to-end steps, important field definitions, business rules/validation, outcomes/next actions, and limitations/error cases.
+- Cross-module changes require synchronizing every affected manual section plus impacted canonical standards, Knowledge Base, Roadmap/changelog, and documentation index. Record the work in Obsidian.
+- Documentation consistency review is part of Definition of Done. A flow/feature change is incomplete while its User Manual remains stale.
