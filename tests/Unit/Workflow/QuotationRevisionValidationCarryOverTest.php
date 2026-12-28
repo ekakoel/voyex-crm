@@ -40,6 +40,8 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
             $table->text('revision_reason')->nullable();
             $table->string('status', 80)->nullable();
             $table->string('validation_status', 80)->nullable();
+            $table->string('send_status', 80)->nullable();
+            $table->timestamp('last_sent_at')->nullable();
             $table->date('validity_date')->nullable();
             $table->date('service_date')->nullable();
             $table->unsignedInteger('pax_adult')->default(0);
@@ -129,6 +131,8 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
         $quotation = Quotation::withoutActivityLogging(fn () => Quotation::query()->create([
             'quotation_number' => 'QTN-TEST',
             'status' => Quotation::STATUS_SENT,
+            'send_status' => 'sent',
+            'last_sent_at' => now()->subDay(),
             'validation_status' => QuotationValidationService::STATUS_VALID,
             'validity_date' => now()->addDays(7)->toDateString(),
             'service_date' => now()->addDays(14)->toDateString(),
@@ -226,6 +230,9 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
         $this->assertSame(1, Quotation::query()->count(), 'Revision must not create a second quotation for the same Inquiry.');
         $this->assertSame(2, (int) $revision->revision_number);
         $this->assertSame(Quotation::STATUS_NEED_VALIDATION, $revision->status);
+        $this->assertFalse($revision->hasBeenSent(), 'The active revision must be eligible for fresh validation.');
+        $this->assertNull($revision->send_status);
+        $this->assertNull($revision->last_sent_at);
         $this->assertTrue((bool) $item->is_validation_required);
         $this->assertFalse((bool) $item->is_validated);
         $this->assertSame(QuotationItem::STATUS_ACTIVE, $item->status);
@@ -237,6 +244,8 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
         $this->assertNotNull($history);
         $snapshot = json_decode((string) $history->metadata, true);
         $this->assertSame(Quotation::STATUS_SENT, $snapshot['snapshot']['quotation']['status']);
+        $this->assertSame('sent', $snapshot['snapshot']['quotation']['send_status']);
+        $this->assertNotEmpty($snapshot['snapshot']['quotation']['last_sent_at']);
         $this->assertTrue((bool) $snapshot['snapshot']['items'][0]['is_validated']);
     }
 

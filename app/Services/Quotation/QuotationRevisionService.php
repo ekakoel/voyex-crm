@@ -43,6 +43,10 @@ class QuotationRevisionService
                 'revision_reason' => $revisionReason,
                 'status' => $payload['status'] ?? Quotation::STATUS_NEED_VALIDATION,
                 'validation_status' => $payload['validation_status'] ?? QuotationValidationService::STATUS_PENDING,
+                // The previous send remains in quotation_send_logs and the immutable snapshot.
+                // The active revision itself must return to an unsent state so validation can run.
+                'send_status' => null,
+                'last_sent_at' => null,
                 'validated_at' => null,
                 'validated_by' => null,
                 'approved_by' => null,
