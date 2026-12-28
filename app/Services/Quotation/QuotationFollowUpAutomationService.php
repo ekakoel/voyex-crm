@@ -210,15 +210,23 @@ class QuotationFollowUpAutomationService
 
     private function processValidityExpired(Quotation $quotation): int
     {
-        if (empty($quotation->validity_date) || $quotation->validity_date->toDateString() >= now()->toDateString()) {
+        $validityExpired = ! empty($quotation->validity_date)
+            && $quotation->validity_date->toDateString() < now()->toDateString();
+        $serviceDateOutsideValidity = $quotation->requiresVendorPriceRevalidation();
+
+        if (! $validityExpired && ! $serviceDateOutsideValidity) {
             return 0;
         }
         if (in_array(Quotation::normalizeStatus((string) $quotation->status), self::CLOSED_STATUSES, true)) {
             return 0;
         }
 
+        $reason = $serviceDateOutsideValidity
+            ? 'automation_service_date_outside_validity'
+            : 'automation_validity_expired';
+
         if ($this->workflowService->canTransition($quotation, Quotation::STATUS_NEED_REVALIDATION)) {
-            $this->workflowService->transition($quotation, Quotation::STATUS_NEED_REVALIDATION, null, 'automation_validity_expired');
+            $this->workflowService->transition($quotation, Quotation::STATUS_NEED_REVALIDATION, null, $reason);
         }
         $this->safeQuotationUpdate($quotation, [
             'validation_status' => 'needs_revalidation',
@@ -227,8 +235,10 @@ class QuotationFollowUpAutomationService
         $this->notificationService->createForQuotation(
             $quotation,
             QuotationFollowUpNotification::TYPE_VALIDITY_EXPIRED,
-            'Quotation validity expired',
-            'Quotation validity date has passed. Please review or revalidate.',
+            $serviceDateOutsideValidity ? 'Service date is outside vendor price validity' : 'Quotation validity expired',
+            $serviceDateOutsideValidity
+                ? 'The service date is later than the vendor price validity date. Revalidate pricing before sending or booking.'
+                : 'Quotation validity date has passed. Please review or revalidate.',
             'warning',
             now()
         );
