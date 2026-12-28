@@ -139,7 +139,7 @@ jobs:
       DEPLOY_PATH: "/home/u624036840/domains/crm.balikamitour.com/public_html"
       LEGACY_ENV_PATH: "/home/u624036840/domains/crm.balikamitour.com/voyex-crm/.env"
       EXPECTED_HOST_KEY_FINGERPRINT: "SHA256:s3hEgL5TQJSyaR6JK31/HwYTkyXW3fzjvooG/VOpoWE"
-      EXPECTED_DEPLOY_KEY_FINGERPRINT: "SHA256:jm2+snLz0cq0LDRrSPHuYYnt7b0BSzfJE+xWqINep7g"
+      EXPECTED_DEPLOY_KEY_FINGERPRINT: "SHA256:uCg1KiIv0jaO/2rItyH2m37gLTr6Gt2PHhWsXK1sqVw"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
