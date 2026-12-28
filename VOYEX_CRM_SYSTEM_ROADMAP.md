@@ -2738,3 +2738,14 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Blocked global discount and quotation item cancellation mutations after Service Date for unbooked quotations.
 - Existing Booking workflows remain exempt from this pre-booking expiry rule.
 - Latest CI run is queued/running; do not mark verification complete until Laravel Tests and Date Format Guard finish.
+
+
+## 2026-12-28 — Manager-Controlled Quotation Deadline
+
+- Reused the existing `inquiries.deadline` field as the internal Reservation quotation-response deadline; no database schema change was required.
+- Added global permission `inquiries.set-deadline`, granted to Manager and Director defaults; Administrator and Super Admin inherit it through full permissions.
+- Added a policy-guarded deadline update endpoint and Inquiry Detail modal. Deadline changes are captured in the existing Inquiry activity audit snapshot.
+- Restricted the deadline field in Inquiry create/edit forms to authorized users; unauthorized updates preserve the existing value.
+- Locked deadline changes once a Quotation is linked, preserving the original performance target.
+- Clarified UI labels and email digest copy. The deadline remains performance-only and does not affect any transaction status or eligibility.
+- Added feature tests for Manager update, Reservation denial, status invariance, and role-based UI visibility. Permission seeding is updated but has not been run against any database.
