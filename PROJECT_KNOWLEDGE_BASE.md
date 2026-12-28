@@ -1091,3 +1091,5 @@ Lanjutan wajib:
 
 
 - Revision creation is allowed only from the current quotation revision. Historical/non-current revisions remain read-only with PDF preview and summary access.
+
+- An already-passed Validity Date is also treated as requiring revalidation, including legacy quotations without a Service Date.
