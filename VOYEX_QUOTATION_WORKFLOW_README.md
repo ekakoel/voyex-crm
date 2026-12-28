@@ -933,3 +933,19 @@ Create booking from quotation
 Cancel quotation item
 Mark customer response as used for revision
 ```
+
+
+## Current Business Rule Clarification (2026-12-28)
+
+The following rules supersede earlier statements in this historical workflow README that treat a deadline as a customer approval cutoff or allow Service Date passage to be handled as a generic cancellation rule.
+
+- **Service Date** means the date the guest uses the service. It determines which vendor contract pricing period is applicable.
+- **Validity Date** means the end date of the vendor's contracted price period. It is not a customer approval deadline. If the contract period has ended or Service Date moves outside the applicable contract period, revalidate affected service prices against the vendor contract applicable to that Service Date before reusing, approving, or converting the quotation.
+- Preserve old prices and commercial revision history; do not overwrite historical snapshots silently.
+- **Quotation Deadline** is an internal Manager/Owner deadline for Reservation to respond to the Inquiry and send the Quotation. It is exclusively for performance/SLA reporting and must never alter any transaction status, eligibility, or workflow from Inquiry through Payment.
+- An unbooked Quotation past its Service Date must not be sent, approved, revised, or converted to a new Booking. Existing Booking, Invoice, and Payment workflows remain available after the Service Date.
+- Existing sections describing customer approval deadlines, or treating Service Date passage as automatic cancellation, are historical notes and must not override these rules.
+
+## Database Safety for Verification
+
+The command examples elsewhere in this historical README are not blanket authorization. Repository AGENTS.md requires explicit user approval before any command, test, script, or application flow that connects to or operates on a database, including read-only access. Never run database commands or tests against production. Use the approved isolated MySQL/MariaDB test database only after its effective target is verified and the exact operation is approved.
