@@ -38,7 +38,6 @@ class InquiryDeadlineReminder
         return Inquiry::query()
             ->whereNotIn('status', Inquiry::TERMINAL_STATUSES)
             ->whereNotNull('deadline')
-            ->where('reminder_enabled', true)
             ->whereDoesntHave('quotation', $sentQuotation)
             ->whereDoesntHave('itineraries.quotations', $sentQuotation);
     }
