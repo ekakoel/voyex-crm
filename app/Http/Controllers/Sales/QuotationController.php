@@ -28,6 +28,7 @@ use App\Services\ModuleService;
 use App\Services\Quotation\ItineraryQuotationRevisionOrchestrator;
 use App\Services\Quotation\QuotationFollowUpAutomationService;
 use App\Services\Quotation\QuotationStatusService;
+use App\Services\Quotation\QuotationRevisionService;
 use App\Services\Quotation\QuotationWorkflowService;
 use App\Services\QuotationValidationService;
 use App\Support\ImageThumbnailGenerator;
@@ -58,6 +59,7 @@ class QuotationController extends Controller
         private readonly ItineraryQuotationService $itineraryQuotationService,
         private readonly ActivityAuditLogger $activityAuditLogger,
         private readonly QuotationValidationService $quotationValidationService,
+        private readonly QuotationRevisionService $quotationRevisionService,
         private readonly QuotationWorkflowService $quotationWorkflowService,
         private readonly ItineraryQuotationRevisionOrchestrator $itineraryQuotationRevisionOrchestrator,
         private readonly QuotationFollowUpAutomationService $quotationFollowUpAutomationService,
@@ -1807,6 +1809,58 @@ SVG;
         } while (Quotation::query()->where('quotation_number', $number)->exists());
 
         return $number;
+    }
+
+    public function createRevision(Request $request, Quotation $quotation)
+    {
+        if (! $this->canManageQuotation($quotation, 'update')) {
+            return $this->denyQuotationMutation($quotation);
+        }
+
+        if ($quotation->isFinal() || $quotation->booking()->exists()) {
+            return redirect()
+                ->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('This quotation can no longer be revised. Manage any existing Booking through the Booking module.'));
+        }
+
+        if ($this->isExpiredUnbookedQuotation($quotation)) {
+            return redirect()
+                ->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('A quotation cannot be revised after its service date has passed.'));
+        }
+
+        if (! $quotation->hasBeenSent()) {
+            return redirect()
+                ->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('Only a previously sent quotation can be revised through this action.'));
+        }
+
+        $validated = $request->validate([
+            'revision_reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        try {
+            $revision = $this->quotationRevisionService->createRevisionFromQuotation(
+                $quotation,
+                [
+                    'revision_reason' => trim((string) ($validated['revision_reason'] ?? '')) ?: 'Vendor price revalidation',
+                    'status' => Quotation::STATUS_NEED_VALIDATION,
+                    'validation_status' => QuotationValidationService::STATUS_PENDING,
+                    'force_revalidation' => true,
+                ],
+                (int) $request->user()->id
+            );
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('Unable to create a quotation revision. Please review the quotation and try again.'));
+        }
+
+        return redirect()
+            ->route('quotations.edit', $revision)
+            ->with('success', ui_phrase('New quotation revision created. Revalidate vendor pricing before sending.'));
     }
 
     public function approve(Request $request, Quotation $quotation)
