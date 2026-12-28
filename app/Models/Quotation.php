@@ -258,7 +258,7 @@ class Quotation extends Model
 
     public function isLockedForDirectEdit(): bool
     {
-        return $this->isStatus(
+        return $this->hasBeenSent() || $this->isStatus(
             self::STATUS_SENT,
             self::STATUS_CUSTOMER_APPROVED,
             self::STATUS_APPROVED,
