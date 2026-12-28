@@ -212,7 +212,7 @@ class QuotationFollowUpAutomationService
     {
         $validityExpired = ! empty($quotation->validity_date)
             && $quotation->validity_date->toDateString() < now()->toDateString();
-        $serviceDateOutsideValidity = $quotation->requiresVendorPriceRevalidation();
+        $serviceDateOutsideValidity = $quotation->serviceDateOutsideVendorPriceValidity();
 
         if (! $validityExpired && ! $serviceDateOutsideValidity) {
             return 0;
