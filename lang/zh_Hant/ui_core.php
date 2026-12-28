@@ -1506,7 +1506,7 @@ return [
     'Unattended Inquiries' => '未指派詢價',
     'Active inquiries have no assigned handler. Assign an owner and ensure the customer receives a response.' => '仍有進行中的詢價尚未指派負責人。請指派負責人並確保客戶收到回覆。',
     'Overdue Inquiries' => '逾期詢價',
-    'Active inquiries passed their deadline without a quotation. Review the inquiry and contact the customer.' => '進行中的詢價已超過截止日期且尚無報價。請檢查詢價並聯絡客戶。',
+    'Active inquiries passed their quotation deadline without a sent quotation. Review the inquiry and contact the customer.' => '進行中的詢價已超過報價截止日期且尚未發送報價。請檢查詢價並聯絡客戶。',
     'Quotations Pending' => '待處理報價',
     'Quotations are waiting for validation. Review the pending quotation queue.' => '報價正在等待審核。請檢查待審核報價佇列。',
     'Customer Follow-ups Due' => '今日客戶跟進',
