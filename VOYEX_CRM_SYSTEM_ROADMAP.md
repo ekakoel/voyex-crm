@@ -2811,3 +2811,6 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Previously sent quotations that require revalidation now expose Create Revision instead of direct edit/validation. Existing Booking and passed Service Date are blocked.
 - Vendor-price revalidation revisions reset validation state on all required items, including items validated on the source quotation. The source quote and its sent price snapshot remain unchanged.
 - The new revision is opened for editing; the user must update contract validity/pricing and complete validation before sending.
+
+
+- Revision creation is allowed only from the current quotation revision. Historical/non-current revisions remain read-only with PDF preview and summary access.
