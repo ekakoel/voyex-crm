@@ -25,6 +25,7 @@ class PermissionDescriptionCatalog
         'quotations.set_pending' => 'Allows the user to move a quotation into pending review. When disabled, this status action is unavailable.',
         'quotations.set_final' => 'Allows the user to mark a quotation as final. When disabled, this status action is unavailable.',
         'quotations.global_discount' => 'Allows the user to apply a global discount to a quotation. When disabled, global discounts cannot be applied.',
+        'inquiries.set-deadline' => 'Allows Managers and Directors to set or revise the internal Reservation quotation-response deadline before a quotation is linked. It does not grant transaction approval or status control.',
         'services.map.view' => 'Allows the user to open the service map. When disabled, the map is unavailable.',
         'superadmin.access_matrix.view' => 'Allows the user to view the system access matrix. When disabled, the matrix is unavailable.',
         'payments.view' => 'Allows the user to view payment records and details. When disabled, payment pages and data are unavailable.',
