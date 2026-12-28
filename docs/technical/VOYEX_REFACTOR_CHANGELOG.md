@@ -863,3 +863,12 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Added a focused feature test covering authorized logging, handler ownership, the 24-hour overdue boundary, and an on-time first response.
 - No automatic Lost/Cancelled transition, quotation status change, or new database column was added.
 - Verification: source-level review only. PHPUnit/MariaDB, PHP/Blade runtime checks, and browser QA remain pending; database tests were not run because explicit database-target permission has not been granted.
+
+
+## 2026-12-28 — Finalization Audit Corrections
+
+- Fixed the invalid Tailwind class `font-  semibold` in Quotation Revision History to `font-semibold`.
+- Updated `InquiryCommunicationTest::test_customer_communication_required_markers_render_immediately_after_field_labels` to use whitespace-tolerant regular expressions. The previous assertion failed because valid Blade output contained line breaks/indentation between the label and control; the rendered required markers themselves were correctly positioned.
+- CI evidence before correction: PHP syntax validation and Blade compilation passed; the shared PHPUnit suite reported 1 failure across 230 tests / 2,979 assertions; schema-isolated test loop completed successfully in the workflow log. Post-fix CI must be checked before release readiness.
+- Clarified that Service Date determines the guest-use date, Validity Date is vendor contract price validity, and Quotation Deadline is Reservation performance-only. Direct server-side expiry guards and per-service vendor contract price validation remain explicit audit items, not assumed completed.
+- No schema, production data, or deployment changes.
