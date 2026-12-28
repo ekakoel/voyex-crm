@@ -929,3 +929,10 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Manager Dashboard overdue inquiry count now reuses the shared pending-quotation query, scoped to Manager/Marketing team ownership. Draft quotations remain overdue until actually sent.
 - Reservation Dashboard overdue count and deadline watch use the same sent-state definition. The email reminder toggle controls email delivery only; it does not hide performance items from dashboards.
 - Corrected the reminder command namespace import and aligned the feature test's multi-row insert fixture columns after CI exposed both issues. A fresh CI run is required.
+
+
+## 2026-12-28 — Final Quotation Expiry Mutation Coverage
+
+- Extended the Service Date guard to prevent restoring a soft-deleted unbooked quotation and prevent recording new quotation follow-ups after Service Date.
+- Existing Booking records remain exempt. Customer response history can still be recorded for audit, but non-terminal approval/revision transitions remain blocked by the workflow service.
+- Date Format Guard passed for the latest code commit; Laravel Tests are running.
