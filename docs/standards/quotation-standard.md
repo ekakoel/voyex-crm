@@ -427,3 +427,5 @@ Last Updated: 2026-12-10
 - Validity Date is inclusive through its calendar day; it becomes expired only on the following day (date comparison, not midnight timestamp comparison).
 
 - For an unsent quotation, an expired Validity Date, a changed Validity Date, or a Service Date moved outside the applicable validity period resets validation on every required service item. Previously sent quotations are not mutated; create a new revision and reset validation there.
+
+- Inquiry Quotation Deadline controls are restricted to Manager, Director (Owner), and Administrator roles with the dedicated `inquiries.set-deadline` permission. Reservation users cannot access the control even if the permission is accidentally assigned.
