@@ -139,6 +139,7 @@ jobs:
       DEPLOY_PATH: "/home/u624036840/domains/crm.balikamitour.com/public_html"
       LEGACY_ENV_PATH: "/home/u624036840/domains/crm.balikamitour.com/voyex-crm/.env"
       EXPECTED_HOST_KEY_FINGERPRINT: "SHA256:s3hEgL5TQJSyaR6JK31/HwYTkyXW3fzjvooG/VOpoWE"
+      EXPECTED_DEPLOY_KEY_FINGERPRINT: "SHA256:jm2+snLz0cq0LDRrSPHuYYnt7b0BSzfJE+xWqINep7g"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -176,15 +177,38 @@ jobs:
           name: crm-vite-build
           path: ${{ runner.temp }}/crm-vite-build
 
-      - name: Configure SSH and verify Hostinger host key
+      - name: Configure SSH and verify deployment key and Hostinger host key
         if: steps.config.outputs.configured == 'true'
         env:
           DEPLOY_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
         run: |
           set -euo pipefail
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/crm_deploy_key
+
+          # Accept a normal multiline private key or literal \n separators.
+          KEY_CONTENT="$DEPLOY_SSH_KEY"
+          if [[ "$KEY_CONTENT" == *'\n'* && "$KEY_CONTENT" != *$'\n'* ]]; then
+            KEY_CONTENT="${KEY_CONTENT//\\n/$'\n'}"
+          fi
+
+          if [[ "$KEY_CONTENT" == BASE64:* ]]; then
+            printf '%s' "${KEY_CONTENT#BASE64:}" | base64 --decode > ~/.ssh/crm_deploy_key
+          else
+            printf '%s\n' "$KEY_CONTENT" | tr -d '\r' > ~/.ssh/crm_deploy_key
+          fi
           chmod 600 ~/.ssh/crm_deploy_key
+
+          # Validate the private key before opening an SSH connection. Never print its contents.
+          if ! ssh-keygen -y -P "" -f ~/.ssh/crm_deploy_key > ~/.ssh/crm_deploy_key.pub 2>/dev/null; then
+            echo "::error::HOSTINGER_SSH_KEY is not a readable unencrypted OpenSSH private key. Store the private key (not the .pub file) with real line breaks. For a base64-encoded key, prefix the encoded value with BASE64:."
+            exit 1
+          fi
+
+          ACTUAL_DEPLOY_KEY_FINGERPRINT="$(ssh-keygen -lf ~/.ssh/crm_deploy_key.pub -E sha256 | awk '{print $2}')"
+          if [ "$ACTUAL_DEPLOY_KEY_FINGERPRINT" != "$EXPECTED_DEPLOY_KEY_FINGERPRINT" ]; then
+            echo "::error::HOSTINGER_SSH_KEY does not match the public deploy key installed in Hostinger (github-actions-voyex-crm-prod). Refusing production connection."
+            exit 1
+          fi
 
           ssh-keyscan -T 10 -t ed25519 -p "$DEPLOY_PORT" "$DEPLOY_HOST" > ~/.ssh/known_hosts
           ACTUAL_HOST_KEY_FINGERPRINT="$(ssh-keygen -lf ~/.ssh/known_hosts -E sha256 | awk '{print $2}')"
