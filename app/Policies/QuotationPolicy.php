@@ -33,6 +33,7 @@ class QuotationPolicy
     {
         return $user->can('quotations.validate')
             && $this->isQuotationHandler($user, $quotation)
+            && ! $quotation->hasBeenSent()
             && ! $quotation->isStatus(
                 Quotation::STATUS_SENT,
                 Quotation::STATUS_CUSTOMER_APPROVED,
