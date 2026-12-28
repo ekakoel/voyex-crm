@@ -156,6 +156,58 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
         $this->assertSame(100.0, (float) $item->last_validated_contract_rate);
     }
 
+    public function test_vendor_price_revalidation_revision_resets_existing_item_validation(): void
+    {
+        $quotation = Quotation::withoutActivityLogging(fn () => Quotation::query()->create([
+            'quotation_number' => 'QTN-REVALIDATE',
+            'status' => Quotation::STATUS_SENT,
+            'validation_status' => QuotationValidationService::STATUS_VALID,
+            'validity_date' => now()->addDays(7)->toDateString(),
+            'service_date' => now()->addDays(14)->toDateString(),
+            'pax_adult' => 2,
+            'final_amount' => 125,
+        ]));
+
+        $quotation->items()->create([
+            'description' => 'Validated transfer',
+            'qty' => 1,
+            'contract_rate' => 100,
+            'markup_type' => 'fixed',
+            'markup' => 25,
+            'unit_price' => 125,
+            'total' => 125,
+            'status' => QuotationItem::STATUS_VALIDATED,
+            'is_validation_required' => true,
+            'is_validated' => true,
+            'validated_at' => now()->subDay(),
+            'validated_by' => 9,
+            'validation_notes' => 'Previously confirmed.',
+            'last_validated_contract_rate' => 100,
+            'last_validated_markup_type' => 'fixed',
+            'last_validated_markup' => 25,
+        ]);
+
+        $auditLogger = $this->mock(ActivityAuditLogger::class);
+        $auditLogger->shouldReceive('logCreated')->once();
+
+        $validationService = $this->mock(QuotationValidationService::class);
+        $validationService->shouldReceive('syncValidationRequirementsAndMasterRates')->once();
+
+        $revision = app(QuotationRevisionService::class)->createRevisionFromQuotation($quotation, [
+            'revision_reason' => 'Vendor price revalidation.',
+            'status' => Quotation::STATUS_NEED_VALIDATION,
+            'validation_status' => QuotationValidationService::STATUS_PENDING,
+            'force_revalidation' => true,
+        ]);
+
+        $item = $revision->items()->firstOrFail();
+        $this->assertTrue((bool) $item->is_validation_required);
+        $this->assertFalse((bool) $item->is_validated);
+        $this->assertNull($item->validated_at);
+        $this->assertNull($item->validated_by);
+        $this->assertSame('Vendor price revalidation required.', $item->validation_notes);
+    }
+
     public function test_quotation_can_create_multiple_revisions_before_approval(): void
     {
         $quotation = Quotation::withoutActivityLogging(fn () => Quotation::query()->create([
