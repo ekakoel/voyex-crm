@@ -6,6 +6,7 @@ use App\Models\Quotation;
 use App\Models\QuotationCustomerResponse;
 use App\Models\QuotationFollowUp;
 use App\Models\QuotationFollowUpNotification;
+use App\Services\QuotationValidationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -17,7 +18,8 @@ class QuotationFollowUpAutomationService
 
     public function __construct(
         private readonly QuotationWorkflowService $workflowService,
-        private readonly QuotationFollowUpNotificationService $notificationService
+        private readonly QuotationFollowUpNotificationService $notificationService,
+        private readonly QuotationValidationService $validationService
     ) {}
 
     public function ensureInitialFollowUpNotification(Quotation $quotation): void
@@ -220,9 +222,15 @@ class QuotationFollowUpAutomationService
         if (in_array(Quotation::normalizeStatus((string) $quotation->status), self::CLOSED_STATUSES, true)) {
             return 0;
         }
-        if ((string) ($quotation->validation_status ?? '') === 'needs_revalidation'
-            && (string) ($quotation->next_action ?? '') === 'revalidate_quotation') {
-            return 0;
+        $alreadyFlagged = (string) ($quotation->validation_status ?? '') === 'needs_revalidation'
+            && (string) ($quotation->next_action ?? '') === 'revalidate_quotation';
+
+        if ($alreadyFlagged) {
+            if ($quotation->hasBeenSent()) {
+                return 0;
+            }
+
+            return $this->validationService->invalidateItemsForVendorPriceRevalidation($quotation) > 0 ? 1 : 0;
         }
 
         $reason = $serviceDateOutsideValidity
@@ -232,10 +240,15 @@ class QuotationFollowUpAutomationService
         if ($this->workflowService->canTransition($quotation, Quotation::STATUS_NEED_REVALIDATION)) {
             $this->workflowService->transition($quotation, Quotation::STATUS_NEED_REVALIDATION, null, $reason);
         }
-        $this->safeQuotationUpdate($quotation, [
-            'validation_status' => 'needs_revalidation',
-            'next_action' => 'revalidate_quotation',
-        ]);
+
+        if ($quotation->hasBeenSent()) {
+            $this->safeQuotationUpdate($quotation, [
+                'validation_status' => 'needs_revalidation',
+                'next_action' => 'revalidate_quotation',
+            ]);
+        } else {
+            $this->validationService->invalidateItemsForVendorPriceRevalidation($quotation);
+        }
         $this->notificationService->createForQuotation(
             $quotation,
             QuotationFollowUpNotification::TYPE_VALIDITY_EXPIRED,
