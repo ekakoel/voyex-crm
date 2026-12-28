@@ -65,10 +65,8 @@ class DashboardController extends Controller
         $deadlineWatchCount = $canInquiries && $userId > 0
             ? InquiryDeadlineReminder::queryForUser($user)->count()
             : 0;
-        $overdueInquiryCount = $myInquiryQuery
-            ? (clone $myInquiryQuery)
-                ->whereDoesntHave('quotation')
-                ->whereNotNull('deadline')
+        $overdueInquiryCount = $canInquiries && $userId > 0
+            ? InquiryDeadlineReminder::queryForUser($user)
                 ->whereDate('deadline', '<', $today->toDateString())
                 ->count()
             : 0;
