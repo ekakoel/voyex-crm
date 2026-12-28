@@ -2729,3 +2729,12 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Added schema-isolated regression coverage for expired unbooked quotation transitions.
 - Vendor contract-per-service-date pricing remains an open design/implementation item: current `ServiceRateHistory` is quotation/item history and has not yet been proven to be a vendor contract source of truth. A schema/model expansion requires explicit design and approval.
 - Runtime verification is pending the next CI result. No production database operation or deployment was performed.
+
+
+## 2026-12-28 — Expired Quotation Mutation Coverage Extension
+
+- Extended Service Date protection to Quotation Validation page and its mutation endpoints, including contact/validation updates.
+- Added the same Service Date rule to legacy StoreBookingRequest validation so both booking entry points reject an expired unbooked quotation.
+- Blocked global discount and quotation item cancellation mutations after Service Date for unbooked quotations.
+- Existing Booking workflows remain exempt from this pre-booking expiry rule.
+- Latest CI run is queued/running; do not mark verification complete until Laravel Tests and Date Format Guard finish.
