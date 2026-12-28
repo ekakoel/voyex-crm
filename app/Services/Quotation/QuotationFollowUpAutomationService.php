@@ -239,10 +239,10 @@ class QuotationFollowUpAutomationService
         $this->notificationService->createForQuotation(
             $quotation,
             QuotationFollowUpNotification::TYPE_VALIDITY_EXPIRED,
-            $serviceDateOutsideValidity ? 'Service date is outside vendor price validity' : 'Quotation validity expired',
+            $serviceDateOutsideValidity ? ui_phrase('Vendor price revalidation required.') : ui_phrase('Quotation validity expired'),
             $serviceDateOutsideValidity
-                ? 'The service date is later than the vendor price validity date. Revalidate pricing before sending or booking.'
-                : 'Quotation validity date has passed. Please review or revalidate.',
+                ? ui_phrase('Service date is outside vendor price validity. Revalidate vendor pricing before sending or booking.')
+                : ui_phrase('Quotation validity date has passed. Please review or revalidate.'),
             'warning',
             now()
         );
