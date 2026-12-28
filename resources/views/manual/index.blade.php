@@ -89,7 +89,7 @@
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Product & Reservation / Administration</h3>
-                    <p>Menu Airports, Destinations, Vendors/Providers, Hotels, Transports, Activities, F&B, Island Transfers, dan Tourist Attractions digunakan untuk mengelola master data layanan. Company Settings, Currencies, Modules, Roles & Permissions, Access Matrix, dan User Manager hanya tersedia bagi pengguna dengan akses administrasi yang sesuai. Ubah master data dan konfigurasi secara hati-hati karena dapat memengaruhi transaksi berikutnya.</p>
+                    <p><strong>Master data produk/layanan:</strong> Airports dan Destinations menyediakan referensi lokasi; Vendors/Providers menyimpan rekanan; Hotels beserta room/rates menyimpan akomodasi; Transports menyimpan kendaraan/jenis transportasi; Activities, F&amp;B, Island Transfers, dan Tourist Attractions menyimpan layanan untuk itinerary/quotation. Saat membuat atau mengubah data, lengkapi identitas, lokasi/region, vendor, kapasitas/ketentuan, rate/contract rate, validity atau status aktif jika tersedia. Periksa detail sebelum digunakan pada transaksi. <strong>Administration:</strong> Company Settings mengelola identitas/pengaturan perusahaan; Currencies mengelola metadata currency dan rate master; Modules mengatur ketersediaan modul; Roles &amp; Permissions dan Access Matrix mengatur hak akses; User Manager mengelola akun. Menu administrasi memerlukan permission terkait. Perubahan master data tidak otomatis mengubah snapshot harga quotation yang sudah tersimpan; transaksi lama mengikuti mekanisme revalidation/revision yang berlaku.</p>
                 </div>
             </div>
         </section>
@@ -182,7 +182,7 @@
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Product & Reservation / Administration</h3>
-                    <p>Airports, Destinations, Vendors/Providers, Hotels, Transports, Activities, F&B, Island Transfers, and Tourist Attractions maintain service master data. Company Settings, Currencies, Modules, Roles & Permissions, Access Matrix, and User Manager are available only to users with the appropriate administrative access. Make configuration and master-data changes carefully because they may affect future transactions.</p>
+                    <p><strong>Product/service master data:</strong> Airports and Destinations maintain location references; Vendors/Providers maintain partners; Hotels and room/rate records maintain accommodation; Transports maintain vehicles/transport options; Activities, F&amp;B, Island Transfers, and Tourist Attractions maintain services for itineraries/quotations. When creating or editing records, complete identity, location/region, provider, capacity/conditions, rate/contract rate, validity, and active status where available. Review records before using them in transactions. <strong>Administration:</strong> Company Settings manages company identity/settings; Currencies manages currency metadata and master rates; Modules controls module availability; Roles &amp; Permissions and Access Matrix manage access; User Manager manages accounts. These menus require the relevant permissions. Master-data changes do not automatically rewrite saved quotation price snapshots; existing transactions follow the applicable revalidation/revision workflow.</p>
                 </div>
             </div>
         </section>
