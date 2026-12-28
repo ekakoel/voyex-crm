@@ -1536,4 +1536,9 @@ return [
     'Service date is outside vendor price validity. Revalidate vendor pricing before sending or booking.' => 'Service date is outside vendor price validity. Revalidate vendor pricing before sending or booking.',
     'The service date is outside vendor price validity. Revalidate vendor pricing before creating a booking.' => 'The service date is outside vendor price validity. Revalidate vendor pricing before creating a booking.',
     'Vendor price revalidation required.' => 'Vendor price revalidation required.',
+    'This quotation can no longer be revised. Manage any existing Booking through the Booking module.' => 'This quotation can no longer be revised. Manage any existing Booking through the Booking module.',
+    'A quotation cannot be revised after its service date has passed.' => 'A quotation cannot be revised after its service date has passed.',
+    'Only a previously sent quotation can be revised through this action.' => 'Only a previously sent quotation can be revised through this action.',
+    'Unable to create a quotation revision. Please review the quotation and try again.' => 'Unable to create a quotation revision. Please review the quotation and try again.',
+    'New quotation revision created. Revalidate vendor pricing before sending.' => 'New quotation revision created. Revalidate vendor pricing before sending.',
 ];
