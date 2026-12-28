@@ -920,6 +920,12 @@ class QuotationController extends Controller
             return $this->denyQuotationMutation($quotation);
         }
 
+        if ($quotation->trashed() && $this->isExpiredUnbookedQuotation($quotation)) {
+            return redirect()
+                ->route('quotations.index')
+                ->with('error', ui_phrase('This quotation cannot be processed because its service date has passed.'));
+        }
+
         if ($quotation->trashed()) {
             $quotation->restore();
             $this->quotationWorkflowService->syncDimensions($quotation, (int) auth()->id(), ['action' => 'quotation_restored']);
