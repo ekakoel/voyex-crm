@@ -5221,7 +5221,7 @@ SVG;
         bool $invoicesModuleEnabled
     ): array {
         $risks = [];
-        if ($quotation->validity_date && $quotation->validity_date->isPast() && ! $quotation->isStatus(Quotation::STATUS_COMPLETED, Quotation::STATUS_CANCELLED, Quotation::STATUS_LOST)) {
+        if ($quotation->validity_date && $quotation->validity_date->toDateString() < today()->toDateString() && ! $quotation->isStatus(Quotation::STATUS_COMPLETED, Quotation::STATUS_CANCELLED, Quotation::STATUS_LOST)) {
             $risks[] = ['label' => ui_phrase('Validity date has expired.'), 'tone' => 'danger'];
         } elseif ($quotation->requiresVendorPriceRevalidation()) {
             $risks[] = ['label' => ui_phrase('Service date is outside vendor price validity. Revalidate vendor pricing before sending or booking.'), 'tone' => 'danger'];
