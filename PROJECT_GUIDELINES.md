@@ -1,6 +1,6 @@
 # CRM BALI KAMI Project Guidelines
 
-Last Updated: 2026-12-23
+Last Updated: 2026-12-28
 
 Dokumen ini berisi aturan kerja wajib. Untuk detail domain/fitur, rujuk `PROJECT_KNOWLEDGE_BASE.md`.
 
@@ -22,6 +22,18 @@ Dokumen ini berisi aturan kerja wajib. Untuk detail domain/fitur, rujuk `PROJECT
 2. Solusi wajib aman dari regression, menjaga performa, dan user-friendly.
 3. Perubahan wajib lulus validasi end-to-end pada flow terkait.
 4. Jika perubahan lintas modul, sinkronkan dokumentasi lintas dokumen utama.
+
+## 1a. User Manual & Documentation Synchronization (Wajib)
+
+1. `resources/views/manual/index.blade.php` adalah User Manual operasional yang ditampilkan di dalam CRM dan wajib mencerminkan perilaku aplikasi yang benar-benar tersedia pada branch `main`.
+2. Setiap perubahan yang memengaruhi flow bisnis, modul, fitur, form, field wajib/opsional, validasi, status/lifecycle, tombol/aksi, permission/role, notifikasi/SLA, integrasi, output dokumen, atau perilaku UI wajib disertai pembaruan User Manual dalam commit/perubahan yang sama. Berlaku untuk penambahan, perubahan, penghapusan, refactor yang mengubah perilaku, dan bug fix yang mengubah cara pengguna bekerja.
+3. Sebelum implementasi, baca User Manual dan dokumentasi standar modul terkait. Setelah implementasi, bandingkan manual dengan route, policy, request validation, controller/service, model, Blade/JavaScript, translation, dan automated test yang berubah. Manual tidak boleh mendokumentasikan fitur berdasarkan asumsi atau rancangan yang belum tersedia.
+4. Perbarui kedua bahasa (Bahasa Indonesia dan English) secara konsisten. Nama menu, langkah, prasyarat, field, aksi, status, hasil, batasan permission, dan peringatan harus memiliki makna yang setara.
+5. Untuk setiap fitur baru/perubahan flow, dokumentasikan sekurang-kurangnya: tujuan, siapa yang dapat mengakses, prasyarat, lokasi menu, langkah penggunaan dari awal sampai selesai, field penting dan definisinya, validasi/aturan bisnis, hasil setelah disimpan, status/next action, serta skenario gagal atau batasan yang relevan.
+6. Jika satu flow melibatkan beberapa modul, perbarui bagian User Manual semua modul yang terdampak agar alur end-to-end tetap konsisten. Perbarui juga standar teknis modul, Knowledge Base, Roadmap/changelog, dan peta dokumentasi bila memang terdampak; hindari membuat dokumen duplikat.
+7. User Manual harus membedakan fitur yang sudah aktif, fitur yang hanya tersedia untuk role/permission tertentu, fitur opsional, dan fitur yang belum tersedia/masih pending. Jangan menyatakan browser QA, penyimpanan, pengiriman email, atau tindakan produksi berhasil tanpa bukti.
+8. Sebelum menyelesaikan pekerjaan, lakukan documentation consistency review: cocokkan instruksi manual dengan implementasi terkini, cek kedua bahasa, cek tautan/menu, dan catat file dokumentasi yang diperbarui pada laporan serta Obsidian project vault.
+9. Pembaruan dokumentasi merupakan bagian dari Definition of Done; perubahan flow/fitur tidak dianggap selesai bila User Manual yang terdampak belum disinkronkan.
 
 ## 2. Prioritas Dokumen (Jika Terjadi Konflik)
 
