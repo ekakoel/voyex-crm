@@ -2770,3 +2770,10 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Overdue active inquiries remain visible after their deadline; dashboard overdue counts use the same unsent-quotation query. The label uses H+N for overdue days.
 - The Reservation deadline email command now uses the shared pending-quotation query and stops reminders after the Quotation is sent.
 - No status transition is triggered by deadline or overdue detection. Added feature regression coverage for overdue inquiries, unsent drafts, and sent quotations.
+
+
+## 2026-12-28 — Manager Deadline KPI and Reminder Query Alignment
+
+- Manager Dashboard overdue inquiry count now reuses the shared pending-quotation query, scoped to Manager/Marketing team ownership. Draft quotations remain overdue until actually sent.
+- Reservation Dashboard overdue count and deadline watch use the same sent-state definition. The email reminder toggle controls email delivery only; it does not hide performance items from dashboards.
+- Corrected the reminder command namespace import and aligned the feature test's multi-row insert fixture columns after CI exposed both issues. A fresh CI run is required.
