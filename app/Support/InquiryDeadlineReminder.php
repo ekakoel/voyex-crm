@@ -152,7 +152,7 @@ class InquiryDeadlineReminder
         }
 
         if ($days < 0) {
-            return 'Overdue '.abs($days).'d';
+            return 'H+'.abs($days);
         }
 
         return 'H-'.$days;
