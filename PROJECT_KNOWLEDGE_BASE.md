@@ -990,3 +990,16 @@ Lanjutan wajib:
 - These checks complement the successful MariaDB-backed PHPUnit and Date Format Guard workflows, covering the remaining repeatable server-side verification gates for Inquiry changes.
 - The workflow is restricted to the disposable `voyex_crm_testing` MariaDB service container. `migrate:fresh` remains confined to that ephemeral CI container; production `crm.balikamitour.com` is never targeted. No production reset, data deletion, or deployment is included.
 - The new CI run must pass before automated verification is marked complete. Responsive browser QA remains a separate visual check and must not be claimed from CI alone.
+
+
+## 2026-12-28 — Quotation Date Semantics & Finalization Audit
+
+- Service Date is the date the guest uses the service and selects the applicable vendor contract price period.
+- Validity Date is the end of the applicable vendor contracted price period; it is not a customer approval deadline.
+- If a vendor contract period has ended or a service date changes outside the applicable contract period, affected service prices must be revalidated against the vendor contract applicable to that service date. Preserve previous commercial snapshots and revision history.
+- Quotation Deadline is an internal Manager/Owner deadline for Reservation response and quotation preparation, exclusively for performance/SLA reporting. It must not change or block Inquiry, Itinerary, Quotation, Booking, Invoice, or Payment workflow states.
+- An unbooked quotation past Service Date must not be sent, approved, revised, or converted into a new Booking. Existing Booking/Invoice/Payment lifecycle continues after Service Date.
+- Source review confirms existing follow-up automation marks expired quotation validity for revalidation and raises a Service Date passed review notification; a later automation path may mark eligible unresponded quotations Lost. The direct server-side action guards and per-service vendor contract/date matching still require dedicated verification and regression coverage.
+- Fixed invalid Tailwind utility in Quotation Revision History and made Inquiry Communication required-marker test assertions whitespace-tolerant after CI reported a false-negative caused by rendered indentation.
+- CI before the correction: shared PHPUnit had 1 failure in `InquiryCommunicationTest::test_customer_communication_required_markers_render_immediately_after_field_labels` (230 tests, 2,979 assertions); PHP lint, Blade cache, and the schema-isolated test segment completed before job failure. A post-fix CI run is required.
+- No database schema/data change or production deployment was made.
