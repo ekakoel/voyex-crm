@@ -2071,6 +2071,12 @@ class BookingController extends Controller
             ]);
         }
 
+        if ($quotation->requiresVendorPriceRevalidation()) {
+            throw ValidationException::withMessages([
+                'quotation_id' => ui_phrase('The service date is outside vendor price validity. Revalidate vendor pricing before creating a booking.'),
+            ]);
+        }
+
         if (! QuotationStatusNormalizer::isApproved((string) ($quotation->status ?? ''))) {
             throw ValidationException::withMessages([
                 'quotation_id' => ui_phrase('Booking can only be created from an approved quotation.'),
