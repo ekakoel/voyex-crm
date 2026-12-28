@@ -922,3 +922,10 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Deadline Watch includes overdue active inquiries; dashboard overdue KPI now shares the same query. H+N indicates days overdue.
 - Reservation deadline email reminders now reuse the shared query and stop after Quotation send. No transaction status is mutated.
 - Added `InquiryDeadlineReminderTest` for overdue, draft, and sent cases.
+
+
+## 2026-12-28 — Manager Deadline KPI and Reminder Query Alignment
+
+- Manager Dashboard overdue inquiry count now reuses the shared pending-quotation query, scoped to Manager/Marketing team ownership. Draft quotations remain overdue until actually sent.
+- Reservation Dashboard overdue count and deadline watch use the same sent-state definition. The email reminder toggle controls email delivery only; it does not hide performance items from dashboards.
+- Corrected the reminder command namespace import and aligned the feature test's multi-row insert fixture columns after CI exposed both issues. A fresh CI run is required.
