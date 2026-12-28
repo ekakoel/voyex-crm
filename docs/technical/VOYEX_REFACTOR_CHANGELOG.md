@@ -900,3 +900,10 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Deadline updates are locked after a Quotation is linked. Reservation users cannot set or change the value; their regular Inquiry updates omit the field and preserve the stored deadline.
 - Reused `inquiries.deadline`; no schema migration or database seed execution was performed.
 - Added feature coverage for Manager update, Reservation denial, unchanged Inquiry status, and role-based action visibility.
+
+
+## 2026-12-28 — Frontend Production Build CI Gate
+
+- Added `npm ci` and `npm run build` to the Laravel Tests workflow so production Vite compilation is verified on pushes and pull requests to `main` alongside PHP syntax, Blade compilation, MariaDB PHPUnit and Date Format Guard.
+- The build runs without connecting to or mutating the database.
+- Verification of the newly added CI step is pending its first completed run.
