@@ -1019,3 +1019,13 @@ Lanjutan wajib:
 - Service Date guards now cover workflow transitions, Quotation Edit/Update, validation page and validation mutations, global discount, quotation item cancellation, and both Booking creation entry points (`BookingController` and `StoreBookingRequest`).
 - Terminal Lost/Cancelled/Rejected outcomes remain permitted; existing Booking records continue through Booking/Invoice/Payment lifecycle.
 - CI verification is pending for the expanded guard scope.
+
+
+## 2026-12-28 — Quotation Deadline Ownership
+
+- The existing `inquiries.deadline` field is used as the internal Quotation Deadline for Reservation response and quotation preparation.
+- Manager and Director roles receive `inquiries.set-deadline`; Administrator and Super Admin receive it through full permissions.
+- A dedicated policy-guarded endpoint and Inquiry Detail modal allow setting/changing the deadline only before a Quotation is linked. Changes are activity-audited.
+- Reservation users cannot set or change the deadline. Their ordinary Inquiry updates preserve the current value.
+- The deadline is performance-only and never changes transaction status/eligibility. It remains distinct from the 24-hour First Response SLA.
+- No new schema was introduced. PermissionSeeder/RolePermissionSeeder were updated; no database seeding was run.
