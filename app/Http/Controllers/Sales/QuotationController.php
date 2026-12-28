@@ -1817,6 +1817,12 @@ SVG;
             return $this->denyQuotationMutation($quotation);
         }
 
+        if ($quotation->is_current_revision !== null && ! (bool) $quotation->is_current_revision) {
+            return redirect()
+                ->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('Only the current quotation revision can be revised.'));
+        }
+
         if ($quotation->isFinal() || $quotation->booking()->exists()) {
             return redirect()
                 ->route('quotations.show', $quotation)
