@@ -34,6 +34,7 @@ class PermissionSeeder extends Seeder
         'quotations.set_pending',
         'quotations.set_final',
         'quotations.global_discount',
+        'inquiries.set-deadline',
         'services.map.view',
         'superadmin.access_matrix.view',
         'payments.view',
