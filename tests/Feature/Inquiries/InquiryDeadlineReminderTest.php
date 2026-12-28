@@ -30,6 +30,11 @@ class InquiryDeadlineReminderTest extends TestCase
             'deadline' => $overdueDate,
             'priority' => 'normal',
         ]);
+        $emailRemindersDisabled = Inquiry::factory()->withHandler($handler)->create([
+            'deadline' => $overdueDate,
+            'priority' => 'normal',
+            'reminder_enabled' => false,
+        ]);
 
         DB::table('quotations')->insert([
             [
@@ -63,6 +68,7 @@ class InquiryDeadlineReminderTest extends TestCase
 
         $this->assertContains((int) $withoutQuotation->id, $visibleIds);
         $this->assertContains((int) $withDraftQuotation->id, $visibleIds);
+        $this->assertContains((int) $emailRemindersDisabled->id, $visibleIds);
         $this->assertNotContains((int) $withSentQuotation->id, $visibleIds);
         $this->assertSame('H+2', InquiryDeadlineReminder::reminderLabel(today()->subDays(2)));
     }
