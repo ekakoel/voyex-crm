@@ -2793,3 +2793,13 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - When a master rate changes on an unsent draft/revision, validation metadata is reset so the changed rate must be revalidated.
 - Added unit regression coverage for sent-history detection, rate-sync suppression, and revision-required validation lock.
 - Vendor contract period matching per service/date remains an open release blocker; this change prevents silent mutation but does not supply the missing contract source of truth.
+
+
+## 2026-12-28 — Service Date / Vendor Price Validity Gate
+
+- Added `Quotation::requiresVendorPriceRevalidation()`: a missing `validity_date` with a known `service_date`, or `service_date > validity_date`, requires revalidation.
+- `QuotationFollowUpAutomationService` flags the condition even when the validity date has not yet passed relative to today.
+- `QuotationWorkflowService`, `BookingController` and `StoreBookingRequest` block send/approval/Booking conversion while the Service Date is outside the validity period.
+- `QuotationActionResolver` routes invalid unsent quotes to revalidation/edit and sent quotes to revision; `QuotationController` displays a risk warning.
+- Previously sent quotes are immutable for master-rate sync and direct validation; edits create a new revision. Existing Booking records remain exempt.
+- This is a quotation-level guard only. Per-service vendor contract coverage and service-date-specific price selection remain an open release blocker.
