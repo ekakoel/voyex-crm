@@ -425,3 +425,5 @@ Last Updated: 2026-12-10
 - A Validity Date earlier than today also requires revalidation before any new send/approval/Booking, even when the Service Date is not populated.
 
 - Validity Date is inclusive through its calendar day; it becomes expired only on the following day (date comparison, not midnight timestamp comparison).
+
+- For an unsent quotation, an expired Validity Date, a changed Validity Date, or a Service Date moved outside the applicable validity period resets validation on every required service item. Previously sent quotations are not mutated; create a new revision and reset validation there.
