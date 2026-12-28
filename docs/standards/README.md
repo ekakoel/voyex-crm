@@ -1,8 +1,11 @@
 # Standards Index
 
-Last Updated: 2026-12-23
+Last Updated: 2026-12-28
 
 Dokumen ini adalah pintu masuk standar implementasi modul agar tim dev memiliki referensi tunggal sebelum melakukan perubahan fitur.
+
+## User Documentation
+- CRM User Manual (bilingual, user-facing source): [resources/views/manual/index.blade.php](/D:/Eka Koel/App/2026/crm-balikamitour/resources/views/manual/index.blade.php). This manual must be synchronized with every user-visible workflow/feature change; see `PROJECT_GUIDELINES.md` section 1a.
 
 ## Available Standards
 - Inquiry Module: [inquiry-standard.md](/D:/Eka Koel/App/2026/crm-balikamitour/docs/standards/inquiry-standard.md)
