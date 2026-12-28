@@ -1527,4 +1527,5 @@ return [
     'Quotation Deadline Watch' => '報價截止日期監控',
     'Quotation deadline overdue' => '報價截止日期已逾期',
     'Quotation deadline approaching' => '報價截止日期將至',
+    'This quotation was previously sent. Create a new revision to revalidate vendor pricing while preserving the sent quotation history.' => '此報價先前已發送。請建立新修訂版以重新驗證供應商價格，並保留已發送報價的歷史紀錄。',
 ];
