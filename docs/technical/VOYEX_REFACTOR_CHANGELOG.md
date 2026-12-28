@@ -945,3 +945,13 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Any master-rate change on an unsent quotation resets validation flags and validator metadata.
 - Added `QuotationSentPriceHistoryTest` for sent detection, master-rate sync suppression and validation lock behavior.
 - Service Date-specific vendor contract source-of-truth remains an open release blocker.
+
+
+## 2026-12-28 — Service Date / Vendor Validity Enforcement
+
+- Added `Quotation::requiresVendorPriceRevalidation()` for missing Validity Date or `service_date > validity_date`.
+- Follow-up automation now flags the condition immediately, even before the Validity Date has passed relative to today.
+- Workflow transitions, BookingController and StoreBookingRequest block send/approval/Booking conversion while outside validity.
+- Action resolver and Quotation Detail provide revalidation/revision guidance. Sent quotations are protected from automatic master-rate mutation and direct revalidation; a new revision is required.
+- Added feature tests for missing validity, date boundary, send blocking and revalidation transition.
+- Per-service vendor contract periods and service-date-specific rate source remain unresolved.
