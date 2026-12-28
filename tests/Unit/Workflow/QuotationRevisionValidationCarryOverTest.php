@@ -7,6 +7,9 @@ use App\Models\QuotationItem;
 use App\Services\ActivityAuditLogger;
 use App\Services\QuotationRevisionService;
 use App\Services\QuotationValidationService;
+use App\Services\Quotation\QuotationRevisionService as CurrentQuotationRevisionService;
+use App\Services\Quotation\QuotationValidationService as CurrentQuotationValidationService;
+use App\Services\Quotation\QuotationWorkflowService as CurrentQuotationWorkflowService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -187,13 +190,13 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
             'last_validated_markup' => 25,
         ]);
 
-        $auditLogger = $this->mock(ActivityAuditLogger::class);
-        $auditLogger->shouldReceive('logCreated')->once();
+        $validationService = $this->mock(CurrentQuotationValidationService::class);
+        $validationService->shouldReceive('syncValidationStatus')->once();
 
-        $validationService = $this->mock(QuotationValidationService::class);
-        $validationService->shouldReceive('syncValidationRequirementsAndMasterRates')->once();
+        $workflowService = $this->mock(CurrentQuotationWorkflowService::class);
+        $workflowService->shouldReceive('syncDimensions')->once();
 
-        $revision = app(QuotationRevisionService::class)->createRevisionFromQuotation($quotation, [
+        $revision = app(CurrentQuotationRevisionService::class)->createRevisionFromQuotation($quotation, [
             'revision_reason' => 'Vendor price revalidation.',
             'status' => Quotation::STATUS_NEED_VALIDATION,
             'validation_status' => QuotationValidationService::STATUS_PENDING,
