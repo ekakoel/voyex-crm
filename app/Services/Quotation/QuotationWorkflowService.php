@@ -174,6 +174,15 @@ class QuotationWorkflowService
         $current = QuotationStatus::normalize((string) ($quotation->status ?? ''));
         $target = QuotationStatus::normalize($targetStatus);
 
+        if ($this->hasPassedServiceDateWithoutBooking($quotation)
+            && ! in_array($target, [
+                QuotationStatus::Lost->value,
+                QuotationStatus::Cancelled->value,
+                QuotationStatus::Rejected->value,
+            ], true)) {
+            return false;
+        }
+
         if (in_array($target, [QuotationStatus::ReadyToSend->value, QuotationStatus::Sent->value], true)
             && ! (bool) ($this->quotationStatusService->validationProgress($quotation)['is_complete'] ?? false)) {
             return false;
@@ -189,6 +198,19 @@ class QuotationWorkflowService
         }
 
         return in_array($target, $this->allowedTransitions()[$current] ?? [], true);
+    }
+
+    private function hasPassedServiceDateWithoutBooking(Quotation $quotation): bool
+    {
+        if (! $quotation->service_date || $quotation->service_date->toDateString() >= today()->toDateString()) {
+            return false;
+        }
+
+        if (! Schema::hasTable('bookings')) {
+            return true;
+        }
+
+        return ! $quotation->booking()->exists();
     }
 
     public function canUsePostSentAction(Quotation $quotation, string $targetStatus): bool
