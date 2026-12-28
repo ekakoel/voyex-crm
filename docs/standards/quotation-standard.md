@@ -392,3 +392,12 @@ Last Updated: 2026-12-10
 - The Quotation Validation controller locks validation page and mutation endpoints when an unbooked quotation has a past Service Date.
 - The legacy Booking Store request independently rejects past Service Date, in addition to the controller's locked booking-generation path.
 - Global discount and quotation item cancellation mutations reject an expired unbooked quotation. Terminal closure transitions remain permitted.
+
+
+### Sent Quotation Price Snapshot Protection
+
+- A quotation that has ever been sent must not have its master service rate silently synchronized into the sent quotation item.
+- `Quotation::hasBeenSent()` identifies sent history using `last_sent_at`, `send_status=sent`, and sent/approved/booking lifecycle states.
+- Validation is locked for a previously sent quotation, including one moved to `need_revalidation`. Create a new Quotation Revision to revalidate vendor prices and preserve the original sent price snapshot.
+- For unsent draft/revision quotations, a detected master-rate change resets `is_validated`, `validated_at`, and `validated_by`; stale validation cannot remain valid after a price change.
+- This protection does not replace the still-required per-service vendor contract validity check against Service Date.
