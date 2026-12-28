@@ -2719,3 +2719,13 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Clarified Service Date, vendor-contract Validity Date, and internal Reservation Quotation Deadline definitions in quotation workflow documentation. The Reservation deadline must not change transaction states.
 - Release blockers still require source-level follow-up: verify server-side blocking of unbooked quotations after Service Date, and verify vendor-contract validity for each quotation service/date. Do not mark release ready until these controls and their regression tests are verified.
 - No database schema or production data was changed. Database-connected tests remain subject to explicit user approval under AGENTS.md; no production deployment was performed.
+
+
+## 2026-12-28 — Quotation Service Date Enforcement
+
+- Added a workflow-service guard that rejects non-terminal status transitions for an unbooked quotation after its Service Date. Lost, Cancelled and Rejected remain available as terminal outcomes.
+- Added an independent server-side guard in Booking creation so an approved quotation cannot be converted after its Service Date. Existing Booking records are returned/continued before this guard and remain unaffected.
+- Quotation action resolver now exposes only View Summary for an expired unbooked quotation; direct Quotation Edit/Update endpoints also reject processing after Service Date.
+- Added schema-isolated regression coverage for expired unbooked quotation transitions.
+- Vendor contract-per-service-date pricing remains an open design/implementation item: current `ServiceRateHistory` is quotation/item history and has not yet been proven to be a vendor contract source of truth. A schema/model expansion requires explicit design and approval.
+- Runtime verification is pending the next CI result. No production database operation or deployment was performed.
