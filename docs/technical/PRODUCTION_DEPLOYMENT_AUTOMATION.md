@@ -135,3 +135,12 @@ CI green alone is not proof of production deployment. For automated releases, pr
 - Workflow commit `ba7c9ab66dbe7b504d19e8a467c6f02087acd985` now normalizes CRLF and literal `\\n` separators, accepts a `BASE64:`-prefixed encoded private key, validates the unencrypted private key with `ssh-keygen`, and compares its derived public fingerprint with the exact Hostinger authorized key before attempting SSH.
 - The private key is never printed or written to repository artifacts. A malformed, encrypted, public-only, or mismatched key is rejected before deployment.
 - This hardening changes only the GitHub Actions workflow; it does not alter production files or database contents. The deployment must still be rerun and the production smoke check must pass before the release is marked deployed.
+
+
+### Follow-up validation result
+
+- GitHub Actions run `52243264361` (commit `dc4f920b65095cfc253f666de37000458d75b8ef`) passed the complete Laravel test job, including PHPUnit and schema-isolated tests.
+- The new SSH preflight rejected `HOSTINGER_SSH_KEY` with the explicit message that it is not a readable unencrypted OpenSSH private key. SSH authentication and all production deployment commands were therefore skipped.
+- This confirms the repository secret currently contains malformed/non-private/encrypted key material, not merely an escaped-newline formatting issue. The secret value is intentionally not readable through the GitHub connector and was never printed.
+- Required operator action: replace the repository secret with the complete unencrypted OpenSSH private key corresponding to the Hostinger public-key fingerprint above. Do not paste the `.pub` public key. If the matching private key is unavailable, generate a new ED25519 pair, install its public key in Hostinger, then store its private key in the GitHub secret.
+- After the secret is corrected, rerun the latest failed deployment job/run. Do not consider deployment complete until the deploy job and final production smoke check both succeed.
