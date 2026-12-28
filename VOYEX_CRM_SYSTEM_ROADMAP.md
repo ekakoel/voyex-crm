@@ -2762,3 +2762,11 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 
 - The first feature test exposed that Manager/Director default roles had Inquiry module access but lacked `module.inquiries.read`, which prevented opening Inquiry Detail. Added read-only permission to both role defaults; no Inquiry edit/delete permission was granted.
 - Updated the feature-test role fixture to mirror the default grants. Manager/Director can now access the detail page for deadline management while Reservation remains unable to set the deadline.
+
+
+## 2026-12-28 — Quotation Deadline Completion Measurement
+
+- Updated `InquiryDeadlineReminder` to consider a deadline satisfied only when the linked Quotation has actually been sent, using sent timestamps/status with legacy fallback. Draft quotations remain on the Reservation deadline watch.
+- Overdue active inquiries remain visible after their deadline; dashboard overdue counts use the same unsent-quotation query. The label uses H+N for overdue days.
+- The Reservation deadline email command now uses the shared pending-quotation query and stops reminders after the Quotation is sent.
+- No status transition is triggered by deadline or overdue detection. Added feature regression coverage for overdue inquiries, unsent drafts, and sent quotations.
