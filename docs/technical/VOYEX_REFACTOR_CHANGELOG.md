@@ -971,3 +971,5 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Revalidation detection also covers a Validity Date already earlier than today, including legacy quotations with no Service Date.
 
 - Added `QuotationValidationService::invalidateItemsForVendorPriceRevalidation()` and wired it into validity automation and unsent Quotation updates. Required validated items are reset without changing their saved price values; sent source quotations remain untouched.
+
+- Stabilized `InquiryDeadlineManagementTest` by explicitly setting `deadline = null` in the visibility fixture; `InquiryFactory` intentionally randomizes optional deadlines, so the UI label must not depend on factory randomness.
