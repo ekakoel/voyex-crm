@@ -3105,3 +3105,10 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 
 - Previously sent quotations moved to `need_revalidation` are now directed to create a new revision before validating new vendor pricing.
 - Added localized guidance in English, Simplified Chinese and Traditional Chinese. The original sent price snapshot is preserved.
+
+
+## 2026-12-28 — Vendor Price Validity UI Guard
+
+- Quotation Detail now warns when the Service Date is outside the Validity Date or Validity Date is missing.
+- Quotation action resolution hides send/booking actions when the Service Date is outside vendor price validity. Unsent quotes route to revalidation/edit; sent quotes route to revision/edit while preserving the original sent snapshot.
+- Added localized vendor price validity warnings in English, Simplified Chinese and Traditional Chinese.
