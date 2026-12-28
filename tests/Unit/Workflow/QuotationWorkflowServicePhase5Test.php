@@ -36,6 +36,7 @@ class QuotationWorkflowServicePhase5Test extends TestCase
         Schema::create('quotations', function (Blueprint $table): void {
             $table->id();
             $table->string('quotation_number')->nullable();
+            $table->date('service_date')->nullable();
             $table->string('status', 80)->default('draft');
             $table->string('validation_status', 80)->nullable();
             $table->string('send_status', 80)->nullable();
@@ -278,6 +279,23 @@ class QuotationWorkflowServicePhase5Test extends TestCase
 
         $this->assertFalse($service->canTransition($quotation, 'ready_to_send'));
         $this->assertFalse($service->canTransition($quotation, 'sent'));
+    }
+
+    public function test_unbooked_quotation_past_service_date_cannot_be_processed_but_can_be_closed(): void
+    {
+        $quotation = $this->quotation('sent', 'valid');
+        DB::table('quotations')->where('id', $quotation->id)->update([
+            'service_date' => today()->subDay()->toDateString(),
+        ]);
+        $quotation->refresh();
+
+        $service = app(QuotationWorkflowService::class);
+
+        $this->assertFalse($service->canTransition($quotation, 'sent'));
+        $this->assertFalse($service->canTransition($quotation, 'approved'));
+        $this->assertFalse($service->canTransition($quotation, 'under_revision'));
+        $this->assertTrue($service->canTransition($quotation, 'lost'));
+        $this->assertTrue($service->canTransition($quotation, 'cancelled'));
     }
 
     public function test_sent_requires_ready_to_send_status(): void
