@@ -29,8 +29,9 @@ class QuotationRevisionService
             $revisionNumber = $this->nextRevisionNumber($rootId);
             $revision = $this->createRevisionQuotation($quotation, $payload, $rootId, $revisionNumber, $actorId);
 
+            $forceRevalidation = (bool) ($payload['force_revalidation'] ?? false);
             foreach ($quotation->items as $item) {
-                $this->copyItemToRevision($item, $revision);
+                $this->copyItemToRevision($item, $revision, $forceRevalidation);
             }
 
             $this->markChainAsNotCurrent($rootId);
@@ -88,10 +89,10 @@ class QuotationRevisionService
         return $revision;
     }
 
-    private function copyItemToRevision(QuotationItem $sourceItem, Quotation $revision): QuotationItem
+    private function copyItemToRevision(QuotationItem $sourceItem, Quotation $revision, bool $forceRevalidation = false): QuotationItem
     {
         $requiresValidation = (bool) ($sourceItem->is_validation_required ?? false);
-        $isValidated = (bool) ($sourceItem->is_validated ?? false);
+        $isValidated = ! $forceRevalidation && (bool) ($sourceItem->is_validated ?? false);
         $item = new QuotationItem;
         $item->forceFill($this->filterQuotationItemColumns([
             'quotation_id' => $revision->id,
@@ -116,7 +117,9 @@ class QuotationRevisionService
             'validated_by' => $isValidated ? $sourceItem->validated_by : null,
             'validation_notes' => $isValidated
                 ? $sourceItem->validation_notes
-                : ($requiresValidation ? 'Revision item requires validation.' : null),
+                : ($requiresValidation
+                    ? ($forceRevalidation ? 'Vendor price revalidation required.' : 'Revision item requires validation.')
+                    : null),
             'last_validated_contract_rate' => $sourceItem->last_validated_contract_rate,
             'last_validated_markup_type' => $sourceItem->last_validated_markup_type,
             'last_validated_markup' => $sourceItem->last_validated_markup,
