@@ -1072,3 +1072,11 @@ Lanjutan wajib:
 - A sent quotation in `need_revalidation` must be revised before price validation; the original sent prices remain unchanged.
 - Master-rate changes on unsent drafts/revisions reset validation metadata.
 - Unit tests cover sent detection, sync suppression and revision-required validation lock. Service Date-specific vendor contract price source remains unimplemented and must be addressed before release readiness.
+
+
+## 2026-12-28 — Service Date / Vendor Validity Enforcement
+
+- A known Service Date with no Validity Date, or a Service Date later than the Validity Date, now requires vendor price revalidation.
+- Send, approval and Booking conversion are blocked until the quotation's price-validity period covers the Service Date.
+- Sent quotations preserve their customer-facing price snapshot and must be revised before revalidation; existing Bookings are exempt.
+- The guard is quotation-level only. Per-vendor/per-service contract periods and date-specific vendor rate selection are still not fully implemented and remain a release blocker.
