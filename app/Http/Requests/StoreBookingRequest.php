@@ -68,6 +68,10 @@ class StoreBookingRequest extends FormRequest
                 $validator->errors()->add('quotation_id', ui_phrase('A quotation cannot be converted into a booking after its service date has passed.'));
             }
 
+            if ($quotation->requiresVendorPriceRevalidation()) {
+                $validator->errors()->add('quotation_id', ui_phrase('The service date is outside vendor price validity. Revalidate vendor pricing before creating a booking.'));
+            }
+
             if (! in_array(Quotation::normalizeStatus((string) $quotation->status), [Quotation::STATUS_APPROVED], true)) {
                 $validator->errors()->add('quotation_id', ui_phrase('Booking can only be created from an approved quotation.'));
             }
