@@ -12,6 +12,9 @@ Options -Indexes
     # Block dotfiles, including .env, .git, and repository metadata.
     RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
 
+    # Route public storage URLs to Laravel's public storage link; keep the app storage directory private.
+    RewriteRule ^storage/?(.*)$ public/storage/$1 [L]
+
     # Block direct access to Laravel source and runtime directories.
     RewriteRule ^(?:app|bootstrap|config|database|docs|lang|resources|routes|scripts|skills|storage|tests|vendor)(?:/|$) - [F,L,NC]
 
