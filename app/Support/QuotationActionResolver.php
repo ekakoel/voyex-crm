@@ -107,15 +107,25 @@ class QuotationActionResolver
             return $this->sorted($actions);
         }
 
+        $requiresRevisionForRevalidation = $quotation->hasBeenSent()
+            && (
+                $quotation->requiresVendorPriceRevalidation()
+                || $logicalStatus === 'need_revalidation'
+                || (string) ($quotation->validation_status ?? '') === 'needs_revalidation'
+            );
+
+        if ($requiresRevisionForRevalidation && ! $booking) {
+            $this->addStandard($actions, $quotation, 'create_revision', 'quotations.revisions.store', 'POST', 'primary', null, null, $this->canUpdate($quotation, $user));
+            $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
+
+            return $this->sorted($actions);
+        }
+
         if ($quotation->requiresVendorPriceRevalidation()
             && ! $booking
             && ! in_array($logicalStatus, ['completed', 'cancelled', 'lost', 'rejected'], true)) {
-            if ($quotation->hasBeenSent()) {
-                $this->addStandard($actions, $quotation, 'edit_quotation', 'quotations.edit', 'GET', 'primary', null, null, $this->canUpdate($quotation, $user));
-            } else {
-                $this->addStandard($actions, $quotation, 'revalidate_quotation', 'quotations.validate.show', 'GET', 'primary', null, null, $this->canValidate($user));
-                $this->addStandard($actions, $quotation, 'edit_quotation', 'quotations.edit', 'GET', 'secondary', null, null, $this->canUpdate($quotation, $user));
-            }
+            $this->addStandard($actions, $quotation, 'revalidate_quotation', 'quotations.validate.show', 'GET', 'primary', null, null, $this->canValidate($user));
+            $this->addStandard($actions, $quotation, 'edit_quotation', 'quotations.edit', 'GET', 'secondary', null, null, $this->canUpdate($quotation, $user));
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
 
             return $this->sorted($actions);
