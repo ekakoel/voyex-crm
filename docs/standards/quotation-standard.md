@@ -418,3 +418,6 @@ Last Updated: 2026-12-10
 - Use `POST quotations/{quotation}/revisions` (`quotations.revisions.store`) to create a new quotation revision. The source quotation remains unchanged and retains its sent price snapshot.
 - The new revision resets validation state for all items that require validation, including previously validated items. Revalidate each required service before sending the revision.
 - A quotation with an existing Booking must be managed through the Booking module, not revised from the quotation. A quotation whose Service Date has passed cannot create a new revision.
+
+
+- Revision creation is allowed only from the current quotation revision. Historical/non-current revisions remain read-only with PDF preview and summary access.
