@@ -3099,3 +3099,9 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Renamed Inquiry deadline labels to `Quotation Deadline` across the Inquiry list, detail, form guidance and Reservation dashboard.
 - Reservation notifications distinguish approaching deadlines from overdue deadlines. H+N denotes days overdue; H-N denotes days remaining.
 - The dashboard overdue count and deadline watch use the same unsent-quotation rule so a draft quote does not falsely satisfy the deadline.
+
+
+## 2026-12-28 — Sent Quotation Revalidation Guidance
+
+- Previously sent quotations moved to `need_revalidation` are now directed to create a new revision before validating new vendor pricing.
+- Added localized guidance in English, Simplified Chinese and Traditional Chinese. The original sent price snapshot is preserved.
