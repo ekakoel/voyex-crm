@@ -973,3 +973,5 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Added `QuotationValidationService::invalidateItemsForVendorPriceRevalidation()` and wired it into validity automation and unsent Quotation updates. Required validated items are reset without changing their saved price values; sent source quotations remain untouched.
 
 - Stabilized `InquiryDeadlineManagementTest` by explicitly setting `deadline = null` in the visibility fixture; `InquiryFactory` intentionally randomizes optional deadlines, so the UI label must not depend on factory randomness.
+
+- The deadline access regression test now deliberately grants the dedicated permission to a Reservation role and verifies the role allowlist still denies the control; permission assignment alone cannot expand the authorized roles.
