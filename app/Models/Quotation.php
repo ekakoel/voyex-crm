@@ -303,6 +303,15 @@ class Quotation extends Model
             );
     }
 
+    public function requiresVendorPriceRevalidation(): bool
+    {
+        if (! $this->service_date || ! $this->validity_date) {
+            return false;
+        }
+
+        return $this->service_date->toDateString() > $this->validity_date->toDateString();
+    }
+
     public function revisionOf()
     {
         return $this->belongsTo(self::class, 'revision_of_id');
