@@ -21,6 +21,14 @@ class QuotationFollowUpController extends Controller
             return redirect()->route('quotations.show', $quotation)->with('error', 'You do not have permission to add quotation follow-up.');
         }
 
+        if ($quotation->service_date
+            && $quotation->service_date->toDateString() < today()->toDateString()
+            && ! $quotation->booking()->exists()) {
+            return redirect()
+                ->route('quotations.show', $quotation)
+                ->with('error', ui_phrase('This quotation cannot be processed because its service date has passed.'));
+        }
+
         $validated = $request->validate([
             'channel' => ['required', 'string', Rule::in(['WhatsApp', 'Email', 'WeChat', 'Line', 'Phone', 'Telegram', 'Manual', 'Other'])],
             'follow_up_note' => ['nullable', 'string', 'max:5000'],
