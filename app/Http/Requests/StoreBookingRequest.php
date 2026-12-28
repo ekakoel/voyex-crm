@@ -64,6 +64,10 @@ class StoreBookingRequest extends FormRequest
                 $validator->errors()->add('quotation_id', ui_phrase('Inquiry is handled by another user.'));
             }
 
+            if ($quotation->service_date && $quotation->service_date->toDateString() < today()->toDateString()) {
+                $validator->errors()->add('quotation_id', ui_phrase('A quotation cannot be converted into a booking after its service date has passed.'));
+            }
+
             if (! in_array(Quotation::normalizeStatus((string) $quotation->status), [Quotation::STATUS_APPROVED], true)) {
                 $validator->errors()->add('quotation_id', ui_phrase('Booking can only be created from an approved quotation.'));
             }
