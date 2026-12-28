@@ -60,7 +60,7 @@ class InquiryDeadlineManagementTest extends TestCase
         $this->actingAs($reservation)
             ->get(route('inquiries.show', $inquiry))
             ->assertOk()
-            ->assertDontSee('Set Quotation Deadline');
+            ->assertDontSee('inquiry-deadline-modal');
     }
 
     public function test_reservation_inquiry_edits_preserve_manager_set_deadline(): void
