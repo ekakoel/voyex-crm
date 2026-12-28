@@ -76,6 +76,12 @@
             />
         @endif
     @endif
+    @can('setDeadline', $inquiry)
+        <button type="button" class="btn-secondary" x-on:click="$dispatch('open-modal', 'inquiry-deadline-modal')">
+            <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+            {{ ui_phrase($inquiry->deadline ? 'Change Quotation Deadline' : 'Set Quotation Deadline') }}
+        </button>
+    @endcan
     <a href="{{ route('inquiries.index') }}" class="btn-ghost" data-page-back-action>{{ ui_phrase('Back') }}</a>
 @endsection
 @section('content')
@@ -204,7 +210,7 @@
                                 {{ $inquiry->source ? ui_phrase((string) $inquiry->source) : '-' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Deadline') }}:</dt>
+                            <dt class="text-gray-500 dark:text-gray-400">{{ ui_phrase('Quotation Deadline') }}:</dt>
                             <dd class="mt-1 font-medium text-gray-800 dark:text-gray-100">
                                 {{ $inquiry->deadline?->format('Y-m-d') ?? '-' }}</dd>
                         </div>
@@ -285,4 +291,39 @@
             </div>
         </div>
     </div>
+
+    @can('setDeadline', $inquiry)
+        <x-modal name="inquiry-deadline-modal" title-id="inquiry-deadline-modal-title" max-width="md" :show="$errors->has('deadline')" focusable>
+            <x-slot name="header">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 id="inquiry-deadline-modal-title" class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ ui_phrase('Quotation Deadline') }}</h2>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ ui_phrase('Internal Reservation response and quotation preparation target. This does not change transaction status.') }}</p>
+                    </div>
+                    <button type="button" class="btn-secondary-sm" x-on:click="$dispatch('close-modal', 'inquiry-deadline-modal')" aria-label="{{ ui_phrase('Close') }}">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </x-slot>
+
+            <div class="p-5 sm:p-6">
+                <form id="inquiry-deadline-form" method="POST" action="{{ route('inquiries.deadline.update', $inquiry) }}">
+                    @csrf
+                    @method('PATCH')
+                    <label for="inquiry-quotation-deadline" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Quotation Deadline') }}</label>
+                    <input id="inquiry-quotation-deadline" type="date" name="deadline" value="{{ old('deadline', $inquiry->deadline?->format('Y-m-d')) }}" class="app-input w-full">
+                    @error('deadline')
+                        <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                    @enderror
+                </form>
+            </div>
+
+            <x-slot name="footer">
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="btn-secondary" x-on:click="$dispatch('close-modal', 'inquiry-deadline-modal')">{{ ui_phrase('Cancel') }}</button>
+                    <button type="submit" form="inquiry-deadline-form" class="btn-primary">{{ ui_phrase('Save Quotation Deadline') }}</button>
+                </div>
+            </x-slot>
+        </x-modal>
+    @endcan
 @endsection
