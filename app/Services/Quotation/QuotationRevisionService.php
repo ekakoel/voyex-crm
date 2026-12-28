@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Schema;
 
 class QuotationRevisionService
 {
+    /** @var array<string, array<string, true>> */
+    private array $columnCache = [];
+
     public function __construct(
         private readonly QuotationValidationService $validationService,
         private readonly QuotationWorkflowService $workflowService
@@ -120,7 +123,7 @@ class QuotationRevisionService
                 'snapshot' => $snapshot,
                 'source_status' => (string) ($quotation->status ?? ''),
                 'source_revision_number' => (int) ($quotation->revision_number ?? 1),
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -128,11 +131,9 @@ class QuotationRevisionService
 
     private function filterColumns(string $table, array $attributes): array
     {
-        return array_filter(
-            $attributes,
-            static fn (string $column): bool => Schema::hasColumn($table, $column),
-            ARRAY_FILTER_USE_KEY
-        );
+        $columns = $this->columnCache[$table] ??= array_fill_keys(Schema::getColumnListing($table), true);
+
+        return array_intersect_key($attributes, $columns);
     }
 
     private function validUserId(?int $userId): ?int
