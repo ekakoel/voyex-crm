@@ -58,7 +58,7 @@
                                     <h3 class="text-sm font-semibold text-rose-900 dark:text-rose-200">{{ ui_phrase('Overdue Inquiries') }}</h3>
                                     <span class="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800 dark:bg-rose-900/60 dark:text-rose-200">{{ number_format((int) $overdueInquiryCount) }}</span>
                                 </div>
-                                <p class="mt-1 text-xs leading-5 text-rose-800 dark:text-rose-300">{{ ui_phrase('These assigned inquiries have passed their deadline and do not have a quotation yet. Review the inquiry and follow up with the customer.') }}</p>
+                                <p class="mt-1 text-xs leading-5 text-rose-800 dark:text-rose-300">{{ ui_phrase('These assigned inquiries have passed their quotation deadline and do not have a sent quotation yet. Review the inquiry and follow up with the customer.') }}</p>
                                 <a href="{{ route('inquiries.index') }}" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-rose-800 underline underline-offset-2 hover:text-rose-950 dark:text-rose-200 dark:hover:text-white">
                                     {{ ui_phrase('Review overdue inquiries') }} <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                                 </a>
