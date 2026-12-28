@@ -11,22 +11,14 @@ class InquiryDeadlineReminder
     public static function pendingQuotationQuery(): Builder
     {
         $hasLastSentAt = SchemaInspector::hasColumn('quotations', 'last_sent_at');
-        $hasSentAt = SchemaInspector::hasColumn('quotations', 'sent_at');
         $hasSendStatus = SchemaInspector::hasColumn('quotations', 'send_status');
 
-        $sentQuotation = static function (Builder $quotationQuery) use ($hasLastSentAt, $hasSentAt, $hasSendStatus): void {
-            $quotationQuery->where(function (Builder $sentQuery) use ($hasLastSentAt, $hasSentAt, $hasSendStatus): void {
+        $sentQuotation = static function (Builder $quotationQuery) use ($hasLastSentAt, $hasSendStatus): void {
+            $quotationQuery->where(function (Builder $sentQuery) use ($hasLastSentAt, $hasSendStatus): void {
                 $hasCondition = false;
 
                 if ($hasLastSentAt) {
                     $sentQuery->whereNotNull('last_sent_at');
-                    $hasCondition = true;
-                }
-
-                if ($hasSentAt) {
-                    $hasCondition
-                        ? $sentQuery->orWhereNotNull('sent_at')
-                        : $sentQuery->whereNotNull('sent_at');
                     $hasCondition = true;
                 }
 
