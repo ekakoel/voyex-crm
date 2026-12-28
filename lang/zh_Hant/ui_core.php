@@ -6,7 +6,7 @@ return [
     "No Action Required" => "無需處理",
     "Booking action status legend" => "預訂處理狀態圖例",
     "Overdue Inquiries" => "逾期詢價",
-    "These assigned inquiries have passed their deadline and do not have a quotation yet. Review the inquiry and follow up with the customer." => "這些已指派的詢價已超過截止日期，且尚未建立報價。請檢查詢價並跟進客戶。",
+    "These assigned inquiries have passed their quotation deadline and do not have a sent quotation yet. Review the inquiry and follow up with the customer." => "這些已指派的詢價已超過報價截止日期，且尚未發送報價。請檢查詢價並跟進客戶。", 
     "Review overdue inquiries" => "查看逾期詢價",
     "Bookings Pending Closure" => "待結案預訂",
     "These bookings have passed their travel date and are not yet closed or cancelled. Review the booking status, outstanding settlement, and closure requirements." => "這些預訂的行程日期已過，但尚未結案或取消。請檢查預訂狀態、未完成的結算及結案要求。",
