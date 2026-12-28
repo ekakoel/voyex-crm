@@ -14,7 +14,7 @@ class InquiryDeadlineReminder
         $hasSendStatus = SchemaInspector::hasColumn('quotations', 'send_status');
 
         $sentQuotation = static function (Builder $quotationQuery) use ($hasLastSentAt, $hasSendStatus): void {
-            $quotationQuery->where(function (Builder $sentQuery) use ($hasLastSentAt, $hasSendStatus): void {
+            $quotationQuery->withTrashed()->where(function (Builder $sentQuery) use ($hasLastSentAt, $hasSendStatus): void {
                 $hasCondition = false;
 
                 if ($hasLastSentAt) {
