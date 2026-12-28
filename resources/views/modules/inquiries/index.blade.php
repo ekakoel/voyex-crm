@@ -48,7 +48,7 @@
                                     {{ ui_phrase('Assigned To') }}</th>
                                 <th
                                     class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">
-                                    {{ ui_phrase('Deadline') }}</th>
+                                    {{ ui_phrase('Quotation Deadline') }}</th>
                                 <th
                                     class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white dark:text-gray-300">
                                     {{ ui_phrase('Quotation') }}</th>
@@ -273,7 +273,7 @@
                             <div>{{ $row['creator_name'] }}</div>
                             <div>{{ ui_phrase('Assigned To') }}</div>
                             <div>{{ $row['assigned_to_name'] }}</div>
-                            <div>{{ ui_phrase('Deadline') }}</div>
+                            <div>{{ ui_phrase('Quotation Deadline') }}</div>
                             <div>{{ $row['deadline_display'] }}</div>
                         </div>
                         <div class="mt-3">
