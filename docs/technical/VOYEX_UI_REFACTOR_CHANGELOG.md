@@ -3076,3 +3076,11 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - All note output remains escaped by Blade; no raw HTML rendering or stored-data mutation.
 - Added `tests/Unit/Support/SafeRichTextTest.php` for formatting preservation, plain text, empty values, and script removal.
 - No database, migration, route, permission, or workflow changes. Runtime PHP lint, focused PHPUnit, Blade compilation, and browser QA remain pending local runtime.
+
+
+## 2026-12-28 — Quotation Revision and Service Date UI Hardening
+
+- Restored the valid `font-semibold` Tailwind utility in Quotation Revision History.
+- Expired unbooked quotations now expose only View Summary in the Quotation action area; Edit, validation, price adjustment and item cancellation are blocked by their server-side guards.
+- Added localized service-date expiry messages for English, Simplified Chinese and Traditional Chinese.
+- Browser QA remains pending; CI PHP syntax, Blade compilation and shared PHPUnit results must be checked separately from visual verification.
