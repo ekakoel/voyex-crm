@@ -580,7 +580,7 @@ class QuotationValidationService
             'validated_at' => null,
             'validated_by' => null,
         ] as $column => $value) {
-            if (Schema::hasColumn('quotations', $column)) {
+            if (Schema::hasColumn('quotations', $column) && $quotation->getAttribute($column) !== $value) {
                 $quotationPatch[$column] = $value;
             }
         }
