@@ -8,17 +8,56 @@ use Illuminate\Support\Carbon;
 
 class InquiryDeadlineReminder
 {
+    public static function pendingQuotationQuery(): Builder
+    {
+        $hasLastSentAt = SchemaInspector::hasColumn('quotations', 'last_sent_at');
+        $hasSentAt = SchemaInspector::hasColumn('quotations', 'sent_at');
+        $hasSendStatus = SchemaInspector::hasColumn('quotations', 'send_status');
+
+        $sentQuotation = static function (Builder $quotationQuery) use ($hasLastSentAt, $hasSentAt, $hasSendStatus): void {
+            $quotationQuery->where(function (Builder $sentQuery) use ($hasLastSentAt, $hasSentAt, $hasSendStatus): void {
+                $hasCondition = false;
+
+                if ($hasLastSentAt) {
+                    $sentQuery->whereNotNull('last_sent_at');
+                    $hasCondition = true;
+                }
+
+                if ($hasSentAt) {
+                    $hasCondition
+                        ? $sentQuery->orWhereNotNull('sent_at')
+                        : $sentQuery->whereNotNull('sent_at');
+                    $hasCondition = true;
+                }
+
+                if ($hasSendStatus) {
+                    $hasCondition
+                        ? $sentQuery->orWhere('send_status', 'sent')
+                        : $sentQuery->where('send_status', 'sent');
+                    $hasCondition = true;
+                }
+
+                $hasCondition
+                    ? $sentQuery->orWhere('status', 'sent')
+                    : $sentQuery->where('status', 'sent');
+            });
+        };
+
+        return Inquiry::query()
+            ->whereNotIn('status', Inquiry::TERMINAL_STATUSES)
+            ->whereNotNull('deadline')
+            ->where('reminder_enabled', true)
+            ->whereDoesntHave('quotation', $sentQuotation)
+            ->whereDoesntHave('itineraries.quotations', $sentQuotation);
+    }
+
     public static function queryForUser($user): Builder
     {
         $today = Carbon::today();
         $hasHandledBy = SchemaInspector::hasColumn('inquiries', 'handled_by');
         $hasAssignedTo = SchemaInspector::hasColumn('inquiries', 'assigned_to');
 
-        return Inquiry::query()
-            ->whereNotIn('status', Inquiry::TERMINAL_STATUSES)
-            ->whereNotNull('deadline')
-            ->where('reminder_enabled', true)
-            ->whereDate('deadline', '>=', $today->toDateString())
+        return self::pendingQuotationQuery()
             ->whereDate('deadline', '<=', $today->copy()->addDays(7)->toDateString())
             ->where(function (Builder $query) use ($today): void {
                 $query
@@ -52,9 +91,7 @@ class InquiryDeadlineReminder
                         ? $query->orWhere('assigned_to', (int) $user->id)
                         : $query->where('assigned_to', (int) $user->id);
                 }
-            })
-            ->whereDoesntHave('quotation')
-            ->whereDoesntHave('itineraries.quotations');
+            });
     }
 
     public static function unprocessedQueryForUser($user): Builder
@@ -114,6 +151,10 @@ class InquiryDeadlineReminder
             return 'H-?';
         }
 
-        return $days <= 0 ? 'H-0' : 'H-'.$days;
+        if ($days < 0) {
+            return 'Overdue '.abs($days).'d';
+        }
+
+        return 'H-'.$days;
     }
 }
