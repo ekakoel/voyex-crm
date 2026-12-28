@@ -215,6 +215,14 @@ Route::middleware('auth')->group(function () {
             'permission:module.inquiries.access',
             'module.permission:inquiries',
         ]);
+    Route::patch('inquiries/{inquiry}/deadline', [SalesInquiryController::class, 'setDeadline'])
+        ->name('inquiries.deadline.update')
+        ->middleware([
+            'module:inquiries',
+            'permission:module.inquiries.access',
+            'permission:inquiries.set-deadline',
+            'module.permission:inquiries',
+        ]);
     Route::patch('inquiries/{inquiry}/toggle-status', [SalesInquiryController::class, 'toggleStatus'])
         ->name('inquiries.toggle-status')
         ->middleware([
