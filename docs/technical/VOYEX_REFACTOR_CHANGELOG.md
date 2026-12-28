@@ -891,3 +891,12 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - Global discount and quotation item cancellation endpoints reject expired unbooked quotations.
 - Existing Booking lifecycle is intentionally unaffected. Terminal Lost/Cancelled/Rejected outcomes remain available.
 - Regression coverage exists for the central workflow transition guard; latest Laravel Tests and Date Format Guard runs are pending for the expanded implementation.
+
+
+## 2026-12-28 — Manager-Controlled Quotation Deadline
+
+- Added global permission `inquiries.set-deadline` and Manager/Director default grants; Administrator/Super Admin receive it via their full permission set.
+- Added `InquiryPolicy::setDeadline`, a permission-protected `PATCH inquiries/{inquiry}/deadline` endpoint, and audit logging through the existing activity snapshot.
+- Deadline updates are locked after a Quotation is linked. Reservation users cannot set or change the value; their regular Inquiry updates omit the field and preserve the stored deadline.
+- Reused `inquiries.deadline`; no schema migration or database seed execution was performed.
+- Added feature coverage for Manager update, Reservation denial, unchanged Inquiry status, and role-based action visibility.
