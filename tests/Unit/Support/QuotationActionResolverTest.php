@@ -294,6 +294,7 @@ class QuotationActionResolverTest extends TestCase
 
         $this->assertContains('create_revision', $keys);
         $this->assertContains('view_summary', $keys);
+        $this->assertContains('preview_download_pdf', $keys);
         $this->assertNotContains('edit_quotation', $keys);
         $this->assertNotContains('generate_booking', $keys);
     }
