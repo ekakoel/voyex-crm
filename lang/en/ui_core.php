@@ -1533,4 +1533,7 @@ return [
     'Quotation deadline overdue' => 'Quotation deadline overdue',
     'Quotation deadline approaching' => 'Quotation deadline approaching',
     'This quotation was previously sent. Create a new revision to revalidate vendor pricing while preserving the sent quotation history.' => 'This quotation was previously sent. Create a new revision to revalidate vendor pricing while preserving the sent quotation history.',
+    'Service date is outside vendor price validity. Revalidate vendor pricing before sending or booking.' => 'Service date is outside vendor price validity. Revalidate vendor pricing before sending or booking.',
+    'The service date is outside vendor price validity. Revalidate vendor pricing before creating a booking.' => 'The service date is outside vendor price validity. Revalidate vendor pricing before creating a booking.',
+    'Vendor price revalidation required.' => 'Vendor price revalidation required.',
 ];
