@@ -103,6 +103,14 @@ class QuotationActionResolver
             && $quotation->service_date->toDateString() < today()->toDateString()
             && ! $booking) {
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
+            $this->addStandard($actions, $quotation, 'preview_download_pdf', 'quotations.pdf', 'GET', 'secondary');
+
+            return $this->sorted($actions);
+        }
+
+        if ($quotation->is_current_revision !== null && ! (bool) $quotation->is_current_revision) {
+            $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
+            $this->addStandard($actions, $quotation, 'preview_download_pdf', 'quotations.pdf', 'GET', 'secondary');
 
             return $this->sorted($actions);
         }
