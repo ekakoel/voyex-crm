@@ -1095,3 +1095,5 @@ Lanjutan wajib:
 - An already-passed Validity Date is also treated as requiring revalidation, including legacy quotations without a Service Date.
 
 - Validity Date is inclusive through its calendar day; it becomes expired only on the following day (date comparison, not midnight timestamp comparison).
+
+- Unsent quotation service items are invalidated when vendor price validity expires or the quotation's Validity Date changes. Sent quotations preserve their original snapshot and require a new revision with required item validation reset.
