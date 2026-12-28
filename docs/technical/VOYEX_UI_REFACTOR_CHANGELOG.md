@@ -3119,3 +3119,6 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Sent quotations requiring price revalidation now expose a Create Revision action and preserve the original sent quotation snapshot.
 - The new revision opens in Edit, resets validation for all required items, and retains read-only PDF preview of the source quotation.
 - Existing Bookings and quotations past Service Date do not expose the revision action.
+
+
+- Create Revision is available only on the current revision. Historical/non-current revisions show summary and PDF preview only.
