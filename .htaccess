@@ -7,16 +7,16 @@ Options -Indexes
     RewriteEngine On
 
     # Keep ACME/verification challenges available at the document root.
-    RewriteRule ^\\.well-known(?:/|$) - [L]
+    RewriteRule ^\.well-known(?:/|$) - [L]
 
     # Block dotfiles, including .env, .git, and repository metadata.
-    RewriteRule (^|/)\\.(?!well-known(?:/|$)) - [F,L,NC]
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
 
     # Block direct access to Laravel source and runtime directories.
     RewriteRule ^(?:app|bootstrap|config|database|docs|lang|resources|routes|scripts|skills|storage|tests|vendor)(?:/|$) - [F,L,NC]
 
     # Block project and development files from the web root.
-    RewriteRule ^(?:artisan|composer\\.(?:json|lock)|package(?:-lock)?\\.json|phpunit(?:\\.[^/]+)?\\.xml|vite\\.config\\.js|postcss\\.config\\.js|tailwind\\.config\\.js|README\\.md|AGENTS\\.md|PROJECT_[^/]+|VOYEX_[^/]+|auth\\.json|test_pdf2\\.php)$ - [F,L,NC]
+    RewriteRule ^(?:artisan|composer\.(?:json|lock)|package(?:-lock)?\.json|phpunit(?:\.[^/]+)?\.xml|vite\.config\.js|postcss\.config\.js|tailwind\.config\.js|README\.md|AGENTS\.md|PROJECT_[^/]+|VOYEX_[^/]+|auth\.json|test_pdf2\.php)$ - [F,L,NC]
 
     # Requests already targeting /public are handled by public/.htaccess.
     RewriteRule ^public/ - [L]
