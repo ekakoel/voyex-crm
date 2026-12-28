@@ -3092,3 +3092,10 @@ oute('itineraries.create', ['inquiry_id' => ->id]) so itinerary create page open
 - Added a Manager/Director-only modal on Inquiry Detail with explanatory copy that the deadline is an internal Reservation performance target and does not change transaction status.
 - Updated the unassigned Inquiry deadline digest to identify the date as `Quotation Deadline`.
 - Added English, Simplified Chinese and Traditional Chinese translations for the new labels, actions and explanatory text.
+
+
+## 2026-12-28 — Reservation Quotation Deadline Watch
+
+- Renamed Inquiry deadline labels to `Quotation Deadline` across the Inquiry list, detail, form guidance and Reservation dashboard.
+- Reservation notifications distinguish approaching deadlines from overdue deadlines. H+N denotes days overdue; H-N denotes days remaining.
+- The dashboard overdue count and deadline watch use the same unsent-quotation rule so a draft quote does not falsely satisfy the deadline.
