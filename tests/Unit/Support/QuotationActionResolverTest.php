@@ -31,6 +31,7 @@ class QuotationActionResolverTest extends TestCase
             $table->date('validity_date')->nullable();
             $table->timestamp('last_sent_at')->nullable();
             $table->string('send_status', 80)->nullable();
+            $table->boolean('is_current_revision')->default(true);
             $table->unsignedBigInteger('revision_of_id')->nullable();
             $table->unsignedInteger('revision_number')->default(1);
             $table->string('validation_status', 80)->nullable();
@@ -296,6 +297,25 @@ class QuotationActionResolverTest extends TestCase
         $this->assertContains('view_summary', $keys);
         $this->assertContains('preview_download_pdf', $keys);
         $this->assertNotContains('edit_quotation', $keys);
+        $this->assertNotContains('generate_booking', $keys);
+    }
+
+    public function test_non_current_quotation_revision_is_read_only(): void
+    {
+        $quotation = $this->quotation([
+            'status' => 'approved',
+            'service_date' => today()->addDays(10)->toDateString(),
+            'validity_date' => today()->addDays(5)->toDateString(),
+            'last_sent_at' => now()->subDay(),
+            'send_status' => 'sent',
+            'is_current_revision' => false,
+        ]);
+
+        $keys = $this->keys($quotation);
+
+        $this->assertContains('view_summary', $keys);
+        $this->assertContains('preview_download_pdf', $keys);
+        $this->assertNotContains('create_revision', $keys);
         $this->assertNotContains('generate_booking', $keys);
     }
 
