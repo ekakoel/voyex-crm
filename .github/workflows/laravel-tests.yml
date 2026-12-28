@@ -149,7 +149,7 @@ jobs:
       - name: Check deployment credential
         id: config
         env:
-          DEPLOY_SSH_KEY: \${{ secrets.HOSTINGER_SSH_KEY }}
+          DEPLOY_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
         run: |
           if [ -z "$DEPLOY_SSH_KEY" ]; then
             echo "::warning::Missing HOSTINGER_SSH_KEY. Production deployment remains disabled until the dedicated SSH private key is stored as a repository secret."
@@ -161,9 +161,9 @@ jobs:
       - name: Block automatic deployment when migrations changed
         if: steps.config.outputs.configured == 'true'
         run: |
-          BASE="\${{ github.event.before }}"
+          BASE="${{ github.event.before }}"
           if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ]; then
-            if git diff --name-only "$BASE" "\${{ github.sha }}" -- database/migrations | grep -q .; then
+            if git diff --name-only "$BASE" "${{ github.sha }}" -- database/migrations | grep -q .; then
               echo "::error::Production deployment blocked: database migrations changed. Review the migration, take a verified production backup, obtain explicit approval, and apply the migration through the controlled release procedure before deploying."
               exit 1
             fi
@@ -174,12 +174,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: crm-vite-build
-          path: \${{ runner.temp }}/crm-vite-build
+          path: ${{ runner.temp }}/crm-vite-build
 
       - name: Configure SSH and verify Hostinger host key
         if: steps.config.outputs.configured == 'true'
         env:
-          DEPLOY_SSH_KEY: \${{ secrets.HOSTINGER_SSH_KEY }}
+          DEPLOY_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
         run: |
           set -euo pipefail
           install -m 700 -d ~/.ssh
@@ -201,7 +201,7 @@ jobs:
           SSH=(ssh -i ~/.ssh/crm_deploy_key -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts")
           TARGET="$DEPLOY_USER@$DEPLOY_HOST"
 
-          "\${SSH[@]}" "$TARGET" "APP_PATH='$DEPLOY_PATH' LEGACY_ENV_PATH='$LEGACY_ENV_PATH' bash -s" <<'REMOTE'
+          "${SSH[@]}" "$TARGET" "APP_PATH='$DEPLOY_PATH' LEGACY_ENV_PATH='$LEGACY_ENV_PATH' bash -s" <<'REMOTE'
           set -euo pipefail
           cd "$APP_PATH"
 
@@ -218,8 +218,8 @@ jobs:
           set_env() {
             key="$1"
             value="$2"
-            if grep -q "^\${key}=" .env; then
-              sed -i "s|^\${key}=.*$|\${key}=\${value}|" .env
+            if grep -q "^${key}=" .env; then
+              sed -i "s|^${key}=.*$|${key}=${value}|" .env
             else
               printf '%s=%s\n' "$key" "$value" >> .env
             fi
@@ -265,8 +265,8 @@ jobs:
           php artisan view:cache
           REMOTE
 
-          tar -czf "$RUNNER_TEMP/crm-vite-build.tar.gz" -C "\${{ runner.temp }}/crm-vite-build" .
-          cat "$RUNNER_TEMP/crm-vite-build.tar.gz" | "\${SSH[@]}" "$TARGET" "mkdir -p '$DEPLOY_PATH/public/build' && tar -xzf - -C '$DEPLOY_PATH/public/build'"
+          tar -czf "$RUNNER_TEMP/crm-vite-build.tar.gz" -C "${{ runner.temp }}/crm-vite-build" .
+          cat "$RUNNER_TEMP/crm-vite-build.tar.gz" | "${SSH[@]}" "$TARGET" "mkdir -p '$DEPLOY_PATH/public/build' && tar -xzf - -C '$DEPLOY_PATH/public/build'"
 
       - name: Verify production static assets and source protection
         if: steps.config.outputs.configured == 'true'
@@ -278,7 +278,7 @@ jobs:
               echo "Production Vite manifest is accessible (HTTP 200)."
               break
             fi
-            echo "Waiting for production Vite manifest; attempt $attempt returned HTTP \${code:-unknown}."
+            echo "Waiting for production Vite manifest; attempt $attempt returned HTTP ${code:-unknown}."
             sleep 10
           done
           [ "$code" = "200" ] || { echo "::error::Production Vite manifest is not accessible"; exit 1; }
