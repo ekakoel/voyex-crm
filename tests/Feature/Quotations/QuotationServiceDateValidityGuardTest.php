@@ -40,6 +40,20 @@ class QuotationServiceDateValidityGuardTest extends TestCase
         );
     }
 
+    public function test_expired_validity_requires_revalidation_even_without_service_date(): void
+    {
+        $quotation = (new Quotation())->forceFill([
+            'status' => QuotationStatus::Draft->value,
+            'service_date' => null,
+            'validity_date' => today()->subDay()->toDateString(),
+        ]);
+
+        $this->assertTrue($quotation->requiresVendorPriceRevalidation());
+        $this->assertFalse(
+            app(QuotationWorkflowService::class)->canTransition($quotation, QuotationStatus::Sent->value)
+        );
+    }
+
     public function test_service_date_on_validity_end_date_remains_within_price_period(): void
     {
         $date = today()->addDays(5)->toDateString();
