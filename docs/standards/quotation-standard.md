@@ -401,3 +401,12 @@ Last Updated: 2026-12-10
 - Validation is locked for a previously sent quotation, including one moved to `need_revalidation`. Create a new Quotation Revision to revalidate vendor prices and preserve the original sent price snapshot.
 - For unsent draft/revision quotations, a detected master-rate change resets `is_validated`, `validated_at`, and `validated_by`; stale validation cannot remain valid after a price change.
 - This protection does not replace the still-required per-service vendor contract validity check against Service Date.
+
+
+### Service Date vs Vendor Price Validity Guard
+
+- If `service_date` exists and `validity_date` is missing, the quotation requires vendor price revalidation.
+- If `service_date` is later than `validity_date`, the quotation requires vendor price revalidation immediately; do not wait until the validity date passes relative to today.
+- Until the validity period covers the Service Date and pricing is revalidated, block quotation send, customer approval, internal approval and Booking conversion.
+- A previously sent quotation must be revised before price revalidation; preserve its sent price snapshot. Existing Booking records are exempt and continue their operational/financial lifecycle.
+- The quotation-level date guard is conservative. Per-service/per-vendor contract validity remains necessary where a quotation contains multiple vendors or different service contract periods.
