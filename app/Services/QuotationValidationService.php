@@ -556,6 +556,42 @@ class QuotationValidationService
         $this->refreshProgress($quotation);
     }
 
+    public function invalidateItemsForVendorPriceRevalidation(
+        Quotation $quotation,
+        string $reason = 'Vendor price revalidation required.'
+    ): int {
+        $quotation->unsetRelation('items');
+        $this->syncValidationRequirements($quotation, false);
+
+        $invalidatedItems = $quotation->items()
+            ->where('is_validation_required', true)
+            ->where('is_validated', true)
+            ->update([
+                'is_validated' => false,
+                'validated_at' => null,
+                'validated_by' => null,
+                'validation_notes' => $reason,
+            ]);
+
+        $quotationPatch = [];
+        foreach ([
+            'validation_status' => 'needs_revalidation',
+            'next_action' => 'revalidate_quotation',
+            'validated_at' => null,
+            'validated_by' => null,
+        ] as $column => $value) {
+            if (Schema::hasColumn('quotations', $column)) {
+                $quotationPatch[$column] = $value;
+            }
+        }
+
+        if ($quotationPatch !== []) {
+            $quotation->forceFill($quotationPatch)->save();
+        }
+
+        return (int) $invalidatedItems;
+    }
+
     public function getProgress(Quotation $quotation): array
     {
         $itemsQuery = $quotation->items();
