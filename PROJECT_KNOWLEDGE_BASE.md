@@ -1029,3 +1029,10 @@ Lanjutan wajib:
 - Reservation users cannot set or change the deadline. Their ordinary Inquiry updates preserve the current value.
 - The deadline is performance-only and never changes transaction status/eligibility. It remains distinct from the 24-hour First Response SLA.
 - No new schema was introduced. PermissionSeeder/RolePermissionSeeder were updated; no database seeding was run.
+
+
+## 2026-12-28 — Frontend Production Build CI Gate
+
+- Added `npm ci` and `npm run build` to the Laravel Tests workflow so production Vite compilation is verified on pushes and pull requests to `main` alongside PHP syntax, Blade compilation, MariaDB PHPUnit and Date Format Guard.
+- The build runs without connecting to or mutating the database.
+- Verification of the newly added CI step is pending its first completed run.
