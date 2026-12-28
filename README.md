@@ -48,6 +48,10 @@ Untuk Windows PowerShell:
 powershell -ExecutionPolicy Bypass -File scripts/ci/check-date-format.ps1
 ```
 
+## Production Auto Deployment
+
+GitHub Actions deploys successful `main` releases to `https://crm.balikamitour.com` after the full Laravel CI suite. Configure the Hostinger SSH secrets and follow [`docs/technical/PRODUCTION_DEPLOYMENT_AUTOMATION.md`](docs/technical/PRODUCTION_DEPLOYMENT_AUTOMATION.md). Production migrations and seeders are deliberately excluded from automatic deployment and require separate review and approval.
+
 ## Deploy Permission Baseline
 
 Untuk menyamakan permission lintas environment (tanpa reset DB), jalankan:
