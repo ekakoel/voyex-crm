@@ -39,7 +39,7 @@
                 <h2 class="text-lg font-bold text-gray-900 dark:text-white">2. Alur Kerja Utama</h2>
                 <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
                     <li>Catat kebutuhan pelanggan pada <strong>Inquiries</strong>.</li>
-                    <li>Siapkan itinerary dan layanan yang diminta.</li>
+                    <li>Jika diperlukan, siapkan itinerary yang sesuai. Itinerary bersifat opsional; quotation dapat dibuat langsung dari inquiry.</li>
                     <li>Buat <strong>Quotation</strong>, periksa harga dan detail layanan, lalu jalankan proses validasi/persetujuan yang tersedia.</li>
                     <li>Setelah disetujui dan siap diproses, ubah quotation menjadi <strong>Booking</strong>.</li>
                     <li>Kelola pemesanan layanan, voucher, dan operasional melalui Booking.</li>
@@ -58,15 +58,15 @@
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Inquiries</h3>
-                    <p>Buat inquiry berdasarkan permintaan agen atau pelanggan. Isi kontak, tanggal perjalanan, jumlah peserta, durasi, destinasi, serta kebutuhan khusus. Perbarui status dan tindak lanjut agar tim dapat mengetahui progres permintaan.</p>
+                    <p>Buat inquiry berdasarkan permintaan agen atau pelanggan. Isi kontak, tanggal kedatangan/tanggal layanan, jumlah peserta, durasi, destinasi, serta kebutuhan khusus. Perbarui status dan tindak lanjut. Periksa tanggal perjalanan sebelum membuat quotation; tanggal layanan yang sudah lewat tidak dapat diproses sebagai quotation aktif.</p>
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Itineraries</h3>
-                    <p>Susun urutan hari perjalanan dan tambahkan service items yang diperlukan, seperti hotel, transport, aktivitas, island transfer, makanan/minuman, atau atraksi. Pastikan hari layanan, kuantitas, detail, dan harga sesuai permintaan sebelum digunakan pada quotation.</p>
+                    <p>Itinerary digunakan bila pelanggan membutuhkan susunan perjalanan per hari. Tambahkan service items seperti hotel, transport, aktivitas, island transfer, makanan/minuman, atau atraksi. Itinerary tidak wajib untuk membuat quotation. Jika tersedia itinerary yang sudah sesuai dengan permintaan dan durasi inquiry, itinerary tersebut dapat digunakan; jangan gunakan itinerary yang tidak sesuai. Pastikan hari layanan, kuantitas, detail, dan harga benar.</p>
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Quotations</h3>
-                    <p>Buat quotation dari inquiry atau itinerary. Periksa detail customer, guest, tanggal, layanan, harga, mata uang, dan total. Gunakan proses validasi, approval, pengiriman, respons pelanggan, atau revisi yang tersedia. Quotation yang disetujui dapat dikonversi menjadi booking. Voucher diterbitkan dari Booking untuk layanan yang benar-benar dipesan, bukan dari quotation.</p>
+                    <p>Buat quotation dari inquiry. Pilih itinerary hanya jika ada itinerary yang sesuai; pemilihan itinerary bersifat opsional. Isi Order Number sesuai referensi order yang ditetapkan. Service Date adalah tanggal kedatangan customer. Isi Validity Date sesuai tanggal quotation mulai berlaku yang ditetapkan saat quotation dibuat. Periksa Pax, durasi, layanan, kuantitas, harga katalog/kontrak, mata uang, exchange rate, dan total. Untuk menambahkan layanan tanpa itinerary, gunakan <strong>Add Service</strong> untuk memilih layanan katalog; gunakan bagian <strong>Additional Service → Add Item</strong> hanya untuk item tambahan manual yang memang diperlukan. Form tidak dapat disimpan tanpa item quotation. Simpan sebagai draft untuk pemeriksaan; jangan mengirim quotation sebelum data dan harga diverifikasi serta proses validasi/approval diselesaikan. Quotation yang disetujui dapat dikonversi menjadi booking. Voucher diterbitkan dari Booking untuk layanan yang benar-benar dipesan, bukan dari quotation.</p>
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Bookings — Booking Services & Operations</h3>
@@ -132,7 +132,7 @@
                 <h2 class="text-lg font-bold text-gray-900 dark:text-white">2. Main Workflow</h2>
                 <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
                     <li>Record the customer or agent request in <strong>Inquiries</strong>.</li>
-                    <li>Prepare the itinerary and required services.</li>
+                    <li>Prepare a suitable itinerary when needed. An itinerary is optional; a quotation can be created directly from an inquiry.</li>
                     <li>Create a <strong>Quotation</strong>, review pricing and service details, then complete the available validation and approval steps.</li>
                     <li>Once approved and ready to proceed, convert the quotation into a <strong>Booking</strong>.</li>
                     <li>Manage service bookings, vouchers, and operations from the Booking workspace.</li>
@@ -159,7 +159,7 @@
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Quotations</h3>
-                    <p>Create a quotation from an inquiry or itinerary. Review customer and guest details, dates, services, prices, currency, and totals. Complete the available validation, approval, sending, customer response, or revision workflow. An approved quotation can be converted into a booking. Vouchers are issued from Booking for services that are actually booked, not from the quotation.</p>
+                    <p>Create a quotation from an inquiry. Select an itinerary only when a suitable one exists; itinerary selection is optional. Enter the Order Number using the assigned order reference. Service Date is the customer's arrival date. Set Validity Date to the date from which the quotation is made effective, as determined when creating it. Review pax, duration, services, quantities, catalog/contract prices, currency, exchange rate, and totals. To add services without an itinerary, use <strong>Add Service</strong> to select catalog services; use <strong>Additional Service → Add Item</strong> only for genuinely required manual additional items. The form cannot be saved without at least one quotation item. Save as a draft for review; do not send until service details and prices are verified and the required validation/approval is complete. An approved quotation can be converted into a booking. Vouchers are issued from Booking for services that are actually booked, not from the quotation.</p>
                 </div>
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-white">Bookings — Booking Services & Operations</h3>
