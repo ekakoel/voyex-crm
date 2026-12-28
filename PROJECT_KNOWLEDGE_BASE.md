@@ -1064,3 +1064,11 @@ Lanjutan wajib:
 - Extended the Service Date guard to prevent restoring a soft-deleted unbooked quotation and prevent recording new quotation follow-ups after Service Date.
 - Existing Booking records remain exempt. Customer response history can still be recorded for audit, but non-terminal approval/revision transitions remain blocked by the workflow service.
 - Date Format Guard passed for the latest code commit; Laravel Tests are running.
+
+
+## 2026-12-28 — Sent Quotation Price Snapshot Protection
+
+- Sent quotations are immutable for automatic master-rate synchronization. `Quotation::hasBeenSent()` uses `last_sent_at`, `send_status=sent`, and sent/approved/booking states.
+- A sent quotation in `need_revalidation` must be revised before price validation; the original sent prices remain unchanged.
+- Master-rate changes on unsent drafts/revisions reset validation metadata.
+- Unit tests cover sent detection, sync suppression and revision-required validation lock. Service Date-specific vendor contract price source remains unimplemented and must be addressed before release readiness.
