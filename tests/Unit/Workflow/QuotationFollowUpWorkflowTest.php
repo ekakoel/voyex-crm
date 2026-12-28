@@ -585,7 +585,7 @@ class QuotationFollowUpWorkflowTest extends TestCase
             'approval_status' => 'waiting_customer_response',
             'current_stage' => 'customer_follow_up',
             'next_action' => 'follow_up_customer',
-            'validity_date' => now()->addDays(5)->toDateString(),
+            'validity_date' => now()->addDays(10)->toDateString(),
             'service_date' => now()->addDays(7)->toDateString(),
             'last_sent_at' => now(),
             'created_at' => now(),
