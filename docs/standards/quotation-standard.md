@@ -385,3 +385,10 @@ Last Updated: 2026-12-10
 - `validity_date` represents the end of the applicable vendor contracted price period, not customer approval. If the contract period has ended or the service date falls outside the contract period, affected service prices must be revalidated against the vendor contract applicable to each service date. Preserve the previous price snapshot and revision history.
 - **Quotation Deadline** is an internal Manager/Owner deadline for Reservation response and quotation preparation, exclusively for performance/SLA reporting. It must not affect any Inquiry, Itinerary, Quotation, Booking, Invoice or Payment status, eligibility or workflow.
 - `ServiceRateHistory` currently stores quotation/item rate history with `start_date` and `end_date`; do not treat it as a complete vendor contract register unless vendor contract ownership, contract identity, scope, and historical source-of-truth are explicitly represented and verified. A dedicated vendor contract model/data source remains an architecture decision and must not be introduced through an unapproved schema change.
+
+
+### Expired Unbooked Quotation — Mutation Coverage Update (2026-12-28)
+
+- The Quotation Validation controller locks validation page and mutation endpoints when an unbooked quotation has a past Service Date.
+- The legacy Booking Store request independently rejects past Service Date, in addition to the controller's locked booking-generation path.
+- Global discount and quotation item cancellation mutations reject an expired unbooked quotation. Terminal closure transitions remain permitted.
