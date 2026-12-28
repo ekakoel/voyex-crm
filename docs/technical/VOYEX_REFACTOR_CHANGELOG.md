@@ -917,7 +917,7 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 
 ## 2026-12-28 — Quotation Deadline Measurement Logic
 
-- Centralized active deadline work in `InquiryDeadlineReminder::pendingQuotationQuery()` and detect sent quotations via `last_sent_at`, `sent_at`, `send_status`, with legacy status fallback.
+- Centralized active deadline work in `InquiryDeadlineReminder::pendingQuotationQuery()` and detect sent quotations via `last_sent_at`, `send_status`, with legacy status fallback.
 - Draft quotations remain pending until sent; sent quotations leave the deadline watch.
 - Deadline Watch includes overdue active inquiries; dashboard overdue KPI now shares the same query. H+N indicates days overdue.
 - Reservation deadline email reminders now reuse the shared query and stop after Quotation send. No transaction status is mutated.
