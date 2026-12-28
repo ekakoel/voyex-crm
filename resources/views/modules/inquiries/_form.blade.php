@@ -82,18 +82,21 @@
             @enderror
         </div>
 
-        <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Deadline') }}</label>
-            <input
-                name="deadline"
-                type="date"
-                value="{{ old('deadline', isset($inquiry->deadline) ? $inquiry->deadline->format('Y-m-d') : '') }}"
-                class="mt-1 app-input"
-            >
-            @error('deadline')
-                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-            @enderror
-        </div>
+        @if ($canSetDeadline ?? false)
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Quotation Deadline') }}</label>
+                <input
+                    name="deadline"
+                    type="date"
+                    value="{{ old('deadline', isset($inquiry->deadline) ? $inquiry->deadline->format('Y-m-d') : '') }}"
+                    class="mt-1 app-input"
+                >
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ui_phrase('Internal Reservation response and quotation preparation target. This does not change transaction status.') }}</p>
+                @error('deadline')
+                    <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+        @endif
         <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ ui_phrase('Priority') }}</label>
             <select name="priority" class="mt-1 app-input" required>
