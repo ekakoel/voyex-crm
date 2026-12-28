@@ -47,11 +47,11 @@ A regression test, tests/Unit/HostingerRootHtaccessTest.php, protects the requir
 
 ## Production environment configuration
 
-The live public_html/.env was absent. A domain-owned legacy environment file exists at:
+The live public_html/.env was absent before the recovery. A domain-owned legacy environment file existed at:
 
 /home/<hosting-account>/domains/crm.balikamitour.com/voyex-crm/.env
 
-The deployment job reuses this existing file only when public_html/.env is absent. It does not print or store secret values. It preserves the existing APP_KEY, database password, and mail credentials, then normalizes only these non-secret settings:
+The recovery reused this existing file only after verifying, without printing values, that it contained the expected existing MySQL database/user, a non-empty APP_KEY and DB_PASSWORD. It preserved the existing credentials and normalized only these non-secret settings:
 
 - APP_ENV=production
 - APP_DEBUG=false
@@ -59,7 +59,7 @@ The deployment job reuses this existing file only when public_html/.env is absen
 - APP_TIMEZONE=Asia/Makassar
 - APP_URL=https://crm.balikamitour.com
 
-Before deploying, the script fails closed unless the environment file contains the existing MySQL configuration for the CRM database and a non-empty existing APP_KEY and DB_PASSWORD. It does not generate or rotate credentials.
+No credentials were generated or rotated.
 
 ## GitHub Actions secret
 
@@ -69,7 +69,7 @@ Add one repository Actions secret:
 |---|---|
 | HOSTINGER_SSH_KEY | Dedicated ED25519 private key corresponding to the public key github-actions-voyex-crm-prod already installed in Hostinger |
 
-Never commit or share the private key. Do not store it in Obsidian, project documentation, or repository files. The deploy job remains skipped until this secret is configured.
+Never commit or share the private key. Do not store it in Obsidian, project documentation, or repository files. The automated deploy job remains skipped until this secret is configured.
 
 ## Database and production safety
 
@@ -90,12 +90,25 @@ Never commit or share the private key. Do not store it in Obsidian, project docu
 - [x] Pin and verify the Hostinger ED25519 server fingerprint in GitHub Actions.
 - [x] Create a fresh manual file backup.
 - [x] Add root Laravel .htaccess protection and its regression test.
-- [ ] Connect GitHub browser session and add HOSTINGER_SSH_KEY to repository Actions secrets.
-- [ ] Confirm the latest GitHub CI run passes.
-- [ ] Rerun the workflow after the secret is added and verify the production deploy job.
-- [ ] Verify the Vite manifest and protected source paths.
+- [ ] Add HOSTINGER_SSH_KEY to repository Actions secrets.
+- [x] Confirm the latest GitHub CI run passes.
+- [x] Verify the Vite manifest and protected source paths.
 - [ ] Obtain explicit approval before any production database query, migration, or other database operation.
+
+## Production recovery record — 2026-12-28
+
+- Production checkout was 12 commits behind origin/main (local 26c552f; origin/main 653f17e). The server working tree was clean and the intervening changes contained no database migrations.
+- GitHub Actions run 52227423074 for 653f17efb770a7e12ad0545515341778045d3c1c completed successfully: Laravel Tests and Date Format Guard passed. The Deploy to Hostinger Production job was skipped because HOSTINGER_SSH_KEY was not configured.
+- Direct Hostinger recovery used a fast-forward-only update to 653f17efb770a7e12ad0545515341778045d3c1c; no force reset or database operation was run.
+- Restored public_html/.env from the existing sibling voyex-crm/.env, validated expected production settings without displaying secrets, set permissions to 600, and normalized production APP settings.
+- Restored the repository root .htaccess. This routes requests through public/ and denies direct HTTP access to environment, Git metadata, source/runtime directories, Composer files and project documents.
+- Ran Composer production dependency installation. Removing dev dependencies exposed stale generated bootstrap package manifests referencing the removed Collision provider; regenerated optimized autoload/package discovery with composer dump-autoload --no-dev.
+- Rebuilt config, route and Blade caches. PHP's symlink() function was disabled, so created the public/storage symlink using the hosting shell: public/storage -> ../storage/app/public.
+- HTTP smoke checks passed: /, /login and /build/manifest.json returned 200; composer.json, .env, .git/config, vendor/autoload.php and app/ returned 403.
+- Login response contained the expected Bali Kami Tour login form. Vite manifest references were checked against files present on the server.
+- No production database query, migration, seeder, reset, import or write was performed. Authenticated workflows and database connectivity were not verified and remain a separate controlled check.
+- Hostinger native auto-deployment remains OFF. GitHub Actions deployment automation still requires HOSTINGER_SSH_KEY; the recovery was performed directly through Hostinger shell after CI passed.
 
 ## Operational note
 
-CI green is not proof of production deployment. Production is considered deployed only when the GitHub deploy job succeeds and the static smoke checks pass. A skipped deploy job means the SSH secret has not been configured. The dynamic Laravel application/database health check remains a separate controlled verification step.
+CI green alone is not proof of production deployment. For automated releases, production is considered deployed only when the GitHub deploy job succeeds and its smoke checks pass. A skipped deploy job means its SSH secret is not configured. For manual recovery, record the deployed commit and production HTTP smoke checks as above. Dynamic database-dependent and authenticated workflow checks require separate authorization and verification.
