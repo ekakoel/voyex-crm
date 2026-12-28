@@ -287,6 +287,13 @@ Route::middleware('auth')->group(function () {
             'permission:module.quotations.access',
             'module.permission:quotations',
         ]);
+    Route::post('quotations/{quotation}/revisions', [SalesQuotationController::class, 'createRevision'])
+        ->name('quotations.revisions.store')
+        ->middleware([
+            'module:quotations',
+            'permission:module.quotations.access',
+            'module.permission:quotations',
+        ]);
     Route::post('quotations/{quotation}/approve', [SalesQuotationController::class, 'approve'])
         ->name('quotations.approve')
         ->middleware([
