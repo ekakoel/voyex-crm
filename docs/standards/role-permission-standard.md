@@ -40,3 +40,9 @@ Seeder changes require running the project's normal baseline seed process in the
 - It authorizes setting or revising the internal Reservation quotation-response deadline only while the Inquiry is active and has no linked Quotation.
 - It does not grant Inquiry edit, reassignment, Quotation approval, or any transaction status permission.
 - The route must enforce the permission and the Inquiry policy; the UI must hide the control from users without it.
+
+
+### Manager/Director Inquiry Access
+
+- Manager and Director default roles receive `module.inquiries.access` and `module.inquiries.read` so they can review Inquiry Detail and set the internal Quotation Deadline.
+- `inquiries.set-deadline` grants only the deadline action; it does not grant Inquiry CRUD update or reassignment.
