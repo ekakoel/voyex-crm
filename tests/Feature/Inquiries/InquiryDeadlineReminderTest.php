@@ -61,6 +61,6 @@ class InquiryDeadlineReminderTest extends TestCase
         $this->assertContains((int) $withoutQuotation->id, $visibleIds);
         $this->assertContains((int) $withDraftQuotation->id, $visibleIds);
         $this->assertNotContains((int) $withSentQuotation->id, $visibleIds);
-        $this->assertSame('Overdue 2d', InquiryDeadlineReminder::reminderLabel(today()->subDays(2)));
+        $this->assertSame('H+2', InquiryDeadlineReminder::reminderLabel(today()->subDays(2)));
     }
 }
