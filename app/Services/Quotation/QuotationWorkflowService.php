@@ -183,6 +183,26 @@ class QuotationWorkflowService
             return false;
         }
 
+        if ($quotation->requiresVendorPriceRevalidation()
+            && ! $this->hasExistingBooking($quotation)
+            && in_array($target, [
+                QuotationStatus::ReadyToSend->value,
+                QuotationStatus::Sent->value,
+                QuotationStatus::CustomerApproved->value,
+                QuotationStatus::Approved->value,
+                QuotationStatus::ConvertedToBooking->value,
+                QuotationStatus::BookingCreated->value,
+                QuotationStatus::BookingInProgress->value,
+                QuotationStatus::Invoiced->value,
+                QuotationStatus::WaitingPayment->value,
+                QuotationStatus::InOperation->value,
+                QuotationStatus::OperationAdjustment->value,
+                QuotationStatus::Finalized->value,
+                QuotationStatus::Completed->value,
+            ], true)) {
+            return false;
+        }
+
         if (in_array($target, [QuotationStatus::ReadyToSend->value, QuotationStatus::Sent->value], true)
             && ! (bool) ($this->quotationStatusService->validationProgress($quotation)['is_complete'] ?? false)) {
             return false;
@@ -206,11 +226,16 @@ class QuotationWorkflowService
             return false;
         }
 
+        return ! $this->hasExistingBooking($quotation);
+    }
+
+    private function hasExistingBooking(Quotation $quotation): bool
+    {
         if (! Schema::hasTable('bookings')) {
-            return true;
+            return false;
         }
 
-        return ! $quotation->booking()->exists();
+        return $quotation->booking()->exists();
     }
 
     public function canUsePostSentAction(Quotation $quotation, string $targetStatus): bool
