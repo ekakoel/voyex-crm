@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Bookings;
 
+use App\Http\Middleware\EnsureModuleEnabled;
+use App\Http\Middleware\EnsureModulePermission;
+use App\Http\Middleware\PermissionOrSuperAdmin;
 use App\Models\Quotation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,22 +16,28 @@ class BookingCreationGuardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_direct_and_legacy_booking_entry_points_reject_expired_service_date(): void
+    public function test_direct_generate_booking_rejects_expired_service_date(): void
     {
         $user = User::factory()->create();
-        $quotation = $this->makeExpiredApprovedQuotation($user->id);
+        $quotation = $this->makeApprovedQuotation($user->id, today()->subDay(), today()->addDays(30));
 
         $this->actingAs($user)
-            ->withoutMiddleware()
+            ->withoutMiddleware([EnsureModuleEnabled::class, EnsureModulePermission::class, PermissionOrSuperAdmin::class])
             ->from(route('bookings.index'))
             ->post(route('bookings.generate-from-quotation', $quotation))
             ->assertRedirect(route('bookings.index'))
             ->assertSessionHasErrors('quotation_id');
 
         $this->assertDatabaseMissing('bookings', ['quotation_id' => $quotation->id]);
+    }
+
+    public function test_legacy_booking_form_rejects_expired_service_date(): void
+    {
+        $user = User::factory()->create();
+        $quotation = $this->makeApprovedQuotation($user->id, today()->subDay(), today()->addDays(30));
 
         $this->actingAs($user)
-            ->withoutMiddleware()
+            ->withoutMiddleware([EnsureModuleEnabled::class, EnsureModulePermission::class, PermissionOrSuperAdmin::class])
             ->from(route('bookings.create'))
             ->post(route('bookings.store'), [
                 'quotation_id' => $quotation->id,
@@ -42,7 +51,42 @@ class BookingCreationGuardTest extends TestCase
         $this->assertDatabaseMissing('bookings', ['quotation_id' => $quotation->id]);
     }
 
-    private function makeExpiredApprovedQuotation(int $userId): Quotation
+    public function test_direct_generate_booking_rejects_service_date_outside_vendor_price_validity(): void
+    {
+        $user = User::factory()->create();
+        $quotation = $this->makeApprovedQuotation($user->id, today()->addDays(10), today()->addDays(5));
+
+        $this->actingAs($user)
+            ->withoutMiddleware([EnsureModuleEnabled::class, EnsureModulePermission::class, PermissionOrSuperAdmin::class])
+            ->from(route('bookings.index'))
+            ->post(route('bookings.generate-from-quotation', $quotation))
+            ->assertRedirect(route('bookings.index'))
+            ->assertSessionHasErrors('quotation_id');
+
+        $this->assertDatabaseMissing('bookings', ['quotation_id' => $quotation->id]);
+    }
+
+    public function test_legacy_booking_form_rejects_service_date_outside_vendor_price_validity(): void
+    {
+        $user = User::factory()->create();
+        $quotation = $this->makeApprovedQuotation($user->id, today()->addDays(10), today()->addDays(5));
+
+        $this->actingAs($user)
+            ->withoutMiddleware([EnsureModuleEnabled::class, EnsureModulePermission::class, PermissionOrSuperAdmin::class])
+            ->from(route('bookings.create'))
+            ->post(route('bookings.store'), [
+                'quotation_id' => $quotation->id,
+                'travel_date' => today()->addDays(10)->toDateString(),
+                'pax_adult' => 2,
+                'pax_child' => 0,
+            ])
+            ->assertRedirect(route('bookings.create'))
+            ->assertSessionHasErrors('quotation_id');
+
+        $this->assertDatabaseMissing('bookings', ['quotation_id' => $quotation->id]);
+    }
+
+    private function makeApprovedQuotation(int $userId, $serviceDate, $validityDate): Quotation
     {
         $now = now();
 
@@ -79,8 +123,8 @@ class BookingCreationGuardTest extends TestCase
             'inquiry_id' => $inquiryId,
             'status' => Quotation::STATUS_APPROVED,
             'validation_status' => 'valid',
-            'validity_date' => today()->addDays(30)->toDateString(),
-            'service_date' => today()->subDay()->toDateString(),
+            'validity_date' => $validityDate->toDateString(),
+            'service_date' => $serviceDate->toDateString(),
             'pax_adult' => 2,
             'pax_child' => 0,
             'sub_total' => 1000,
@@ -92,7 +136,7 @@ class BookingCreationGuardTest extends TestCase
         ]));
 
         $quotation->items()->create([
-            'description' => 'Expired service date test item',
+            'description' => 'Booking guard test item',
             'qty' => 1,
             'unit_price' => 1000,
             'total' => 1000,
