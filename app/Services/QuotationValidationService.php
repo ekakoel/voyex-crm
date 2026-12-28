@@ -1511,7 +1511,7 @@ class QuotationValidationService
     private function syncRateFromMasterForItem(QuotationItem $item, ?Quotation $quotation = null): bool
     {
         $quotation ??= $item->quotation;
-        if ($quotation && $this->quotationHasBeenSent($quotation)) {
+        if ($quotation && $quotation->hasBeenSent()) {
             return false;
         }
 
@@ -1563,19 +1563,6 @@ class QuotationValidationService
         $item->save();
 
         return true;
-    }
-
-    private function quotationHasBeenSent(Quotation $quotation): bool
-    {
-        $status = Quotation::normalizeStatus((string) ($quotation->status ?? ''));
-
-        return ! empty($quotation->last_sent_at)
-            || strtolower((string) ($quotation->send_status ?? '')) === 'sent'
-            || in_array($status, [
-                Quotation::STATUS_SENT,
-                Quotation::STATUS_CUSTOMER_APPROVED,
-                Quotation::FINAL_STATUS,
-            ], true);
     }
 
     private function resolveMasterRateForItem(QuotationItem $item): ?array
