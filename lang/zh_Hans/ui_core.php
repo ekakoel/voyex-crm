@@ -1498,4 +1498,10 @@ return [
     'Contact time cannot be before inquiry creation.' => '联系时间不能早于询价创建时间。',
     'A quotation cannot be converted into a booking after its service date has passed.' => '报价服务日期已过，无法再转换为预订。',
     'This quotation cannot be processed because its service date has passed.' => '此报价的服务日期已过，无法继续处理。',
+    'Quotation Deadline' => '报价截止日期',
+    'Internal Reservation response and quotation preparation target. This does not change transaction status.' => 'Reservation 内部回复询价和发送报价的目标期限。此期限不会更改交易状态。',
+    'Set Quotation Deadline' => '设置报价截止日期',
+    'Change Quotation Deadline' => '更改报价截止日期',
+    'Save Quotation Deadline' => '保存报价截止日期',
+    'Quotation deadline updated successfully.' => '报价截止日期已更新。',
 ];
