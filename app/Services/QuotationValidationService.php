@@ -83,7 +83,7 @@ class QuotationValidationService
         }
 
         $item->refresh();
-        $this->syncRateFromMasterForItem($item);
+        $this->syncRateFromMasterForItem($item, $quotation);
         $item->refresh();
 
         $item->loadMissing([
@@ -1500,7 +1500,7 @@ class QuotationValidationService
                 continue;
             }
 
-            $hasRateChanges = $this->syncRateFromMasterForItem($item) || $hasRateChanges;
+            $hasRateChanges = $this->syncRateFromMasterForItem($item, $quotation) || $hasRateChanges;
         }
 
         if ($hasRateChanges) {
@@ -1508,8 +1508,13 @@ class QuotationValidationService
         }
     }
 
-    private function syncRateFromMasterForItem(QuotationItem $item): bool
+    private function syncRateFromMasterForItem(QuotationItem $item, ?Quotation $quotation = null): bool
     {
+        $quotation ??= $item->quotation;
+        if ($quotation && $this->quotationHasBeenSent($quotation)) {
+            return false;
+        }
+
         $serviceable = $item->serviceable;
         if (! $serviceable) {
             return false;
@@ -1549,16 +1554,28 @@ class QuotationValidationService
             'total' => $total,
         ];
 
-        if (! (bool) ($item->is_validated ?? false)) {
-            $patch['is_validated'] = false;
-            $patch['validated_at'] = null;
-            $patch['validated_by'] = null;
-        }
+        // Any master-rate change invalidates the prior validation, even for previously validated draft items.
+        $patch['is_validated'] = false;
+        $patch['validated_at'] = null;
+        $patch['validated_by'] = null;
 
         $item->fill($patch);
         $item->save();
 
         return true;
+    }
+
+    private function quotationHasBeenSent(Quotation $quotation): bool
+    {
+        $status = Quotation::normalizeStatus((string) ($quotation->status ?? ''));
+
+        return ! empty($quotation->last_sent_at)
+            || strtolower((string) ($quotation->send_status ?? '')) === 'sent'
+            || in_array($status, [
+                Quotation::STATUS_SENT,
+                Quotation::STATUS_CUSTOMER_APPROVED,
+                Quotation::FINAL_STATUS,
+            ], true);
     }
 
     private function resolveMasterRateForItem(QuotationItem $item): ?array
