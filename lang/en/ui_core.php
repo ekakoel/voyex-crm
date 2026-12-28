@@ -1532,4 +1532,5 @@ return [
     'Quotation Deadline Watch' => 'Quotation Deadline Watch',
     'Quotation deadline overdue' => 'Quotation deadline overdue',
     'Quotation deadline approaching' => 'Quotation deadline approaching',
+    'This quotation was previously sent. Create a new revision to revalidate vendor pricing while preserving the sent quotation history.' => 'This quotation was previously sent. Create a new revision to revalidate vendor pricing while preserving the sent quotation history.',
 ];
