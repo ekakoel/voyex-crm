@@ -1003,3 +1003,12 @@ Lanjutan wajib:
 - Fixed invalid Tailwind utility in Quotation Revision History and made Inquiry Communication required-marker test assertions whitespace-tolerant after CI reported a false-negative caused by rendered indentation.
 - CI before the correction: shared PHPUnit had 1 failure in `InquiryCommunicationTest::test_customer_communication_required_markers_render_immediately_after_field_labels` (230 tests, 2,979 assertions); PHP lint, Blade cache, and the schema-isolated test segment completed before job failure. A post-fix CI run is required.
 - No database schema/data change or production deployment was made.
+
+
+## 2026-12-28 — Quotation Service Date Guard Implementation
+
+- Unbooked quotations with a past Service Date are blocked from non-terminal workflow transitions. Lost, Cancelled and Rejected remain permitted so the case can be closed.
+- Booking creation independently rejects an approved quotation after its Service Date. An already existing Booking is resolved before the expiry guard and is not blocked by the quotation rule.
+- Quotation actions reduce to View Summary for an expired unbooked quotation; direct Quotation Edit and Update endpoints also reject processing.
+- Added a schema-isolated regression test for the workflow transition guard.
+- Vendor contract price applicability by each service's Service Date remains unverified. `ServiceRateHistory` is tied to quotation/item snapshots and must not be assumed to be a vendor contract register. Do not add vendor contract schema without a separately approved data model.
