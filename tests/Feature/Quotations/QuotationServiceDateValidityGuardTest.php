@@ -56,7 +56,7 @@ class QuotationServiceDateValidityGuardTest extends TestCase
 
     public function test_service_date_on_validity_end_date_remains_within_price_period(): void
     {
-        $date = today()->addDays(5)->toDateString();
+        $date = today()->toDateString();
         $quotation = (new Quotation())->forceFill([
             'status' => QuotationStatus::Draft->value,
             'service_date' => $date,
