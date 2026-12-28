@@ -95,3 +95,15 @@ These rules define the email behavior for inquiry assignment and deadline remind
 - Corrected the Inquiry Detail `Record Outbound Communication` form so the required asterisk for `Channel` and `Communication Summary` is rendered directly after each field label, rather than after the input control.
 - `Contact At` remains optional and does not receive a required marker.
 - Added a feature regression test for the rendered label/field order. No validation rules, communication data, SLA calculation, or database schema changed.
+
+
+## Quotation Deadline — Reservation Performance Control (2026-12-28)
+
+- The existing `inquiries.deadline` field is the internal Quotation Deadline for Reservation to respond to the Inquiry and prepare/send the Quotation.
+- It is set or revised by Manager/Director (and Administrator/Super Admin through their full permission set) using `inquiries.set-deadline`.
+- Reservation users cannot set or change this deadline. Existing deadline values are preserved when non-authorized users edit other Inquiry fields.
+- Deadline changes are recorded through the Inquiry activity audit snapshot.
+- The deadline is performance/SLA information only. It must not change Inquiry, Itinerary, Quotation, Booking, Invoice or Payment status, eligibility or workflow.
+- Once a Quotation is linked, the deadline is locked to preserve the original performance target.
+- This deadline is distinct from the First Response SLA, which remains 24 elapsed calendar hours from Inquiry creation and is satisfied only by recorded outbound customer communication.
+- No new database column or table was introduced; the existing deadline field, reminders and overdue attention indicators are reused.
