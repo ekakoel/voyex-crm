@@ -119,6 +119,7 @@ class QuotationActionResolver
             && ! in_array($logicalStatus, ['completed', 'cancelled', 'lost', 'rejected'], true)) {
             $this->addStandard($actions, $quotation, 'create_revision', 'quotations.revisions.store', 'POST', 'primary', null, null, $this->canUpdate($quotation, $user));
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
+            $this->addStandard($actions, $quotation, 'preview_download_pdf', 'quotations.pdf', 'GET', 'secondary');
 
             return $this->sorted($actions);
         }
@@ -129,6 +130,7 @@ class QuotationActionResolver
             $this->addStandard($actions, $quotation, 'revalidate_quotation', 'quotations.validate.show', 'GET', 'primary', null, null, $this->canValidate($user));
             $this->addStandard($actions, $quotation, 'edit_quotation', 'quotations.edit', 'GET', 'secondary', null, null, $this->canUpdate($quotation, $user));
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
+            $this->addStandard($actions, $quotation, 'preview_download_pdf', 'quotations.pdf', 'GET', 'secondary');
 
             return $this->sorted($actions);
         }
