@@ -206,6 +206,7 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
         $item = $revision->items()->firstOrFail();
         $this->assertTrue((bool) $item->is_validation_required);
         $this->assertFalse((bool) $item->is_validated);
+        $this->assertSame(QuotationItem::STATUS_ACTIVE, $item->status);
         $this->assertNull($item->validated_at);
         $this->assertNull($item->validated_by);
         $this->assertSame('Vendor price revalidation required.', $item->validation_notes);
