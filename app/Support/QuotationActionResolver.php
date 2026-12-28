@@ -107,6 +107,13 @@ class QuotationActionResolver
             return $this->sorted($actions);
         }
 
+        if ($quotation->requiresVendorPriceRevalidation() && ! $booking && $quotation->hasBeenSent()) {
+            $this->addStandard($actions, $quotation, 'edit_quotation', 'quotations.edit', 'GET', 'primary', null, null, $this->canUpdate($quotation, $user));
+            $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
+
+            return $this->sorted($actions);
+        }
+
         if (in_array($logicalStatus, ['completed'], true)) {
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
 
