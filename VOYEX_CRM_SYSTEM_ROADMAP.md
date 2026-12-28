@@ -2749,3 +2749,10 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Locked deadline changes once a Quotation is linked, preserving the original performance target.
 - Clarified UI labels and email digest copy. The deadline remains performance-only and does not affect any transaction status or eligibility.
 - Added feature tests for Manager update, Reservation denial, status invariance, and role-based UI visibility. Permission seeding is updated but has not been run against any database.
+
+
+## 2026-12-28 — Frontend Production Build CI Gate
+
+- Added `npm ci` and `npm run build` to the Laravel Tests workflow so production Vite compilation is verified on pushes and pull requests to `main` alongside PHP syntax, Blade compilation, MariaDB PHPUnit and Date Format Guard.
+- The build runs without connecting to or mutating the database.
+- Verification of the newly added CI step is pending its first completed run.
