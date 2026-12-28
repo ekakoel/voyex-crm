@@ -2709,3 +2709,13 @@ Latest implementation note (2026-12-11 — Director Dashboard KPI Initialization
 - Paragraphs and list items preserve line breaks; entities are decoded; full notes are shown without the previous 72-character truncation.
 - Uses `SafeRichText::plainTextWithBreaks()` and escaped Blade output. No raw HTML rendering, data rewrite, schema, or workflow change.
 - Added unit coverage for formatting, plain text, empty values, and script removal.
+
+
+## 2026-12-28 — Finalization Audit & CI Regression Fixes
+
+- Corrected the invalid Tailwind utility `font-  semibold` in Quotation Revision History to `font-semibold`.
+- Corrected the Inquiry Communication required-marker feature test to tolerate valid Blade indentation/whitespace while still asserting that each required marker is immediately associated with its field label.
+- Latest Laravel Tests run before this fix completed with 1 failure in that whitespace-sensitive assertion (230 tests, 2,979 assertions); the actual rendered HTML showed the asterisks in the correct positions. A new CI run is required to verify the correction.
+- Clarified Service Date, vendor-contract Validity Date, and internal Reservation Quotation Deadline definitions in quotation workflow documentation. The Reservation deadline must not change transaction states.
+- Release blockers still require source-level follow-up: verify server-side blocking of unbooked quotations after Service Date, and verify vendor-contract validity for each quotation service/date. Do not mark release ready until these controls and their regression tests are verified.
+- No database schema or production data was changed. Database-connected tests remain subject to explicit user approval under AGENTS.md; no production deployment was performed.
