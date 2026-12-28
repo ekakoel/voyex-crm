@@ -67,7 +67,7 @@ Add one repository Actions secret:
 
 | Secret | Value |
 |---|---|
-| HOSTINGER_SSH_KEY | Dedicated ED25519 private key corresponding to the public key github-actions-voyex-crm-prod already installed in Hostinger |
+| HOSTINGER_SSH_KEY | Unencrypted ED25519 private key corresponding to the public key `github-actions-voyex-crm-prod` installed in Hostinger. Store the complete private-key block, not the `.pub` line. Real multiline and literal `\\n` formatting are accepted; a base64-encoded private key is accepted with the `BASE64:` prefix. |
 
 Never commit or share the private key. Do not store it in Obsidian, project documentation, or repository files. The automated deploy job remains skipped until this secret is configured.
 
@@ -90,7 +90,7 @@ Never commit or share the private key. Do not store it in Obsidian, project docu
 - [x] Pin and verify the Hostinger ED25519 server fingerprint in GitHub Actions.
 - [x] Create a fresh manual file backup.
 - [x] Add root Laravel .htaccess protection and its regression test.
-- [ ] Add HOSTINGER_SSH_KEY to repository Actions secrets.
+- [x] Add HOSTINGER_SSH_KEY to repository Actions secrets (the workflow validates the private key format and its public-key fingerprint before SSH).
 - [x] Confirm the latest GitHub CI run passes.
 - [x] Verify the Vite manifest and protected source paths.
 - [x] Complete approved read-only production database connectivity and table-count verification; write operations still require separate explicit approval.
@@ -125,3 +125,13 @@ CI green alone is not proof of production deployment. For automated releases, pr
 - Live HTTP checks remained successful: /, /login, and /build/manifest.json returned 200.
 - No database data was deleted or modified by this verification. The row counts are a point-in-time snapshot; they are not a comparison against an earlier backup. Authenticated end-to-end workflows were not tested.
 - Any future database writes, migrations, or operational changes require separate explicit approval.
+
+
+## SSH deploy-key validation hardening — 2026-12-28
+
+- The first automated deployment attempt after adding the repository secret failed before authentication: OpenSSH reported `Load key ... error in libcrypto`, followed by `Permission denied (publickey,password)`.
+- The CI test job passed; the secret was present and the Hostinger server host-key fingerprint check passed. The failure was isolated to the private deploy-key file supplied through `HOSTINGER_SSH_KEY`.
+- Hostinger's authorized key entry `github-actions-voyex-crm-prod` was read through the Hostinger connector. Its public-key fingerprint is `SHA256:jm2+snLz0cq0LDRrSPHuYYnt7b0BSzfJE+xWqINep7g`.
+- Workflow commit `ba7c9ab66dbe7b504d19e8a467c6f02087acd985` now normalizes CRLF and literal `\\n` separators, accepts a `BASE64:`-prefixed encoded private key, validates the unencrypted private key with `ssh-keygen`, and compares its derived public fingerprint with the exact Hostinger authorized key before attempting SSH.
+- The private key is never printed or written to repository artifacts. A malformed, encrypted, public-only, or mismatched key is rejected before deployment.
+- This hardening changes only the GitHub Actions workflow; it does not alter production files or database contents. The deployment must still be rerun and the production smoke check must pass before the release is marked deployed.
