@@ -1541,4 +1541,5 @@ return [
     'Only a previously sent quotation can be revised through this action.' => 'Only a previously sent quotation can be revised through this action.',
     'Unable to create a quotation revision. Please review the quotation and try again.' => 'Unable to create a quotation revision. Please review the quotation and try again.',
     'New quotation revision created. Revalidate vendor pricing before sending.' => 'New quotation revision created. Revalidate vendor pricing before sending.',
+    'Only the current quotation revision can be revised.' => 'Only the current quotation revision can be revised.',
 ];
