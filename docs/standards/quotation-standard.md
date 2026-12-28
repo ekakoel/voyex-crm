@@ -375,3 +375,13 @@ Last Updated: 2026-12-10
   - reduce Blade fragility,
   - make index pages easier to debug,
   - keep performance predictable by avoiding duplicate per-row transformation work in templates.
+
+
+## Service Date, Vendor Validity and Reservation Deadline (2026-12-28)
+
+- `service_date` is the date the guest uses the service. An unbooked quotation whose Service Date is before the current application date is no longer processable: it cannot be edited, sent, approved, revised, revalidated into a new transaction, or converted into a new Booking.
+- Existing Booking records are not expired by the Quotation Service Date rule. Their service operations, invoice, payment, reconciliation and closure continue under the Booking lifecycle blueprint.
+- The workflow service blocks non-terminal status transitions for an unbooked quotation after Service Date. The Booking conversion service independently rejects a past Service Date, and the Quotation action resolver hides processing actions. Terminal Lost/Cancelled/Rejected outcomes remain available for closure.
+- `validity_date` represents the end of the applicable vendor contracted price period, not customer approval. If the contract period has ended or the service date falls outside the contract period, affected service prices must be revalidated against the vendor contract applicable to each service date. Preserve the previous price snapshot and revision history.
+- **Quotation Deadline** is an internal Manager/Owner deadline for Reservation response and quotation preparation, exclusively for performance/SLA reporting. It must not affect any Inquiry, Itinerary, Quotation, Booking, Invoice or Payment status, eligibility or workflow.
+- `ServiceRateHistory` currently stores quotation/item rate history with `start_date` and `end_date`; do not treat it as a complete vendor contract register unless vendor contract ownership, contract identity, scope, and historical source-of-truth are explicitly represented and verified. A dedicated vendor contract model/data source remains an architecture decision and must not be introduced through an unapproved schema change.
