@@ -12,6 +12,7 @@ use App\Services\Quotation\QuotationValidationService as CurrentQuotationValidat
 use App\Services\Quotation\QuotationWorkflowService as CurrentQuotationWorkflowService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /** @group schema-isolated */
@@ -22,7 +23,7 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
         parent::setUp();
 
         Schema::disableForeignKeyConstraints();
-        foreach (['quotation_items', 'quotations'] as $table) {
+        foreach (['quotation_revisions', 'quotation_items', 'quotations'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::enableForeignKeyConstraints();
@@ -31,7 +32,7 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
             $table->id();
             $table->string('quotation_number')->nullable();
             $table->string('order_number')->nullable();
-            $table->unsignedBigInteger('inquiry_id')->nullable();
+            $table->unsignedBigInteger('inquiry_id')->nullable()->unique();
             $table->unsignedBigInteger('itinerary_id')->nullable();
             $table->unsignedBigInteger('revision_of_id')->nullable();
             $table->unsignedInteger('revision_number')->nullable();
@@ -95,12 +96,27 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
             $table->decimal('last_validated_markup', 15, 2)->nullable();
             $table->timestamps();
         });
+
+        Schema::create('quotation_revisions', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('quotation_id')->nullable();
+            $table->unsignedBigInteger('parent_quotation_id')->nullable();
+            $table->unsignedBigInteger('created_from_revision_id')->nullable();
+            $table->string('quotation_number')->nullable();
+            $table->unsignedInteger('version')->default(1);
+            $table->text('revision_reason')->nullable();
+            $table->unsignedBigInteger('revision_requested_by')->nullable();
+            $table->timestamp('revision_requested_at')->nullable();
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->json('metadata')->nullable();
+            $table->timestamps();
+        });
     }
 
     protected function tearDown(): void
     {
         Schema::disableForeignKeyConstraints();
-        foreach (['quotation_items', 'quotations'] as $table) {
+        foreach (['quotation_revisions', 'quotation_items', 'quotations'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::enableForeignKeyConstraints();
@@ -163,6 +179,7 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
     {
         $quotation = Quotation::withoutActivityLogging(fn () => Quotation::query()->create([
             'quotation_number' => 'QTN-REVALIDATE',
+            'inquiry_id' => 42,
             'status' => Quotation::STATUS_SENT,
             'validation_status' => QuotationValidationService::STATUS_VALID,
             'validity_date' => now()->addDays(7)->toDateString(),
@@ -204,12 +221,23 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
         ]);
 
         $item = $revision->items()->firstOrFail();
+        $this->assertSame((int) $quotation->id, (int) $revision->id, 'A revision must update the existing quotation row.');
+        $this->assertSame(42, (int) $revision->inquiry_id, 'The one-to-one Inquiry link must remain attached to the quotation.');
+        $this->assertSame(1, Quotation::query()->count(), 'Revision must not create a second quotation for the same Inquiry.');
+        $this->assertSame(2, (int) $revision->revision_number);
+        $this->assertSame(Quotation::STATUS_NEED_VALIDATION, $revision->status);
         $this->assertTrue((bool) $item->is_validation_required);
         $this->assertFalse((bool) $item->is_validated);
         $this->assertSame(QuotationItem::STATUS_ACTIVE, $item->status);
         $this->assertNull($item->validated_at);
         $this->assertNull($item->validated_by);
         $this->assertSame('Vendor price revalidation required.', $item->validation_notes);
+
+        $history = DB::table('quotation_revisions')->where('quotation_id', $quotation->id)->where('version', 2)->first();
+        $this->assertNotNull($history);
+        $snapshot = json_decode((string) $history->metadata, true);
+        $this->assertSame(Quotation::STATUS_SENT, $snapshot['snapshot']['quotation']['status']);
+        $this->assertTrue((bool) $snapshot['snapshot']['items'][0]['is_validated']);
     }
 
     public function test_vendor_price_revalidation_invalidates_validated_items_on_unsent_quotation(): void

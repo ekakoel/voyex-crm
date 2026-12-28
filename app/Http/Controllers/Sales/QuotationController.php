@@ -3814,6 +3814,28 @@ SVG;
     private function quotationRevisionHistoryModelFromLog(Quotation $quotation, object $log): Quotation
     {
         $revision = clone $quotation;
+        $metadata = json_decode((string) ($log->metadata ?? ''), true);
+        $snapshot = is_array($metadata) && is_array($metadata['snapshot'] ?? null)
+            ? $metadata['snapshot']
+            : [];
+
+        foreach (($snapshot['quotation'] ?? []) as $attribute => $value) {
+            if (is_string($attribute)) {
+                $revision->setAttribute($attribute, $value);
+            }
+        }
+
+        if (is_array($snapshot['items'] ?? null)) {
+            $snapshotItems = collect($snapshot['items'])
+                ->map(function (array $attributes): QuotationItem {
+                    $item = new QuotationItem;
+                    $item->forceFill($attributes);
+
+                    return $item;
+                });
+            $revision->setRelation('items', $snapshotItems);
+        }
+
         $revision->setAttribute('revision_number', (int) ($log->version ?? 1));
         $revision->setAttribute('revision_reason', (string) ($log->revision_reason ?? ''));
         $revision->setAttribute('created_at', $log->revision_requested_at ?? $log->created_at ?? $quotation->updated_at);

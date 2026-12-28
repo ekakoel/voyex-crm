@@ -1,6 +1,6 @@
 # Quotation Module Standard
 
-Last Updated: 2026-12-10
+Last Updated: 2026-12-28
 
 ## Cross-Module UI Note
 - Itinerary index `Duration` column should show only the main duration summary and must not append `Break Time` text in either desktop or mobile card layouts.
@@ -414,9 +414,10 @@ Last Updated: 2026-12-10
 
 ### Creating a Vendor Price Revalidation Revision
 
-- A previously sent quotation requiring vendor price revalidation must not be edited or revalidated in place.
-- Use `POST quotations/{quotation}/revisions` (`quotations.revisions.store`) to create a new quotation revision. The source quotation remains unchanged and retains its sent price snapshot.
-- The new revision resets validation state for all items that require validation, including previously validated items. Revalidate each required service before sending the revision.
+- A previously sent quotation requiring vendor price revalidation must start a new in-place revision; do not create another row in `quotations` because `inquiry_id` is unique and required.
+- Use `POST quotations/{quotation}/revisions` (`quotations.revisions.store`). The existing quotation row and `inquiry_id` remain stable; `revision_number` increments and the status moves to the validation workflow.
+- Before mutation, persist an immutable snapshot of the previous quotation attributes and item attributes in `quotation_revisions.metadata` (`mode=in_place`, `snapshot.quotation`, and `snapshot.items`). Revision History must render each historical snapshot from this metadata rather than reading the current mutable quotation/items.
+- Reset validation state for all items that require validation, including previously validated items. Keep the previous commercial values in the snapshot, then revalidate each required service before sending the revision.
 - A quotation with an existing Booking must be managed through the Booking module, not revised from the quotation. A quotation whose Service Date has passed cannot create a new revision.
 
 

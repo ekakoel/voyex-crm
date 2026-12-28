@@ -1,3 +1,12 @@
+## 2026-12-28 — Quotation Vendor Price Revalidation Uses In-Place Revision
+
+- Fixed the sent-quotation vendor price revalidation path: the quotation revisions endpoint now increments the revision on the existing quotation row instead of inserting a second row with the same inquiry_id.
+- The quotation primary key and one-to-one Inquiry relationship remain stable. This preserves the database invariant that every Inquiry has exactly one non-null linked Quotation.
+- Before changing the active revision, the service stores the prior quotation attributes and all quotation item attributes in quotation_revisions.metadata as an immutable mode=in_place snapshot.
+- Required item validation is reset for vendor revalidation while the historical commercial snapshot remains available. Revision History hydrates historical quotation/item attributes from the stored snapshot.
+- Regression coverage creates a unique inquiry_id, executes the active revision service, and asserts stable quotation identity, one quotation row, preserved Inquiry linkage, validation reset, and the stored prior-price snapshot.
+- No schema/migration changes. Test execution must use the authorized voyex_crm_testing MariaDB database only. Production database is not queried or modified.
+
 ## 2026-12-23 — Automatic Booking Voucher Synchronization
 
 - Booking service booking continues to generate a voucher automatically as soon as the service is booked. The shared `BookingController::syncBookingItemVoucherAndProforma()` path now uses `BookingVoucherService::synchronize()` for single services, grouped services, hotel stays, and service-item edits.
