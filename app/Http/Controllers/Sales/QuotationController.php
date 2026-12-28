@@ -3655,6 +3655,35 @@ SVG;
                 ->get();
 
             if ($revisionLogs->isNotEmpty()) {
+                $hasHistoricalSnapshots = $revisionLogs->contains(function (object $log): bool {
+                    $metadata = json_decode((string) ($log->metadata ?? ''), true);
+
+                    return is_array($metadata) && is_array($metadata['snapshot'] ?? null);
+                });
+
+                if ($hasHistoricalSnapshots) {
+                    // Prefer the newest immutable snapshot for each historical revision.
+                    $historicalRows = $revisionLogs
+                        ->map(fn (object $log): Quotation => $this->quotationRevisionHistoryModelFromLog($quotation, $log))
+                        ->reverse()
+                        ->unique(fn (Quotation $revision): int => (int) ($revision->revision_number ?? 1))
+                        ->reverse()
+                        ->values();
+
+                    $current = clone $quotation;
+                    $current->setAttribute('revision_number', max(1, (int) ($quotation->revision_number ?? 1)));
+                    $latestRevisionLog = $revisionLogs->last();
+                    if ($latestRevisionLog) {
+                        $current->setAttribute('created_at', $latestRevisionLog->revision_requested_at ?? $current->created_at);
+                    }
+
+                    return $historicalRows
+                        ->push($current)
+                        ->sortBy('revision_number')
+                        ->values()
+                        ->map(fn (Quotation $revision): Quotation => $this->decorateRevisionHistoryRow($revision));
+                }
+
                 $original = clone $quotation;
                 $original->setAttribute('revision_number', 1);
                 $original->setAttribute('revision_reason', null);
@@ -3836,7 +3865,15 @@ SVG;
             $revision->setRelation('items', $snapshotItems);
         }
 
-        $revision->setAttribute('revision_number', (int) ($log->version ?? 1));
+        $hasSnapshot = is_array($snapshot['quotation'] ?? null) && is_array($snapshot['items'] ?? null);
+        $revision->setAttribute(
+            'history_snapshot_available',
+            $hasSnapshot
+        );
+        $revision->setAttribute(
+            'revision_number',
+            $hasSnapshot ? max(1, (int) ($log->version ?? 2) - 1) : (int) ($log->version ?? 1)
+        );
         $revision->setAttribute('revision_reason', (string) ($log->revision_reason ?? ''));
         $revision->setAttribute('created_at', $log->revision_requested_at ?? $log->created_at ?? $quotation->updated_at);
         $revision->setAttribute('updated_at', $log->updated_at ?? $log->revision_requested_at ?? $quotation->updated_at);
@@ -3848,7 +3885,7 @@ SVG;
     {
         $revision->loadMissing('items');
         $revisionNumber = max(0, (int) ($revision->revision_number ?? 0));
-        $progress = $this->quotationStatusService->validationProgress($revision);
+        $progress = $this->revisionHistoryValidationProgress($revision);
         $status = QuotationStatusNormalizer::normalize((string) ($revision->status ?? 'draft'));
         $linkedResponse = $this->linkedRevisionCustomerResponse($revision);
         $latestLog = $this->latestRevisionWorkflowLog($revision);
@@ -3910,6 +3947,35 @@ SVG;
             ->orderByDesc('changed_at')
             ->orderByDesc('id')
             ->first();
+    }
+
+    private function revisionHistoryValidationProgress(Quotation $revision): array
+    {
+        if (! (bool) $revision->getAttribute('history_snapshot_available') || ! $revision->relationLoaded('items')) {
+            return $this->quotationStatusService->validationProgress($revision);
+        }
+
+        $requiredItems = $revision->items->filter(
+            fn (QuotationItem $item): bool => (bool) ($item->is_validation_required ?? false)
+        );
+        $validatedItems = $requiredItems->filter(
+            fn (QuotationItem $item): bool => (bool) ($item->is_validated ?? false)
+                || (string) ($item->validation_status ?? '') === QuotationStatusService::VALIDATION_VALIDATED
+        );
+        $required = $requiredItems->count();
+        $validated = $validatedItems->count();
+        $percent = $required > 0 ? (int) min(100, round(($validated / $required) * 100)) : 100;
+        $validationStatus = $percent >= 100
+            ? QuotationStatusService::VALIDATION_VALIDATED
+            : ($percent > 0 ? QuotationStatusService::VALIDATION_PARTIAL : QuotationStatusService::VALIDATION_PENDING);
+
+        return [
+            'required' => $required,
+            'validated' => $validated,
+            'percent' => $percent,
+            'is_complete' => $percent >= 100,
+            'validation_status' => $validationStatus,
+        ];
     }
 
     private function revisionStatusLabel(string $status, string $validationStatus): string
