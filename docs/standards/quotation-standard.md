@@ -421,3 +421,5 @@ Last Updated: 2026-12-10
 
 
 - Revision creation is allowed only from the current quotation revision. Historical/non-current revisions remain read-only with PDF preview and summary access.
+
+- A Validity Date earlier than today also requires revalidation before any new send/approval/Booking, even when the Service Date is not populated.
