@@ -626,6 +626,8 @@ class QuotationController extends Controller
         if (! $this->canManageQuotation($quotation, 'update')) {
             return $this->denyQuotationMutation($quotation);
         }
+        $previousServiceDate = $quotation->service_date?->toDateString();
+        $previousValidityDate = $quotation->validity_date?->toDateString();
         $mustCreateRevision = $quotation->isLockedForDirectEdit();
         $wasApprovedBeforeUpdate = $quotation->isStatus(Quotation::STATUS_CUSTOMER_APPROVED);
         $isRevisionUpdate = $this->isQuotationRevisionModeRequest($request, $quotation);
@@ -797,6 +799,18 @@ class QuotationController extends Controller
             }
             $this->syncInquiryItineraryReferenceFromQuotation($quotation);
             $this->quotationValidationService->syncValidationRequirementsAndMasterRates($quotation);
+
+            $serviceDateChanged = $previousServiceDate !== $quotation->service_date?->toDateString();
+            $validityDateChanged = $previousValidityDate !== $quotation->validity_date?->toDateString();
+            if (! $quotation->hasBeenSent()
+                && (
+                    $validityDateChanged
+                    || ($serviceDateChanged && $quotation->serviceDateOutsideVendorPriceValidity())
+                    || $quotation->requiresVendorPriceRevalidation()
+                )) {
+                $this->quotationValidationService->invalidateItemsForVendorPriceRevalidation($quotation);
+            }
+
             $this->syncQuotationStatusWithValidationProgress($quotation, $isRevisionUpdate, (int) ($request->user()?->id ?? 0));
             $skipApprovalWorkflow = $this->quotationUsesApprovalBypass($quotation);
             if ($skipApprovalWorkflow) {
