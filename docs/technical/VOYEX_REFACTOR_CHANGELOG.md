@@ -872,3 +872,13 @@ Latest implementation note (2026-12-17 — MariaDB CI Schema Initialization):
 - CI evidence before correction: PHP syntax validation and Blade compilation passed; the shared PHPUnit suite reported 1 failure across 230 tests / 2,979 assertions; schema-isolated test loop completed successfully in the workflow log. Post-fix CI must be checked before release readiness.
 - Clarified that Service Date determines the guest-use date, Validity Date is vendor contract price validity, and Quotation Deadline is Reservation performance-only. Direct server-side expiry guards and per-service vendor contract price validation remain explicit audit items, not assumed completed.
 - No schema, production data, or deployment changes.
+
+
+## 2026-12-28 — Unbooked Quotation Service Date Enforcement
+
+- `QuotationWorkflowService::canTransition()` now blocks non-terminal status transitions when an unbooked quotation's Service Date is before the current application date. Lost, Cancelled and Rejected remain available for terminal closure.
+- `BookingController::assertBookingEligibility()` independently rejects creation of a new Booking from a quotation whose Service Date has passed. Existing Booking records are returned before the guard and continue their operational/financial lifecycle.
+- `QuotationActionResolver` limits expired unbooked quotation actions to View Summary. Quotation Edit and Update endpoints reject direct processing after Service Date.
+- Added regression coverage to `QuotationWorkflowServicePhase5Test` for blocked sent/approved/revision transitions and permitted terminal closure.
+- Vendor contract pricing by each service's Service Date remains unverified. Existing `ServiceRateHistory` is quotation/item history; it is not assumed to be a full vendor contract register. No schema was added.
+- Verification: source changes committed; database-connected CI tests are pending. No production database command or deployment was run.
