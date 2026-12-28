@@ -733,8 +733,8 @@ cancelled
 
 Kondisi:
 - Customer/agent membatalkan.
-- Service date sudah lewat tanpa approval/booking/payment.
 - Quotation dibatalkan oleh user berwenang.
+- Service Date yang sudah lewat tanpa Booking bukan alasan untuk mengubah status menjadi `cancelled`; gunakan review dan terminal outcome `lost` sesuai automation rule.
 
 Action yang tersedia:
 ```text
@@ -1095,3 +1095,17 @@ Perubahan:
 - Setelah ready_to_send, quotation dapat Preview/Download PDF lalu Mark as Sent kembali.
 - Quotation action dikunci untuk handler/PIC quotation. Non-handler hanya melihat detail tanpa action mutasi.
 ```
+
+
+## 15. Business Rule Clarification — Service Date, Vendor Validity and Reservation Deadline (2026-12-28)
+
+This section supersedes any earlier wording in this document that treats Quotation Deadline as a customer/agent approval cutoff or treats Validity Date as a general quotation approval deadline.
+
+- **Service Date** is the date the guest consumes the service. It determines which vendor contract price period applies.
+- **Validity Date** is the end date of the applicable vendor contracted price period. It is a vendor-pricing control, not a customer approval deadline. If the applicable vendor contract period has ended, or the Service Date moves outside that period, affected prices must be revalidated against the vendor contract applicable to the new Service Date before the quotation can be reused, approved, or converted into a Booking.
+- Preserve historical quoted prices and revision/audit history. Never silently overwrite an earlier commercial price snapshot.
+- **Quotation Deadline** is an internal deadline set by Manager/Owner to measure Reservation's response and quotation-preparation performance. It must not expire, block, or change Inquiry, Itinerary, Quotation, Booking, Invoice, or Payment workflow states.
+- Missing the Reservation deadline is a performance/SLA event only. Do not use it as a customer approval cutoff.
+- An unbooked Quotation whose Service Date has passed must not be sent, approved, revised, or converted into a new Booking. Existing Booking, Invoice, and Payment records continue their normal operational and financial lifecycle after the Service Date.
+- Service Date passage and vendor Validity Date expiry are separate controls. Do not conflate them.
+- Current implementation review must still verify server-side mutation guards and vendor-contract-per-service-date enforcement; documentation alone is not evidence that those guards exist.
