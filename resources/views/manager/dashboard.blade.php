@@ -49,7 +49,7 @@
                             };
                             $notificationDescription = match ($notification['key']) {
                                 'unattended_inquiries' => 'Active inquiries have no assigned handler. Assign an owner and ensure the customer receives a response.',
-                                'overdue_inquiries' => 'Active inquiries passed their deadline without a quotation. Review the inquiry and contact the customer.',
+                                'overdue_inquiries' => 'Active inquiries passed their quotation deadline without a sent quotation. Review the inquiry and contact the customer.',
                                 'quotations_pending' => 'Quotations are waiting for validation. Review the pending quotation queue.',
                                 'customer_followups_due' => 'Customer follow-ups are due today. Review the scheduled follow-up and record the outcome.',
                                 'overdue_followups' => 'Scheduled customer follow-ups have passed their due date. Review and complete the outstanding follow-up.',
