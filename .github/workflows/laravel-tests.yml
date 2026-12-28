@@ -51,6 +51,14 @@ jobs:
           npm ci
           npm run build
 
+      - name: Upload production Vite assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: crm-vite-build
+          path: public/build/
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
@@ -112,3 +120,123 @@ jobs:
           done
 
           exit "${failed_tests}"
+
+  deploy-production:
+    name: Deploy to Hostinger Production
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    concurrency:
+      group: crm-production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check deployment configuration
+        id: config
+        env:
+          DEPLOY_HOST: ${{ secrets.HOSTINGER_HOST }}
+          DEPLOY_PORT: ${{ secrets.HOSTINGER_PORT }}
+          DEPLOY_USER: ${{ secrets.HOSTINGER_USER }}
+          DEPLOY_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
+          DEPLOY_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+        run: |
+          missing=0
+          for name in DEPLOY_HOST DEPLOY_PORT DEPLOY_USER DEPLOY_PATH DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "::warning::Missing GitHub secret required for production deployment: ${name#DEPLOY_}"
+              missing=1
+            fi
+          done
+          if [ "$missing" -eq 1 ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Deployment skipped. Add the required Hostinger secrets to enable auto deployment."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Block automatic deployment when migrations changed
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ]; then
+            if git diff --name-only "$BASE" "${{ github.sha }}" -- database/migrations | grep -q .; then
+              echo "::error::Production deployment blocked: database migrations changed. Review migration, take a production backup, obtain explicit approval, and apply the migration through the controlled release procedure before deploying."
+              exit 1
+            fi
+          fi
+
+      - name: Download production Vite assets
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: crm-vite-build
+          path: ${{ runner.temp }}/crm-vite-build
+
+      - name: Configure SSH
+        if: steps.config.outputs.configured == 'true'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/crm_deploy_key
+          chmod 600 ~/.ssh/crm_deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy application and Vite assets
+        if: steps.config.outputs.configured == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.HOSTINGER_HOST }}
+          DEPLOY_PORT: ${{ secrets.HOSTINGER_PORT }}
+          DEPLOY_USER: ${{ secrets.HOSTINGER_USER }}
+          DEPLOY_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
+        run: |
+          set -euo pipefail
+          SSH=(ssh -i ~/.ssh/crm_deploy_key -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes)
+          TARGET="$DEPLOY_USER@$DEPLOY_HOST"
+
+          "${SSH[@]}" "$TARGET" "APP_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$APP_PATH"
+          test -f artisan || { echo "Laravel artisan file not found in APP_PATH"; exit 1; }
+          test -f .env || { echo "Production .env is missing; refusing deployment"; exit 1; }
+          test -d .git || { echo "Git repository is missing from APP_PATH"; exit 1; }
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Server working tree is not clean; refusing to overwrite server-side changes"
+            git status --short
+            exit 1
+          fi
+          git fetch origin main
+          git merge --ff-only origin/main
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          REMOTE
+
+          tar -czf "$RUNNER_TEMP/crm-vite-build.tar.gz" -C "${{ runner.temp }}/crm-vite-build" .
+          cat "$RUNNER_TEMP/crm-vite-build.tar.gz" | "${SSH[@]}" "$TARGET" "mkdir -p '$DEPLOY_PATH/public/build' && tar -xzf - -C '$DEPLOY_PATH/public/build'"
+
+          "${SSH[@]}" "$TARGET" "cd '$DEPLOY_PATH' && php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache"
+
+      - name: Production HTTP health check
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          for attempt in $(seq 1 12); do
+            code=$(curl -sS -L -o /dev/null -w '%{http_code}' https://crm.balikamitour.com/ || true)
+            if [ "$code" = "200" ] || [ "$code" = "302" ]; then
+              echo "Production endpoint responded with HTTP $code"
+              exit 0
+            fi
+            echo "Health check attempt $attempt returned HTTP ${code:-unknown}"
+            sleep 10
+          done
+          echo "::error::Production health check failed for https://crm.balikamitour.com"
+          exit 1
