@@ -1523,4 +1523,10 @@ return [
     'Contact time cannot be before inquiry creation.' => 'Contact time cannot be before inquiry creation.',
     'A quotation cannot be converted into a booking after its service date has passed.' => 'A quotation cannot be converted into a booking after its service date has passed.',
     'This quotation cannot be processed because its service date has passed.' => 'This quotation cannot be processed because its service date has passed.',
+    'Quotation Deadline' => 'Quotation Deadline',
+    'Internal Reservation response and quotation preparation target. This does not change transaction status.' => 'Internal Reservation response and quotation preparation target. This does not change transaction status.',
+    'Set Quotation Deadline' => 'Set Quotation Deadline',
+    'Change Quotation Deadline' => 'Change Quotation Deadline',
+    'Save Quotation Deadline' => 'Save Quotation Deadline',
+    'Quotation deadline updated successfully.' => 'Quotation deadline updated successfully.',
 ];
