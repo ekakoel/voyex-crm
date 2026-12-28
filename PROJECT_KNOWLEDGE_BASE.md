@@ -1042,3 +1042,11 @@ Lanjutan wajib:
 
 - Manager and Director default roles now include `module.inquiries.read` in addition to module access and `inquiries.set-deadline`, allowing them to open Inquiry Detail for deadline management without granting creator-owned Inquiry update/delete access.
 - Updated test role fixtures to match the seeded defaults. Latest CI verification is pending.
+
+
+## 2026-12-28 — Quotation Deadline Measurement Logic
+
+- A Quotation Deadline is completed only by an actually sent Quotation, not merely a created draft. The shared query checks sent timestamps and sent status with legacy fallback.
+- Active inquiries with unsent drafts remain in Deadline Watch. Overdue deadlines remain visible, and the Reservation dashboard uses H+N for days overdue.
+- Reservation deadline email reminders stop after Quotation send. No deadline automation changes Inquiry or downstream transaction status.
+- Added feature coverage for overdue, unsent draft, and sent quotation behavior.
