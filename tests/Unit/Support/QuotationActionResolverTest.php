@@ -27,6 +27,10 @@ class QuotationActionResolverTest extends TestCase
             $table->id();
             $table->string('quotation_number')->nullable();
             $table->string('status', 80)->default('draft');
+            $table->date('service_date')->nullable();
+            $table->date('validity_date')->nullable();
+            $table->timestamp('last_sent_at')->nullable();
+            $table->string('send_status', 80)->nullable();
             $table->unsignedBigInteger('revision_of_id')->nullable();
             $table->unsignedInteger('revision_number')->default(1);
             $table->string('validation_status', 80)->nullable();
@@ -273,6 +277,24 @@ class QuotationActionResolverTest extends TestCase
         $this->assertNotContains('start_revision', $keys);
         $this->assertNotContains('validate_quotation', $keys);
         $this->assertContains('preview_download_pdf', $keys);
+    }
+
+    public function test_sent_quotation_outside_price_validity_requires_revision_instead_of_booking(): void
+    {
+        $quotation = $this->quotation([
+            'status' => 'approved',
+            'validation_status' => 'valid',
+            'service_date' => today()->addDays(10)->toDateString(),
+            'validity_date' => today()->addDays(5)->toDateString(),
+            'last_sent_at' => now()->subDay(),
+            'send_status' => 'sent',
+        ]);
+
+        $keys = $this->keys($quotation);
+
+        $this->assertContains('edit_quotation', $keys);
+        $this->assertContains('view_summary', $keys);
+        $this->assertNotContains('generate_booking', $keys);
     }
 
     public function test_existing_booking_number_links_directly_to_booking_edit(): void
