@@ -313,8 +313,17 @@ class Quotation extends Model
             return true;
         }
 
+        return $this->serviceDateOutsideVendorPriceValidity();
+    }
+
+    public function serviceDateOutsideVendorPriceValidity(): bool
+    {
         if (! $this->service_date) {
             return false;
+        }
+
+        if (! $this->validity_date) {
+            return true;
         }
 
         return $this->service_date->toDateString() > $this->validity_date->toDateString();
