@@ -33,11 +33,14 @@ trait InteractsWithInquiryAccess
         $reservation = Role::findOrCreate('Reservation', 'web');
         $reservation->syncPermissions($permissions);
 
+        $deadlinePermission = Permission::findOrCreate('inquiries.set-deadline', 'web');
+
         $manager = Role::findOrCreate('Manager', 'web');
-        $manager->givePermissionTo('module.inquiries.update');
+        $manager->givePermissionTo(['module.inquiries.update', $deadlinePermission]);
 
         $administrator = Role::findOrCreate('Administrator', 'web');
         $administrator->syncPermissions($permissions);
+        $administrator->givePermissionTo($deadlinePermission);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         ModuleService::flushCache();
