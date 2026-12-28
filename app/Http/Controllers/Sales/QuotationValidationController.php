@@ -212,6 +212,12 @@ class QuotationValidationController extends Controller
 
     private function isValidationLocked(Quotation $quotation): bool
     {
+        if ($quotation->service_date
+            && $quotation->service_date->toDateString() < today()->toDateString()
+            && ! $quotation->booking()->exists()) {
+            return true;
+        }
+
         return in_array(QuotationStatusNormalizer::normalize((string) ($quotation->status ?? '')), [
             Quotation::STATUS_SENT,
             Quotation::STATUS_APPROVED,
@@ -228,6 +234,12 @@ class QuotationValidationController extends Controller
 
     private function validationLockedMessage(Quotation $quotation): string
     {
+        if ($quotation->service_date
+            && $quotation->service_date->toDateString() < today()->toDateString()
+            && ! $quotation->booking()->exists()) {
+            return ui_phrase('This quotation cannot be processed because its service date has passed.');
+        }
+
         $status = QuotationStatusNormalizer::normalize((string) ($quotation->status ?? ''));
 
         return match ($status) {
