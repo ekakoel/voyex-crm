@@ -97,6 +97,7 @@ class RolePermissionSeeder extends Seeder
                 'dashboard.director.view',
                 'module.customer_management.access',
                 'module.inquiries.access',
+                'inquiries.set-deadline',
                 'module.itineraries.access',
                 'module.quotations.access',
                 'quotations.approve',
