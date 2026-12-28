@@ -287,6 +287,22 @@ class Quotation extends Model
         return in_array($current, $normalizedStatuses, true);
     }
 
+    public function hasBeenSent(): bool
+    {
+        return ! empty($this->last_sent_at)
+            || strtolower(trim((string) ($this->send_status ?? ''))) === 'sent'
+            || $this->isStatus(
+                self::STATUS_SENT,
+                self::STATUS_REVISION_REQUESTED,
+                self::STATUS_CUSTOMER_APPROVED,
+                self::STATUS_APPROVED,
+                self::STATUS_CONVERTED_TO_BOOKING,
+                self::STATUS_BOOKING_CREATED,
+                self::STATUS_IN_OPERATION,
+                self::STATUS_COMPLETED
+            );
+    }
+
     public function revisionOf()
     {
         return $this->belongsTo(self::class, 'revision_of_id');
