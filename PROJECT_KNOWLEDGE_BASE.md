@@ -1088,3 +1088,6 @@ Lanjutan wajib:
 - The revision service preserves the original sent price snapshot and resets validation for all required service items.
 - Existing Booking records and quotations past Service Date cannot be revised through this action.
 - The revision must be edited to cover the new Service Date with valid vendor pricing and then revalidated before sending.
+
+
+- Revision creation is allowed only from the current quotation revision. Historical/non-current revisions remain read-only with PDF preview and summary access.
