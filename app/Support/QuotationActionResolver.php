@@ -99,6 +99,14 @@ class QuotationActionResolver
             return $this->sorted($actions);
         }
 
+        if ($quotation->service_date
+            && $quotation->service_date->toDateString() < today()->toDateString()
+            && ! $booking) {
+            $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
+
+            return $this->sorted($actions);
+        }
+
         if (in_array($logicalStatus, ['completed'], true)) {
             $this->addStandard($actions, $quotation, 'view_summary', 'quotations.show', 'GET', 'secondary');
 
