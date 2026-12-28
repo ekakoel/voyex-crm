@@ -36,6 +36,12 @@ class InquiryDeadlineManagementTest extends TestCase
             'deadline' => $deadline,
             'status' => 'new_request',
         ]);
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $manager->id,
+            'module' => 'Inquiry',
+            'action' => 'updated',
+            'subject_id' => $inquiry->id,
+        ]);
     }
 
     public function test_only_authorized_managers_see_the_deadline_control(): void
