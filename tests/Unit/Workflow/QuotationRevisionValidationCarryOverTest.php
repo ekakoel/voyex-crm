@@ -141,7 +141,7 @@ class QuotationRevisionValidationCarryOverTest extends TestCase
         $auditLogger->shouldReceive('logCreated')->once();
 
         $validationService = $this->mock(QuotationValidationService::class);
-        $validationService->shouldReceive('syncValidationRequirementsAndMasterRates')->once();
+        $validationService->shouldReceive('syncValidationStatus')->once();
 
         $revision = app(QuotationRevisionService::class)->createRevisionFromQuotation($quotation, [
             'revision_reason' => 'Customer requested additional service.',
