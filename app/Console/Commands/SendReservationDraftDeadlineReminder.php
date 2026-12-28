@@ -7,6 +7,7 @@ use App\Models\Inquiry;
 use App\Models\User;
 use App\Notifications\AssignedInquiryDeadlineReminder;
 use App\Notifications\UnassignedInquiryDeadlineDigest;
+use App\Support\InquiryDeadlineReminder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
