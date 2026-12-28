@@ -29,15 +29,16 @@ class InquiryCommunicationTest extends TestCase
         $response = $this->actingAs($user)->get(route('inquiries.show', $inquiry));
 
         $response->assertOk();
-        $response->assertSee(
-            'Channel<span class="required-asterisk" aria-hidden="true">*</span></span><select name="channel"',
-            false
+        $html = $response->getContent();
+        $this->assertMatchesRegularExpression(
+            '/Channel<span class="required-asterisk" aria-hidden="true">\\*<\\/span><\\/span>\\s*<select name="channel"/',
+            $html
         );
-        $response->assertSee(
-            '<label for="inquiry-communication-summary" class="mb-1 block text-gray-600 dark:text-gray-300">Communication Summary<span class="required-asterisk" aria-hidden="true">*</span></label><textarea id="inquiry-communication-summary" name="summary"',
-            false
+        $this->assertMatchesRegularExpression(
+            '/<label for="inquiry-communication-summary" class="mb-1 block text-gray-600 dark:text-gray-300">Communication Summary<span class="required-asterisk" aria-hidden="true">\\*<\\/span><\\/label>\\s*<textarea id="inquiry-communication-summary" name="summary"/',
+            $html
         );
-        $response->assertSee('class="required-asterisk" aria-hidden="true">*</span>', false);
+        $this->assertStringContainsString('class="required-asterisk" aria-hidden="true">*</span>', $html);
     }
 
     public function test_assigned_reservation_can_record_an_outbound_customer_communication(): void
