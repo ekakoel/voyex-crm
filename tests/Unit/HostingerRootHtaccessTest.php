@@ -1,8 +1,8 @@
 <?php
 
-namespace Tests\\Unit;
+namespace Tests\Unit;
 
-use Tests\\TestCase;
+use Tests\TestCase;
 
 class HostingerRootHtaccessTest extends TestCase
 {
@@ -11,9 +11,9 @@ class HostingerRootHtaccessTest extends TestCase
         $rules = file_get_contents(base_path('.htaccess'));
 
         $this->assertNotFalse($rules);
-        $this->assertStringContainsString('RewriteRule (^|/)\\\\.(?!well-known', $rules);
+        $this->assertStringContainsString('RewriteRule (^|/)\.(?!well-known', $rules);
         $this->assertStringContainsString('app|bootstrap|config|database|docs|lang|resources|routes', $rules);
-        $this->assertStringContainsString('composer\\\\.(?:json|lock)', $rules);
+        $this->assertStringContainsString('composer\.(?:json|lock)', $rules);
         $this->assertStringContainsString('RewriteRule ^(.*)$ public/$1 [L]', $rules);
     }
 }
