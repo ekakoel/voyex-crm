@@ -110,7 +110,7 @@ class QuotationRevisionService
             'service_date' => $sourceItem->service_date,
             'serviceable_meta' => $sourceItem->serviceable_meta,
             'itinerary_item_type' => $sourceItem->itinerary_item_type,
-            'status' => $sourceItem->status,
+            'status' => $forceRevalidation && $sourceItem->status === QuotationItem::STATUS_VALIDATED ? QuotationItem::STATUS_ACTIVE : $sourceItem->status,
             'is_validation_required' => $requiresValidation,
             'is_validated' => $isValidated,
             'validated_at' => $isValidated ? $sourceItem->validated_at : null,
