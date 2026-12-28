@@ -220,6 +220,10 @@ class QuotationFollowUpAutomationService
         if (in_array(Quotation::normalizeStatus((string) $quotation->status), self::CLOSED_STATUSES, true)) {
             return 0;
         }
+        if ((string) ($quotation->validation_status ?? '') === 'needs_revalidation'
+            && (string) ($quotation->next_action ?? '') === 'revalidate_quotation') {
+            return 0;
+        }
 
         $reason = $serviceDateOutsideValidity
             ? 'automation_service_date_outside_validity'
