@@ -1531,4 +1531,9 @@ return [
     'Service date is outside vendor price validity. Revalidate vendor pricing before sending or booking.' => '服務日期超出供應商價格有效期。發送報價或建立預訂前，請重新驗證供應商價格。',
     'The service date is outside vendor price validity. Revalidate vendor pricing before creating a booking.' => '服務日期超出供應商價格有效期。建立預訂前，請重新驗證供應商價格。',
     'Vendor price revalidation required.' => '需要重新驗證供應商價格。',
+    'This quotation can no longer be revised. Manage any existing Booking through the Booking module.' => '此報價無法再修訂。請透過預訂模組管理現有預訂。',
+    'A quotation cannot be revised after its service date has passed.' => '服務日期已過，無法再修訂此報價。',
+    'Only a previously sent quotation can be revised through this action.' => '只有已發送的報價才能透過此操作建立修訂版。',
+    'Unable to create a quotation revision. Please review the quotation and try again.' => '無法建立報價修訂版。請檢查報價後重試。',
+    'New quotation revision created. Revalidate vendor pricing before sending.' => '已建立新的報價修訂版。發送前請重新驗證供應商價格。',
 ];
